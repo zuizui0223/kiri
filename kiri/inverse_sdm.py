@@ -169,7 +169,7 @@ def finalize(results, independent_blocks=False):
         out.loc[valid, "q_by"] = q[valid.to_numpy()]
         candidates = out.get("replicated_directional_candidate", pd.Series(False,index=out.index)).eq(True)
         out["multiplicity_confirmed"] = (out.q_by <= .05) & candidates & (
-            out.exposure_status == "validated")
+            out.exposure_status == "validated") & (out["mode"] == "PA")
     return out
 
 
