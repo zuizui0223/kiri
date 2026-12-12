@@ -73,7 +73,7 @@ def choose(s,keys):
             if id.startswith("999999"):continue
             groups.setdefault(id[0],[]).append(k)
         return [(k,g) for g,ks in sorted(groups.items()) for k in sorted(ks,key=rank)[:12]],"fallback_station_id_prefix_stratified_12_per_bin",repr(e)
-def process(job):
+def process(job,year=YEAR):
     key,stratum=job;s=session();url=BASE+"/"+key
     d=pd.read_csv(io.BytesIO(get(s,url).content),dtype=str,low_memory=False)
     req={"STATION","DATE","LATITUDE","LONGITUDE","ELEVATION","REPORT_TYPE","VIS"}
@@ -83,7 +83,7 @@ def process(job):
     d=d.dropna(subset=["time"])
     d["slot"]=d.time.dt.round("h")
     d["offset_minutes"]=(d.time-d.slot).abs().dt.total_seconds()/60
-    d=d[(d.offset_minutes<=20)&(d.slot.dt.year==YEAR)].sort_values(["offset_minutes","time","REPORT_TYPE"]).drop_duplicates(["STATION","slot"])
+    d=d[(d.offset_minutes<=20)&(d.slot.dt.year==year)].sort_values(["offset_minutes","time","REPORT_TYPE"]).drop_duplicates(["STATION","slot"])
     for c in ["LATITUDE","LONGITUDE","ELEVATION"]:d[c]=pd.to_numeric(d[c],errors="coerce")
     d=d[d.LATITUDE.between(-90,90)&d.LONGITUDE.between(-180,180)].copy()
     d["visibility_m"]=d.VIS.map(visibility)

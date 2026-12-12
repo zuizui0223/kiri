@@ -1,0 +1,140 @@
+name: Inverse SDM V0.7 frozen candidate temporal transfer
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/japan_fog_multiyear.py','scripts/japan_candidate_transfer.py','kiri/fog_candidate_transfer.py','tests/test_fog_candidate_transfer.py','tests/test_japan_fog_multiyear.py','.github/workflows/inverse-sdm-candidate-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2021,2022,2023,2025]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_japan_fog_multiyear.py -v
+      - run: python -m scripts.japan_fog_multiyear --stations data/station/station_rates.csv --year ${{ matrix.year }} --out results/year
+      - uses: actions/upload-artifact@v4
+        with:
+          name: japan-fog-year-v07-${{ matrix.year }}
+          path: results/year/
+  bio2024:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-snapshot-plan-v04
+          run-id: 49001033663
+          github-token: ${{ github.token }}
+          path: data/snapshot
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-observed-fog-community-v05
+          run-id: 49010232959
+          github-token: ${{ github.token }}
+          path: data/candidates
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m unittest discover -s tests -p test_fog_candidate_transfer.py -v
+      - run: python -m scripts.japan_candidate_transfer --stations data/station/station_rates.csv --plan data/snapshot/snapshot_plan.json --candidates data/candidates/relative_share_contrasts.csv --out results/transfer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japan-candidate-transfer-v07-2024
+          path: results/transfer/
+          if-no-files-found: warn
+  merge_weather:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: japan-fog-year-v07-*
+          path: data/years
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.japan_fog_multiyear --stations data/station/station_rates.csv --merge data/years --out results/multiyear
+      - uses: actions/upload-artifact@v4
+        with:
+          name: japan-fog-multiyear-v07
+          path: results/multiyear/
+  bio_multiyear:
+    needs: merge_weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-snapshot-plan-v04
+          run-id: 49001033663
+          github-token: ${{ github.token }}
+          path: data/snapshot
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-observed-fog-community-v05
+          run-id: 49010232959
+          github-token: ${{ github.token }}
+          path: data/candidates
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-fog-multiyear-v07
+          path: data/multiyear
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m scripts.japan_candidate_transfer --stations data/station/station_rates.csv --plan data/snapshot/snapshot_plan.json --candidates data/candidates/relative_share_contrasts.csv --multiyear data/multiyear/multiyear_rates.csv --out results/transfer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japan-candidate-transfer-v07-multiyear
+          path: results/transfer/
+          if-no-files-found: warn
