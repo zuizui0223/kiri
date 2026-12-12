@@ -1,0 +1,195 @@
+name: Fresh independent global support transfer V0.45
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/fresh_global_calendar.py','scripts/fresh_global_support_validation.py','tests/test_fresh_global_calendar.py','.github/workflows/fresh-global-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fresh_global_calendar.py -v
+      - run: python -m scripts.fresh_global_calendar plan --regional-plan data/trainplan/plan.json --globaltrain data/globaltrain/surface_route_pairs.csv.gz --prior data/prior/predictions.csv.gz --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          path: results/plan/
+  observations:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fresh_global_calendar acquire --root data/plan --shard ${{ matrix.shard }} --out results/observations
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-calendar-observations-v045-${{ matrix.shard }}
+          path: results/observations/
+          if-no-files-found: warn
+  labels:
+    needs: observations
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-calendar-observations-v045-*
+          path: data/observations
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fresh_global_calendar merge --root data/plan --shards data/observations --out results/panel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-calendar-panel-v045
+          path: results/panel/
+  profiles:
+    needs: labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-panel-v045
+          path: data/panel
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.era5_station_profiles data/panel/labelled.csv.gz --shard ${{ matrix.shard }} --out results/profiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-calendar-profiles-v045-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-calendar-profiles-v045-*
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2019)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-calendar-surface-v045
+          path: results/surface/
+  evaluate:
+    needs: surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: environmental-support-v044
+          run-id: 49040704549
+          github-token: ${{ github.token }}
+          path: data/support
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-panel-v045
+          path: data/panel
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-surface-v045
+          path: data/surface
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m scripts.fresh_global_support_validation --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/globaltrain/surface_route_pairs.csv.gz --regionalplan data/trainplan/plan.json --parent data/parent --support data/support --panel data/panel --surface data/surface/surface_route_pairs.csv.gz --out results/validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-global-support-validation-v045
+          path: results/validation/
+          if-no-files-found: warn
