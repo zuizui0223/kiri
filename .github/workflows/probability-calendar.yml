@@ -1,0 +1,76 @@
+name: Frozen station probability model and new calendar panel V0.33
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/probability_calendar_panel.py','scripts/freeze_satellite_probability.py','tests/test_probability_calendar_panel.py','.github/workflows/probability-calendar.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/2024
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2022
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/2022
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-satellite-panel-v029
+          run-id: 48978067905
+          github-token: ${{ github.token }}
+          path: data/2021
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_probability_calendar_panel.py -v
+      - run: python -m scripts.probability_calendar_panel --prior data/2024 data/2022 data/2021 --out results/calendar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-calendar-panel-v033
+          path: results/calendar/
+          if-no-files-found: warn
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: satellite-imagery-v026-2024-*
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/satellite
+      - run: pip install -r requirements.txt xarray netCDF4 pyproj
+      - run: python -m scripts.freeze_satellite_probability --train data/train/surface_route_pairs.csv.gz --satellite data/satellite --out results/frozen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-station-probability-v033
+          path: results/frozen/
+          if-no-files-found: warn
