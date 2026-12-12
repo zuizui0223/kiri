@@ -1,0 +1,92 @@
+name: Inverse SDM V0.10 observed fog regional expansion
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/global_fog_regions.py','scripts/global_fog_region_weather.py','scripts/global_fog_region_biology.py','scripts/splotopen_inventory.py','tests/test_global_fog_regions.py','.github/workflows/inverse-sdm-global-regions.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_global_fog_regions.py -v
+      - run: python -m scripts.global_fog_region_weather --plan --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-fog-region-plan-v010
+          path: results/plan/
+  splot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.splotopen_inventory --out results/splot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: splotopen-inventory-v010
+          path: results/splot/
+  weather:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        region: [pacific_north_america, british_isles, western_iberia, south_africa, chile, new_zealand]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-region-plan-v010
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.global_fog_region_weather --plan-root data/plan --region ${{ matrix.region }} --out results/weather
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-fog-weather-v010-${{ matrix.region }}
+          path: results/weather/
+  biology:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        region: [pacific_north_america, british_isles, western_iberia, south_africa, chile, new_zealand]
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-${{ matrix.region }}
+          path: data/weather
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m scripts.global_fog_region_biology --stations data/weather/stations.csv --region ${{ matrix.region }} --out results/biology
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-fog-biology-v010-${{ matrix.region }}
+          path: results/biology/
+          if-no-files-found: warn
