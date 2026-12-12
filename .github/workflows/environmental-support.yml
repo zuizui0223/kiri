@@ -1,0 +1,54 @@
+name: Label-blind environmental support audit V0.44
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/environmental_support.py','scripts/environmental_support_audit.py','tests/test_environmental_support.py','.github/workflows/environmental-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_environmental_support.py -v
+      - run: python -m scripts.environmental_support_audit --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/global/surface_route_pairs.csv.gz --plan data/plan/plan.json --parent data/parent --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: environmental-support-v044
+          path: results/audit/
+          if-no-files-found: warn
