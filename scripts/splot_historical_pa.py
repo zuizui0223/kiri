@@ -13,7 +13,8 @@ from scripts.global_fog_region_weather import one
 from scripts.inverse_sdm_real_pilot import climate,session
 from scripts.japan_inverse_environment import sample
 
-SHA="adf2b5c90afbed2565b8d66776f79e31af5d0ccf45c8466c522b6f623311508b"
+INVENTORY_ZIP_SHA="adf2b5c90afbed2565b8d66776f79e31af5d0ccf45c8466c522b6f623311508b"
+MEMBER_BYTES={"header":24975505,"species":149970090}
 CONTINENTS=("Oceania","North America","Asia","Africa","South America")
 CONTROLS=["temperature","precipitation","elevation","log_plot_area","lat","lon"]
 CAP=500
@@ -34,14 +35,22 @@ def download_archive(root):
         except requests.RequestException:
             if attempt==3:raise
             time.sleep(10*(attempt+1))
-    if h.hexdigest()!=SHA:raise ValueError("frozen archive SHA mismatch")
-    return p
+    return p,h.hexdigest()
 
 def archive(p):
     with zipfile.ZipFile(p) as z:
         hd=[a for a in z.namelist() if pathlib.PurePosixPath(a).name.startswith("sPlotOpen_header") and a.endswith(".txt")]
         dt=[a for a in z.namelist() if pathlib.PurePosixPath(a).name.startswith("sPlotOpen_DT") and a.endswith(".txt")]
         if len(hd)!=1 or len(dt)!=1:raise ValueError("ambiguous archive members")
+        payload={}
+        for key,name in (("header",hd[0]),("species",dt[0])):
+            info=z.getinfo(name)
+            if info.file_size!=MEMBER_BYTES[key]:
+                raise ValueError("member size differs from prior inventory: "+key)
+            digest=hashlib.sha256()
+            with z.open(name) as f:
+                for chunk in iter(lambda:f.read(1024*1024),b""):digest.update(chunk)
+            payload[key]=dict(name=name,bytes=info.file_size,sha256=digest.hexdigest())
         with z.open(hd[0]) as f:h=pd.read_csv(f,sep="\t",encoding="utf-8-sig",low_memory=False,dtype={"PlotObservationID":str})
         with z.open(dt[0]) as f:
             x=pd.read_csv(f,sep="\t",encoding="utf-8-sig",low_memory=False,dtype={"PlotObservationID":str})
@@ -51,7 +60,7 @@ def archive(p):
         raise ValueError("header count/keys")
     if x.PlotObservationID.isna().any() or not x.PlotObservationID.isin(h.PlotObservationID).all():
         raise ValueError("species plot keys")
-    return h,x
+    return h,x,payload
 
 def eligible(h,continent):
     d=h.rename(columns={"PlotObservationID":"plot_id","Latitude":"lat","Longitude":"lon",
@@ -79,14 +88,14 @@ def history():
     h=h[~h.station.isin(bad)].sort_values(["station","begin","end"],ascending=[True,True,False]).drop_duplicates("station")
     return h[["station","lat","lon","elevation","begin","end"]].reset_index(drop=True)
 
-def run(continent,out,archive_path):
+def run(continent,out,h,x,manifest):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     def finish(r):
-        r.update(continent=continent,archive_sha256=SHA,status=r.get("status","survey_support_audit"),
+        r.update(continent=continent,archive_sha256=manifest['archive_sha256'],payload_sha256={k:v['sha256'] for k,v in manifest['members'].items()},status=r.get("status","survey_support_audit"),
             warning="Station fog is historical visibility-labelled rate, four/day, not measured plot microclimate. All-vascular survey non-detection is not proof of true absence. Source-specific plot selection and accessibility remain. No confirmed species or causal inference.")
         (out/"summary.json").write_text(json.dumps(r,indent=2,allow_nan=False));print("SPLOT_PA "+json.dumps(r,allow_nan=False),flush=True)
     with tempfile.TemporaryDirectory() as tmp:
-        p=pathlib.Path(tmp);h,x=archive(archive_path)
+        p=pathlib.Path(tmp)
         d=eligible(h,continent)
         if d.empty:finish(dict(status="blocked_no_eligible_plots",eligible_plots=0));return
         hist=history()
@@ -162,6 +171,17 @@ def run(continent,out,archive_path):
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--continent",choices=(*CONTINENTS,"all"),default="all");p.add_argument("--out",required=True);a=p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        source=download_archive(pathlib.Path(tmp))
+        source,digest=download_archive(pathlib.Path(tmp))
+        h,x,payload=archive(source)
+        eligible_counts={k:len(eligible(h,k)) for k in CONTINENTS}
+        manifest=dict(source=URL,archive_sha256=digest,prior_inventory_zip_sha256=INVENTORY_ZIP_SHA,
+            same_zip_as_inventory=digest==INVENTORY_ZIP_SHA,members=payload,header_rows=len(h),
+            species_rows=len(x),eligible_counts=eligible_counts,
+            limitation="Earlier inventory did not record member hashes; exact prior payload identity is not established. New member hashes pin this acquisition.")
+        out=pathlib.Path(a.out);out.mkdir(parents=True,exist_ok=True)
+        (out/"archive_manifest.json").write_text(json.dumps(manifest,indent=2,allow_nan=False))
+        print("SPLOT_PAYLOAD "+json.dumps(manifest,allow_nan=False),flush=True)
+        if sum(eligible_counts.values())!=7442:
+            raise ValueError("frozen eligible plot denominator differs")
         for continent in CONTINENTS if a.continent=="all" else (a.continent,):
-            run(continent,pathlib.Path(a.out)/continent,source)
+            run(continent,out/continent,h,x,manifest)
