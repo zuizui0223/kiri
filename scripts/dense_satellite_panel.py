@@ -67,9 +67,12 @@ def challenge_groups(p):
     return q[q.slot.isin(times)][KEYS+["day"]].sort_values(KEYS).reset_index(drop=True)
 def support(d,p):
     variants0=variants(p)
-    strong=p[p.neg_station.notna()].merge(d[["STATION","slot","visibility_m"]],left_on=["neg_station","slot"],right_on=["STATION","slot"],how="left",validate="many_to_one")
     v={k:group_counts(x) for k,x in variants0.items()}
-    v["within_10min_separated_negative_visibility_ge5000"]=group_counts(strong[strong.visibility_m.ge(5000)&strong.lag_min.le(10)&strong.distance_km.ge(.5)])
+    if len(p):
+        strong=p.merge(d[["STATION","slot","visibility_m"]],left_on=["neg_station","slot"],right_on=["STATION","slot"],how="left",validate="many_to_one")
+        strong=strong[strong.visibility_m.ge(5000)&strong.lag_min.le(10)&strong.distance_km.ge(.5)]
+    else:strong=p
+    v["within_10min_separated_negative_visibility_ge5000"]=group_counts(strong)
     base=v["within_10min_separated"]
     return dict(counts=counts(d),potential_pairs=v,passes_pair_support=(base["mixed_column_times"]>=30 and base["days"]>=10 and base["positive_stations"]>=10))
 def panel(prior,out):
@@ -132,7 +135,7 @@ def panel(prior,out):
         a=regular[regular.illumination.eq(regime)].copy();p=mixed_pairs(a)
         c=challenge[challenge.illumination.eq(regime)].copy();candidates=eligible_pairs(c)
         selected=challenge_groups(candidates)
-        z=c.merge(selected[KEYS],on=KEYS,how="inner",validate="many_to_one")
+        z=c.merge(selected[KEYS],on=KEYS,how="inner",validate="many_to_one") if len(selected) else c.iloc[:0].copy()
         pz=mixed_pairs(z)
         selected.to_csv(out/f"challenge_{regime}_groups.csv",index=False)
         if len(pz):pz.to_csv(out/f"challenge_{regime}_pairs.csv.gz",index=False)

@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from scripts.dense_satellite_panel import choose_sites,fixed_schedule,mixed_pairs,challenge_groups,eligible_pairs
+from scripts.dense_satellite_panel import choose_sites,fixed_schedule,mixed_pairs,challenge_groups,eligible_pairs,support
 class TestDensePanel(unittest.TestCase):
     def test_metadata_no_alias_or_singleton(self):
         h=pd.DataFrame(dict(id=["A","B","C","D"],LAT=[35.01,35.01001,35.03,36.],LON=[-80.]*4))
@@ -20,5 +20,9 @@ class TestDensePanel(unittest.TestCase):
         self.assertEqual(len(p),4)
         q=challenge_groups(p)
         self.assertEqual(len(q),1)
-        self.assertEqual(len(mixed_pairs(d[d.fog.eq(0)])),0)
+        negatives=d[d.fog.eq(0)].copy();negatives["visibility_m"]=5000.
+        pp=mixed_pairs(negatives)
+        self.assertEqual(len(pp),0)
+        self.assertFalse(support(negatives,pp)["passes_pair_support"])
+        self.assertEqual(len(challenge_groups(pp)),0)
 if __name__=="__main__":unittest.main()
