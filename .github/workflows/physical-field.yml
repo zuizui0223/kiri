@@ -1,0 +1,57 @@
+name: Physical 3D model prior and Sado height query V0.9
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/era5_physics.py','scripts/era5_physical_field.py','scripts/sado_era5_query.py','tests/test_era5_physics.py','.github/workflows/physical-field.yml','docs/V0_9_PHYSICAL_FIELD.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  physical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: era5-model-levels-v08
+          run-id: 48942358046
+          github-token: ${{ github.token }}
+          path: data/era5
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.era5_physical_field --input data/era5 --out results/physical
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physical-field-v09
+          path: results/physical/
+          if-no-files-found: warn
+  sado:
+    needs: physical
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: physical-field-v09
+          path: data/physical
+      - run: pip install -r requirements.txt pillow rasterio pyproj xarray netCDF4
+      - run: python scripts/gsi_terrain.py --bbox 138.24,38.08,138.39,38.21 --res 20 --min-dem-coverage .1 --out data/terrain
+      - run: python -m scripts.sado_era5_query --terrain data/terrain/terrain.tif --physical data/physical/sado_physical.nc --out results/sado
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sado-height-prior-v09
+          path: |
+            results/sado/
+            data/terrain/terrain_manifest.json
+          if-no-files-found: warn
