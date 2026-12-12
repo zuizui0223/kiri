@@ -62,7 +62,7 @@ def run(prior,out):
                 d=d[d.STATION.eq(r.id)&d.slot.isin(slots)&d.LONGITUDE.between(w,e)&
                     d.LATITUDE.between(ss,n)&d.ELEVATION.between(-100,5000)].copy()
                 d=d[[block(x,y)==r.block for x,y in zip(d.LONGITUDE,d.LATITUDE)]].copy() if len(d) else d
-                    (d.ELEVATION-r._asdict().get("_5",np.nan)).abs().le(100)] if False else d
+                d=d[(d.LATITUDE-r.LAT).abs().le(.03)&(d.LONGITUDE-r.LON).abs().le(.03)].copy()
                 # Historical coordinates must still fall in the selected block;
                 # do not substitute sites for missing or low-fog stations.
                 d["block"]=r.block;d["heldout_block"]=True;d["split"]="test"
