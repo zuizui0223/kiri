@@ -1,0 +1,63 @@
+name: Reuse V0.11 profiles and AHI diagnostics
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/reuse-v011-benchmark.yml','scripts/ahi_pair_audit.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: era5-station-profile-shard-*
+          run-id: 48944954918
+          github-token: ${{ github.token }}
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-station-calibration-v08
+          run-id: 48942198868
+          github-token: ${{ github.token }}
+          path: data/v08
+      - run: pip install -r requirements.txt xarray
+      - run: python -m scripts.era5_profile_benchmark --root data/profiles --original data/v08/collocations.csv.gz --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: era5-profile-benchmark-v011-reuse
+          path: results/benchmark/
+          if-no-files-found: warn
+  ahi-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ahi-era5-pairs-v011
+          run-id: 48944954858
+          github-token: ${{ github.token }}
+          path: data/ahi
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.ahi_pair_audit --input data/ahi --out results/ahi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ahi-pair-audit-v012
+          path: results/ahi/
+          if-no-files-found: warn

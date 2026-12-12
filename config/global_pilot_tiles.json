@@ -1,0 +1,32 @@
+[
+  {
+    "region": "Sado",
+    "west": 138,
+    "south": 38
+  },
+  {
+    "region": "Taiwan",
+    "west": 120,
+    "south": 23
+  },
+  {
+    "region": "Costa_Rica",
+    "west": -85,
+    "south": 10
+  },
+  {
+    "region": "Ecuador_Andes",
+    "west": -79,
+    "south": -1
+  },
+  {
+    "region": "Alps",
+    "west": 11,
+    "south": 46
+  },
+  {
+    "region": "Kilimanjaro",
+    "west": 37,
+    "south": -4
+  }
+]
