@@ -1,0 +1,48 @@
+name: Inverse SDM V0.9 weather-first recording availability
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_record_availability.py','scripts/japan_fog_record_availability.py','tests/test_fog_record_availability.py','.github/workflows/inverse-sdm-availability.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-snapshot-plan-v04
+          run-id: 49001033663
+          github-token: ${{ github.token }}
+          path: data/snapshot
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: japan-daily-weather-v08-*
+          run-id: 49012851672
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m unittest discover -s tests -p test_fog_record_availability.py -v
+      - run: python -m scripts.japan_fog_record_availability --stations data/station/station_rates.csv --plan data/snapshot/snapshot_plan.json --weather data/weather --out results/availability
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japan-fog-record-availability-v09
+          path: results/availability/
+          if-no-files-found: warn
