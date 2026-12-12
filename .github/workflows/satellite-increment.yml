@@ -1,0 +1,124 @@
+name: Independent regional satellite increment V0.26
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/satellite_station_panel.py','scripts/satellite_increment.py','tests/test_satellite_increment.py','.github/workflows/satellite-increment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  station-panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2022, 2024]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.satellite_station_panel --year ${{ matrix.year }} --out results/panel
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-panel-v026-${{ matrix.year }}
+          path: results/panel/
+  collocate:
+    needs: station-panel
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        year: [2022, 2024]
+        shard: [0, 1, 2, 3]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-${{ matrix.year }}
+          path: data/panel
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs pyproj
+      - run: python -m unittest discover -s tests -p test_satellite_increment.py -v
+      - run: python -m scripts.era5_station_profiles data/panel/labelled.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-profiles-v026-${{ matrix.year }}-${{ matrix.shard }}
+          path: results/profiles/
+      - run: python -m scripts.satellite_increment pairs data/panel/labelled.csv.gz --out results/satellite --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-imagery-v026-${{ matrix.year }}-${{ matrix.shard }}
+          path: results/satellite/
+  surface:
+    needs: collocate
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2022, 2024]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: satellite-profiles-v026-${{ matrix.year }}-*
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',${{ matrix.year }})"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-surface-v026-${{ matrix.year }}
+          path: results/surface/
+  benchmark:
+    needs: surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2022
+          path: data/test
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: satellite-imagery-v026-2024-*
+          path: data/sat-train
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: satellite-imagery-v026-2022-*
+          path: data/sat-test
+      - run: pip install -r requirements.txt xarray netCDF4 pyproj
+      - run: python -m scripts.satellite_increment benchmark --train data/train/surface_route_pairs.csv.gz --test data/test/surface_route_pairs.csv.gz --sat-train data/sat-train --sat-test data/sat-test --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-increment-benchmark-v026
+          path: results/benchmark/
