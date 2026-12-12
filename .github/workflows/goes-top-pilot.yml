@@ -1,0 +1,62 @@
+name: GOES observed cloud top and ground fog V0.22
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/geos_grid.py','tests/test_geos_grid.py','scripts/goes_station_top.py','scripts/goes_top_audit.py','.github/workflows/goes-top-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/stations
+      - run: pip install -r requirements.txt xarray netCDF4 pyproj
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.goes_station_top data/stations/surface_route_pairs.csv.gz --shard ${{ matrix.shard }} --out results/pairs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: goes-top-pairs-v022-${{ matrix.shard }}
+          path: results/pairs/
+          if-no-files-found: warn
+  audit:
+    needs: pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: goes-top-pairs-v022-*
+          path: data/pairs
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.goes_top_audit --root data/pairs --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: goes-top-audit-v022
+          path: results/audit/
+          if-no-files-found: warn
