@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 import pandas as pd
 from scripts.satellite_station_panel import schedule
-from scripts.satellite_increment import solar_elevation,concordance
+from kiri.satellite_metrics import solar_elevation,concordance
 class SatelliteIncrementTests(unittest.TestCase):
     def test_schedule(self):
         for year in (2022,2024):
