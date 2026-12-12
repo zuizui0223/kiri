@@ -1,0 +1,39 @@
+name: Present-weather label sensitivity audit V0.37
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/visibility_label_audit.py','tests/test_visibility_label_audit.py','scripts/visibility_target_audit.py','.github/workflows/visibility-target-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/test
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_visibility_label_audit.py -v
+      - run: python -m scripts.visibility_target_audit --train data/train/scheduled.csv.gz --test data/test/scheduled.csv.gz --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visibility-target-audit-v037
+          path: results/audit/
+          if-no-files-found: warn
