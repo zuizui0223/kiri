@@ -1,0 +1,42 @@
+name: Inverse SDM V0.5 direct observed fog community
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_community.py','scripts/japan_station_community.py','tests/test_fog_community.py','.github/workflows/inverse-sdm-community.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  community:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-snapshot-plan-v04
+          run-id: 49001033663
+          github-token: ${{ github.token }}
+          path: data/snapshot
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m unittest discover -s tests -p test_fog_community.py -v
+      - run: python -m scripts.japan_station_community --stations data/station/station_rates.csv --plan data/snapshot/snapshot_plan.json --out results/community
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japan-observed-fog-community-v05
+          path: results/community/
+          if-no-files-found: warn
