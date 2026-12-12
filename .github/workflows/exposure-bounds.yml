@@ -1,0 +1,71 @@
+name: Sampled exposure bounds and rank identification V0.46
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/exposure_bounds.py','scripts/exposure_bounds_audit.py','tests/test_exposure_bounds.py','.github/workflows/exposure-bounds.yml']
+  workflow_dispatch:
+    inputs:
+      fresh_run:
+        description: Optional completed V0.45 run ID (2019)
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: environmental-support-v044
+          run-id: 49040704549
+          github-token: ${{ github.token }}
+          path: data/support
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/calendar
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.fresh_run != ''
+        with:
+          name: global-calendar-panel-v045
+          run-id: ${{ inputs.fresh_run }}
+          github-token: ${{ github.token }}
+          path: data/fresh-panel
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.fresh_run != ''
+        with:
+          name: fresh-global-support-validation-v045
+          run-id: ${{ inputs.fresh_run }}
+          github-token: ${{ github.token }}
+          path: data/fresh-predictions
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_exposure_bounds.py -v
+      - run: |
+          args=()
+          if [ -f data/fresh-predictions/predictions.csv.gz ]; then
+            args+=(--fresh-panel data/fresh-panel --fresh-predictions data/fresh-predictions)
+          elif [ -d data/fresh-panel ]; then
+            echo 'Fresh parent has no eligible prediction artifact; prior descriptive audit only.'
+          fi
+          python -m scripts.exposure_bounds_audit --parent data/parent --support data/support --calendar data/calendar --out results/audit "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sampled-exposure-bounds-v046
+          path: results/audit/
+          if-no-files-found: warn
