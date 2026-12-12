@@ -1,0 +1,82 @@
+name: Antecedent satellite cooling and clear-sky support V0.36
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/antecedent_satellite_cooling.py','tests/test_antecedent_satellite_cooling.py','.github/workflows/antecedent-satellite.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: antecedent-contrast-v034
+          run-id: 48979769011
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: pip install -r requirements.txt xarray netCDF4 pyproj
+      - run: python -m unittest discover -s tests -p test_antecedent_satellite_cooling.py -v
+      - run: python -m scripts.antecedent_satellite_cooling plan --parent data/parent/discordant_antecedent_weather.csv.gz --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antecedent-satellite-plan-v036
+          path: results/plan/
+  pairs:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: antecedent-satellite-plan-v036
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 pyproj
+      - run: python -m scripts.antecedent_satellite_cooling pairs --requests data/plan/requests.csv.gz --shard ${{ matrix.shard }} --out results/pairs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: antecedent-satellite-pairs-v036-${{ matrix.shard }}
+          path: results/pairs/
+          if-no-files-found: warn
+  audit:
+    needs: pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: antecedent-satellite-plan-v036
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: antecedent-satellite-pairs-v036-*
+          path: data/pairs
+      - run: pip install -r requirements.txt xarray netCDF4 pyproj
+      - run: python -m scripts.antecedent_satellite_cooling audit --plan data/plan --root data/pairs --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: antecedent-satellite-audit-v036
+          path: results/audit/
+          if-no-files-found: warn
