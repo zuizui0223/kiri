@@ -1,0 +1,74 @@
+name: Independent co-cell station contrast support V0.29
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/station_pair_design.py','tests/test_station_pair_design.py','scripts/co_cell_station_support.py','.github/workflows/co-cell-station-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.co_cell_station_support --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          path: results/plan/
+  observations:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.co_cell_station_support --plan data/plan --shard ${{ matrix.shard }} --out results/obs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: co-cell-observations-v029-${{ matrix.shard }}
+          path: results/obs/
+          if-no-files-found: warn
+  audit:
+    needs: observations
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: co-cell-observations-v029-*
+          path: data/obs
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.co_cell_station_support --plan data/plan --audit-root data/obs --out results/audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: co-cell-contrast-audit-v029
+          path: results/audit/
+          if-no-files-found: warn
