@@ -58,6 +58,10 @@ def make_plan(parent,out):
         event_times=int(q.slot.nunique()),antecedent_scan_times=int(planned.slot.nunique()))
     (out/"summary.json").write_text(json.dumps(report,indent=2));print(json.dumps(report))
 
+def c13_stamps(key):
+    """Exact operational GOES-16 CONUS C13 product filename."""
+    return re.fullmatch(r"OR_ABI-L2-CMIPC-M\d+C13_G16_s(\d{13,})_e(\d{13,})_c\d+\.nc",pathlib.PurePosixPath(key).name)
+
 def list_c13(s,slot):
     """Single-band archive retrieval; filter C13 before selecting nearest scan."""
     from scripts.goes_station_top import parse_stamp
@@ -71,7 +75,7 @@ def list_c13(s,slot):
             root=ET.fromstring(get(s,BASE,params=params).content)
             for el in root.findall(".//{*}Key"):
                 key=el.text or ""
-                m=re.search(r"_M\d+C13_G16_s(\d{13,})_e(\d{13,})_c\d+\.nc$",key)
+                m=c13_stamps(key)
                 if not m:continue
                 a,b=map(parse_stamp,m.groups());mid=a+(b-a)/2
                 delta=abs((mid-slot).total_seconds())

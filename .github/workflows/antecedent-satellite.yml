@@ -1,4 +1,4 @@
-name: Antecedent satellite cooling and clear-sky support V0.36
+name: Antecedent satellite cooling and clear-sky support V0.38
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
@@ -18,16 +18,16 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: antecedent-contrast-v034
-          run-id: 48979769011
+          name: antecedent-satellite-plan-v036
+          run-id: 48980814421
           github-token: ${{ github.token }}
-          path: data/parent
+          path: results/plan
       - run: pip install -r requirements.txt xarray netCDF4 pyproj
       - run: python -m unittest discover -s tests -p test_antecedent_satellite_cooling.py -v
-      - run: python -m scripts.antecedent_satellite_cooling plan --parent data/parent/discordant_antecedent_weather.csv.gz --out results/plan
+      - run: test -s results/plan/requests.csv.gz && test -s results/plan/events.csv.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: antecedent-satellite-plan-v036
+          name: antecedent-satellite-plan-v038
           path: results/plan/
   pairs:
     needs: plan
@@ -45,14 +45,14 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: antecedent-satellite-plan-v036
+          name: antecedent-satellite-plan-v038
           path: data/plan
       - run: pip install -r requirements.txt xarray netCDF4 pyproj
       - run: python -m scripts.antecedent_satellite_cooling pairs --requests data/plan/requests.csv.gz --shard ${{ matrix.shard }} --out results/pairs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: antecedent-satellite-pairs-v036-${{ matrix.shard }}
+          name: antecedent-satellite-pairs-v038-${{ matrix.shard }}
           path: results/pairs/
           if-no-files-found: warn
   audit:
@@ -66,17 +66,17 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: antecedent-satellite-plan-v036
+          name: antecedent-satellite-plan-v038
           path: data/plan
       - uses: actions/download-artifact@v4
         with:
-          pattern: antecedent-satellite-pairs-v036-*
+          pattern: antecedent-satellite-pairs-v038-*
           path: data/pairs
       - run: pip install -r requirements.txt xarray netCDF4 pyproj
       - run: python -m scripts.antecedent_satellite_cooling audit --plan data/plan --root data/pairs --out results/audit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: antecedent-satellite-audit-v036
+          name: antecedent-satellite-audit-v038
           path: results/audit/
           if-no-files-found: warn
