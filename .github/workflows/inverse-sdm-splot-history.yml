@@ -1,0 +1,34 @@
+name: Inverse SDM V0.11 sPlotOpen historical survey support
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/splot_station_support.py','scripts/splot_historical_pa.py','tests/test_splot_station_support.py','.github/workflows/inverse-sdm-splot-history.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        continent: ['Oceania','North America','Asia','Africa','South America']
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p test_splot_station_support.py -v
+      - run: python -m scripts.splot_historical_pa --continent "${{ matrix.continent }}" --out results/survey
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: splot-historical-v011-${{ matrix.continent }}
+          path: results/survey/
+          if-no-files-found: warn
