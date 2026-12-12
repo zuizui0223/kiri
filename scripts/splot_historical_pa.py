@@ -1,7 +1,7 @@
 """Actual sPlotOpen survey non-detections and pre-survey observed fog support.
 No exact plot locations, plot identifiers, or occurrence matrix exported.
 """
-import argparse,concurrent.futures,hashlib,io,json,pathlib,tempfile,zipfile
+import argparse,concurrent.futures,hashlib,io,json,pathlib,tempfile,time,zipfile
 import numpy as np
 import pandas as pd
 import requests
@@ -18,16 +18,26 @@ CONTINENTS=("Oceania","North America","Asia","Africa","South America")
 CONTROLS=["temperature","precipitation","elevation","log_plot_area","lat","lon"]
 CAP=500
 
-def archive(root):
+def download_archive(root):
     p=root/"splot.zip";h=hashlib.sha256();n=0
-    with requests.get(URL,stream=True,timeout=(20,120)) as r:
-        r.raise_for_status()
-        with p.open("wb") as f:
-            for b in r.iter_content(1024*1024):
-                n+=len(b)
-                if n>300_000_000:raise ValueError("archive cap")
-                h.update(b);f.write(b)
+    for attempt in range(4):
+        h=hashlib.sha256();n=0
+        try:
+            with requests.get(URL,stream=True,timeout=(20,120)) as r:
+                r.raise_for_status()
+                with p.open("wb") as f:
+                    for b in r.iter_content(1024*1024):
+                        n+=len(b)
+                        if n>300_000_000:raise ValueError("archive cap")
+                        h.update(b);f.write(b)
+            break
+        except requests.RequestException:
+            if attempt==3:raise
+            time.sleep(10*(attempt+1))
     if h.hexdigest()!=SHA:raise ValueError("frozen archive SHA mismatch")
+    return p
+
+def archive(p):
     with zipfile.ZipFile(p) as z:
         hd=[a for a in z.namelist() if pathlib.PurePosixPath(a).name.startswith("sPlotOpen_header") and a.endswith(".txt")]
         dt=[a for a in z.namelist() if pathlib.PurePosixPath(a).name.startswith("sPlotOpen_DT") and a.endswith(".txt")]
@@ -69,15 +79,16 @@ def history():
     h=h[~h.station.isin(bad)].sort_values(["station","begin","end"],ascending=[True,True,False]).drop_duplicates("station")
     return h[["station","lat","lon","elevation","begin","end"]].reset_index(drop=True)
 
-def run(continent,out):
+def run(continent,out,archive_path):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     def finish(r):
         r.update(continent=continent,archive_sha256=SHA,status=r.get("status","survey_support_audit"),
             warning="Station fog is historical visibility-labelled rate, four/day, not measured plot microclimate. All-vascular survey non-detection is not proof of true absence. Source-specific plot selection and accessibility remain. No confirmed species or causal inference.")
         (out/"summary.json").write_text(json.dumps(r,indent=2,allow_nan=False));print("SPLOT_PA "+json.dumps(r,allow_nan=False),flush=True)
     with tempfile.TemporaryDirectory() as tmp:
-        p=pathlib.Path(tmp);h,x=archive(p)
+        p=pathlib.Path(tmp);h,x=archive(archive_path)
         d=eligible(h,continent)
+        if d.empty:finish(dict(status="blocked_no_eligible_plots",eligible_plots=0));return
         hist=history()
         m=match_plots(d,hist)
         r=dict(eligible_plots=len(d),eligible_datasets=int(d.dataset.nunique()),species_table_rows=len(x),
@@ -149,4 +160,8 @@ def run(continent,out):
         candidates=int(z.get("replicated_directional_candidate",pd.Series(dtype=bool)).eq(True).sum()),confirmed=0)
     finish(r)
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--continent",required=True,choices=CONTINENTS);p.add_argument("--out",required=True);a=p.parse_args();run(a.continent,a.out)
+    p=argparse.ArgumentParser();p.add_argument("--continent",choices=(*CONTINENTS,"all"),default="all");p.add_argument("--out",required=True);a=p.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        source=download_archive(pathlib.Path(tmp))
+        for continent in CONTINENTS if a.continent=="all" else (a.continent,):
+            run(continent,pathlib.Path(a.out)/continent,source)

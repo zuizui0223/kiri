@@ -9,12 +9,7 @@ permissions:
 jobs:
   survey:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        continent: ['Oceania','North America','Asia','Africa','South America']
+    timeout-minutes: 90
     env:
       OPENBLAS_NUM_THREADS: '2'
       OMP_NUM_THREADS: '2'
@@ -25,10 +20,10 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt rasterio
       - run: python -m unittest discover -s tests -p test_splot_station_support.py -v
-      - run: python -m scripts.splot_historical_pa --continent "${{ matrix.continent }}" --out results/survey
+      - run: python -m scripts.splot_historical_pa --continent all --out results/survey
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: splot-historical-v011-${{ matrix.continent }}
+          name: splot-historical-v011
           path: results/survey/
           if-no-files-found: warn
