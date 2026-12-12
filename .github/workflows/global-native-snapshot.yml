@@ -1,0 +1,116 @@
+name: Global DEM inventory and native snapshot COG pipeline V0.25
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/global_index.py','tests/test_global_index.py','scripts/global_land_inventory.py','scripts/global_cover_snapshot.py','scripts/global_snapshot_tile.py','.github/workflows/global-native-snapshot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.global_land_inventory --out results/index
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-source-index-v025
+          path: results/index/
+          if-no-files-found: warn
+  profiles:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-source-index-v025
+          path: data/index
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-profiles-merged-v020
+          run-id: 48969199148
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.global_cover_snapshot --index data/index --prior data/prior/profiles_2019_2025_sampled.nc --out results/profiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-native-snapshots-v025
+          path: results/profiles/
+          if-no-files-found: warn
+  tiles:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-source-index-v025
+          path: data/index
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-native-snapshots-v025
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-cover-volume-v023
+          run-id: 48971519546
+          github-token: ${{ github.token }}
+          path: data/model
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio pyproj
+      - run: python -m scripts.global_snapshot_tile --index data/index --profiles data/profiles --parameters data/model/frozen_cover_parameters.json --shard ${{ matrix.shard }} --out results/tiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-pilot-tiles-v025-${{ matrix.shard }}
+          path: results/tiles/
+          if-no-files-found: warn
+  audit:
+    needs: tiles
+    if: always() && needs.profiles.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-source-index-v025
+          path: data/index
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-pilot-tiles-v025-*
+          path: data/tiles
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio pyproj
+      - run: python -m scripts.global_snapshot_tile --index data/index --combine-root data/tiles --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-snapshot-audit-v025
+          path: results/audit/
+          if-no-files-found: warn
