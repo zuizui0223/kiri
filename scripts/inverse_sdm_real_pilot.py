@@ -5,7 +5,6 @@ import pandas as pd
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-import rasterio as rio
 from kiri.inverse_sdm import iter_po_panels, screen_one, finalize
 
 GROUPS={"plants":6,"insects":216,"fungi":5,"amphibians":131}
@@ -42,6 +41,7 @@ def climate(s,root):
     return h.hexdigest()
 
 def cells_from_raster(path,climroot):
+    import rasterio as rio
     with rio.open(path) as f:
         if f.crs.to_epsg()!=4326 or f.shape!=(1200,1200):
             raise ValueError("expected pinned one-degree 3arcsec tile")
@@ -128,8 +128,8 @@ def assign_records(records,cells,bounds,group):
             sp,ds=str(r["speciesKey"]),str(r["datasetKey"])
             if not (w<=x<e and s<=y<n and 0<u<=500 and sp.isdigit() and ds not in ("","None")):continue
         except (KeyError,ValueError,TypeError):continue
-        if r.get("degreeOfEstablishment","").upper() in {"CULTIVATED","CAPTIVE"}:continue
-        if r.get("establishmentMeans","").upper() in {"CULTIVATED","CAPTIVE","MANAGED"}:continue
+        if str(r.get("degreeOfEstablishment") or "").upper() in {"CULTIVATED","CAPTIVE"}:continue
+        if str(r.get("establishmentMeans") or "").upper() in {"CULTIVATED","CAPTIVE","MANAGED"}:continue
         n_valid+=1
         ix=int(math.floor((x-w)*N));iy=int(math.floor((y-s)*N))
         # Conservative circle must fit within assigned grid cell. Small-angle
