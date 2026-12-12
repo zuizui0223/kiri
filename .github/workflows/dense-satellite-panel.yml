@@ -1,0 +1,33 @@
+name: Dense independent station support and challenge V0.29
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/dense_satellite_panel.py','tests/test_dense_satellite_panel.py','.github/workflows/dense-satellite-panel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/train
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_dense_satellite_panel.py -v
+      - run: python -m scripts.dense_satellite_panel --prior data/train --out results/dense
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-satellite-panel-v029
+          path: results/dense/
+          if-no-files-found: warn
