@@ -1,0 +1,90 @@
+name: Liquid occurrence versus amount and support V0.19
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/phase_probability.py','scripts/phase_support_benchmark.py','scripts/cloudnet_lwc_reference.py','scripts/cloudnet_lwc_benchmark.py','tests/test_phase_probability.py','.github/workflows/phase-amount.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  occurrence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-new-ref-v018-*
+          run-id: 48962914614
+          github-token: ${{ github.token }}
+          path: data/reference
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-new-pairs-v018-*
+          run-id: 48962914614
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.phase_support_benchmark --references data/reference --pairs data/pairs --out results/occurrence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-support-v019
+          path: results/occurrence/
+  amount:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-inventory-v018
+          run-id: 48962914614
+          github-token: ${{ github.token }}
+          path: data/inventory
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-new-pairs-v018-*
+          run-id: 48962914614
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m scripts.cloudnet_lwc_reference --inventory data/inventory/inventory.json --pairs data/pairs --out results/amount --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-lwc-v019-${{ matrix.shard }}
+          path: results/amount/
+  amount-summary:
+    needs: amount
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-lwc-v019-*
+          path: data/amount
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.cloudnet_lwc_benchmark --root data/amount --out results/summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-amount-summary-v019
+          path: results/summary/
