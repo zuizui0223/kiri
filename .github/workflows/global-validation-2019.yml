@@ -1,0 +1,231 @@
+name: Fresh 2019 geographic and environmental support validation V0.45
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/global_validation_2019.py','scripts/frozen_support_validation.py','.github/workflows/global-validation-2019.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/prior/regional2024
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2022
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/prior/regional2022
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-visibility-v07
+          run-id: 48940716687
+          github-token: ${{ github.token }}
+          path: data/prior/global2024
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-2023-labels-v013
+          run-id: 48955245620
+          github-token: ${{ github.token }}
+          path: data/prior/global2023
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-satellite-panel-v029
+          run-id: 48978002447
+          github-token: ${{ github.token }}
+          path: data/prior/dense2021
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/prior/pairs2021
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/prior/calendar2020
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.global_validation_2019 plan --prior data/prior --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/global/surface_route_pairs.csv.gz --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-validation-plan-v045
+          path: results/plan/
+  observations:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-plan-v045
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.global_validation_2019 acquire --plan data/plan --shard ${{ matrix.shard }} --out results/obs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-validation-obs-v045-${{ matrix.shard }}
+          path: results/obs/
+          if-no-files-found: warn
+  merge:
+    needs: observations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-plan-v045
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-validation-obs-v045-*
+          path: data/obs
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.global_validation_2019 merge --plan data/plan --root data/obs --out results/panel
+      - run: cp data/plan/plan.json results/panel/plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-validation-panel-v045
+          path: results/panel/
+  profiles:
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-panel-v045
+          path: data/panel
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.era5_station_profiles data/panel/labelled.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-validation-profiles-v045-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-validation-profiles-v045-*
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2019)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-validation-surface-v045
+          path: results/surface/
+  evaluate:
+    needs: surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-panel-v045
+          path: data/panel
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-surface-v045
+          path: data/surface
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: environmental-support-v044
+          run-id: 49040704549
+          github-token: ${{ github.token }}
+          path: data/support
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.frozen_support_validation --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/global/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --parent data/parent --support data/support --panel data/panel --surface data/surface/surface_route_pairs.csv.gz --out results/validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-validation-v045
+          path: results/validation/
+          if-no-files-found: warn
