@@ -11,12 +11,12 @@ from scripts.era5_physical_field import SURFACE
 from scripts.era5_station_profiles import grid_index
 from scripts.era5_temporal_pilot import select_unique,NEEDED
 FEATURES=["temperature_K","rh_water","cloud_fraction","lwc_g_m3","iwc_g_m3"]
-def run(root,out,shard,nshards):
+def run(root,out,shard,nshards,year=2023):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     paths=sorted(pathlib.Path(root).rglob("vertical_reference.csv.gz"))
     if len(paths)!=4:raise ValueError("four reference shards expected")
     df=pd.concat([pd.read_csv(x) for x in paths],ignore_index=True);df["slot"]=pd.to_datetime(df.slot,utc=True)
-    if df.duplicated(["site","slot","requested_agl_m"]).any() or not df.slot.dt.year.eq(2023).all():raise ValueError("panel keys")
+    if df.duplicated(["site","slot","requested_agl_m"]).any() or not df.slot.dt.year.eq(year).all():raise ValueError("panel keys")
     df=df[df.gate_supported.eq(True)&((df.valid>=.5*df.time_samples)|(df.strict_valid>=.5*df.time_samples))].copy()
     slots=sorted(df.slot.unique())[shard::nshards];df=df[df.slot.isin(slots)]
     if df.empty:raise ValueError("empty supported reference shard")
@@ -64,4 +64,4 @@ def run(root,out,shard,nshards):
     (out/"summary.json").write_text(json.dumps(report,indent=2));print(json.dumps(report))
     if report["successful_slots"]<.8*len(ledger):raise RuntimeError("insufficient model acquisition")
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--root",required=True);p.add_argument("--out",required=True);p.add_argument("--shard",type=int,required=True);p.add_argument("--nshards",type=int,default=4);a=p.parse_args();run(a.root,a.out,a.shard,a.nshards)
+    p=argparse.ArgumentParser();p.add_argument("--root",required=True);p.add_argument("--out",required=True);p.add_argument("--shard",type=int,required=True);p.add_argument("--nshards",type=int,default=4);p.add_argument("--year",type=int,default=2023);a=p.parse_args();run(a.root,a.out,a.shard,a.nshards,a.year)
