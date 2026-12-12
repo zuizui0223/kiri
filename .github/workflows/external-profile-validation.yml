@@ -1,0 +1,93 @@
+name: Independent 2023 station-year profile validation V0.13
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/external_visibility.py','scripts/external_profile_benchmark.py','.github/workflows/external-profile-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-visibility-v07
+          run-id: 48940716687
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.external_visibility --prior data/prior --out results/observations
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-2023-labels-v013
+          path: results/observations/
+  collocate:
+    needs: observations
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-2023-labels-v013
+          path: data/observations
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.era5_station_profiles data/observations/labelled_external.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-2023-profiles-v013-${{ matrix.shard }}
+          path: results/profiles/
+  benchmark:
+    needs: collocate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: era5-station-profile-shard-*
+          run-id: 48944954918
+          github-token: ${{ github.token }}
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: external-2023-profiles-v013-*
+          path: data/test
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-2023-labels-v013
+          path: data/observations
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.external_profile_benchmark --trainroot data/train --testroot data/test --original data/observations/labelled_external.csv.gz --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-2023-benchmark-v013
+          path: results/benchmark/
+          if-no-files-found: warn
