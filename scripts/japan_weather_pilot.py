@@ -18,8 +18,8 @@ LEVELS=[1000,975,950,925,900,875,850,825,800,750,700,650,600]
 FIELDS={"t2m":("TMP","2 m above ground"),"d2m":("DPT","2 m above ground"),
         "u10m":("UGRD","10 m above ground"),"v10m":("VGRD","10 m above ground"),
         "surface_p":("PRES","surface"),"surface_z":("HGT","surface"),
-        "low_cover":("TCDC","low cloud layer"),
-        "mid_cover":("TCDC","middle cloud layer"),"high_cover":("TCDC","high cloud layer"),
+        "low_cover":("LCDC","low cloud layer"),
+        "mid_cover":("MCDC","middle cloud layer"),"high_cover":("HCDC","high cloud layer"),
         "low_base_p":("PRES","low cloud bottom level"),"low_top_p":("PRES","low cloud top level")}
 FIELDS.update({f"z{lev}":("HGT",f"{lev} mb") for lev in LEVELS})
 REQUIRED={"t2m","d2m","u10m","v10m","surface_p","surface_z","low_cover","mid_cover","high_cover","low_base_p","low_top_p"}
@@ -68,6 +68,15 @@ def nearest_index(gid,lon,lat):
     if np.any((iy<0)|(iy>=nj)):raise ValueError("latitude out of bounds")
     return iy*ni+ix
 
+def select_record(lines, key, average=False):
+    """Choose temporal statistic explicitly, with no implicit average fallback."""
+    hits=[i for i,v in enumerate(lines) if tuple(v[3:5])==key]
+    if average:
+        hits=[i for i in hits if re.fullmatch(r"0-6 hour ave(?: fcst)?",lines[i][5].strip())]
+    else:
+        hits=[i for i in hits if re.fullmatch(r"6 hour fcst",lines[i][5].strip())]
+    return hits
+
 def sample(t,lon,lat,ledger):
     """6h lead forecasts; avoids same-time station assimilation, not independent
     of earlier observations. Cloud cover/base/top may be 0-6h means."""
@@ -76,9 +85,10 @@ def sample(t,lon,lat,ledger):
     stem=f"{GFS}/gfs.{init:%Y%m%d}/{init:%H}/atmos/gfs.t{init:%H}z.pgrb2.0p25.f006"
     ledger["gfs"]=stem;ledger["init_utc"]=init.isoformat()
     lines=[v.split(":") for v in get(stem+".idx").text.splitlines() if v.strip()]
-    out={};meta={}
+    out={};meta={};ledger["fields"]=meta
+    ledger["cloud_index_candidates"]=[":".join(v) for v in lines if len(v)>5 and v[3] in {"LCDC","MCDC","HCDC","TCDC","PRES"} and "cloud" in v[4] and "mb" not in v[4]]
     for name,key in FIELDS.items():
-        match=[i for i,v in enumerate(lines) if tuple(v[3:5])==key]
+        match=select_record(lines,key,average=name in {"low_base_p","low_top_p"})
         if len(match)!=1:
             meta[name]={"error":f"expected 1 field; got {len(match)}"}
             if name in REQUIRED:raise ValueError(f"missing or ambiguous GFS {name} {key} {match}")
@@ -131,6 +141,8 @@ def derive(x):
         x[f"low_{key}_msl_m"]=val
     valid=(x.low_cover>0)&(x.low_base_msl_m<=x.low_top_msl_m)
     x.loc[~valid,["low_base_msl_m","low_top_msl_m"]]=np.nan
+    for name in ("low_cover","mid_cover","high_cover"):
+        x.loc[~x[name].between(0,100),name]=np.nan
     x["upper_cover_proxy"]=x[["mid_cover","high_cover"]].max(axis=1,skipna=False)
     # Not a measured opacity mask. Overlap is unknown; max is a lower bound on union.
     x["upper_cover_regime"]=np.select([x.upper_cover_proxy>=80,x.upper_cover_proxy<=20],
@@ -141,7 +153,7 @@ def run(out):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     # Eight dates every four days, two slots each; fixed independent of labels.
     days=[dt.datetime(2024,6,1,tzinfo=UTC)+dt.timedelta(days=4*i) for i in range(8)]
-    ledgers=[];matched=[];mount=[]
+    ledgers=[];matched=[];mount=[];obs_only=[]
     for i,day in enumerate(days):
         try:q,url=observations(day)
         except Exception as e:q=pd.DataFrame();url=repr(e)
@@ -152,6 +164,8 @@ def run(out):
                 d=q.assign(dt_min=(q.valid-pd.Timestamp(t)).abs().dt.total_seconds()/60)
                 d=d[d.dt_min<=30].sort_values(["dt_min","valid"]).drop_duplicates("station").copy()
                 if d.empty:raise ValueError("no routine observations within 30 minutes")
+                obs_only.append(d.assign(slot=t.isoformat(),day=day.date().isoformat(),split=("train","train","cal","test")[i%4]))
+                ledger["observed_fog_labels"]=int((d.fog==1).sum());ledger["observed_nonfog_labels"]=int((d.fog==0).sum())
                 # Additional fixed mountain points; not labelled observations.
                 coords=pd.concat([d[["lon","lat"]],pd.DataFrame({"lon":[138.75,138.85,138.75,138.85],
                       "lat":[36.85,36.85,36.95,36.95]})],ignore_index=True)
@@ -169,6 +183,7 @@ def run(out):
             ledgers.append(ledger);(out/"ledger.json").write_text(json.dumps(ledgers,indent=2))
             print(json.dumps({k:v for k,v in ledger.items() if k!="fields"}),flush=True)
         time.sleep(.5)
+    if obs_only:pd.concat(obs_only,ignore_index=True).to_csv(out/"observations_only.csv",index=False)
     if matched:
         x=pd.concat(matched,ignore_index=True);x.to_csv(out/"japan_station_matches.csv",index=False)
         m=pd.concat(mount,ignore_index=True);m.to_csv(out/"mountain_weather_priors.csv",index=False)
