@@ -85,7 +85,7 @@ def run(terrain,out):
         F=LiquidSummary((len(AGL),n),THRESHOLDS)
         # Monthly four-slot summaries and pooled sample, not a full month climatology.
         M=LiquidSummary((len(AGL),n),THRESHOLDS)
-        fine_month=[];coarse_month=[]
+        fine_month=[]
         paired_n=np.zeros(n,dtype="uint32");discord=np.zeros((len(THRESHOLDS),n),dtype="uint32")
         global_profiles=[];japan_profiles=[]
         lwpsum=np.zeros((len(gy),len(gx)),float);lwpn=np.zeros_like(lwpsum,dtype="uint32")
@@ -117,9 +117,9 @@ def run(terrain,out):
             ledger.append(row);(out/"ledger.json").write_text(json.dumps(ledger,indent=2))
             print(json.dumps(row),flush=True)
             if (i+1)%4==0:
-                fine_month.append(M.finish());M=LiquidSummary(F.shape,THRESHOLDS)
+                m=M.finish();fine_month.append({"coverage":m["coverage"][0].astype("float32"),"mean_lwc":m["mean_lwc"][0].astype("float32"),"exceedance":m["exceedance_fraction_valid"][1,0].astype("float32")});del m;M=LiquidSummary(F.shape,THRESHOLDS)
         g=G.finish();fine=F.finish()
-        D=xr.Dataset(coords={"height_gpm":HEIGHTS,"lat":lat[gy],"lon":lon[gx],"lwc_threshold_g_m3":THRESHOLDS})
+        D=xr.Dataset(coords={"height_gpm":HEIGHTS,"lat":lat[gy],"lon":lon[gx],"lwc_threshold_g_m3":np.asarray(THRESHOLDS)})
         for k in ("valid_slots","coverage","mean_lwc"):D[k]=(("height_gpm","lat","lon"),g[k].astype("float32"))
         for k in ("exceedance_fraction_valid","exceedance_lower","exceedance_upper"):D[k]=(("lwc_threshold_g_m3","height_gpm","lat","lon"),g[k].astype("float32"))
         D["mean_partial_lwp_g_m2"]=(("lat","lon"),divide(lwpsum,lwpn).astype("float32"))
@@ -148,9 +148,9 @@ def run(terrain,out):
         for b,v in enumerate(THRESHOLDS):bands[f"coarse_vs_fine_disagreement_{v:g}"]=divide(discord[b],paired_n)
         # Month-specific low herb exposure, each based on four samples.
         for m,v in enumerate(fine_month,1):
-            bands[f"month{m:02d}_coverage_0p2m"]=v["coverage"][0]
-            bands[f"month{m:02d}_mean_lwc_0p2m"]=v["mean_lwc"][0]
-            bands[f"month{m:02d}_exceedance_0p01_0p2m"]=v["exceedance_fraction_valid"][1,0]
+            bands[f"month{m:02d}_coverage_0p2m"]=v["coverage"]
+            bands[f"month{m:02d}_mean_lwc_0p2m"]=v["mean_lwc"]
+            bands[f"month{m:02d}_exceedance_0p01_0p2m"]=v["exceedance"]
         profile=dict(f.profile);profile.update(count=len(bands),dtype="float32",nodata=np.nan,compress="deflate",tiled=True)
         tmp=out/"sado_intermediate.tif"
         with rio.open(tmp,"w",**profile) as dst:

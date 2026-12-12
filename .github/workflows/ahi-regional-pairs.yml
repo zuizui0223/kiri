@@ -1,0 +1,51 @@
+name: AHI real regional collocation V0.10
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/ahi_regional_pairs.py','.github/workflows/ahi-regional-pairs.yml']
+  workflow_dispatch:
+    inputs:
+      profile_run_id:
+        description: Optional completed V0.10 temporal run ID
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      DASK_NUM_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - if: github.event_name == 'workflow_dispatch' && inputs.profile_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: sampled-liquid-v010
+          run-id: ${{ inputs.profile_run_id }}
+          github-token: ${{ github.token }}
+          path: data/temporal
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio pyproj 'satpy[ahi_hsd]' pyresample 'dask[array]'
+      - run: |
+          if [ -f data/temporal/japan_sampled_profiles.nc ]; then
+            python -m scripts.ahi_regional_pairs --out results/ahi_pairs --profiles data/temporal/japan_sampled_profiles.nc
+          else
+            python -m scripts.ahi_regional_pairs --out results/ahi_pairs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ahi-regional-pairs-v010
+          path: |
+            results/ahi_pairs/*.json
+            results/ahi_pairs/*.csv
+            results/ahi_pairs/*.csv.gz
+            results/ahi_pairs/scans/*/manifest.json
+          if-no-files-found: warn
