@@ -1,0 +1,76 @@
+name: Inverse SDM V0.4 Japan snapshot and archived field
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/japan_inverse_support.py','scripts/japan_inverse_environment.py','scripts/japan_inverse_snapshot.py','tests/test_japan_inverse_support.py','.github/workflows/inverse-sdm-japan.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  environment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sampled-liquid-v010
+          run-id: 48944029750
+          github-token: ${{ github.token }}
+          path: data/profiles
+      - run: pip install -r requirements.txt rasterio xarray netCDF4
+      - run: python -m unittest discover -s tests -p test_japan_inverse_support.py -v
+      - run: python -m scripts.japan_inverse_environment --profiles data/profiles --out results/environment
+      - uses: actions/upload-artifact@v4
+        with:
+          name: japan-environment-v04
+          path: results/environment/
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m scripts.japan_inverse_snapshot --audit --out results/snapshot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: japan-snapshot-plan-v04
+          path: results/snapshot/
+  analyze:
+    needs: [environment,snapshot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-environment-v04
+          path: data/env
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-snapshot-plan-v04
+          path: data/snapshot
+      - run: pip install -r requirements.txt 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m scripts.japan_inverse_snapshot --env data/env/environment.csv.gz --plan data/snapshot/snapshot_plan.json --out results/analysis
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japan-composition-v04
+          path: results/analysis/
+          if-no-files-found: warn
