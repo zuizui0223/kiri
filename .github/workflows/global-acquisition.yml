@@ -1,8 +1,8 @@
-name: Global observation and vertical prior V0.7
+name: Global observation and vertical prior V0.8
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
-    paths: ['scripts/global_visibility.py','scripts/global_profile.py','tests/test_global_visibility.py','.github/workflows/global-acquisition.yml','docs/V0_7_GLOBAL_ACQUISITION.md']
+    paths: ['scripts/global_visibility.py','scripts/global_profile.py','tests/test_global_visibility.py','.github/workflows/global-acquisition.yml','docs/V0_7_GLOBAL_ACQUISITION.md','docs/V0_8_SADO.md','scripts/sado_height_query.py','kiri/vertical.py','scripts/global_collocate.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,11 +32,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt eccodes xarray netCDF4
+      - run: pip install -r requirements.txt eccodes xarray netCDF4 rasterio pillow pyproj 'satpy[ahi_hsd]' pyresample 'dask[array]'
       - run: python -m scripts.global_profile --out results/global_profile
+      - name: Sado GSI terrain
+        run: python scripts/gsi_terrain.py --bbox 138.05,37.75,138.60,38.35 --res 20 --min-dem-coverage .15 --out data/sado
+      - name: Sado contemporaneous AHI
+        run: python scripts/ahi_extract.py --time 2024-06-01T00:00:00Z --bbox 138.05,37.75,138.60,38.35 --out data/sado_ahi --extract
+      - name: Outdoor 0.2m height query diagnostic
+        run: python -m scripts.sado_height_query --terrain data/sado/terrain.tif --ahi data/sado_ahi/ahi_features.tif --profile results/global_profile/sado_profile.nc --out results/sado
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: global-profile-v07
-          path: results/global_profile/
+          name: global-profile-and-sado-v08
+          path: |
+            results/global_profile/
+            results/sado/
+            data/sado/terrain_manifest.json
+            data/sado_ahi/manifest.json
           if-no-files-found: warn

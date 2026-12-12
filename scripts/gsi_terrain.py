@@ -83,7 +83,9 @@ def main():
     p.add_argument("--bbox",default=",".join(map(str,AOI)))
     p.add_argument("--res",type=int,choices=[5,10,20],default=10)
     p.add_argument("--layer",choices=["dem_png","dem5a_png","dem5b_png","dem5c_png"],default="dem_png")
+    p.add_argument("--min-dem-coverage",type=float,default=.95,help="islands may include ocean/no-data; no imputation")
     a=p.parse_args()
+    if not 0<a.min_dem_coverage<=1:raise ValueError("invalid coverage threshold")
     if a.res==5 and a.layer=="dem_png":raise ValueError("10m source cannot justify 5m grid")
     bbox=tuple(map(float,a.bbox.split(",")));out=pathlib.Path(a.out);out.mkdir(parents=True,exist_ok=True)
     epsg,tr,h,w=aligned_grid(bbox,a.res)
@@ -113,7 +115,7 @@ def main():
     target=dem[halo:halo+h,halo:halo+w]
     manifest["dem_coverage"]=float(np.isfinite(target).mean())
     (out/"terrain_manifest.json").write_text(json.dumps(manifest,indent=2))
-    if manifest["dem_coverage"]<.95:raise RuntimeError("insufficient DEM coverage")
+    if manifest["dem_coverage"]<a.min_dem_coverage:raise RuntimeError("insufficient DEM coverage")
     fields=terrain_fields(dem,a.res)
     with rio.open(out/"terrain.tif","w",driver="GTiff",height=h,width=w,count=len(fields),
                   dtype="float32",crs=f"EPSG:{epsg}",transform=tr,nodata=np.nan,

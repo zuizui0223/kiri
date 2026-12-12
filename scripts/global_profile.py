@@ -34,20 +34,41 @@ def run(out):
     init=dt.datetime(2024,5,31,18,tzinfo=dt.timezone.utc)
     stem=f"{GFS}/gfs.{init:%Y%m%d}/{init:%H}/atmos/gfs.t{init:%H}z.pgrb2.0p25.f006"
     lines=[v.split(":") for v in get(stem+".idx").text.splitlines() if v.strip()]
+    sources=[(stem,lines)]
+    supplement=stem.replace(".pgrb2.",".pgrb2b.")
+    supplemental_error=None
+    try:
+        sources.append((supplement,[v.split(":") for v in get(supplement+".idx").text.splitlines() if v.strip()]))
+    except Exception as e: supplemental_error=repr(e)
     lons=np.arange(-179.5,180,1.);lats=np.arange(-89.5,90,1.)
     x,y=np.meshgrid(lons,lats);n=x.size
     slon=np.arange(137.5,139.76,.25);slat=np.arange(37.,39.01,.25);sx,sy=np.meshgrid(slon,slat)
     lon=np.r_[x.ravel(),sx.ravel()];lat=np.r_[y.ravel(),sy.ravel()]
-    ledger={"status":"acquiring","source":stem,"valid_utc":"2024-06-01T00:00:00Z","fields":{}}
+    ledger={"status":"acquiring","source":stem,"supplement":supplement,"supplement_error":supplemental_error,
+            "valid_utc":"2024-06-01T00:00:00Z","fields":{},
+            "available_profile_fields":{u:[":".join(v) for v in idx if len(v)>5 and v[3] in PARAMS.values() and ("mb" in v[4] or "hybrid" in v[4])] for u,idx in sources}}
     def save(): (out/"ledger.json").write_text(json.dumps(ledger,indent=2))
-    def f(name,key):
-        try:v,m=field(stem,lines,key,lon,lat);ledger["fields"][name]=m
-        except Exception as e:ledger["fields"][name]={"error":repr(e)};save();raise
-        save();print(name,flush=True);return v
+    def f(name,key,optional=False):
+        for url,idx in sources:
+            hits=select_record(idx,key)
+            if len(hits)>1:
+                raise ValueError(f"ambiguous field {url} {key}")
+            if len(hits)==1:
+                try:
+                    v,m=field(url,idx,key,lon,lat);m["source"]=url;ledger["fields"][name]=m
+                except Exception as e:
+                    ledger["fields"][name]={"error":repr(e),"source":url};save();raise
+                save();print(name,flush=True);return v
+        ledger["fields"][name]={"status":"not_in_either_index","key":key};save()
+        if optional:return np.full(len(lon),np.nan,dtype="float32")
+        raise ValueError(f"missing required field {key}")
     ps=f("surface_pressure",("PRES","surface"));zs=f("model_surface_height",("HGT","surface"))
     d={k:[] for k in PARAMS}
     for lev in LEVELS:
-        for name,param in PARAMS.items():d[name].append(f(f"{name}_{lev}",(param,f"{lev} mb")))
+        for name,param in PARAMS.items():d[name].append(f(f"{name}_{lev}",(param,f"{lev} mb"),optional=name in {"liquid_kg_kg","ice_kg_kg","cloud_fraction_percent"}))
+    # Historical inventories may contain only lowest-hybrid condensate. Keep separate; no substitution.
+    hybrid_liquid=f("hybrid1_liquid",("CLWMR","1 hybrid level"),optional=True)
+    hybrid_ice=f("hybrid1_ice",("ICMR","1 hybrid level"),optional=True)
     d={k:np.stack(v) for k,v in d.items()}
     p=np.array(LEVELS)[:,None]*100.
     above=(p<=ps[None,:])&(d["height_gpm"]>=zs[None,:])&np.isfinite(d["height_gpm"])
@@ -62,6 +83,8 @@ def run(out):
         shape=(len(yy),len(xx))
         ds=xr.Dataset({k:(("pressure_hpa","lat","lon"),v[:,sl].reshape((len(LEVELS),)+shape)) for k,v in d.items()},
                 coords={"pressure_hpa":LEVELS,"lat":yy,"lon":xx})
+        ds["hybrid1_liquid_kg_kg"]=(("lat","lon"),hybrid_liquid[sl].reshape(shape))
+        ds["hybrid1_ice_kg_kg"]=(("lat","lon"),hybrid_ice[sl].reshape(shape))
         ds["surface_pressure_pa"]=(("lat","lon"),ps[sl].reshape(shape))
         ds["model_surface_height_gpm"]=(("lat","lon"),zs[sl].reshape(shape))
         ds.attrs.update(status="GFS_model_priors_not_calibrated_fog_probability",source=stem,
@@ -74,8 +97,11 @@ def run(out):
     l=d["model_gridmean_lwc_g_m3"][:,:n]
     summary=dict(status="actual_global_3D_model_prior_not_fog_probability",global_columns=n,sado_columns=sx.size,
         pressure_levels=LEVELS,valid_voxels=int(valid.sum()),native_spacing_deg=.25,global_output_spacing_deg=1.,
+        available_liquid_levels=[lev for lev,v in zip(LEVELS,valid) if v.any()],
+        available_ice_levels=[lev for lev,v in zip(LEVELS,d["ice_kg_kg"][:,:n]) if np.isfinite(v).any()],
+        hybrid1_liquid_valid_columns=int(np.isfinite(hybrid_liquid[:n]).sum()),
         modeled_positive_liquid_voxels={str(v):int((l>=v).sum()) for v in [.001,.01,.05]},
         warning="one model time; cannot infer observed cloud base, fog frequency, or calibrated probability")
-    (out/"summary.json").write_text(json.dumps(summary,indent=2));print(json.dumps(summary,indent=2));ledger["status"]="ok";save()
+    (out/"summary.json").write_text(json.dumps(summary,indent=2));print(json.dumps(summary,indent=2));ledger["status"]="ok_partial_phase" if not valid.any() else "ok";save()
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--out",required=True);run(p.parse_args().out)
