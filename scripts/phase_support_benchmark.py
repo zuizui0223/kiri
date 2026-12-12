@@ -11,14 +11,16 @@ def read(root,name):
     p=sorted(pathlib.Path(root).rglob(name))
     if len(p)!=4:raise ValueError("expected four pinned shards")
     d=pd.concat([pd.read_csv(x) for x in p],ignore_index=True)
+    d["slot"]=pd.to_datetime(d.slot,utc=True,errors="raise")
     if d.duplicated(["site","slot","requested_agl_m"]).any():raise ValueError("duplicate rows")
     return d
 def run(refroot,pairroot,out):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     ref=read(refroot,"vertical_reference.csv.gz");data=read(pairroot,"pairs.csv.gz")
     key=["site","slot","requested_agl_m"]
-    r=data.merge(ref[key+["valid","positive","strict_valid","strict_positive","time_samples"]],on=key,how="left",validate="one_to_one",suffixes=("","_ref"))
-    for k in ("valid","positive","strict_valid","strict_positive","time_samples"):
+    r=data.merge(ref[key+["valid","positive","strict_valid","strict_positive","time_samples","categorize_uuid"]],on=key,how="left",validate="one_to_one",suffixes=("","_ref"),indicator=True)
+    if not r["_merge"].eq("both").all():raise ValueError("unmatched reference keys")
+    for k in ("valid","positive","strict_valid","strict_positive","time_samples","categorize_uuid"):
         if not (r[k]==r[k+"_ref"]).all():raise ValueError("reference mismatch "+k)
     report=dict(status="exploratory_structural_and_support_diagnostic_reused_panel",reference_rows=len(ref),pair_rows=len(data),cases={})
     preds=[]
