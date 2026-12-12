@@ -35,9 +35,9 @@ jobs:
       - run: pip install -r requirements.txt eccodes xarray netCDF4 rasterio pillow pyproj 'satpy[ahi_hsd]' pyresample 'dask[array]'
       - run: python -m scripts.global_profile --out results/global_profile
       - name: Sado GSI terrain
-        run: python scripts/gsi_terrain.py --bbox 138.05,37.75,138.60,38.35 --res 20 --min-dem-coverage .15 --out data/sado
+        run: python scripts/gsi_terrain.py --bbox 138.15,38.04,138.45,38.29 --res 20 --min-dem-coverage .10 --out data/sado
       - name: Sado contemporaneous AHI
-        run: python scripts/ahi_extract.py --time 2024-06-01T00:00:00Z --bbox 138.05,37.75,138.60,38.35 --out data/sado_ahi --extract
+        run: python scripts/ahi_extract.py --time 2024-06-01T00:00:00Z --bbox 138.15,38.04,138.45,38.29 --out data/sado_ahi --extract
       - name: Outdoor 0.2m height query diagnostic
         run: python -m scripts.sado_height_query --terrain data/sado/terrain.tif --ahi data/sado_ahi/ahi_features.tif --profile results/global_profile/sado_profile.nc --out results/sado
       - uses: actions/upload-artifact@v4

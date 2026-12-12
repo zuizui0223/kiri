@@ -100,7 +100,7 @@ def run(out):
         available_liquid_levels=[lev for lev,v in zip(LEVELS,valid) if v.any()],
         available_ice_levels=[lev for lev,v in zip(LEVELS,d["ice_kg_kg"][:,:n]) if np.isfinite(v).any()],
         hybrid1_liquid_valid_columns=int(np.isfinite(hybrid_liquid[:n]).sum()),
-        modeled_positive_liquid_voxels={str(v):int((l>=v).sum()) for v in [.001,.01,.05]},
+        modeled_positive_liquid_voxels={str(v):(int((l>=v).sum()) if valid.any() else None) for v in [.001,.01,.05]},
         warning="one model time; cannot infer observed cloud base, fog frequency, or calibrated probability")
     (out/"summary.json").write_text(json.dumps(summary,indent=2));print(json.dumps(summary,indent=2));ledger["status"]="ok_partial_phase" if not valid.any() else "ok";save()
 if __name__=="__main__":
