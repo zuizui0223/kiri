@@ -1,0 +1,42 @@
+name: Global observation and vertical prior V0.7
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/global_visibility.py','scripts/global_profile.py','tests/test_global_visibility.py','.github/workflows/global-acquisition.yml','docs/V0_7_GLOBAL_ACQUISITION.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.global_visibility --out results/global_visibility
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-visibility-v07
+          path: results/global_visibility/
+          if-no-files-found: warn
+  vertical-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt eccodes xarray netCDF4
+      - run: python -m scripts.global_profile --out results/global_profile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-profile-v07
+          path: results/global_profile/
+          if-no-files-found: warn
