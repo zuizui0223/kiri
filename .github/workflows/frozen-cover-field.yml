@@ -1,0 +1,81 @@
+name: First frozen liquid score volume and terrain COGs V0.23
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/cover_score.py','tests/test_cover_score.py','scripts/export_frozen_cover.py','scripts/cover_score_volume.py','scripts/cover_score_tile.py','.github/workflows/frozen-cover-field.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  volume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-phase-evaluation-v021
+          run-id: 48969465393
+          github-token: ${{ github.token }}
+          path: data/model
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-profiles-merged-v020
+          run-id: 48969199148
+          github-token: ${{ github.token }}
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.export_frozen_cover --root data/model --out results/field
+      - run: python -m scripts.cover_score_volume --profiles data/profiles/profiles_2019_2025_sampled.nc --parameters results/field/frozen_cover_parameters.json --out results/field/volume
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-cover-volume-v023
+          path: results/field/
+          if-no-files-found: warn
+  tiles:
+    needs: volume
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        index: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-cover-volume-v023
+          path: data/model
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-profiles-merged-v020
+          run-id: 48969199148
+          github-token: ${{ github.token }}
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: vertical-support-tile-v013-${{ matrix.index }}
+          run-id: 48955033839
+          github-token: ${{ github.token }}
+          path: data/terrain
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio
+      - run: |
+          file=$(find data/terrain -name '*.tif' -print -quit)
+          test -n "$file"
+          python -m scripts.cover_score_tile --raster "$file" --profiles data/profiles/profiles_2019_2025_sampled.nc --parameters data/model/frozen_cover_parameters.json --out results/tile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-cover-terrain-v023-${{ matrix.index }}
+          path: results/tile/
+          if-no-files-found: warn
