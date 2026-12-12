@@ -9,7 +9,7 @@ from scipy.stats import spearmanr
 from kiri.satellite_metrics import solar_elevation
 from scripts.satellite_subgrid_audit import bootstrap_means
 from scripts.global_visibility import session,get
-from scripts.goes_station_top import BASE,parse_stamp,list_scan
+BASE="https://noaa-goes16.s3.amazonaws.com"
 
 CAP=96
 LAGS=(1,3)
@@ -60,6 +60,7 @@ def make_plan(parent,out):
 
 def list_c13(s,slot):
     """Single-band archive retrieval; filter C13 before selecting nearest scan."""
+    from scripts.goes_station_top import parse_stamp
     product="ABI-L2-CMIPC";candidates=[]
     for hour in (slot.floor("h")-pd.Timedelta(hours=1),slot.floor("h")):
         prefix=f"{product}/{hour.year}/{hour.dayofyear:03d}/{hour.hour:02d}/"
@@ -125,6 +126,7 @@ def read_pixel(s,record,q,kind):
                 native_x=np.where(ok,d.x.values[ix],np.nan),native_y=np.where(ok,d.y.values[iy],np.nan)),dict(spacing_m=spacing,dqf=dq,good=int(valid.sum()),product=record)
 
 def collocate(requests,out,shard,nshards=4):
+    from scripts.goes_station_top import list_scan
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     d=pd.read_csv(requests,dtype={"STATION":str,"pair_id":str})
     for k in ("slot","time","event_slot"):d[k]=pd.to_datetime(d[k],utc=True,errors="raise")
@@ -196,11 +198,12 @@ def audit(plan,root,out):
             v=v[KEYS+fields].rename(columns={x:f"{x}_{side}{lag}" for x in fields})
             q=q.merge(v,on=KEYS,how="left",validate="one_to_one")
     tags=[s+str(l) for s in ("a","b") for l in LAGS]
+    current_times=pd.concat([pd.to_datetime(q["time_"+s],utc=True,errors="raise") for s in ("a","b")],axis=1)
     q["valid_all"]=np.logical_and.reduce([q["valid_"+s].eq(True) for s in tags])
     for lag in LAGS:
         q["valid_all"] &= q[f"scan_key_a{lag}"].eq(q[f"scan_key_b{lag}"])
         earlier=pd.to_datetime(q[f"scan_mid_a{lag}"],utc=True,errors="coerce")
-        q["valid_all"] &= earlier.lt(pd.to_datetime(q[["time_a","time_b"]].min(axis=1),utc=True,errors="raise"))
+        q["valid_all"] &= earlier.lt(current_times.min(axis=1))
         q["valid_all"] &= (q[f"sat_x_a{lag}"].ne(q[f"sat_x_b{lag}"])|q[f"sat_y_a{lag}"].ne(q[f"sat_y_b{lag}"]))
     # Same physical ground-projected pixel for each station at the two antecedent times.
     for s in ("a","b"):
