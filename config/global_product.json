@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.6.0",
+  "status": "design_and_export_primitives_not_validated_product",
+  "domain": "global_land_including_islands; ocean optional separate product; polar land missing where sources unsupported",
+  "grid": {
+    "crs": "EPSG:4326",
+    "primary_arcseconds": 3,
+    "optional_local_arcseconds": 1,
+    "tile_degrees": 1,
+    "pixel_registration": "area",
+    "longitude": "[-180,180)",
+    "latitude": "[-90,90]",
+    "native_support_metadata_required": true,
+    "area_weighting": "geodesic or equal area for regional statistics"
+  },
+  "vertical": {
+    "coordinate": "orthometric height above mean sea level, common vertical datum required",
+    "representation": "joint posterior samples of liquid-layer presence, horizontal coverage, base/top, optional liquid content, correlated across locations and layers",
+    "queries": "absolute MSL or height above bare-earth terrain",
+    "output_agl_m": [
+      0,
+      0.2,
+      1,
+      10,
+      30
+    ],
+    "note": "AGL queries are outdoor ambient estimates; canopy/understory transfer separately validated"
+  },
+  "time": {
+    "analysis_step_minutes": 60,
+    "regional_exploration_minutes": 10,
+    "target_climatology": "2019-2025 subject to harmonized sensor availability",
+    "annual": true,
+    "monthly": true,
+    "local_solar_hour": true,
+    "periodic_summaries": "hour weights, include missing slots, no inferred continuous duration from intermittent imagery"
+  },
+  "outputs": {
+    "format": "tiled COG GeoTIFF; chunked Zarr for atmospheric posterior",
+    "units": {
+      "liquid_contact_frequency": "1",
+      "expected_contact_hours": "h",
+      "valid_hours": "h",
+      "coverage": "1",
+      "weather_only_share": "1",
+      "lower_frequency": "1",
+      "upper_frequency": "1",
+      "conditional_lwc": "g m-3 (separate validation)",
+      "lwp": "g m-2 (conditional on valid retrieval)",
+      "deposition": "mm (not initial release)"
+    },
+    "nodata": "NaN; unresolved is not clear"
+  },
+  "validation": {
+    "unit": "weather episodes, independent sites, mountain regions, sensor and continent held-outs",
+    "targets": [
+      "liquid layer occurrence/profile",
+      "surface visibility-defined fog",
+      "vegetation immersion",
+      "understory RH/VPD separately"
+    ],
+    "release": "only publish calibrated regions/regimes with explicit uncertainty/support"
+  }
+}
