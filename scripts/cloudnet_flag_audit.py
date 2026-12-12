@@ -50,13 +50,13 @@ def run(prior,out):
     if len(files)!=1:raise ValueError("exact pinned reference ledger required")
     source=json.loads(files[0].read_text());selected=[r for r in source if r["status"]=="ok" and r.get("url") and r.get("uuid")]
     rows=[]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-        tasks={ex.submit(audit,row):row for row in selected}
-        for fut in concurrent.futures.as_completed(tasks):
-            r=tasks[fut]
-            try:q=fut.result()
-            except Exception as e:q=dict(site=r["site"],date=r["date"],uuid=r["uuid"],status="failed",error=repr(e),traceback=traceback.format_exc())
-            rows.append(q);print(json.dumps({k:v for k,v in q.items() if k not in ("flags","joint_target_detection","joint_target_signal","traceback")}),flush=True)
+    # netCDF4/HDF5 access is deliberately serial; previous threaded run segfaulted.
+    for r in selected:
+        try:q=audit(r)
+        except Exception as e:q=dict(site=r["site"],date=r["date"],uuid=r["uuid"],status="failed",error=repr(e),traceback=traceback.format_exc())
+        rows.append(q)
+        (out/"file_audit.json").write_text(json.dumps(rows,indent=2))
+        print(json.dumps({k:v for k,v in q.items() if k not in ("flags","joint_target_detection","joint_target_signal","traceback")}),flush=True)
     (out/"file_audit.json").write_text(json.dumps(rows,indent=2))
     ok=[r for r in rows if r["status"]=="ok"]
     if not ok:raise RuntimeError("no audited reference files")
