@@ -24,7 +24,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p test_spectral_spatial_intervention.py -v
   audit:
-    if: github.event_name == 'workflow_dispatch'
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -36,7 +35,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: dense-spectral-challenge-v030
-          run-id: ${{ inputs.parent_run }}
+          run-id: ${{ inputs.parent_run || '48978403073' }}
           github-token: ${{ github.token }}
           path: data/parent
       - run: pip install -r requirements.txt
