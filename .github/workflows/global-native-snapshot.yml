@@ -2,7 +2,7 @@ name: Global DEM inventory and native snapshot COG pipeline V0.25
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
-    paths: ['kiri/global_index.py','tests/test_global_index.py','scripts/global_land_inventory.py','scripts/global_cover_snapshot.py','scripts/global_snapshot_tile.py','.github/workflows/global-native-snapshot.yml']
+    paths: ['kiri/global_index.py','tests/test_global_index.py','scripts/global_land_inventory.py','scripts/global_cover_snapshot.py','scripts/global_snapshot_tile.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -89,7 +89,7 @@ jobs:
           path: results/tiles/
           if-no-files-found: warn
   audit:
-    needs: tiles
+    needs: [profiles, tiles]
     if: always() && needs.profiles.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
