@@ -1,7 +1,7 @@
 """Actual AHI / ERA5 / ground visibility collocations on fixed pilot dates.
 Not a cloud-top retrieval; AHI day and night differ. No fine-grid pseudo-replicates.
 """
-import argparse,datetime as dt,json,pathlib,subprocess,sys
+import argparse,datetime as dt,json,pathlib,subprocess,sys,traceback
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -55,7 +55,7 @@ def run(out,profiles=None):
                 q=q[q.lon.between(129.5,145)&q.lat.between(30,45)].reset_index(drop=True)
                 tr=Transformer.from_crs(4326,f.crs,always_xy=True)
                 xx,yy=tr.transform(q.lon.to_numpy(),q.lat.to_numpy())
-                rr,cc=f.index(xx,yy);rr,cc=np.asarray(rr),np.asarray(cc)
+                rr,cc=rio.transform.rowcol(f.transform,xx,yy);rr,cc=np.asarray(rr,dtype=int),np.asarray(cc,dtype=int)
                 ok=(rr>=0)&(rr<f.height)&(cc>=0)&(cc<f.width)
                 q=q.loc[ok].reset_index(drop=True);rr=rr[ok];cc=cc[ok]
                 q["bt104_K"]=b["B13"][rr,cc];q["btd_104_39_K"]=d13[rr,cc];q["btd_104_124_K"]=d15[rr,cc]
@@ -89,7 +89,7 @@ def run(out,profiles=None):
                     columns.append(a)
                 stations.append(q)
                 row.update(status="ok",station_rows=len(q),labelled=int(q.fog.notna().sum()),fog=int((q.fog==1).sum()))
-        except Exception as e:row["error"]=repr(e)
+        except Exception as e:row["error"]=repr(e);row["traceback"]=traceback.format_exc()
         ledger.append(row);(out/"ledger.json").write_text(json.dumps(ledger,indent=2));print(json.dumps(row),flush=True)
         # retain metadata and derived tables; remove downloaded raw scan files
         import shutil

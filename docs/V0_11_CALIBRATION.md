@@ -1,0 +1,11 @@
+# V0.11 paired calibration and satellite integration
+
+V0.10 run 48944029750 (artifact 16604550545) succeeded in all 48 slots, 65,160 global 1-degree sampled columns, 415,808 Sado 20m terrain cells, 4 native columns. Mean valid coverage at +0.2m 87.02%, +10m 87.79%, +30m 88.93%. Coarse vs fine model threshold disagreement: 11.0075%, 5.5338%, 2.0317% at .001, .01, .05 g/m³ across 17,368,804 paired cell-slots. Not empirical fog errors or independent pixel replicates. Forty-eight samples, not annual climate normals.
+
+AHI V0.10 run 48944029848 failed after acquisition, 12/12 slots at array-to-scalar conversion. Replace DatasetReader.index on arrays with vectorized rasterio.transform.rowcol, persist tracebacks, pin the completed V0.10 Japan profile artifact. Preserve original 12 times; do not pool day/night. Optical phase and upper-cloud opacity unobserved.
+
+Native global calibration: exact V0.8 GFS f006 station collocations (run 48942198868), 212 scheduled slots. Four timestamp shards, no outcome-based selection. Read ARCO ERA5 native .25° profiles (18 lower levels), same-time surface pressure, once per field/time; retain only matched station columns. Physical mass/height conversion as V0.9. Record lowest model-level height offset, water RH, interpolated station+2m only where bracketed, near-level summaries (centers within 300m above station), signed nearest modeled liquid-level height. Common MSL approximate; cloud fraction and grid-mean liquid water not liquid occupancy probability.
+
+Compare GFS surface, GFS cloud covers, ERA5 thermodynamics additions, total cloud fraction additions, liquid/ice additions and full profile on identical supported rows with frozen V0.8 dates/geographic split. Main within-ERA5 contrast is adding condensate to thermodynamics and total cloud cover. Reused holdout dates, exploratory, not external validation. Same-time reanalysis may assimilate station observations. Date-only bootstrap diagnostic, not joint spatial/temporal inference. No observed obscuration or deployment claim. Future untouched year, independent mountain observations and active lidar/radar liquid-layer calibration required.
+
+Sources: https://github.com/google-research/arco-era5 ; https://rasterio.readthedocs.io/en/stable/api/rasterio.transform.html .
