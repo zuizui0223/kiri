@@ -1,0 +1,73 @@
+name: Satellite subgrid evidence support audit V0.28
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/satellite_subgrid_audit.py','tests/test_satellite_subgrid_audit.py','.github/workflows/satellite-subgrid-audit.yml']
+  workflow_dispatch:
+    inputs:
+      prediction_run:
+        description: Completed V0.26 run ID (optional; no automatic replacement)
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2022
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/test
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_satellite_subgrid_audit.py -v
+      - run: python -m scripts.satellite_subgrid_audit panel --train data/train/labelled.csv.gz --test data/test/labelled.csv.gz --out results/support
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-subgrid-support-v028
+          path: results/support/
+  predictions:
+    if: ${{ inputs.prediction_run != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-increment-benchmark-v026
+          run-id: ${{ inputs.prediction_run }}
+          github-token: ${{ github.token }}
+          path: data/predictions
+      - run: pip install -r requirements.txt
+      - run: |
+          test -s data/predictions/metrics.json
+          if [ -f data/predictions/predictions.csv.gz ]; then
+            python -m scripts.satellite_subgrid_audit predictions --csv data/predictions/predictions.csv.gz --out results/actual
+          else
+            mkdir -p results/actual
+            cp data/predictions/metrics.json results/actual/parent_blocked_metrics.json
+            echo 'No supported parent prediction; do not infer spatial skill.'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-subgrid-actual-v028
+          path: results/actual/
