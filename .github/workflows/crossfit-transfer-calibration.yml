@@ -1,4 +1,4 @@
-name: Cross-fitted probability transfer calibration V0.41
+name: Cross-fitted probability transfer calibration V0.42
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
@@ -31,6 +31,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: crossfit-transfer-calibration-v041
+          name: crossfit-transfer-calibration-v042
           path: results/audit/
           if-no-files-found: warn
