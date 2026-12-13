@@ -20,8 +20,8 @@ def fetch(c,rel,stations):
     sql=f"""
     WITH raw AS (
       SELECT DISTINCT CAST(gbifid AS VARCHAR) id,CAST(specieskey AS VARCHAR) sp,
-        CAST(species AS VARCHAR) name,upper(CAST("order" AS VARCHAR)) taxorder,
-        upper(CAST(family AS VARCHAR)) taxfamily,
+        CAST(species AS VARCHAR) AS species_name,upper(CAST("order" AS VARCHAR)) AS taxorder,
+        upper(CAST("family" AS VARCHAR)) AS taxfamily,
         decimallatitude lat,decimallongitude lon,coordinateuncertaintyinmeters u,
         nullif(trim(CAST(recordedby AS VARCHAR)),'') observer,
         try_cast(year AS INTEGER) yy,try_cast(month AS INTEGER) mm,try_cast(day AS INTEGER) dd
@@ -56,26 +56,30 @@ def fetch(c,rel,stations):
       WHERE rk=1 AND usable AND dist+u<=10000 AND (d2 IS NULL OR d2-dist>2*u)
         AND abs(d.dem-r.elevation)<=100
     ), incidence AS (
-      SELECT DISTINCT station,sp,name,taxorder,taxfamily,observer,yy,mm,dd
+      SELECT DISTINCT station,sp,species_name,taxorder,taxfamily,observer,yy,mm,dd
       FROM matched
+    ), focal_keys AS (
+      SELECT count(DISTINCT sp) FILTER(WHERE species_name='Aphantopus hyperantus') AS global_keys_a,
+        count(DISTINCT sp) FILTER(WHERE species_name='Maniola jurtina') AS global_keys_m FROM incidence
     ), calendar AS (
-      SELECT i.*,w.window,CASE WHEN yy<=2022 THEN 'early' ELSE 'late' END period
-      FROM incidence i CROSS JOIN (VALUES ('annual'),('jan_aug')) w(window)
-      WHERE w.window='annual' OR mm<=8
+      SELECT i.*,w.window_id,CASE WHEN yy<=2022 THEN 'early' ELSE 'late' END AS phase_id
+      FROM incidence i CROSS JOIN (VALUES ('annual'),('jan_aug')) w(window_id)
+      WHERE w.window_id='annual' OR mm<=8
     ), grouped AS (
       SELECT i.*,g.grp
       FROM calendar i CROSS JOIN (VALUES ('insects'),('lepidoptera'),('nymphalidae')) g(grp)
       WHERE g.grp='insects' OR (g.grp='lepidoptera' AND taxorder='LEPIDOPTERA')
         OR (g.grp='nymphalidae' AND taxfamily='NYMPHALIDAE')
     )
-    SELECT station,period,window,grp,
+    SELECT station,phase_id AS "period",window_id AS "window",grp,
       count(DISTINCT (sp,observer,yy,mm,dd)) total,
       count(DISTINCT (observer,yy,mm,dd)) days,
-      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE name='Aphantopus hyperantus') focal_a,
-      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE name='Maniola jurtina') focal_m,
-      count(DISTINCT sp) FILTER(WHERE name='Aphantopus hyperantus') keys_a,
-      count(DISTINCT sp) FILTER(WHERE name='Maniola jurtina') keys_m
-    FROM grouped GROUP BY ALL
+      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE species_name='Aphantopus hyperantus') focal_a,
+      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE species_name='Maniola jurtina') focal_m,
+      count(DISTINCT sp) FILTER(WHERE species_name='Aphantopus hyperantus') keys_a,
+      count(DISTINCT sp) FILTER(WHERE species_name='Maniola jurtina') keys_m,
+      global_keys_a,global_keys_m
+    FROM grouped CROSS JOIN focal_keys GROUP BY ALL
     """
     return c.execute(sql).fetchdf()
 
@@ -129,7 +133,7 @@ def run(stationpath,jointpath,oldpairpath,out):
     z=fetch(c,rel,target);c.close()
     if not set(z.station)<=ids or not set(z.grp)<=set(GROUPS):raise ValueError("unexpected snapshot join")
     if z.duplicated(["station","period","window","grp"]).any():raise ValueError("duplicate aggregate")
-    if z[["keys_a","keys_m"]].gt(1).any(axis=None):raise ValueError("ambiguous focal species keys")
+    if z[["keys_a","keys_m","global_keys_a","global_keys_m"]].gt(1).any(axis=None):raise ValueError("ambiguous focal species keys")
     # Do not export station-level biological aggregates.
     print("DENOMINATOR_JOIN "+json.dumps(dict(aggregate_rows=len(z),seconds=round(time.monotonic()-start,1))),flush=True)
     rows=[]
