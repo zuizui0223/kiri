@@ -1,0 +1,52 @@
+name: Inverse SDM V0.25 frozen recorder and pair sensitivity
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_observer_holdout.py','scripts/fog_paired_observer_holdout.py','tests/test_fog_observer_holdout.py','.github/workflows/inverse-sdm-observer-holdout.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recorder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [british_isles, western_iberia]
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-${{ matrix.region }}
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-paired-biology-v014-${{ matrix.region }}
+          run-id: 49043644071
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m unittest discover -s tests -p test_fog_observer_holdout.py -v
+      - run: python -m scripts.fog_paired_observer_holdout --region ${{ matrix.region }} --stations data/weather/stations.csv --pairs data/pairs --prior data/prior/species_pair_contrasts.csv --summary data/prior/summary.json --out results/observer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-observer-holdout-v025-${{ matrix.region }}
+          path: results/observer/
+          if-no-files-found: warn
