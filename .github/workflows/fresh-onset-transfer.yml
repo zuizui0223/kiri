@@ -1,0 +1,127 @@
+name: Fresh 2017 frozen onset correction V0.58
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fresh_transition_calendar.py','scripts/fresh_onset_transfer.py','tests/test_fresh_transition_calendar.py','.github/workflows/fresh-onset-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fresh_transition_calendar.py -v
+      - run: python -m scripts.fresh_onset_transfer plan --prior data/prior --trainplan data/trainplan --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          path: results/plan/
+  labels:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fresh_onset_transfer labels --root data/plan --shard ${{ matrix.shard }} --out results/labels
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-onset-labels-v058-${{ matrix.shard }}
+          path: results/labels/
+          if-no-files-found: warn
+  weather:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.fresh_onset_transfer weather --root data/plan --shard ${{ matrix.shard }} --out results/weather
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-onset-weather-v058-${{ matrix.shard }}
+          path: results/weather/
+          if-no-files-found: warn
+  evaluate:
+    needs: [labels,weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-onset-labels-v058-*
+          path: data/labels
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-onset-weather-v058-*
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-era5-transition-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/model
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m scripts.fresh_onset_transfer evaluate --root data/plan --weather data/weather --reports data/labels --model data/model --out results/validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-onset-validation-v058
+          path: results/validation/
+          if-no-files-found: warn
