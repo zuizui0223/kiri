@@ -3,7 +3,7 @@
 All survey-site tables remain ephemeral. Only public station weather pairs,
 aggregate species support and eligible contrast results are exported.
 """
-import argparse,json,pathlib,tempfile,zipfile
+import argparse,json,pathlib,tempfile
 import numpy as np
 import pandas as pd
 from kiri.fog_climate_contrast import pairs,evaluate,summary,YEARS
@@ -13,18 +13,10 @@ from kiri.fog_monitoring import station_join,complete_indices,compare
 from scripts.uk_expanded_station_support import survey_geometry
 from scripts.npms_monad_support import geometry
 from scripts.uk_monitoring_fog import acquire_tables,ids
-from scripts.japan_inverse_environment import acquire_dem,sample
-from scripts.inverse_sdm_real_pilot import climate,session
+from scripts.japan_inverse_environment import sample
+from scripts.pinned_uk_rasters import extract
 
 def climate_table(w,p):
-    ch=climate(session(),p)
-    if ch!="8099ed250162d4698b7dcbb1b85dd0c2a83e5db555ac76f626940cd4db2c2268":raise ValueError("climate digest")
-    with zipfile.ZipFile(p/"worldclim.zip") as z:
-        for k in (15,17):
-            n=f"wc2.1_5m_bio_{k}.tif"
-            a=[x for x in z.namelist() if pathlib.PurePosixPath(x).name==n]
-            if len(a)!=1:raise ValueError("WorldClim member")
-            (p/n).write_bytes(z.read(a[0]))
     q=w[w.complete_weather].copy()
     q["study_region"]="british_isles"
     for n,k in (("temperature",1),("precipitation",12),("precip_seasonality",15),("precip_driest_quarter",17)):
@@ -69,7 +61,7 @@ def inventory_capacity(m,attrs,edges,fixed):
             fixed_supported_pairs=len(restrict(fixed,ids))))
     return out
 
-def run(stationpath,originalpath,pairroot,out):
+def run(stationpath,originalpath,pairroot,out,raster_cache):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     w=pd.read_csv(stationpath,dtype={"station":str});old=pd.read_csv(originalpath,dtype={"station":str})
     if len(w)!=237 or len(old)!=128 or w.station.duplicated().any():raise ValueError("station roster")
@@ -77,7 +69,7 @@ def run(stationpath,originalpath,pairroot,out):
     if int(w.complete_weather.sum())!=115:raise ValueError("V0.19 denominator")
     with tempfile.TemporaryDirectory() as tmp:
         p=pathlib.Path(tmp);q,b=survey_geometry(p)
-        if acquire_dem(session(),p)!="c52cdf0e838909876ef0082c6b955a985e70accf13315f813519d0a68f380cca":raise ValueError("DEM digest")
+        extract(raster_cache,p)
         clim=climate_table(w,p);replay(clim,old,pairroot)
         b["elevation"]=sample(p/"wc2.1_5m_elev.tif",b)
         b.loc[~b.elevation.between(-100,5000),"elevation"]=np.nan
@@ -157,5 +149,5 @@ def run(stationpath,originalpath,pairroot,out):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    for k in ("stations","original","pairs","out"):p.add_argument("--"+k,required=True)
-    a=p.parse_args();run(a.stations,a.original,a.pairs,a.out)
+    for k in ("stations","original","pairs","out","raster-cache"):p.add_argument("--"+k,required=True)
+    a=p.parse_args();run(a.stations,a.original,a.pairs,a.out,a.raster_cache)

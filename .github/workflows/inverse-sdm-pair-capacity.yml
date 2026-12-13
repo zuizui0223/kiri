@@ -2,7 +2,7 @@ name: Inverse SDM V0.28 expanded climate pair capacity
 on:
   push:
     branches: ['analysis/inverse-sdm-v0-1']
-    paths: ['kiri/fog_pair_capacity.py','scripts/uk_expanded_pair_capacity.py','tests/test_fog_pair_capacity.py','.github/workflows/inverse-sdm-pair-capacity.yml']
+    paths: ['kiri/fog_pair_capacity.py','scripts/uk_expanded_pair_capacity.py','scripts/pinned_uk_rasters.py','tests/test_fog_pair_capacity.py','.github/workflows/inverse-sdm-pair-capacity.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ permissions:
 jobs:
   capacity:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       OPENBLAS_NUM_THREADS: '2'
       OMP_NUM_THREADS: '2'
@@ -39,7 +39,18 @@ jobs:
           path: data/pairs
       - run: pip install -r requirements.txt rasterio pyproj 'networkx>=3.2,<4'
       - run: python -m unittest discover -s tests -p test_fog_pair_capacity.py -v
-      - run: python -m scripts.uk_expanded_pair_capacity --stations data/weather/expanded_weather_stations.csv --original data/original/stations.csv --pairs data/pairs --out results/capacity
+      - uses: actions/cache/restore@v4
+        id: rasters
+        with:
+          path: data/public-raster-cache
+          key: kiri-worldclim-5m-v21-8099ed25-c52cdf0e
+      - run: python -m scripts.pinned_uk_rasters --cache data/public-raster-cache
+      - uses: actions/cache/save@v4
+        if: steps.rasters.outputs.cache-hit != 'true'
+        with:
+          path: data/public-raster-cache
+          key: kiri-worldclim-5m-v21-8099ed25-c52cdf0e
+      - run: python -m scripts.uk_expanded_pair_capacity --stations data/weather/expanded_weather_stations.csv --original data/original/stations.csv --pairs data/pairs --out results/capacity --raster-cache data/public-raster-cache
       - uses: actions/upload-artifact@v4
         if: always()
         with:
