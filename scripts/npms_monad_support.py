@@ -46,6 +46,7 @@ def metadata_tables(root):
     codes=set()
     for t in tables:
         for row in t:
+            codes.update(re.findall(r"\b(\d+)\s*=\s*Inventory\s+survey\b"," ".join(row),re.I))
             if re.search(r"\binventory\b"," ".join(row),re.I):
                 for c in row:
                     if c.strip() in {"87","154","155"}:codes.add(c.strip())
