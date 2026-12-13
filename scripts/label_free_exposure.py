@@ -112,6 +112,7 @@ def run(planroot,queries,calendar,regional,globaltrain,trainplan,parent,support,
     from scripts.environmental_support_audit import station_blocks
     from kiri.environmental_support import fit_scaler,embed,block_distances,thresholds
     import joblib
+    from kiri.support_replay import check_scaler
     assert_versions()
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     parent=pathlib.Path(parent);support=pathlib.Path(support);planroot=pathlib.Path(planroot)
@@ -154,7 +155,7 @@ def run(planroot,queries,calendar,regional,globaltrain,trainplan,parent,support,
         ca=source[source.nominal_illumination.eq("night")&source.split.eq("cal")].dropna(subset=REQ)
         if len(tr)!=sp["train_rows"] or len(ca)!=sp["calibration_rows"]:raise ValueError("training rows mismatch")
         params=sp["scaler"]
-        if fit_scaler(tr)!=params:raise ValueError("scaler mismatch")
+        print(json.dumps(dict(status="scaler_replay",scope=scope,**check_scaler(fit_scaler(tr),params))),flush=True)
         x=embed(tr,params)
         cuts=thresholds(block_distances(x,tr.support_block,embed(ca,params),ca.support_block))
         if not np.allclose([cuts[k] for k in ("q90","q95","q99")],[sp["thresholds"][k] for k in ("q90","q95","q99")],rtol=0,atol=1e-10):raise ValueError("threshold mismatch")

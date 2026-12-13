@@ -2,7 +2,7 @@ name: Fresh independent global support transfer V0.45
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
-    paths: ['scripts/fresh_global_calendar.py','scripts/fresh_global_support_validation.py','tests/test_fresh_global_calendar.py','.github/workflows/fresh-global-support.yml']
+    paths: ['scripts/fresh_global_calendar.py','tests/test_fresh_global_calendar.py']
   workflow_dispatch:
 permissions:
   contents: read

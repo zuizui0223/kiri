@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import joblib,sklearn,scipy
 from kiri.environmental_support import embed,block_distances,fit_scaler,thresholds
+from kiri.support_replay import check_scaler
 from scripts.environmental_support_audit import assess,station_blocks
 from scripts.weather_only_transfer import load,predict,REQ
 from scripts.geographic_augmentation import combine
@@ -56,13 +57,14 @@ def run(regional,globaltrain,regionalplan,parent,support,panel,surface,out):
             ca=source[source.nominal_illumination.eq(regime)&source.split.eq("cal")].dropna(subset=REQ)
             if len(tr)!=spec["train_rows"] or len(ca)!=spec["calibration_rows"]:raise ValueError("training support mismatch")
             params=spec["scaler"]
-            if fit_scaler(tr)!=params:raise ValueError("frozen scale replay mismatch")
+            replay_scaler=check_scaler(fit_scaler(tr),params)
+            print(json.dumps(dict(status="scaler_replay",regime=regime,scope=scope,**replay_scaler)),flush=True)
             x=embed(tr,params)
             dc=block_distances(x,tr.support_block,embed(ca,params),ca.support_block)
             cuts=thresholds(dc)
             if not np.allclose([cuts[k] for k in ("q90","q95","q99")],[spec["thresholds"][k] for k in ("q90","q95","q99")],rtol=0,atol=1e-10):raise ValueError("support threshold replay mismatch")
             models=[n for n in bundle[regime] if n.startswith(scope+"_")]
-            rec=dict(status="blocked_external_support",cut_q95=spec["thresholds"]["q95"],models={})
+            rec=dict(status="blocked_external_support",cut_q95=spec["thresholds"]["q95"],scaler_replay=replay_scaler,models={})
             rr["scopes"][scope]=rec
             if not enough(q,30) or not len(nominal) or len(q)<.8*len(nominal):continue
             v=q.copy()

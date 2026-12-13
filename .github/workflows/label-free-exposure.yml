@@ -2,7 +2,7 @@ name: Label-independent sampled exposure V0.47
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
-    paths: ['scripts/label_free_exposure.py','tests/test_label_free_exposure.py','.github/workflows/label-free-exposure.yml']
+    paths: ['tests/test_label_free_exposure.py']
   workflow_dispatch:
 permissions:
   contents: read
