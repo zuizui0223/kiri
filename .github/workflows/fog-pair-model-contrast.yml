@@ -1,0 +1,84 @@
+name: Model versus synchronous observed fog contrast V0.82
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_pair_model_contrast.py','scripts/fog_pair_model_contrast_audit.py','tests/test_fog_pair_model_contrast.py','.github/workflows/fog-pair-model-contrast.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-pair-climate-plan-v072
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-climate-v072-*
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-climate-recurrence-v072
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-era5-transition-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/model
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-report-metadata-v073-*
+          run-id: 49070245428
+          github-token: ${{ github.token }}
+          path: data/reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-year-recurrence-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/recurrence
+      - uses: actions/download-artifact@v4
+        with:
+          name: station-temporal-exposure-v059
+          run-id: 49058917775
+          github-token: ${{ github.token }}
+          path: data/source-exposure
+      - uses: actions/download-artifact@v4
+        with:
+          name: exposure-beyond-climate-v060
+          run-id: 49059339549
+          github-token: ${{ github.token }}
+          path: data/source-climate
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_fog_pair_model_contrast.py -v
+      - run: python -m scripts.fog_pair_model_contrast_audit --root data/freeze --plan data/plan --weather data/weather --climate data/climate --model data/model --reports data/reports --recurrence-root data/recurrence --source-exposure data/source-exposure --source-climate data/source-climate --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-pair-model-contrast-v082
+          path: results/audit/
+          if-no-files-found: warn
