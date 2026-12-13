@@ -1,0 +1,84 @@
+name: Native orography thermodynamic sensitivity V0.85
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_orography_thermo.py','scripts/fog_orography_thermo_audit.py','tests/test_fog_orography_thermo.py','.github/workflows/fog-orography-thermo-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-pair-climate-plan-v072
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-climate-v072-*
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-climate-recurrence-v072
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-terrain-native-v084
+          run-id: 49088121051
+          github-token: ${{ github.token }}
+          path: data/native
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-era5-transition-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/model
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-report-metadata-v073-*
+          run-id: 49070245428
+          github-token: ${{ github.token }}
+          path: data/reports
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-local-weather-v074-*
+          run-id: 49071012236
+          github-token: ${{ github.token }}
+          path: data/local-weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-model-contrast-v082
+          run-id: 49086712636
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_fog_orography_thermo.py -v
+      - run: python -m scripts.fog_orography_thermo_audit --root data/freeze --plan data/plan --weather data/weather --climate data/climate --native-root data/native --model data/model --reports data/reports --local-weather data/local-weather --prior data/prior --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-orography-thermo-v085
+          path: results/audit/
+          if-no-files-found: warn
