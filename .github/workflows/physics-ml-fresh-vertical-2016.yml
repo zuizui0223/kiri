@@ -1,0 +1,193 @@
+name: Fresh 2016 frozen vertical information and site exposure transfer
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_fresh_vertical_2016.py','tests/test_physics_ml_fresh_vertical_2016.py','.github/workflows/physics-ml-fresh-vertical-2016.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_fresh_vertical_2016.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          path: data/old
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_fresh_vertical_2016 freeze --old data/old --out results/frozen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-vertical-frozen-v016
+          path: results/frozen/
+          if-no-files-found: warn
+  plan:
+    needs: freeze
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-frozen-v016
+          path: data/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/prior/ml2018
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          path: data/prior/onset2017
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-plan-v058
+          path: data/prior/mountain2018
+          run-id: 49058628314
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          path: data/prior/main2019
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_fresh_vertical_2016 plan --prior data/prior --frozen data/frozen --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-vertical-plan-v016
+          path: results/plan/
+          if-no-files-found: warn
+  observations:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-plan-v016
+          path: data/plan
+      - run: python -m scripts.physics_ml_fresh_vertical_2016 acquire --planroot data/plan --shard ${{ matrix.shard }} --out results/observations
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-vertical-observations-v016-${{ matrix.shard }}
+          path: results/observations/
+          if-no-files-found: warn
+  profiles:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-plan-v016
+          path: data/plan
+      - run: python -m scripts.era5_station_profiles data/plan/queries.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-vertical-profiles-v016-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-vertical-profiles-v016-*
+          path: data/profiles
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2016,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-vertical-surface-v016
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: [observations,surface,freeze,plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-frozen-v016
+          path: data/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-plan-v016
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-vertical-observations-v016-*
+          path: data/obs
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-surface-v016
+          path: data/surface
+      - run: python -m scripts.physics_ml_fresh_vertical_2016 evaluate --parent data/parent --frozen data/frozen --planroot data/plan --shards data/obs --surface data/surface/surface_route_pairs.csv.gz --out results/validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-vertical-validation-v016
+          path: results/validation/
+          if-no-files-found: warn
