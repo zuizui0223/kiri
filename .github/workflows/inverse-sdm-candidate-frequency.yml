@@ -1,0 +1,63 @@
+name: Inverse SDM V0.36 frozen candidate recorder-day frequency
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_candidate_frequency.py','scripts/uk_candidate_frequency.py','tests/test_fog_candidate_frequency.py','.github/workflows/inverse-sdm-candidate-frequency.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frequency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-paired-biology-v014-british_isles
+          run-id: 49043644071
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-observer-holdout-v025-british_isles
+          run-id: 49064826359
+          github-token: ${{ github.token }}
+          path: data/observer
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m unittest discover -s tests -p test_fog_candidate_frequency.py -v
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/public-raster-cache
+          key: kiri-worldclim-5m-v21-elev-c52cdf0e
+      - run: python -m scripts.uk_candidate_frequency --stations data/weather/stations.csv --pairs data/pairs --prior data/prior --observer data/observer --cache data/public-raster-cache --out results/frequency
+      - uses: actions/cache/save@v4
+        if: success()
+        with:
+          path: data/public-raster-cache
+          key: kiri-worldclim-5m-v21-elev-c52cdf0e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-candidate-frequency-v036
+          path: results/frequency/
+          if-no-files-found: warn
