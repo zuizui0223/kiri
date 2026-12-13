@@ -53,3 +53,12 @@ matched rich climate, not claim all geographic effects are
 mechanistic. All targets remain routine report rates, not
 physical annual fog truth. No operational raster or ecological
 layer release.
+
+## Execution repair
+
+Initial run 49087673342 failed before any regional influence results:
+accessing the archived mode column as z.mode resolved the pandas
+DataFrame.mode method. Commit 5671c4c242b4f5b394a062fcc81464c0c8844e3c
+uses explicit z["mode"] column indexing. Replacement run 49087821102.
+No changes to frozen models, cohorts, target outcomes, contrasts, or
+statistical methods. No scientific result from the failed run.
