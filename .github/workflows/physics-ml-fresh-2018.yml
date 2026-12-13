@@ -1,0 +1,259 @@
+name: Frozen 2018 out-of-year out-of-block night transfer
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_fresh_2018.py','tests/test_physics_ml_fresh_2018.py','.github/workflows/physics-ml-fresh-2018.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/prior/regional2024
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2022
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/prior/regional2022
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-visibility-v07
+          run-id: 48940716687
+          github-token: ${{ github.token }}
+          path: data/prior/global2024
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-2023-labels-v013
+          run-id: 48955245620
+          github-token: ${{ github.token }}
+          path: data/prior/global2023
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-satellite-panel-v029
+          run-id: 48978002447
+          github-token: ${{ github.token }}
+          path: data/prior/dense2021
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/prior/pairs2021
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/prior/calendar2020
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+          path: data/prior/main2019
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-plan-v045
+          run-id: 49042924387
+          github-token: ${{ github.token }}
+          path: data/prior/mountain2019
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/weather/regional2024
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/weather/global2024
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/weather/regional2020
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/weather/global2023
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-surface-v045
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+          path: data/weather/main2019
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-surface-v045
+          run-id: 49042924387
+          github-token: ${{ github.token }}
+          path: data/weather/mountain2019
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_physics_ml_fresh_2018.py -v
+      - run: python -m scripts.physics_ml_fresh_2018 plan --prior data/prior --weather data/weather --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: results/plan/
+          if-no-files-found: warn
+  observations:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.physics_ml_fresh_2018 acquire --planroot data/plan --shard ${{ matrix.shard }} --out results/observations
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-fresh-2018-observations-${{ matrix.shard }}
+          path: results/observations/
+          if-no-files-found: warn
+  merge:
+    needs: observations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: physics-ml-fresh-2018-observations-*
+          path: data/observations
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.physics_ml_fresh_2018 merge --planroot data/plan --shards data/observations --out results/panel
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-fresh-2018-panel
+          path: results/panel/
+          if-no-files-found: warn
+  profiles:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.era5_station_profiles data/plan/queries.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-fresh-2018-profiles-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: physics-ml-fresh-2018-profiles-*
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2018,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-fresh-2018-surface
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: [merge,surface]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-panel
+          path: data/panel
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-surface
+          path: data/surface
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-context-v04
+          run-id: 49047380313
+          github-token: ${{ github.token }}
+          path: data/gate
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m scripts.physics_ml_fresh_2018 evaluate --parent data/parent --gate data/gate --planroot data/plan --panel data/panel --surface data/surface/surface_route_pairs.csv.gz --out results/validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-fresh-2018-validation
+          path: results/validation/
+          if-no-files-found: warn
