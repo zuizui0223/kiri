@@ -1,0 +1,78 @@
+name: Height-aligned weather experts V0.51
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/height-aligned-weather.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-surface-v045
+          run-id: 49042924387
+          github-token: ${{ github.token }}
+          path: data/mountain
+      - uses: actions/download-artifact@v4
+        with:
+          name: mountain-support-replay-v049
+          run-id: 49044272015
+          github-token: ${{ github.token }}
+          path: data/mountain_eval
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-surface-v045
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+          path: data/fresh
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-global-support-validation-v045
+          run-id: 49044065986
+          github-token: ${{ github.token }}
+          path: data/fresh_eval
+      - run: pip install -r requirements.txt numpy==2.4.6 scipy==1.17.1 pandas==3.1.2 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_height_routes.py -v
+      - run: python -m scripts.height_aligned_weather --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/global/surface_route_pairs.csv.gz --trainplan data/plan/plan.json --parent data/parent --mountain data/mountain/surface_route_pairs.csv.gz --mountain-eval data/mountain_eval --fresh data/fresh/surface_route_pairs.csv.gz --fresh-eval data/fresh_eval --out results/compare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: height-aligned-weather-v051
+          path: results/compare/
+          if-no-files-found: warn
