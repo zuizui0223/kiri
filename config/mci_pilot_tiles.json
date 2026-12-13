@@ -1,0 +1,53 @@
+{
+ "note": "Pilot 1-degree tiles with documented cloud belts; selected before any MCI output.",
+ "tiles": [
+  {
+   "name": "Tenerife",
+   "west": -17,
+   "south": 28,
+   "expect": "windward north laurel cloud belt ~600-1500 m; dry south and summit above trade inversion"
+  },
+  {
+   "name": "Maui_Haleakala",
+   "west": -157,
+   "south": 20,
+   "expect": "windward NE cloud belt; dry summit above inversion"
+  },
+  {
+   "name": "Monteverde",
+   "west": -85,
+   "south": 10,
+   "expect": "cloud forest along the Tilaran continental divide"
+  },
+  {
+   "name": "Santis_Alps",
+   "west": 9,
+   "south": 47,
+   "expect": "frequent immersion at high peaks; mountain stations Santis"
+  },
+  {
+   "name": "Taiwan_Central_Range",
+   "west": 120,
+   "south": 23,
+   "expect": "montane cloud forest ~1500-2500 m"
+  },
+  {
+   "name": "Kilimanjaro",
+   "west": 37,
+   "south": -4,
+   "expect": "montane forest belt on southern slopes; dry summit"
+  },
+  {
+   "name": "Yakushima",
+   "west": 130,
+   "south": 30,
+   "expect": "very humid island mountains"
+  },
+  {
+   "name": "Sado",
+   "west": 138,
+   "south": 38,
+   "expect": "Osado mountains (Kinpokusan ~1170 m) in the north of Sado; low mountains"
+  }
+ ]
+}

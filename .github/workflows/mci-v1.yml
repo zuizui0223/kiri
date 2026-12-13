@@ -1,0 +1,98 @@
+name: KIRI-MCI v1 pilot (probe, columns, accumulation, 3 arcsec tiles)
+on:
+  push:
+    branches: ['product/mountain-immersion-v1']
+    paths: ['kiri/mci.py','scripts/mci_era5.py','scripts/mci_pilot.py','tests/test_mci.py','config/mci_pilot_tiles.json','.github/workflows/mci-v1.yml']
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'first and last year, space separated'
+        default: '2011 2020'
+      budget_min:
+        description: 'minutes of ERA5 reading per month job'
+        default: '45'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mci-v1-pilot
+  cancel-in-progress: true
+env:
+  YEARS: ${{ github.event.inputs.years || '2011 2020' }}
+  BUDGET: ${{ github.event.inputs.budget_min || '45' }}
+  PIP: numpy scipy pandas xarray zarr gcsfs rasterio pyproj requests matplotlib affine
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python -m unittest tests.test_mci -v
+  probe:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python -m scripts.mci_era5 --out results/probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-probe, path: results/probe/}
+  columns:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python -m scripts.mci_pilot columns --tiles config/mci_pilot_tiles.json --out results/columns
+      - uses: actions/upload-artifact@v4
+        with: {name: mci-columns, path: results/columns/}
+  accumulate:
+    needs: [probe, columns]
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: mci-columns, path: data/columns}
+      - run: python -m scripts.mci_pilot accumulate --columns data/columns/columns.npz --month ${{ matrix.month }} --years $YEARS --budget-min $BUDGET --out results/acc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-acc-${{ matrix.month }}', path: results/acc/}
+  render:
+    needs: accumulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: ['-17 28','-157 20','-85 10','9 47','120 23','37 -4','130 30','138 38']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-acc-*', merge-multiple: true, path: data/acc}
+      - run: python -m scripts.mci_pilot render --acc data/acc --tile ${{ matrix.tile }} --out results/tiles
+      - id: name
+        run: echo "n=$(echo '${{ matrix.tile }}' | tr ' -' '_m')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-tile-${{ steps.name.outputs.n }}', path: results/tiles/}
