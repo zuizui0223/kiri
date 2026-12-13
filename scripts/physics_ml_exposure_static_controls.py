@@ -38,7 +38,10 @@ EXPECTED={2019:(520,213,162),2018:(357,183,141),2016:(288,137,112)}
 
 def build_sites(year,frame,w,saved,b,c,cal,old_scores):
     rate=b["training_rate"]
-    z,te=replay(year,frame,w,b["models"],c["models"]["surface"],rate,saved)
+    # The 2016 archive uses unprefixed score names. Restrict
+    # replay to the original 2018/2019 schema to avoid merge suffixes.
+    prior=saved[["STATION","year"]+["mean_"+k for k in ("surface_elev","geometry","geometry_mask","thermo_cover","full")]]
+    z,te=replay(year,frame,w,b["models"],c["models"]["surface"],rate,prior)
     # Reuse exact scheduled common support, independent of reporting.
     d=z[z.common].copy()
     q=d[KEYS].merge(w.drop(columns="fog"),on=KEYS,validate="one_to_one")
