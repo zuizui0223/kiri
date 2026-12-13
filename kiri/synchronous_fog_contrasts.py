@@ -76,7 +76,8 @@ def calibrate(d):
     z=pd.DataFrame(dict(a=lo,b=hi,score=score)).groupby(["a","b"]).score.max().to_numpy(float)
     r["block_pairs"]=len(z)
     if len(z)<30:return r
-    z.sort()
+    # Pandas Copy-on-Write may expose a read-only NumPy view.
+    z=np.sort(z)
     r.update(gate=True,quantiles={str(l):float(z[min(len(z),math.ceil((len(z)+1)*l))-1]) for l in LEVELS})
     return r
 

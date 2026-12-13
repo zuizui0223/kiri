@@ -68,6 +68,9 @@ def target_audit(s,g,q,cal):
     r={};all_selected=[]
     n=len(g["i"])
     q=q.copy()
+    # All unsupported contrasts may be stored as object/None columns.
+    for k in ("sample_delta","sample_scale","reference_delta","reference_scale"):
+        q[k]=pd.to_numeric(q[k],errors="raise").astype(float)
     q["order_point"]=sign(q.sample_delta)
     # Fixed absolute-gap rule is a descriptive comparator only.
     q["order_gap005"]=np.where(q.sample_delta.abs().ge(.005),q.order_point,0)

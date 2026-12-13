@@ -17,6 +17,7 @@ class SynchronousContrastTest(unittest.TestCase):
         x=np.zeros(HOURS);x[:31*24]=np.nan
         a,b=measure(x,t,np.zeros(HOURS),t)
         self.assertFalse(a["gate"]);self.assertIsNone(a["delta"])
+        np.testing.assert_array_equal(decision([np.nan],[np.nan],2.5),[0])
     def test_calibration_and_order(self):
         rows=[]
         for i in range(40):
