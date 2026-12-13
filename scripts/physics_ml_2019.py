@@ -23,25 +23,26 @@ def read_panel(root,surface,fit_ids,fit_blocks):
     if plan["year"]!=2019 or not pd.DatetimeIndex(pd.to_datetime(plan["schedule"],utc=True)).equals(schedule()):
         raise ValueError("unexpected archived 2019 schedule")
     planned={str(v["id"]) for v in plan["sites"]}
-    if planned&fit_ids:raise ValueError("planned station overlap")
+    bad_planned=planned&fit_ids
     y=pd.read_csv(root/"labelled.csv.gz",dtype={"STATION":str},low_memory=False)
     y.slot=pd.to_datetime(y.slot,utc=True,errors="raise")
     if y.duplicated(KEYS).any() or not y.slot.isin(schedule()).all() or not y.fog.isin([0,1]).all():
         raise ValueError("bad historical labels")
-    if set(y.STATION)-planned or set(y.STATION)&fit_ids or not outside(y).all():
-        raise ValueError("observed station geography overlap")
+    if set(y.STATION)-planned:raise ValueError("unplanned labels")
     y["day"]=y.slot.dt.strftime("%Y-%m-%d")
     y["nominal_illumination"]=solar_regime(y)
     d=prepare(load(surface,2019))
-    if not d.slot.isin(schedule()).all() or set(d.STATION)-planned or not outside(d).all():
+    if not d.slot.isin(schedule()).all() or set(d.STATION)-planned:
         raise ValueError("wrong weather panel")
-    if set(d.STATION)&fit_ids or set(blocks(d.LONGITUDE,d.LATITUDE))&fit_blocks:
-        raise ValueError("weather rows overlap training geography")
     chk=d[KEYS+["fog","nominal_illumination"]].merge(y[KEYS+["fog","nominal_illumination"]],on=KEYS,
         how="left",validate="one_to_one",suffixes=("","_observed"))
     if not chk.fog.eq(chk.fog_observed).all() or not chk.nominal_illumination.eq(chk.nominal_illumination_observed).all():
         raise ValueError("weather-label mismatch")
-    return d,y,planned
+    bad_y=y.STATION.isin(fit_ids)|~outside(y)|pd.Series(blocks(y.LONGITUDE,y.LATITUDE),index=y.index).isin(fit_blocks)
+    bad_d=d.STATION.isin(fit_ids)|~outside(d)|pd.Series(blocks(d.LONGITUDE,d.LATITUDE),index=d.index).isin(fit_blocks)
+    bad_sites=bad_planned|set(y.loc[bad_y,"STATION"])|set(d.loc[bad_d,"STATION"])
+    removed=dict(sites=len(bad_sites),labels=int(y.STATION.isin(bad_sites).sum()),matched=int(d.STATION.isin(bad_sites).sum()))
+    return d[~d.STATION.isin(bad_sites)].copy(),y[~y.STATION.isin(bad_sites)].copy(),planned-bad_sites,removed
 
 def run(parent,trainplan,regional,globaltrain,main_panel,main_surface,mountain_panel,mountain_surface,out):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
@@ -60,14 +61,21 @@ def run(parent,trainplan,regional,globaltrain,main_panel,main_surface,mountain_p
     fit=pd.concat([load(regional,2024),load(globaltrain,2024)],ignore_index=True)
     fit_ids={str(v["id"]) for v in trplan["sites"]}|set(fit.STATION)
     fit_blocks=set(blocks(fit.LONGITUDE,fit.LATITUDE))
-    main,y0,p0=read_panel(main_panel,main_surface,fit_ids,fit_blocks)
-    mtn,y1,p1=read_panel(mountain_panel,mountain_surface,fit_ids,fit_blocks)
+    main,y0,p0,removed0=read_panel(main_panel,main_surface,fit_ids,fit_blocks)
+    mtn,y1,p1,removed1=read_panel(mountain_panel,mountain_surface,fit_ids,fit_blocks)
     overlap=set(zip(y0.STATION,y0.slot))&set(zip(y1.STATION,y1.slot))
     report=dict(status="frozen_ml_2019_transfer",parent_run=49044492743,
         panel_runs=[49042745373,49042924387],versions=versions,
         shared_planned_sites=len(p0&p1),shared_labelled_station_slots=len(overlap),
+        geography_exclusions={"main":removed0,"elevation_stratified":removed1},
         warning="2019 already inspected for earlier HGB, not untouched project validation; no fit or model selection on 2019 here. High-elevation panel may overlap main panel. Station visibility not actual liquid occupancy or land-area climatology.",
         panels={})
+    # Expose the original pre-existing contrasts without rerunning their fits.
+    for regime,reg in spec["regimes"].items():
+        for scope,sc in reg["scopes"].items():
+            for panel,pn in sc["panels"].items():
+                print(json.dumps(dict(parent_regime=regime,parent_scope=scope,parent_panel=panel,
+                    paired=pn.get("paired",{})),allow_nan=False),flush=True)
     pred=[]
     for name,d,labels in [("main_global",main,y0),("elevation_stratified",mtn,y1)]:
         panel=dict(labelled=counts(labels),matched=counts(d),regimes={})
