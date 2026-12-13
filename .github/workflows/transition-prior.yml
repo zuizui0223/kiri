@@ -1,0 +1,42 @@
+name: Source-prior transition transfer sensitivity V0.57
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/transition_prior.py','scripts/transition_prior_sensitivity.py','tests/test_transition_prior.py','.github/workflows/transition-prior.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-era5-transition-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/external
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-era5-transition-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/training
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_transition_prior.py -v
+      - run: python -m scripts.transition_prior_sensitivity --external data/external --training data/training --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transition-prior-sensitivity-v057
+          path: results/audit/
+          if-no-files-found: warn
