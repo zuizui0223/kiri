@@ -9,7 +9,7 @@ from kiri.synchronous_fog_contrasts import matched_bins,standardized,DAYS,HOURS,
 MODES=("fog_original","fog_same_report_type","fog_both_codes","fog_same_type_both_codes",
        "low_visibility_all","confirmed_fog_all_visibility","unclassified_low_visibility",
        "unknown_label_all_visibility","code_available_all_visibility","code_available_clear_visibility",
-       "aviation_report_all_visibility")
+       "aviation_report_all_visibility","contrast_lower_valid_visibility","contrast_upper_valid_visibility")
 
 def measure(a,b,mask,min_days):
     for q in (a,b):
@@ -48,12 +48,24 @@ def measure(a,b,mask,min_days):
       "unknown_label_all_visibility":score(~np.isfinite(ya),~np.isfinite(yb),allvis),
       "code_available_all_visibility":score(ca,cb,allvis),
       "code_available_clear_visibility":score(ca,cb,clear),
-      "aviation_report_all_visibility":score(ra==15,rb==15,allvis)}
-    v=[z[k] for k in ("low_visibility_all","confirmed_fog_all_visibility","unclassified_low_visibility")]
+      "aviation_report_all_visibility":score(ra==15,rb==15,allvis),
+      # Bounds for A-B: known FG is fixed positive; unknown low visibility
+      # can be either FG or not; high visibility cannot be FG by definition.
+      # These are conditional report-classification bounds, NOT bounds
+      # for atmospheric liquid water or all hours including missing VIS.
+      "contrast_lower_valid_visibility":score(fa,lowb,allvis),
+      "contrast_upper_valid_visibility":score(lowa,fb,allvis)}
+    v=[z[k] for k in ("low_visibility_all","confirmed_fog_all_visibility","unclassified_low_visibility","contrast_lower_valid_visibility","contrast_upper_valid_visibility")]
     if len({(r["gate"],r["known_slots"],r["day_bins"],r["min_days"]) for r in v})!=1:
         raise ValueError("partition support")
     if v[0]["gate"] and not np.isclose(v[0]["delta"],v[1]["delta"]+v[2]["delta"],rtol=0,atol=1e-12):
         raise ValueError("partition identity")
+    if v[0]["gate"]:
+        lo,hi=v[3]["delta"],v[4]["delta"]
+        if not -1-1e-12<=lo<=v[1]["delta"]+1e-12 or not v[1]["delta"]-1e-12<=hi<=1+1e-12:
+            raise ValueError("classification bound identity")
+        if not lo-1e-12<=v[0]["delta"]<=hi+1e-12:
+            raise ValueError("low visibility contrast outside classification bounds")
     # Comparator on exactly the restricted samples, with identical weights;
     # no attempt to attribute change to coding vs selective conditioning.
     return z

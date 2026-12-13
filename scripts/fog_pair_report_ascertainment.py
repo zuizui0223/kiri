@@ -78,6 +78,37 @@ def summarize(g):
         median_known_slots=float(q.known_slots.median()),aligned_gap_ge005=int(z.ge(.005).sum()))
     return r
 
+def classification_bounds(g):
+    """Orient the worst-case contrast using only the fixed discovery direction."""
+    keys=["station_a","station_b","year","frame","direction"]
+    z=g[g["mode"].isin(["contrast_lower_valid_visibility","contrast_upper_valid_visibility"])]
+    w=z.pivot(index=keys,columns="mode",values="delta").reset_index()
+    lo=w["contrast_lower_valid_visibility"].to_numpy(float)
+    hi=w["contrast_upper_valid_visibility"].to_numpy(float)
+    if not np.array_equal(np.isfinite(lo),np.isfinite(hi)):
+        raise ValueError("bound support mismatch")
+    ok=np.isfinite(lo)
+    if np.any(lo[ok]>hi[ok]+1e-12):raise ValueError("bound inversion")
+    direction=w.direction.to_numpy(int)
+    if not np.isin(direction,[-1,1]).all():raise ValueError("direction")
+    w["aligned_lower"]=np.where(direction==1,lo,-hi)
+    w["aligned_upper"]=np.where(direction==1,hi,-lo)
+    w["evaluable"]=ok
+    w["robust_same"]=ok&(w.aligned_lower>1e-12)
+    w["robust_opposite"]=ok&(w.aligned_upper< -1e-12)
+    return w
+
+def summarize_bounds(w):
+    v=w[w.evaluable]
+    r=dict(selected=len(w),evaluable=len(v),robust_same=int(v.robust_same.sum()),
+        robust_opposite=int(v.robust_opposite.sum()),unresolved=int((~v.robust_same&~v.robust_opposite).sum()),
+        robust_gap_ge005=int(v.aligned_lower.ge(.005).sum()))
+    if len(v):
+        r.update(median_aligned_lower=float(v.aligned_lower.median()),
+                 median_aligned_upper=float(v.aligned_upper.median()),
+                 median_width=float((v.aligned_upper-v.aligned_lower).median()))
+    return r
+
 def run(root,metadata,annual2017,annual,recurrence,out):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     p,s,q=frozen(root)
@@ -113,7 +144,7 @@ def run(root,metadata,annual2017,annual,recurrence,out):
         z["delta"]=pd.to_numeric(z.delta,errors="raise").astype(float)
         # Independently replay the original statistic, only where both
         # endpoints were successfully reacquired.
-        m=z.station_a.isin(successful)&z.station_b.isin(successful)&z.mode.eq("fog_original")
+        m=z.station_a.isin(successful)&z.station_b.isin(successful)&z["mode"].eq("fog_original")
         if year==2017:
             x=z[m&z.frame.eq("discovery")]
             if not x.gate.all() or not np.allclose(x.delta,x.sample_delta,rtol=0,atol=1e-12):raise ValueError("2017 discovery replay")
@@ -124,8 +155,18 @@ def run(root,metadata,annual2017,annual,recurrence,out):
     d=pd.concat(results,ignore_index=True);d.to_csv(out/"pair_report_ascertainment.csv.gz",index=False)
     report=dict(status="frozen_pair_report_ascertainment_sensitivity",source_run=49069648423,
       frozen_pairs=p["unique_pairs"],stations=len(s),acquisition=acq,replayed_rows=replay_count,groups={})
+    bounds_tables=[]
     for (c,m),g in d.groupby(["caliper","method"]):
         r={"by_year":{},"both_years":{}}
+        bounds=classification_bounds(g)
+        bounds_tables.append(bounds.assign(caliper=c,method=m))
+        r["classification_bounds"]={"by_year":{f"{year}_{frame}":summarize_bounds(v) for (year,frame),v in bounds.groupby(["year","frame"])}}
+        z=bounds[bounds.year.isin([2018,2019])&bounds.frame.eq("full")]
+        w=z.pivot(index=["station_a","station_b"],columns="year",values="aligned_lower").reindex(columns=[2018,2019]).to_numpy(float)
+        ok=np.isfinite(w).all(axis=1)
+        r["classification_bounds"]["both_years"]=dict(selected=len(w),both_evaluable=int(ok.sum()),
+            both_robust_same=int((ok&(w>1e-12).all(axis=1)).sum()),
+            both_robust_gap_ge005=int((ok&(w>=.005).all(axis=1)).sum()))
         for (year,frame),v in g.groupby(["year","frame"]):
             r["by_year"][f"{year}_{frame}"]={k:summarize(w) for k,w in v.groupby("mode")}
         for k,v in g[g.year.isin([2018,2019])&g.frame.eq("full")].groupby("mode"):
@@ -136,9 +177,9 @@ def run(root,metadata,annual2017,annual,recurrence,out):
         # Paired sensitivity on common eligible pair-years, not a causal decomposition.
         r["common_pair_year_comparisons"]={}
         full=g[g.year.isin([2018,2019])&g.frame.eq("full")]
-        orig=full[full.mode.eq("fog_original")][["station_a","station_b","year","gate","delta"]]
+        orig=full[full["mode"].eq("fog_original")][["station_a","station_b","year","gate","delta"]]
         for k in ("fog_same_report_type","fog_both_codes","fog_same_type_both_codes","low_visibility_all","confirmed_fog_all_visibility","unclassified_low_visibility"):
-            z=full[full.mode.eq(k)].merge(orig,on=["station_a","station_b","year"],validate="one_to_one",suffixes=("","_original"))
+            z=full[full["mode"].eq(k)].merge(orig,on=["station_a","station_b","year"],validate="one_to_one",suffixes=("","_original"))
             z=z[z.gate&z.gate_original]
             r["common_pair_year_comparisons"][k]=dict(pair_years=len(z),
                 median_original_aligned=float((z.direction*z.delta_original).median()) if len(z) else None,
@@ -146,9 +187,10 @@ def run(root,metadata,annual2017,annual,recurrence,out):
                 median_change=float((z.direction*(z.delta-z.delta_original)).median()) if len(z) else None,
                 rho=rho(z.delta,z.delta_original))
         report["groups"][c+"__"+m]=r
-    report["warning"]="Same frozen V0.71 selected pairs and discovery direction, no new selection. Reacquire exact ISD routine reports with report format, visibility and weather code flag; replay original rows and statistics for successful endpoints. Original annual matched-known fog contrast versus same report type, both weather codes available, and both restrictions. Conditioning on explicit codes is outcome-dependent (especially clear reports); different support/denominators and reduced contrast cannot by itself prove coding artifact. All valid visibility report pairs: low visibility (<1000m) partitions exactly into confirmed fog and unclassified low visibility; unclassified is not necessarily rain or snow, not known fog absence. Code availability among high-visibility observations and report-type fractions are ascertainment diagnostics, not independent causal controls. Visibility also is measured by station-specific systems and not independent droplet truth. Reuse 2017 discovery/reference and 2018/2019 years; no new independent year, no change in climate matching, no biological effect, no claim of absolute annual exposure. Report missing support explicitly."
+    pd.concat(bounds_tables,ignore_index=True).to_csv(out/"pair_classification_bounds.csv.gz",index=False)
+    report["warning"]="Same frozen V0.71 selected pairs and discovery direction, no new selection. Reacquire exact ISD routine reports with report format, visibility and weather code flag; replay original rows and statistics for successful endpoints. Original annual matched-known fog contrast versus same report type, both weather codes available, and both restrictions. Conditioning on explicit codes is outcome-dependent (especially clear reports); different support/denominators and reduced contrast cannot by itself prove coding artifact. All valid visibility report pairs: low visibility (<1000m) partitions exactly into confirmed fog and unclassified low visibility; unclassified is not necessarily rain or snow, not known fog absence. Code availability among high-visibility observations and report-type fractions are ascertainment diagnostics, not independent causal controls. Visibility also is measured by station-specific systems and not independent droplet truth. Reuse 2017 discovery/reference and 2018/2019 years; no new independent year, no change in climate matching, no biological effect, no claim of absolute annual exposure. Report missing support explicitly. Additional conditional classification bounds set confirmed low-visibility FG positive, high visibility non-FG by the visibility threshold, and allow each unclassified low-visibility report to be FG or non-FG. A-B lower=confirmed_A-lowvis_B, upper=lowvis_A-confirmed_B on identical matched valid visibility observations and positive calendar weights. No false-positive correction or missing-visibility imputation; bounds are not physical fog truth or confidence intervals."
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False))
-    print(json.dumps(dict(status=report["status"],acquisition=acq,groups={k:dict(both_years=v["both_years"],common=v["common_pair_year_comparisons"]) for k,v in report["groups"].items()}),allow_nan=False))
+    print(json.dumps(dict(status=report["status"],acquisition=acq,groups={k:dict(both_years=v["both_years"],common=v["common_pair_year_comparisons"],bounds=v["classification_bounds"]) for k,v in report["groups"].items()}),allow_nan=False))
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest="mode",required=True)
