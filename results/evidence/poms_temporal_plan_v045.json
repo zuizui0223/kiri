@@ -1,0 +1,165 @@
+{
+  "status": "frozen_before_hourly_acquisition",
+  "source_run": 49179818624,
+  "weather_roster_sha256": "84fa79bce8257555619774fd8f4f92c280974f2ccd06b28c09940b5e979f098d",
+  "count_evidence_sha256": "db1a71e8283605e81a25181cc3bc8f0cb06dcf83e8e201088964645e27edc257",
+  "stations": 7,
+  "station_years": 38,
+  "window": "seven_complete_preceding_Europe_London_civil_days",
+  "minimum_known_fraction": 0.8,
+  "minimum_each_local_day": 0.75,
+  "requests": [
+    {
+      "station": "03171099999",
+      "year": 2019
+    },
+    {
+      "station": "03171099999",
+      "year": 2023
+    },
+    {
+      "station": "03301099999",
+      "year": 2017
+    },
+    {
+      "station": "03301099999",
+      "year": 2019
+    },
+    {
+      "station": "03301099999",
+      "year": 2020
+    },
+    {
+      "station": "03301099999",
+      "year": 2021
+    },
+    {
+      "station": "03301099999",
+      "year": 2022
+    },
+    {
+      "station": "03301099999",
+      "year": 2023
+    },
+    {
+      "station": "03305099999",
+      "year": 2017
+    },
+    {
+      "station": "03305099999",
+      "year": 2019
+    },
+    {
+      "station": "03305099999",
+      "year": 2021
+    },
+    {
+      "station": "03305099999",
+      "year": 2022
+    },
+    {
+      "station": "03305099999",
+      "year": 2023
+    },
+    {
+      "station": "03346399999",
+      "year": 2017
+    },
+    {
+      "station": "03346399999",
+      "year": 2018
+    },
+    {
+      "station": "03346399999",
+      "year": 2019
+    },
+    {
+      "station": "03346399999",
+      "year": 2020
+    },
+    {
+      "station": "03346399999",
+      "year": 2021
+    },
+    {
+      "station": "03346399999",
+      "year": 2023
+    },
+    {
+      "station": "03503099999",
+      "year": 2017
+    },
+    {
+      "station": "03503099999",
+      "year": 2018
+    },
+    {
+      "station": "03503099999",
+      "year": 2019
+    },
+    {
+      "station": "03503099999",
+      "year": 2020
+    },
+    {
+      "station": "03503099999",
+      "year": 2021
+    },
+    {
+      "station": "03503099999",
+      "year": 2022
+    },
+    {
+      "station": "03503099999",
+      "year": 2023
+    },
+    {
+      "station": "03796099999",
+      "year": 2017
+    },
+    {
+      "station": "03796099999",
+      "year": 2019
+    },
+    {
+      "station": "03796099999",
+      "year": 2020
+    },
+    {
+      "station": "03796099999",
+      "year": 2022
+    },
+    {
+      "station": "03796099999",
+      "year": 2023
+    },
+    {
+      "station": "03872099999",
+      "year": 2017
+    },
+    {
+      "station": "03872099999",
+      "year": 2018
+    },
+    {
+      "station": "03872099999",
+      "year": 2019
+    },
+    {
+      "station": "03872099999",
+      "year": 2020
+    },
+    {
+      "station": "03872099999",
+      "year": 2021
+    },
+    {
+      "station": "03872099999",
+      "year": 2022
+    },
+    {
+      "station": "03872099999",
+      "year": 2023
+    }
+  ]
+}
