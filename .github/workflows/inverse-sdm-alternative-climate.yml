@@ -1,0 +1,36 @@
+name: Inverse SDM V0.31 alternate climatology sensitivity
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/uk_alternative_rasters.py','scripts/uk_alternative_pair_capacity.py','tests/test_uk_alternative_rasters.py','.github/workflows/inverse-sdm-alternative-climate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  alternative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p test_uk_alternative_rasters.py -v
+      - run: python -m scripts.uk_alternative_pair_capacity --stations data/weather/expanded_weather_stations.csv --out results/alternative
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-alternative-climate-v031
+          path: results/alternative/
+          if-no-files-found: warn
