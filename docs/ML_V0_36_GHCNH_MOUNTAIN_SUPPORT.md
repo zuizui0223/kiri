@@ -42,6 +42,19 @@ only 18 high candidates in 4 zones, so changing the caps would not resolve it.
 These counts apply to this verified crosswalk frame; they are not a claim that
 the world's complete GHCNh network has only 14 usable mountain stations.
 
+A separate metadata-only census checked whether removing the dependence on
+an old ISD crosswalk could resolve the shortage while retaining all geographic
+exclusions. The complete successor frame has 31 high-elevation metadata rows
+in 21 distinct two-degree blocks across six zones. Requiring a globally unique
+valid WMO or ICAO identifier leaves 29 rows, still in 21 blocks and six zones.
+One-per-block selection and the existing regional caps therefore have a
+ceiling of **21 high sites in six zones**, before observing any temporal
+coverage. This also fails the 30-site requirement. No replacement plan was
+selected and no outcome was read. The prospective native-frame identity
+protocol would need its own specification if this route were ever pursued.
+Counts and exact filters are retained in
+`docs/evidence/ML_V0_36_native_frame_feasibility.json`.
+
 The metadata gate is false. Actual reference coverage, positive-site support,
 weather support and model skill remain untested for the 188 candidates.
 Do not reinterpret the low-elevation panel as a successful mountain test or
@@ -90,3 +103,15 @@ listings. Seven tests cover metadata ambiguity, exact tolerance and dateline
 matching, previous identifiers/blocks, alias exclusion and deterministic
 altitude-first selection. The workflow archives the metadata result and has
 no downstream observation acquisition or model-evaluation job.
+
+## Completed CI metadata run
+
+[Run 49179744598](https://github.com/zuizui0223/kiri/actions/runs/49179744598)
+completed successfully on commit `d0790c49ae48df7560319988e23823897827c284`.
+All seven planner tests passed. The runner reproduced 188 planned sites,
+14 high sites, four high zones and `metadata_gate=false`. The workflow's
+successful execution means the negative support result was recorded correctly;
+it does not mean the scientific support gate passed. Artifact
+`ghcnh-mountain-plan-v036` (ID 16704115688, 2,938,092 bytes) preserves the full
+crosswalk, selected plan, exclusions and raw metadata/listing pages. ZIP SHA256:
+`bdef4c48e14b284dc406b044af9c3abdbcd79fbf062b65797e50a908acca5ab3`.

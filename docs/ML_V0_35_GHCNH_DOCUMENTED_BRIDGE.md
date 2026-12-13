@@ -132,3 +132,14 @@ without admitting source 999. It does not establish the independent mountain
 sample size or model skill; see the V0.36 metadata gate result.
 
 Detailed summaries and source/QC loss traces accompany the workflow artifact.
+
+## Completed CI replay
+
+[Run 49179744650](https://github.com/zuizui0223/kiri/actions/runs/49179744650)
+completed successfully on commit `d0790c49ae48df7560319988e23823897827c284`.
+All ten decoder tests passed. The independent runner reproduced the local
+station counts, documented recovery values, QC loss reasons and 2025 coverage
+summary above. Artifact `physics-ml-ghcnh-documented-v035` (ID 16703157917,
+33,465,119 bytes) includes the original response archives, provenance, complete
+station tables and diagnostic traces. Its ZIP SHA256 is
+`b48b883c264a00bb4646f0e71df50ef3f572be9e578016dab416a7eb5758b0bb`.
