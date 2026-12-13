@@ -1,0 +1,219 @@
+name: Fresh 2025 mountain dense-reference transfer
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_fresh_mountain_2025.py','tests/test_physics_ml_fresh_mountain_2025.py','.github/workflows/physics-ml-fresh-mountain-2025.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      proceed: ${{ steps.select.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_fresh_mountain_2025.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-plan-v027
+          path: data/previous
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: disjoint-reference-plan-v021
+          path: data/prior2017
+          run-id: 49076055855
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-local-plan-v025
+          path: data/train
+          run-id: 49084964158
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-frozen-v027
+          path: data/frozen
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - id: select
+        run: python -m scripts.physics_ml_fresh_mountain_2025 plan --previous data/previous --prior2017 data/prior2017 --train data/train --frozen data/frozen --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-mountain-plan-v030
+          path: results/plan/
+          if-no-files-found: warn
+  acquire:
+    needs: plan
+    if: needs.plan.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-plan-v030
+          path: data/plan
+      - run: python -m scripts.physics_ml_fresh_mountain_2025 acquire --root data/plan --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-mountain-labels-v030-${{ matrix.shard }}
+          path: results/reference/
+          if-no-files-found: warn
+  reference:
+    needs: [plan,acquire]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-plan-v030
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-mountain-labels-v030-*
+          path: data/shards
+      - id: gate
+        run: python -m scripts.physics_ml_fresh_mountain_2025 reference_gate --root data/plan --refs data/shards --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-mountain-reference-v030
+          path: results/reference/
+          if-no-files-found: warn
+  profiles:
+    needs: [plan,reference]
+    if: needs.reference.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-plan-v030
+          path: data/plan
+      - run: python -m scripts.era5_station_profiles data/plan/queries.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-mountain-profiles-v030-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-mountain-profiles-v030-*
+          path: data/profiles
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2025,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-mountain-surface-v030
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: [reference,surface]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-exposure-controls-v014
+          path: data/control
+          run-id: 49067451347
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          path: data/old
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-static-context-v019
+          path: data/context
+          run-id: 49070583715
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-frozen-v027
+          path: data/frozen
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-plan-v030
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-reference-v030
+          path: data/reference
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-surface-v030
+          path: data/surface
+      - run: python -m scripts.physics_ml_fresh_mountain_2025 evaluate --parent data/parent --control data/control --old data/old --context data/context --frozen data/frozen --root data/plan --refs data/reference --surface data/surface/surface_route_pairs.csv.gz --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-fresh-mountain-v030
+          path: results/evaluation/
+          if-no-files-found: warn
