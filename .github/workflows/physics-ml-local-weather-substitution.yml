@@ -1,0 +1,78 @@
+name: Fixed hourly local weather substitution
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_local_weather_substitution.py','tests/test_physics_ml_local_weather_substitution.py','.github/workflows/physics-ml-local-weather-substitution.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_local_weather_substitution.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-archived-density-v023
+          path: data/density
+          run-id: 49079462280
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-disjoint-reference-v021
+          path: data/result
+          run-id: 49076055855
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          path: data/temporal
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-onset-weather-v058-*
+          path: data/weather
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-hybrid-annual-v065-*
+          path: data/annual
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-exposure-controls-v014
+          path: data/control
+          run-id: 49067451347
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          path: data/old
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_local_weather_substitution --density data/density --result data/result --temporal data/temporal --weather data/weather --annual data/annual --control data/control --old data/old --parent data/parent --out results/substitution
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-local-weather-v024
+          path: results/substitution/
+          if-no-files-found: warn
