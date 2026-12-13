@@ -1,0 +1,107 @@
+name: Six-region frozen point-height score raster V0.62
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/pilot-point-score.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-profiles-merged-v020
+          run-id: 48969199148
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.pilot_point_rh acquire --prior data/prior/profiles_2019_2025_sampled.nc --shard ${{ matrix.shard }} --out results/rh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-point-rh-v062-${{ matrix.shard }}
+          path: results/rh/
+          if-no-files-found: warn
+  merge:
+    needs: rh
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-profiles-merged-v020
+          run-id: 48969199148
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pilot-point-rh-v062-*
+          path: data/rh
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio pyproj
+      - run: python -m scripts.pilot_point_rh merge --prior data/prior/profiles_2019_2025_sampled.nc --root data/rh --out results/profiles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot-point-profiles-v062
+          path: results/profiles/
+  tiles:
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        index: [0,1,2,3,4,5]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-point-profiles-v062
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: vertical-support-tile-v013-${{ matrix.index }}
+          run-id: 48955033839
+          github-token: ${{ github.token }}
+          path: data/terrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: extended-contact-v056
+          run-id: 49057253506
+          github-token: ${{ github.token }}
+          path: data/models
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0 xarray netCDF4 rasterio pyproj gcsfs zarr
+      - run: python -m unittest discover -s tests -p test_point_score_raster.py -v
+      - run: |
+          file=$(find data/terrain -name '*.tif' -print -quit)
+          test -n "$file"
+          python -m scripts.pilot_point_score_tile --raster "$file" --profiles data/profiles/profiles_with_rh.nc --models data/models --out results/tile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: point-score-tile-v062-${{ matrix.index }}
+          path: results/tile/
+          if-no-files-found: warn
