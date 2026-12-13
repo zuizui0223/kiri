@@ -1,0 +1,54 @@
+name: Dense reference transfer influence audit
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_dense_reference_influence.py','tests/test_physics_ml_dense_reference_influence.py','.github/workflows/physics-ml-dense-influence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_dense_reference_influence.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-frozen-v027
+          path: data/frozen
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-dense-reference-v027-2016
+          path: data/2016
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-dense-reference-v027-2018
+          path: data/2018
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-disjoint-reference-v021
+          path: data/2017
+          run-id: 49076055855
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_dense_reference_influence --frozen data/frozen --target2016 data/2016 --target2018 data/2018 --target2017 data/2017 --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-dense-influence-v028
+          path: results/audit/
+          if-no-files-found: warn
