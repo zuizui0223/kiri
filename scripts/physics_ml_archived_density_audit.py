@@ -9,7 +9,9 @@ import pandas as pd
 import joblib,scipy,sklearn,xgboost as xgb
 from scripts.physics_ml_disjoint_reference_2017 import read,frame,HOURS,KEYS,GEO,reference_mask
 from scripts.weather_only_transfer import predict
-from scripts.physics_ml_exposure_increment import metrics,gain
+from scripts.physics_ml_exposure_increment import metrics,gain,WEATHER,RAW
+from scripts.physics_ml_vertical_geometry_controls import features as profile_features
+from scripts.physics_ml_residual import prepare,supported
 from kiri.satellite_metrics import solar_elevation
 
 MODELS=["surface","geometry_static"]
@@ -128,6 +130,9 @@ def run(planroot,result,partition,temporal,weather,sparseweather,annual,control,
     sw=read(sparseweather)
     if sw.duplicated(KEYS).any() or sw.fog.notna().any():raise ValueError("sparse archive")
     fw=f[f.STATION.isin(site.STATION)][KEYS+GEO]
+    # Keep the exact original profile/common-support mask on the sparse arm.
+    sw=supported(prepare(profile_features(sw.drop(columns="fog"))))
+    sw=sw[np.isfinite(sw[WEATHER+RAW[:3]+["physics_proximity"]].to_numpy(float)).all(axis=1)]
     sw=fw.merge(sw[KEYS+SURFACE+["solar_hour_sin","solar_hour_cos"]],on=KEYS,how="left",validate="one_to_one")
     sw["height_offset_m"]=sw.STATION.map(off)*1000
     ss=fw[KEYS].merge(score(sw,c,b,rate),on=KEYS,validate="one_to_one")
