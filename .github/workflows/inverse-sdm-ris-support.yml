@@ -1,0 +1,39 @@
+name: Inverse SDM V0.39 public RIS survey support
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/ris_fog_support.py','scripts/uk_ris_fog_support.py','tests/test_ris_fog_support.py','.github/workflows/inverse-sdm-ris-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/historical
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p test_ris_fog_support.py -v
+      - run: python -m scripts.uk_ris_fog_support --weather data/weather/expanded_weather_stations.csv --historical data/historical/historical_station_year_ledger.csv --out results/ris
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-ris-fog-support-v039
+          path: results/ris/
+          if-no-files-found: warn
