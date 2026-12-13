@@ -1,0 +1,60 @@
+name: Synchronous annual climate matched fog contrasts V0.70
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/synchronous_fog_contrasts.py','scripts/synchronous_fog_contrast_audit.py','tests/test_synchronous_fog_contrasts.py','.github/workflows/synchronous-fog-contrasts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/source-plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: co-cell-observations-v029-*
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-spatial-exposure-v061
+          run-id: 49060015645
+          github-token: ${{ github.token }}
+          path: data/climate
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-hybrid-annual-v065-*
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+          path: data/annual
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - run: pip install -r requirements.txt networkx
+      - run: python -m unittest discover -s tests -p test_synchronous_fog_contrasts.py -v
+      - run: python -m scripts.synchronous_fog_contrast_audit --source-plan data/source-plan --source data/source --climate data/climate --annual data/annual --plan data/plan --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synchronous-fog-contrasts-v070
+          path: results/audit/
+          if-no-files-found: warn
