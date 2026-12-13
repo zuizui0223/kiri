@@ -7,8 +7,6 @@ import argparse,json,pathlib
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
-from scripts.physics_ml_local_challenge import report_pairs
-from scripts.physics_ml_antecedent_local import ranking
 from scripts.satellite_subgrid_audit import bootstrap_means
 from scripts.fresh_global_calendar import blocks
 
@@ -30,6 +28,7 @@ def requests(p):
     rows=[]
     for lag,panel in [(1,"lag1"),(3,"two_lag")]:
         q=p[p.panel.eq(panel)]
+        if q.empty:continue
         for side in ("a","b"):
             suf="_"+side+"_lag"+str(lag)
             a=q[["station_"+side,"slot"]+[k+suf for k in FIELDS]].rename(
@@ -184,6 +183,8 @@ def add_differences(d,weather,lag):
     return z
 
 def evaluate(parent,planroot,weatherroot,out):
+    from scripts.physics_ml_local_challenge import report_pairs
+    from scripts.physics_ml_antecedent_local import ranking
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     d=read(pathlib.Path(parent)/"strict_antecedent_pairs.csv.gz")
     req=read(pathlib.Path(planroot)/"queries.csv.gz")
