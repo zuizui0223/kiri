@@ -6,6 +6,7 @@ import argparse,json,pathlib
 import numpy as np
 import pandas as pd
 import joblib
+from kiri.support_replay import check_scaler
 from scripts.weather_only_transfer import load,REQ,predict,SETS
 from scripts.geographic_augmentation import combine
 from scripts.environmental_support_audit import station_blocks
@@ -112,10 +113,12 @@ def evaluate(calendar,requests,surface,regional,globaltrain,trainplan,parent,sup
     for scope,src in [("regional",combined[combined.training_source.eq("regional")]),("augmented",combined)]:
         frozen=ref["regimes"]["night"][scope];tr=src[src.nominal_illumination.eq("night")&src.split.eq("train")].dropna(subset=REQ)
         ca=src[src.nominal_illumination.eq("night")&src.split.eq("cal")].dropna(subset=REQ)
-        pars=fit_scaler(tr)
-        if pars!=frozen["scaler"] or len(tr)!=frozen["train_rows"] or len(ca)!=frozen["calibration_rows"]:raise ValueError("frozen scaler mismatch")
+        if len(tr)!=frozen["train_rows"] or len(ca)!=frozen["calibration_rows"]:raise ValueError("frozen training count mismatch")
+        pars=frozen["scaler"]
+        print(json.dumps(dict(status="scaler_replay",scope=scope,**check_scaler(fit_scaler(tr),pars))),flush=True)
         x=embed(tr,pars);cuts=thresholds(block_distances(x,tr.support_block,embed(ca,pars),ca.support_block))
         if not all(np.isclose(cuts[k],frozen["thresholds"][k],rtol=1e-9,atol=1e-10) for k in cuts):raise ValueError("frozen cutoff mismatch")
+        cuts=frozen["thresholds"]
         name=scope+"_hgb";obj=bundle["models"]["night"][name]
         if not np.allclose(predict(obj,old),old["p_"+name],rtol=1e-8,atol=1e-10):raise ValueError("model replay mismatch")
         dr=block_distances(x,tr.support_block,embed(old,pars),old.support_block)

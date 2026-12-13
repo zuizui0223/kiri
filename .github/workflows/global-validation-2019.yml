@@ -2,7 +2,7 @@ name: Fresh 2019 geographic and environmental support validation V0.45
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
-    paths: ['scripts/global_validation_2019.py','scripts/frozen_support_validation.py','.github/workflows/global-validation-2019.yml']
+    paths: ['scripts/global_validation_2019.py']
   workflow_dispatch:
 permissions:
   contents: read

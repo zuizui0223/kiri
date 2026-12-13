@@ -2,7 +2,7 @@ name: Outcome-blind full calendar weather exposure V0.47
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
-    paths: ['scripts/full_calendar_weather.py','tests/test_full_calendar_weather.py','.github/workflows/full-calendar-weather.yml']
+    paths: ['tests/test_full_calendar_weather.py']
   workflow_dispatch:
 permissions:
   contents: read

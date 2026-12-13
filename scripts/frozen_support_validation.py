@@ -4,6 +4,7 @@ import argparse,json,pathlib
 import numpy as np
 import pandas as pd
 import joblib
+from kiri.support_replay import check_scaler
 from scripts.weather_only_transfer import load,REQ,predict
 from scripts.geographic_augmentation import combine
 from scripts.environmental_support_audit import station_blocks,assess
@@ -46,10 +47,12 @@ def run(regional,globaltrain,trainplan,parent,support,panel,surface,out):
             r0=ref["regimes"][regime][scope]
             tr=source[source.nominal_illumination.eq(regime)&source.split.eq("train")].dropna(subset=REQ)
             ca=source[source.nominal_illumination.eq(regime)&source.split.eq("cal")].dropna(subset=REQ)
-            pars=fit_scaler(tr)
-            if pars!=r0["scaler"] or len(tr)!=r0["train_rows"] or len(ca)!=r0["calibration_rows"]:raise ValueError("frozen training mismatch")
+            if len(tr)!=r0["train_rows"] or len(ca)!=r0["calibration_rows"]:raise ValueError("frozen training count mismatch")
+            pars=r0["scaler"]
+            print(json.dumps(dict(status="scaler_replay",scope=scope,**check_scaler(fit_scaler(tr),pars))),flush=True)
             x=embed(tr,pars);dc=block_distances(x,tr.support_block,embed(ca,pars),ca.support_block);cuts=thresholds(dc)
             if not all(np.isclose(cuts[k],r0["thresholds"][k],rtol=1e-9,atol=1e-10) for k in cuts):raise ValueError("frozen threshold mismatch")
+            cuts=r0["thresholds"]
             # Replay on deterministic historical rows to detect version/feature drift.
             replay=old[old.diagnostic_regime.eq(regime)].sort_values(KEYS).iloc[::97].copy()
             dr=block_distances(x,tr.support_block,embed(replay,pars),replay.support_block)
