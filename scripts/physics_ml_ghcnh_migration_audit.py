@@ -73,6 +73,38 @@ def fetch(sid,gid,year):
     d["ISD_STATION"]=sid;d["GHCN_ID"]=gid;d["archive_year"]=year
     return d
 
+def legacy_visibility(sid,old):
+    # Original routine report decoder and exact timestamp/geometry replay.
+    gv.YEAR=2024
+    q,_=gv.process((f"2024/{sid}.csv","bridge"))
+    z=old[KEYS+["time","fog"]+GEO].merge(q[KEYS+["time","fog","visibility_m","REPORT_TYPE"]+GEO],
+        on=KEYS,how="left",validate="one_to_one",suffixes=("","_isd"),indicator=True)
+    if not z._merge.eq("both").all() or not z.time.eq(z.time_isd).all():
+        raise ValueError("legacy report timestamp mismatch")
+    for k in GEO+["fog"]:
+        if not np.allclose(z[k],z[k+"_isd"],rtol=0,atol=1e-10,equal_nan=True):
+            raise ValueError("legacy report replay "+k)
+    return z[["time","visibility_m","REPORT_TYPE"]]
+
+def visibility_bridge(a,r,old):
+    needed=["visibility"+s for s in ("","_Source_Station_ID","_Report_Type","_Quality_Code")]
+    if not set(needed)<=set(a):return {"status":"missing_fields"}
+    q=a[a.visibility_Source_Station_ID.map(normalize_id).eq(r["STATION"])&a.visibility.ne("")].copy()
+    q["value"]=pd.to_numeric(q.visibility,errors="coerce")
+    q=q.dropna(subset=["value"])
+    # Ambiguous duplicate values at a time are not arbitrarily selected.
+    z=q.groupby("time").value.agg(["nunique","first"])
+    z=z[z["nunique"].eq(1)].reset_index().rename(columns={"first":"new_raw_visibility"})
+    o=legacy_visibility(r["STATION"],old)
+    j=o.merge(z[["time","new_raw_visibility"]],on="time",how="inner",validate="one_to_one").dropna(subset=["visibility_m"])
+    info=dict(status="numeric_unit_diagnostic",pairs=len(j))
+    if len(j):
+        for k,f in [("raw_as_m",1.),("raw_as_km",1000.)]:
+            e=j.new_raw_visibility*f-j.visibility_m
+            info[k]=dict(exact=int(e.abs().le(1e-6).sum()),within_10m=int(e.abs().le(10.).sum()),
+                median_abs_error_m=float(e.abs().median()))
+    return info
+
 def inspect(d,r,old):
     y=int(d.archive_year.iloc[0]);t=d.time
     q=d[t.notna()&t.dt.year.eq(y)].copy()
@@ -101,6 +133,8 @@ def inspect(d,r,old):
         info["old_known_fog"]=int(old.fog.sum())
         info["exact_time_geometry_rows"]=int(old.time.isin(a.time).sum())
         info["exact_time_visibility_source_rows"]=int(old.time.isin(eligible.loc[eligible.visibility.ne(""),"time"]).sum())
+        try:info["visibility_bridge"]=visibility_bridge(a,r,old)
+        except Exception as e:info["visibility_bridge"]=dict(status="blocked",error=repr(e))
     return info
 
 def run(source,previous,out):
