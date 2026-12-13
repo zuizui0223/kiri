@@ -70,3 +70,14 @@ conditional on this comparator, not causal fog exposure, annual
 physical frequency, fine-grid accuracy or a release gate. Retain
 negative results. Further modeling requires a genuinely distinct
 validation target rather than tuning on these same years.
+
+## Execution repair
+
+Initial run 49074230319 failed before producing results: the 2016
+site archive uses unprefixed score names whereas the 2018/2019
+archive uses mean-prefixed score names. Concatenation introduced
+columns that collided in the V0.18 score replay (KeyError surface_elev).
+Commit a6e2ed22230b76211128e4b598893744ce595e28 restricts the replay
+input to the original mean-prefixed schema. All score/denominator
+replay checks and the locked statistical protocol are unchanged.
+Replacement run 49074545509. No scientific result from the failed run.
