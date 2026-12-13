@@ -36,3 +36,16 @@ AHI extraction needs bandwidth and disk. B03 is optional, and costly. Use GSI DE
 - Main test: valley vs slope vs ridge, elevation × windward exposure, season and hour. Cloud-type mechanisms are hypotheses to test, not labels inferred from topography alone.
 
 Sources: https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED ; https://registry.opendata.aws/noaa-himawari/ ; https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database ; https://doi.org/10.1016/j.rsase.2024.101203 ; https://doi.org/10.5194/nhess-21-1297-2021 .
+
+## Terrain-relative product interface (research prototype)
+
+The [mountain product interface](docs/MOUNTAIN_PRODUCT.md) turns explicitly supported time intervals into named indicators, one COG per indicator, a JSON point query, and a manifest with units and provenance. It reuses the existing exposure arithmetic. Bare-earth and DSM offsets remain distinct; raw geometric scores retain diagnostic names. Missing intervals remain in the requested period and are accompanied by missingness bounds. This export interface does not establish model calibration or an operational fog product.
+
+```sh
+python -m pip install -r requirements-product.txt
+python -m scripts.export_fog_product --manifest input.json --out output/new_product --cog --point 20,35
+# Explicitly synthetic example; --figure additionally requires matplotlib:
+python -m examples.mountain_product_demo --out data/mountain_product_demo --cog --figure
+```
+
+The example exports outdoor heights of 0.2 m and 30 m over a hypothetical mountain. It is a demonstration of data semantics and output formats, not empirical mountain-fog validation. Continuous duration, visibility, liquid-water content and deposition require their own supported inputs and validation.
