@@ -1,0 +1,26 @@
+name: Inverse SDM V0.41 Copenhagen independent trap readiness
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/copenhagen_fog_support.py','scripts/copenhagen_fog_support.py','tests/test_copenhagen_fog_support.py','.github/workflows/inverse-sdm-copenhagen.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_copenhagen_fog_support.py -v
+      - run: python -m scripts.copenhagen_fog_support --out results/copenhagen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: copenhagen-fog-support-v041
+          path: results/copenhagen/
+          if-no-files-found: warn
