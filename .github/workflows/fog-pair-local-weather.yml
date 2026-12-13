@@ -1,0 +1,80 @@
+name: Frozen fog pair local weather sensitivity V0.74
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_local_weather_balance.py','scripts/fog_pair_local_weather_balance.py','tests/test_fog_local_weather_balance.py','.github/workflows/fog-pair-local-weather.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2018,2019]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-report-metadata-v073-*
+          run-id: 49070245428
+          github-token: ${{ github.token }}
+          path: data/reports
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_local_weather_balance.py -v
+      - run: python -m scripts.fog_pair_local_weather_balance acquire --root data/freeze --reportroot data/reports --year ${{ matrix.year }} --out results/weather
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-pair-local-weather-v074-${{ matrix.year }}
+          path: results/weather/
+  audit:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-report-metadata-v073-*
+          run-id: 49070245428
+          github-token: ${{ github.token }}
+          path: data/reports
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-local-weather-v074-*
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-year-recurrence-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/recurrence
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fog_pair_local_weather_balance run --root data/freeze --reportroot data/reports --weatherroot data/weather --recurrence data/recurrence --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-pair-local-weather-v074
+          path: results/audit/
+          if-no-files-found: warn
