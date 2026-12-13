@@ -1,0 +1,71 @@
+name: Physics ML documented GHCNh bridge V0.35
+on:
+  workflow_dispatch:
+  push:
+    branches: [analysis/physics-ml-residual-v0-1]
+    paths:
+      - scripts/physics_ml_ghcnh_documented_codes.py
+      - scripts/physics_ml_ghcnh_documented_bridge.py
+      - tests/test_physics_ml_ghcnh_documented_codes.py
+      - .github/workflows/physics-ml-ghcnh-documented-bridge.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_physics_ml_ghcnh_documented_codes.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49091078522
+          name: physics-ml-ghcnh-audit-v031
+          path: data/pilot
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49091408144
+          name: physics-ml-ghcnh-bridge-v032
+          path: data/bridge
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49084964158
+          name: matched-local-plan-v025
+          path: data/source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49177896337
+          name: ghcnh-tagged-plan-v034
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49177896337
+          name: physics-ml-ghcnh-tagged-v034
+          path: data/previous
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49177896337
+          name: ghcnh-documentation-v034
+          path: data/docs
+      - run: >-
+          python -m scripts.physics_ml_ghcnh_documented_bridge
+          --parent data/pilot --bridge data/bridge --source data/source
+          --plan data/plan --previous data/previous --docs data/docs
+          --out results/documented
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-ghcnh-documented-v035
+          path: results/documented
+          if-no-files-found: error

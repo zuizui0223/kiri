@@ -1,0 +1,75 @@
+{
+  "status": "fixed_2025_ghcnh_mountain_metadata_plan",
+  "inventory_files": 13158,
+  "inventory_pages": 14,
+  "current_history": 12716,
+  "ambiguous_history_ids": 0,
+  "ambiguous_metadata_ids": 0,
+  "unique_geometry_crosswalk": 8185,
+  "nonunique_reverse_ghcn_ids": 23,
+  "year_file_geometry_candidates": 8022,
+  "excluded_ids": 3284,
+  "excluded_blocks": 2048,
+  "excluded_ghcn_aliases": 2805,
+  "pre_spatial_exclusion_candidates": 6051,
+  "planned": 188,
+  "zones": 24,
+  "high1500": 14,
+  "high_zones": 4,
+  "band_counts": {
+    "0": 118,
+    "1": 56,
+    "2": 14
+  },
+  "metadata_gate": false,
+  "observed_coverage_evaluated": false,
+  "model_evaluation": false,
+  "warning": "File presence is not temporal coverage. No fog outcomes or weather predictor values were used for selection. Gates and models remain frozen.",
+  "metadata_support_stages": {
+    "current_history": {
+      "sites": 12716,
+      "high1500": 650,
+      "high_zones": 24
+    },
+    "unique_geometry": {
+      "sites": 8185,
+      "high1500": 464,
+      "high_zones": 23
+    },
+    "one_to_one": {
+      "sites": 8139,
+      "high1500": 464,
+      "high_zones": 23
+    },
+    "year_file_present": {
+      "sites": 7980,
+      "high1500": 460,
+      "high_zones": 23
+    },
+    "not_prior_ghcn_alias": {
+      "sites": 6051,
+      "high1500": 265,
+      "high_zones": 12
+    },
+    "not_prior_old_id": {
+      "sites": 6051,
+      "high1500": 265,
+      "high_zones": 12
+    },
+    "not_prior_block": {
+      "sites": 2013,
+      "high1500": 18,
+      "high_zones": 4
+    },
+    "outside_original_region": {
+      "sites": 2013,
+      "high1500": 18,
+      "high_zones": 4
+    },
+    "selected": {
+      "sites": 188,
+      "high1500": 14,
+      "high_zones": 4
+    }
+  }
+}
