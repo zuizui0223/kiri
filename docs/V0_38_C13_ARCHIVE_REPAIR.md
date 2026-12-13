@@ -1,0 +1,3 @@
+# V0.38 — exact single-band C13 archive-name repair
+
+Run 48980814421 had all four acquisition shards fail with C13 unavailable. The original regex expected `_M` before mode, while the published ABI filename structure uses `-M` within the data short name (NOAA Cloud and Moisture Imagery ATBD, section 4.2.1). Match the exact operational CONUS GOES-16 C13 filename, with regression tests excluding other channels, platforms and sectors. Reuse the pinned V0.36 request/event artifact verbatim. No event, timing, mask or DQF gate changes, no substitution of a different band. Successful discovery and acquisition still require verification. No scientific result from the failed run.

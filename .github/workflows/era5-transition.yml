@@ -1,0 +1,91 @@
+name: ERA5-only contiguous fog transition benchmark V0.53
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/era5_transition_calendar.py','tests/test_era5_transition_calendar.py','.github/workflows/era5-transition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_era5_transition_calendar.py -v
+      - run: python -m scripts.era5_transition_benchmark plan --root data/plan --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: era5-transition-plan-v053
+          path: results/plan/
+  weather:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: era5-transition-plan-v053
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.era5_transition_benchmark acquire --root data/plan --shard ${{ matrix.shard }} --nshards 6 --out results/weather
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: era5-transition-weather-v053-${{ matrix.shard }}
+          path: results/weather/
+          if-no-files-found: warn
+  evaluate:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: era5-transition-plan-v053
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: era5-transition-weather-v053-*
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: co-cell-observations-v029-*
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/obs
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.era5_transition_benchmark evaluate --root data/plan --weather data/weather --obs data/obs --nshards 6 --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: era5-transition-benchmark-v053
+          path: results/benchmark/
+          if-no-files-found: warn

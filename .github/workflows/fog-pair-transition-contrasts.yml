@@ -1,0 +1,51 @@
+name: Conditional synchronous fog transitions V0.75
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_transition_contrast_support.py','scripts/fog_pair_transition_contrasts.py','tests/test_fog_transition_contrast_support.py','.github/workflows/fog-pair-transition-contrasts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-report-metadata-v073-*
+          run-id: 49070245428
+          github-token: ${{ github.token }}
+          path: data/reports
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-local-weather-v074-*
+          run-id: 49071012236
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-local-weather-v074-replay
+          run-id: 49071725808
+          github-token: ${{ github.token }}
+          path: data/local
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_transition_contrast_support.py -v
+      - run: python -m scripts.fog_pair_transition_contrasts --root data/freeze --reportroot data/reports --weatherroot data/weather --local data/local --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-pair-transition-contrasts-v075
+          path: results/audit/
+          if-no-files-found: warn

@@ -1,0 +1,51 @@
+{
+  "year": 2022,
+  "day_of_month": 15,
+  "hours_utc": [
+    3,
+    9,
+    15,
+    21
+  ],
+  "heldout_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "sites": {
+    "ny-alesund": "test",
+    "leipzig": "test",
+    "mace-head": "test",
+    "chilbolton": "test",
+    "potenza": "test",
+    "cabauw": "test",
+    "norunda": "test",
+    "sodankyla": "test",
+    "lampedusa": "test"
+  },
+  "agl_m": [
+    150,
+    250,
+    350,
+    450,
+    550,
+    650,
+    750,
+    850,
+    950,
+    1050,
+    1150,
+    1250,
+    1350,
+    1450
+  ]
+}

@@ -1,0 +1,48 @@
+name: Observed-weather fog transition benchmark V0.51
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_transition.py','scripts/fog_transition_benchmark.py','tests/test_fog_transition.py','.github/workflows/fog-transition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: co-cell-observations-v029-*
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/obs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: antecedent-weather-v034-*
+          run-id: 48979769011
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_transition.py -v
+      - run: python -m scripts.fog_transition_benchmark --obs data/obs --weather data/weather --planroot data/plan --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observed-weather-fog-transition-v051
+          path: results/benchmark/
+          if-no-files-found: warn

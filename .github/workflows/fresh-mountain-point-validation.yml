@@ -1,0 +1,157 @@
+name: Fresh 2018 frozen point-height validation V0.60
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/fresh-mountain-point-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-label-support-v058
+          run-id: 49058628314
+          github-token: ${{ github.token }}
+          path: data/panel
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+          path: data/plans/primary2019
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-plan-v045
+          run-id: 49042924387
+          github-token: ${{ github.token }}
+          path: data/plans/mountain2019
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/plans/calendar2020
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2022
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/plans/regional2022
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/plans/pairs2021
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_fresh_mountain_point_validation.py -v
+      - run: python -m scripts.fresh_mountain_point_validation plan --panel data/panel --regional data/regional/plan.json --globaltrain data/global/surface_route_pairs.csv.gz --prior data/prior/predictions.csv.gz --plans data/plans --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fresh-mountain-height-plan-v060
+          path: results/plan/
+  profiles:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-height-plan-v060
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.fresh_mountain_point_validation acquire --root data/plan --shard ${{ matrix.shard }} --out results/pairs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-mountain-height-v060-${{ matrix.shard }}
+          path: results/pairs/
+          if-no-files-found: warn
+  evaluate:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-height-plan-v060
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-mountain-height-v060-*
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-label-support-v058
+          run-id: 49058628314
+          github-token: ${{ github.token }}
+          path: data/panel
+      - uses: actions/download-artifact@v4
+        with:
+          name: extended-contact-v056
+          run-id: 49057253506
+          github-token: ${{ github.token }}
+          path: data/models
+      - uses: actions/download-artifact@v4
+        with:
+          name: height-aligned-weather-v052
+          run-id: 49045993362
+          github-token: ${{ github.token }}
+          path: data/old
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m scripts.fresh_mountain_point_validation evaluate --panel data/panel --root data/plan --pairs data/pairs --models data/models --oldmodels data/old --parent data/parent --out results/validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-mountain-point-validation-v060
+          path: results/validation/
+          if-no-files-found: warn

@@ -1,0 +1,121 @@
+name: Independent frozen probability validation V0.35
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/independent_probability_validation.py','kiri/probability_diagnostics.py','tests/test_probability_diagnostics.py','.github/workflows/independent-probability.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/calendar
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs pyproj
+      - run: python -m unittest discover -s tests -p test_probability_diagnostics.py -v
+      - run: python -m scripts.era5_station_profiles data/calendar/labelled.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calendar-profiles-v035-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+      - run: python -m scripts.satellite_increment pairs data/calendar/labelled.csv.gz --out results/imagery --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calendar-imagery-v035-${{ matrix.shard }}
+          path: results/imagery/
+          if-no-files-found: warn
+  surface:
+    needs: pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: calendar-profiles-v035-*
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2020)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calendar-surface-v035
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/calendar
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-station-probability-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/train-plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          path: data/surface
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: calendar-imagery-v035-*
+          path: data/imagery
+      - run: |
+          python - <<'PY'
+          import json,subprocess,sys
+          v=json.load(open('data/frozen/summary.json'))['versions']
+          names={'numpy':'numpy','pandas':'pandas','scipy':'scipy','sklearn':'scikit-learn'}
+          subprocess.check_call([sys.executable,'-m','pip','install','-r','requirements.txt','xarray','netCDF4','pyproj']+[names[k]+'=='+v[k] for k in names])
+          PY
+      - run: python -m scripts.independent_probability_validation --panel data/calendar --train-plan data/train-plan/plan.json --frozen data/frozen --surface data/surface/surface_route_pairs.csv.gz --satellite data/imagery --out results/validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-probability-validation-v035
+          path: results/validation/
+          if-no-files-found: warn

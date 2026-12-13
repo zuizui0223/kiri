@@ -1,0 +1,60 @@
+name: Local terrain position and same-cell fog contrasts V0.32
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/local_relief.py','tests/test_local_relief.py','scripts/co_cell_terrain.py','scripts/co_cell_terrain_contrast.py','.github/workflows/co-cell-terrain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  terrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio pyproj
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.co_cell_terrain --plan data/plan --out results/terrain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: co-cell-terrain-v032
+          path: results/terrain/
+          if-no-files-found: warn
+  contrast:
+    needs: terrain
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-terrain-v032
+          path: data/terrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-contrast-audit-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - run: pip install -r requirements.txt pyproj
+      - run: python -m scripts.co_cell_terrain_contrast --pairs data/pairs --terrain data/terrain --out results/contrast
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: co-cell-terrain-contrast-v032
+          path: results/contrast/
+          if-no-files-found: warn

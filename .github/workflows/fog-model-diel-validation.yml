@@ -1,0 +1,45 @@
+name: Fixed model diel exposure on disjoint annual reference V0.79
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_model_diel_validation.py','scripts/fog_model_diel_validation.py','tests/test_fog_model_diel_validation.py','.github/workflows/fog-model-diel-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-validation-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/prediction
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-hybrid-annual-v065-*
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+          path: data/annual
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_model_diel_validation.py -v
+      - run: python -m scripts.fog_model_diel_validation --plan data/plan --prediction data/prediction --annual data/annual --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-model-diel-validation-v079
+          path: results/audit/
+          if-no-files-found: warn

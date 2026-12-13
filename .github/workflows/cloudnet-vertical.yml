@@ -1,0 +1,51 @@
+name: Cloudnet independent vertical reference V0.14
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/cloudnet_labels.py','tests/test_cloudnet_labels.py','scripts/cloudnet_vertical_reference.py','scripts/cloudnet_era5_pairs.py','scripts/cloudnet_vertical_benchmark.py','.github/workflows/cloudnet-vertical.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.cloudnet_vertical_reference --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-reference-v014
+          path: results/reference/
+          if-no-files-found: warn
+  pairs:
+    needs: reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-reference-v014
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.cloudnet_era5_pairs data/reference/vertical_reference.csv.gz --out results/pairs
+      - run: python -m scripts.cloudnet_vertical_benchmark results/pairs/pairs.csv.gz --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-vertical-pairs-v014
+          path: results/
+          if-no-files-found: warn

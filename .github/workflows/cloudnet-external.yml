@@ -1,0 +1,95 @@
+name: New 2023 Cloudnet sites and dates L36 validation V0.18
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['config/cloudnet_v018.json','scripts/cloudnet_expanded_reference.py','scripts/cloudnet_extended_pairs.py','scripts/cloudnet_external_benchmark.py','.github/workflows/cloudnet-external.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m scripts.cloudnet_expanded_reference --config config/cloudnet_v018.json --out results/inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudnet-inventory-v018
+          path: results/inventory/
+  reference:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-inventory-v018
+          path: data/inventory
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.cloudnet_expanded_reference --inventory data/inventory/inventory.json --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-new-ref-v018-${{ matrix.shard }}
+          path: results/reference/
+  pairs:
+    needs: reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-new-ref-v018-*
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.cloudnet_extended_pairs --root data/reference --out results/pairs --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-new-pairs-v018-${{ matrix.shard }}
+          path: results/pairs/
+  benchmark:
+    needs: pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-new-pairs-v018-*
+          path: data/pairs
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.cloudnet_external_benchmark --root data/pairs --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-new-benchmark-v018
+          path: results/benchmark/
+          if-no-files-found: warn

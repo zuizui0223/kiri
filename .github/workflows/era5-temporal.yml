@@ -1,0 +1,40 @@
+name: Global sampled liquid field and Sado 20m V0.10
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/temporal.py','scripts/era5_temporal_pilot.py','tests/test_temporal.py','.github/workflows/era5-temporal.yml','docs/V0_10_TEMPORAL.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  temporal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sado-height-prior-v09
+          run-id: 48942705370
+          github-token: ${{ github.token }}
+          path: data/v09
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m unittest discover -s tests -v
+      - name: Use exact V0.9 terrain band
+        run: |
+          path=$(find data/v09 -name sado_era5_height_prior.tif -print -quit)
+          test -n "$path"
+          python -m scripts.era5_temporal_pilot --terrain "$path" --out results/temporal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sampled-liquid-v010
+          path: results/temporal/
+          if-no-files-found: warn

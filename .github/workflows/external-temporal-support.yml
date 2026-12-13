@@ -1,0 +1,77 @@
+name: External 2019 temporal label support V0.54
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/external_temporal_calendar.py','scripts/external_temporal_support.py','tests/test_external_temporal_calendar.py','.github/workflows/external-temporal-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_external_temporal_calendar.py -v
+      - run: python -m scripts.external_temporal_support acquire --root data/plan --trainplan data/trainplan --shard ${{ matrix.shard }} --out results/labels
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-temporal-labels-v054-${{ matrix.shard }}
+          path: results/labels/
+          if-no-files-found: warn
+  audit:
+    needs: labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: external-temporal-labels-v054-*
+          path: data/shards
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.external_temporal_support audit --root data/plan --trainplan data/trainplan --shards data/shards --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-temporal-support-v054
+          path: results/audit/
+          if-no-files-found: warn

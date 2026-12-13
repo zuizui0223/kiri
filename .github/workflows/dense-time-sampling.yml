@@ -1,0 +1,104 @@
+name: Nested 2024 and hourly June sampling V0.24
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/dense_schedule.py','tests/test_dense_schedule.py','scripts/dense_cover_profiles.py','scripts/dense_score_audit.py','.github/workflows/dense-time-sampling.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-profiles-merged-v020
+          run-id: 48969199148
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.dense_cover_profiles --prior data/prior/profiles_2019_2025_sampled.nc --shard ${{ matrix.shard }} --out results/profiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-cover-v024-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  merge:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dense-cover-v024-*
+          path: data/shards
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio pyproj
+      - run: python -m scripts.dense_cover_profiles --merge-root data/shards --out results/profiles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dense-cover-merged-v024
+          path: results/profiles/
+  tiles:
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        index: [0, 1, 2, 3, 4, 5]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-cover-merged-v024
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-cover-volume-v023
+          run-id: 48971519546
+          github-token: ${{ github.token }}
+          path: data/model
+      - uses: actions/download-artifact@v4
+        with:
+          name: vertical-support-tile-v013-${{ matrix.index }}
+          run-id: 48955033839
+          github-token: ${{ github.token }}
+          path: data/terrain
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio
+      - run: |
+          file=$(find data/terrain -name '*.tif' -print -quit)
+          test -n "$file"
+          python -m scripts.dense_score_audit --raster "$file" --profiles data/profiles/dense_cover_2024.nc --parameters data/model/frozen_cover_parameters.json --out results/tile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-score-audit-v024-${{ matrix.index }}
+          path: results/tile/
+          if-no-files-found: warn

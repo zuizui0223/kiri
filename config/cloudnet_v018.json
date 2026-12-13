@@ -1,0 +1,45 @@
+{
+  "year": 2023,
+  "day_of_month": 15,
+  "hours_utc": [
+    3,
+    9,
+    15,
+    21
+  ],
+  "heldout_months": [
+    3,
+    6,
+    9,
+    12
+  ],
+  "sites": {
+    "juelich": "train",
+    "hyytiala": "train",
+    "palaiseau": "train",
+    "granada": "cal",
+    "lindenberg": "cal",
+    "bucharest": "cal",
+    "ny-alesund": "test",
+    "leipzig": "test",
+    "mace-head": "test",
+    "chilbolton": "test",
+    "potenza": "test"
+  },
+  "agl_m": [
+    150,
+    250,
+    350,
+    450,
+    550,
+    650,
+    750,
+    850,
+    950,
+    1050,
+    1150,
+    1250,
+    1350,
+    1450
+  ]
+}

@@ -1,0 +1,48 @@
+name: Frozen spectral spatial intervention V0.31
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/spectral_spatial_intervention.py','tests/test_spectral_spatial_intervention.py','.github/workflows/spectral-spatial-intervention.yml']
+  workflow_dispatch:
+    inputs:
+      parent_run:
+        description: Completed V0.30 run ID
+        required: true
+        default: '48978403073'
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_spectral_spatial_intervention.py -v
+  audit:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-spectral-challenge-v030
+          run-id: ${{ inputs.parent_run || '48978403073' }}
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.spectral_spatial_intervention --root data/parent --out results/intervention
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spectral-spatial-intervention-v031
+          path: results/intervention/
+          if-no-files-found: warn

@@ -1,0 +1,106 @@
+name: Frozen V0.19 candidates on unseen 2022 Cloudnet V0.21
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['config/cloudnet_v021.json','scripts/frozen_phase_validation.py','.github/workflows/cloudnet-frozen-year.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m scripts.cloudnet_expanded_reference --config config/cloudnet_v021.json --out results/inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudnet-inventory-v021
+          path: results/inventory/
+  reference:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-inventory-v021
+          path: data/inventory
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m scripts.cloudnet_expanded_reference --inventory data/inventory/inventory.json --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-ref-v021-${{ matrix.shard }}
+          path: results/reference/
+  pairs:
+    needs: reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-ref-v021-*
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.cloudnet_extended_pairs --root data/reference --out results/pairs --shard ${{ matrix.shard }} --year 2022
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-pairs-v021-${{ matrix.shard }}
+          path: results/pairs/
+  evaluation:
+    needs: pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-new-pairs-v018-*
+          run-id: 48962914614
+          github-token: ${{ github.token }}
+          path: data/old
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-pairs-v021-*
+          path: data/new
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloudnet-ref-v021-*
+          path: data/reference
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.frozen_phase_validation --old data/old --new data/new --references data/reference --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-phase-evaluation-v021
+          path: results/evaluation/
+          if-no-files-found: warn

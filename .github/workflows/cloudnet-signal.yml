@@ -1,0 +1,78 @@
+name: Corrected Cloudnet signal-source reference V0.16
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/cloudnet_signal.py','tests/test_cloudnet_signal.py','scripts/cloudnet_flag_audit.py','scripts/cloudnet_signal_reference.py','.github/workflows/cloudnet-signal.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-reference-v014
+          run-id: 48955611792
+          github-token: ${{ github.token }}
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m scripts.cloudnet_flag_audit --prior data/reference --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-audit-v016
+          path: results/audit/
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-reference-v014
+          run-id: 48955611792
+          github-token: ${{ github.token }}
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.cloudnet_signal_reference --prior data/reference --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-signal-reference-v016
+          path: results/reference/
+  pairs:
+    needs: reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-signal-reference-v016
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.cloudnet_era5_pairs data/reference/vertical_reference.csv.gz --out results/pairs
+      - run: python -m scripts.cloudnet_vertical_benchmark results/pairs/pairs.csv.gz --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-signal-pairs-v016
+          path: results/
+          if-no-files-found: warn

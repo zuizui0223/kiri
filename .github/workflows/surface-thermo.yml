@@ -1,0 +1,35 @@
+name: Actual 2m surface thermodynamics benchmark V0.16
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/surface_thermo_benchmark.py','.github/workflows/surface-thermo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: terrain-thermo-v015
+          run-id: 48958683238
+          github-token: ${{ github.token }}
+          path: data/thermo
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.surface_thermo_benchmark data/thermo/paired_thermodynamics.csv.gz --out results/surface
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surface-thermo-v016
+          path: results/surface/
+          if-no-files-found: warn

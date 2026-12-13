@@ -1,0 +1,77 @@
+name: Mountain adjacent-column support V0.57
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/mountain-neighbor-height.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-surface-v045
+          run-id: 49042924387
+          github-token: ${{ github.token }}
+          path: data/mountain
+      - uses: actions/download-artifact@v4
+        with:
+          name: mountain-height-support-v054
+          run-id: 49047323364
+          github-token: ${{ github.token }}
+          path: data/archived
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m unittest discover -s tests -p test_neighbor_height.py -v
+      - run: python -m scripts.mountain_neighbor_height extract --parent data/mountain/surface_route_pairs.csv.gz --archived data/archived/height_support_rows.csv.gz --out results/pairs --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mountain-neighbor-pairs-v057-${{ matrix.shard }}
+          path: results/pairs/
+          if-no-files-found: warn
+  audit:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-surface-v045
+          run-id: 49042924387
+          github-token: ${{ github.token }}
+          path: data/mountain
+      - uses: actions/download-artifact@v4
+        with:
+          name: mountain-height-support-v054
+          run-id: 49047323364
+          github-token: ${{ github.token }}
+          path: data/archived
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mountain-neighbor-pairs-v057-*
+          path: data/pairs
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.mountain_neighbor_height audit --parent data/mountain/surface_route_pairs.csv.gz --archived data/archived/height_support_rows.csv.gz --root data/pairs --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mountain-neighbor-support-v057
+          path: results/audit/
+          if-no-files-found: warn

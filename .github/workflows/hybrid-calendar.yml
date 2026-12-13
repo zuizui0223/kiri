@@ -1,0 +1,48 @@
+name: Equal-budget hybrid fog calendar V0.64
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/hybrid_calendar.py','scripts/hybrid_calendar_audit.py','tests/test_hybrid_calendar.py','.github/workflows/hybrid-calendar.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: co-cell-observations-v029-*
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/hourly
+      - uses: actions/download-artifact@v4
+        with:
+          name: observed-calendar-sampling-v063
+          run-id: 49065166219
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_hybrid_calendar.py -v
+      - run: python -m scripts.hybrid_calendar_audit --planroot data/plan --root data/hourly --prior data/prior --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-calendar-v064
+          path: results/audit/
+          if-no-files-found: warn

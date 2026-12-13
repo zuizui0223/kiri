@@ -1,0 +1,48 @@
+name: Fog spatial information beyond climate V0.60
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/exposure_climate_cv.py','scripts/exposure_beyond_climate.py','tests/test_exposure_climate_cv.py','.github/workflows/exposure-beyond-climate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-era5-plan-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: external-era5-weather-v055-*
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: station-temporal-exposure-v059
+          run-id: 49058917775
+          github-token: ${{ github.token }}
+          path: data/exposure
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_exposure_climate_cv.py -v
+      - run: python -m scripts.exposure_beyond_climate --plan data/plan --weather data/weather --exposure data/exposure --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exposure-beyond-climate-v060
+          path: results/audit/
+          if-no-files-found: warn

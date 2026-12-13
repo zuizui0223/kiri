@@ -1,0 +1,57 @@
+name: Recurrent fog solar and season partition V0.77
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_calendar_partition.py','scripts/fog_pair_calendar_partition.py','tests/test_fog_calendar_partition.py','.github/workflows/fog-pair-calendar-partition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-report-metadata-v073-*
+          run-id: 49070245428
+          github-token: ${{ github.token }}
+          path: data/reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-year-recurrence-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/recurrence
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-climate-recurrence-v072
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-report-ascertainment-v073-replay
+          run-id: 49070734753
+          github-token: ${{ github.token }}
+          path: data/bounds
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_calendar_partition.py -v
+      - run: python -m scripts.fog_pair_calendar_partition --root data/freeze --reports data/reports --recurrence data/recurrence --climate data/climate --bounds data/bounds --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-pair-calendar-partition-v077
+          path: results/audit/
+          if-no-files-found: warn
