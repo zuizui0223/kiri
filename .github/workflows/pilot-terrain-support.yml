@@ -1,0 +1,50 @@
+name: Six-region terrain support reason and neighbor diagnostics V0.65
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/pilot-terrain-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        index: [0,1,2,3,4,5]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-point-profiles-v062
+          run-id: 49064898077
+          github-token: ${{ github.token }}
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: point-score-tile-v062-${{ matrix.index }}
+          run-id: 49064898077
+          github-token: ${{ github.token }}
+          path: data/raster
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0 xarray netCDF4 rasterio pyproj gcsfs zarr
+      - run: python -m unittest discover -s tests -p test_terrain_height_support.py -v
+      - run: |
+          file=$(find data/raster -name '*_point_score_night.tif' -print -quit)
+          test -n "$file"
+          python -m scripts.pilot_terrain_support_audit --raster "$file" --profiles data/profiles/profiles_with_rh.nc --out results/diagnostic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terrain-support-diagnostic-v065-${{ matrix.index }}
+          path: results/diagnostic/
+          if-no-files-found: warn
