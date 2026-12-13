@@ -1,0 +1,135 @@
+name: Matched source domain local weather learning
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_matched_local_learning.py','tests/test_physics_ml_matched_local_learning.py','.github/workflows/physics-ml-matched-local.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_matched_local_learning.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          path: data/regional
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          path: data/globaltrain
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          path: data/trainplan
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_matched_local_learning plan --parent data/parent --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/globaltrain/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-local-plan-v025
+          path: results/plan/
+          if-no-files-found: warn
+  acquire:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-local-plan-v025
+          path: data/plan
+      - run: python -m scripts.physics_ml_matched_local_learning acquire --root data/plan --shard ${{ matrix.shard }} --out results/weather
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-local-weather-v025-${{ matrix.shard }}
+          path: results/weather/
+          if-no-files-found: warn
+  evaluate:
+    needs: [plan,acquire]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-exposure-controls-v014
+          path: data/control
+          run-id: 49067451347
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          path: data/old
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-local-weather-v024
+          path: data/local
+          run-id: 49084472438
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-disjoint-reference-v021
+          path: data/target
+          run-id: 49076055855
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-local-plan-v025
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: matched-local-weather-v025-*
+          path: data/weather
+      - run: python -m scripts.physics_ml_matched_local_learning evaluate --parent data/parent --control data/control --old data/old --root data/plan --shards data/weather --local data/local --target data/target --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-matched-local-v025
+          path: results/evaluation/
+          if-no-files-found: warn
