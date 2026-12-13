@@ -1,0 +1,101 @@
+name: Frozen fog pair climate balance across years V0.72
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/fog_pair_climate_recurrence.py','tests/test_fog_pair_climate_recurrence.py','.github/workflows/fog-pair-climate-recurrence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_pair_climate_recurrence.py -v
+      - run: python -m scripts.fog_pair_climate_recurrence plan --root data/freeze --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-pair-climate-plan-v072
+          path: results/plan/
+  weather:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        year: [2018,2019]
+        shard: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-pair-climate-plan-v072
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.fog_pair_climate_recurrence weather --planroot data/plan --year ${{ matrix.year }} --shard ${{ matrix.shard }} --out results/weather
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-pair-climate-v072-${{ matrix.year }}-${{ matrix.shard }}
+          path: results/weather/
+          if-no-files-found: warn
+  audit:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-pair-climate-plan-v072
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-climate-v072-*
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-year-recurrence-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/recurrence
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-spatial-exposure-v061
+          run-id: 49060015645
+          github-token: ${{ github.token }}
+          path: data/climate
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fog_pair_climate_recurrence run --root data/freeze --planroot data/plan --weather data/weather --climate data/climate --recurrence data/recurrence --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-pair-climate-recurrence-v072
+          path: results/audit/
+          if-no-files-found: warn
