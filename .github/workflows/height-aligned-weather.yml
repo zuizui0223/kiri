@@ -1,4 +1,4 @@
-name: Height-aligned weather experts V0.51
+name: Height-aligned weather experts replay V0.52
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
@@ -73,6 +73,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: height-aligned-weather-v051
+          name: height-aligned-weather-v052
           path: results/compare/
           if-no-files-found: warn

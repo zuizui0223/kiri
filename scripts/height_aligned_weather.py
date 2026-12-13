@@ -7,7 +7,7 @@ import argparse,json,pathlib
 import numpy as np
 import pandas as pd
 import joblib
-from kiri.height_routes import AT_HEIGHT,CONTEXT,SURFACE,route
+from kiri.height_routes import AT_HEIGHT,CONTEXT,SURFACE,route,usable_features
 from kiri.probability_diagnostics import calibration_diagnostics
 from scripts.weather_only_transfer import load,fit,predict,SETS,REQ
 from scripts.geographic_augmentation import combine
@@ -80,9 +80,16 @@ def run(regional,globaltrain,trainplan,parent,mountain,mountain_eval,fresh,fresh
         t=tr[tr.height_route.eq(key)];c=ca[ca.height_route.eq(key)]
         rr=dict(train=counts(t),calibration=counts(c),status="blocked_route_label_support")
         report["routes"][key]=rr
+        print(json.dumps(dict(status="route_training_support",route=key,train=rr["train"],calibration=rr["calibration"])),flush=True)
         if not enough(t,30) or not enough(c,15):continue
-        models[key]={name:fit(t,c,cols) for name,cols in fs.items()}
-        rr.update(status="fit_cal_2024_only",features=fs)
+        models[key]={};rr["feature_audit"]={}
+        for name,cols in fs.items():
+            used,dropped,finite=usable_features(t,cols)
+            audit=dict(requested=cols,used=used,all_missing_train=dropped,train_finite_counts=finite)
+            rr["feature_audit"][name]=audit
+            print(json.dumps(dict(status="route_feature_support",route=key,model=name,**audit)),flush=True)
+            models[key][name]=fit(t,c,used)
+        rr.update(status="fit_cal_2024_only",features={name:obj["features"] for name,obj in models[key].items()})
     rows=[]
     for name,q,v,n,k in panels:
         if len(q)!=n or int(q.fog.sum())!=k or set(q.STATION)&(set(train.STATION)|ids):
@@ -113,7 +120,7 @@ def run(regional,globaltrain,trainplan,parent,mountain,mountain_eval,fresh,fresh
         rows.append(q.assign(panel=name))
     pd.concat(rows,ignore_index=True).to_csv(out/"predictions.csv.gz",index=False)
     joblib.dump(dict(status="exploratory_route_experts_only",models=models),out/"route_experts.joblib")
-    report["warning"]="Previously examined 2019/2023 panels; model comparison is exploratory. Training split fixed in 2024. No observed fog-type labels: a bracketed height does not imply cloud interception; below-lowest is an unresolved local profile. Expert routes may be blocked by positive support; frozen baseline used diagnostically on remaining rows, not a validated fallback. Direct feature values are coarse-model interpolations, not measured local atmosphere. No new threshold tuning, map release, annual hours or 90m skill."
+    report["warning"]="Previously examined 2019/2023 panels; model comparison is exploratory. Training split fixed in 2024. No observed fog-type labels: a bracketed height does not imply cloud interception; below-lowest is an unresolved local profile. Expert routes may be blocked by positive support; frozen baseline used diagnostically on remaining rows, not a validated fallback. Direct feature values are coarse-model interpolations, not measured local atmosphere. Structurally all-missing training features are excluded before binning, never based on test data. No new threshold tuning, map release, annual hours or 90m skill."
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False))
     def compact(g):
         return {k:dict(counts=v["counts"],gate=v["passes_label_gate"],

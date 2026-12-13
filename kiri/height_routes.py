@@ -16,3 +16,21 @@ def route(d):
         raise ValueError("direct sample below lowest level")
     return np.where(direct,"height_bracketed",np.where(offset>2.+1e-6,
         "below_lowest_center","unresolved_height"))
+
+def usable_features(training,requested):
+    """Remove only structurally unavailable columns using training rows.
+
+    All-missing features cannot support a learned split. Retain any feature
+    with at least one finite observation (including a constant finite value
+    with missingness), and do not consult calibration/test covariates.
+    """
+    if not len(training) or not requested or len(set(requested))!=len(requested):
+        raise ValueError("invalid route feature request")
+    available=[];dropped=[];counts={}
+    for f in requested:
+        a=training[f].to_numpy(float)
+        if np.isinf(a).any():raise ValueError("infinite training feature "+f)
+        n=int(np.isfinite(a).sum());counts[f]=n
+        (available if n else dropped).append(f)
+    if not available:raise ValueError("no train-supported features")
+    return available,dropped,counts
