@@ -1,0 +1,58 @@
+name: Inverse SDM V0.26 observed fog calendar support
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_observation_support.py','scripts/uk_fog_observation_support.py','tests/test_fog_observation_support.py','.github/workflows/inverse-sdm-observation-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [bounds, matched]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/original
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/historical
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_observation_support.py -v
+      - run: |
+          args=()
+          if [ "${{ matrix.mode }}" = "matched" ]; then args+=(--matched); fi
+          python -m scripts.uk_fog_observation_support --weather data/weather --historical data/historical --original data/original --pairs data/pairs --out results/support "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-fog-observation-support-v026-${{ matrix.mode }}
+          path: results/support/
+          if-no-files-found: warn
