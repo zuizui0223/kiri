@@ -1,0 +1,51 @@
+name: Diel fog profile transfer beyond pooled frequency V0.78
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_diel_profile.py','scripts/fog_diel_profile_transfer.py','tests/test_fog_diel_profile.py','.github/workflows/fog-diel-profile-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/source-plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: co-cell-observations-v029-*
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-hybrid-annual-v065-*
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+          path: data/annual
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_diel_profile.py -v
+      - run: python -m scripts.fog_diel_profile_transfer --source-plan data/source-plan --source data/source --plan data/plan --annual data/annual --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-diel-profile-transfer-v078
+          path: results/audit/
+          if-no-files-found: warn
