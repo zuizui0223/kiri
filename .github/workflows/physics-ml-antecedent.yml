@@ -1,0 +1,54 @@
+name: Local antecedent information diagnostic
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_antecedent_local.py','tests/test_physics_ml_antecedent_local.py','.github/workflows/physics-ml-antecedent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_antecedent_local.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: antecedent-contrast-v034
+          run-id: 48979769011
+          github-token: ${{ github.token }}
+          path: data/broad
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-local-challenge-v08
+          run-id: 49058320098
+          github-token: ${{ github.token }}
+          path: data/local
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-satellite-panel-v029
+          run-id: 48978002447
+          github-token: ${{ github.token }}
+          path: data/obs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: antecedent-weather-v034-*
+          run-id: 48979769011
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: python -m scripts.physics_ml_antecedent_local --broad data/broad --local data/local --obs data/obs --weather data/weather --out results/local_antecedent
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-antecedent-local-v09
+          path: results/local_antecedent/
+          if-no-files-found: warn
