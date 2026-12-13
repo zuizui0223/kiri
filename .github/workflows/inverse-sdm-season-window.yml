@@ -1,0 +1,57 @@
+name: Inverse SDM V0.37 fixed fog pair seasonal exposure
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_season_window.py','scripts/uk_fog_season_window.py','tests/test_fog_season_window.py','.github/workflows/inverse-sdm-season-window.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  season:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/original
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-joint-candidate-v032
+          run-id: 49075722147
+          github-token: ${{ github.token }}
+          path: data/joint
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-fog-observation-support-v026-matched
+          run-id: 49066196647
+          github-token: ${{ github.token }}
+          path: data/matched
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_season_window.py -v
+      - run: python -m scripts.uk_fog_season_window --original data/original --weather data/weather --pairs data/pairs --joint data/joint --matched data/matched --out results/season
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-fog-season-window-v037
+          path: results/season/
+          if-no-files-found: warn
