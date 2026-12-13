@@ -1,0 +1,42 @@
+name: Inverse SDM V0.22 ten-year longitudinal survey support
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_longitudinal.py','kiri/npms_longitudinal.py','scripts/uk_surveys_longitudinal.py','tests/test_fog_longitudinal.py','.github/workflows/inverse-sdm-longitudinal.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  longitudinal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-grid-controls-v021
+          run-id: 49059490284
+          github-token: ${{ github.token }}
+          path: data/climate
+      - run: pip install -r requirements.txt rasterio pyproj
+      - run: python -m unittest discover -s tests -p test_fog_longitudinal.py -v
+      - run: python -m scripts.uk_surveys_longitudinal --stations data/weather/expanded_weather_stations.csv --climate-cache data/climate/grid_annual_climate.csv --out results/longitudinal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-surveys-longitudinal-v022
+          path: results/longitudinal/
+          if-no-files-found: warn
