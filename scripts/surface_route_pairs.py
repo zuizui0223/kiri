@@ -9,7 +9,7 @@ from kiri.terrain_thermo import es_water
 from scripts.era5_physical_field import SURFACE
 from scripts.era5_station_profiles import grid_index
 from scripts.surface_thermo_benchmark import FIELDS
-def run(root,out,year):
+def run(root,out,year,*,labelled_only=True):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     p=sorted(pathlib.Path(root).rglob("station_profile_pairs.csv.gz"))
     if len(p)!=4:raise ValueError("four pinned profile shards required")
@@ -17,7 +17,9 @@ def run(root,out,year):
     d["slot"]=pd.to_datetime(d.slot,utc=True,errors="raise")
     if d.duplicated(["STATION","slot"]).any() or not d.slot.dt.year.eq(year).all():raise ValueError("wrong keys/year")
     if year==2024:d=d[d.split.isin(["train","cal"])&~d.heldout_block].copy()
-    d=d[d.fog.isin([0,1])&d.era5_profile_ok.eq(True)].copy()
+    # Default preserves all existing labelled workflows. Full-calendar callers
+    # explicitly request weather even where observation labels are unknown.
+    d=d[d.era5_profile_ok.eq(True)&(d.fog.isin([0,1]) if labelled_only else True)].copy()
     ds=xr.open_zarr(SURFACE,chunks=None,storage_options={"token":"anon"})
     selected={}
     for name,aliases in FIELDS.items():

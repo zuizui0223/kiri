@@ -1,0 +1,140 @@
+name: Outcome-blind full calendar weather exposure V0.47
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/full_calendar_weather.py','tests/test_full_calendar_weather.py','.github/workflows/full-calendar-weather.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/calendar
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_full_calendar_weather.py -v
+      - run: python -m scripts.full_calendar_weather plan --calendar data/calendar --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-calendar-requests-v047
+          path: results/plan/
+  profiles:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-calendar-requests-v047
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.era5_station_profiles data/plan/weather_requests.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-calendar-profiles-v047-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: full-calendar-profiles-v047-*
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2020,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-calendar-surface-v047
+          path: results/surface/
+  evaluate:
+    needs: surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-calendar-requests-v047
+          path: data/requests
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-calendar-surface-v047
+          path: data/surface
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-calendar-panel-v033
+          run-id: 48979462267
+          github-token: ${{ github.token }}
+          path: data/calendar
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: environmental-support-v044
+          run-id: 49040704549
+          github-token: ${{ github.token }}
+          path: data/support
+      - run: pip install -r requirements.txt numpy==2.4.6 scipy==1.17.1 pandas==3.1.2 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m scripts.full_calendar_weather evaluate --calendar data/calendar --requests data/requests/weather_requests.csv.gz --surface data/surface/surface_route_pairs.csv.gz --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/global/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --parent data/parent --support data/support --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-calendar-exposure-v047
+          path: results/audit/
+          if-no-files-found: warn
