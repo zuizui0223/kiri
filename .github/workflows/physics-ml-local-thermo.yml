@@ -1,0 +1,87 @@
+name: Local antecedent ERA5 thermodynamic representability
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_local_thermo.py','tests/test_physics_ml_local_thermo.py','.github/workflows/physics-ml-local-thermo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_local_thermo.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-antecedent-local-v09
+          run-id: 49058870933
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: python -m scripts.physics_ml_local_thermo plan --parent data/parent --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-thermo-plan-v010
+          path: results/plan/
+  weather:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-thermo-plan-v010
+          path: data/plan
+      - run: python -m scripts.physics_ml_local_thermo extract --planroot data/plan --shard ${{ matrix.shard }} --out results/weather
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-thermo-weather-v010-${{ matrix.shard }}
+          path: results/weather/
+          if-no-files-found: warn
+  evaluate:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-antecedent-local-v09
+          run-id: 49058870933
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-thermo-plan-v010
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: local-thermo-weather-v010-*
+          path: data/weather
+      - run: python -m scripts.physics_ml_local_thermo evaluate --parent data/parent --planroot data/plan --weatherroot data/weather --out results/eval
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-local-thermo-v010
+          path: results/eval/
+          if-no-files-found: warn
