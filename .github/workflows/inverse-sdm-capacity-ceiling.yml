@@ -1,0 +1,33 @@
+name: Inverse SDM V0.30 optimistic pair capacity without rasters
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/uk_pair_capacity_ceiling.py','tests/test_uk_pair_capacity_ceiling.py','.github/workflows/inverse-sdm-capacity-ceiling.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ceiling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: pip install -r requirements.txt pyproj
+      - run: python -m unittest discover -s tests -p test_uk_pair_capacity_ceiling.py -v
+      - run: python -m scripts.uk_pair_capacity_ceiling --stations data/weather/expanded_weather_stations.csv --out results/ceiling
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-pair-capacity-ceiling-v030
+          path: results/ceiling/
+          if-no-files-found: warn
