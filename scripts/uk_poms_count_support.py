@@ -3,7 +3,7 @@ import argparse,hashlib,io,json,pathlib,tempfile,zipfile
 import pandas as pd
 from kiri.poms_count_support import prepare,geometry
 from kiri.fog_observation_support import validate_ledger
-from scripts.uk_poms_inventory import MEMBER_SHA,URL,UID,ATTR,protocol_text
+from scripts.uk_poms_inventory import MEMBER_SHA,URL,UID,protocol_text
 from scripts.uk_standardized_survey_inventory import acquire,session
 
 def run(weather,historical,original,prior,out):
@@ -29,6 +29,8 @@ def run(weather,historical,original,prior,out):
                 else:doc=protocol_text(raw)
         if doc is None or len(doc)!=324 or [len(tables[k]) for k in ("samples","insects","flowers")]!=[7050,24175,12858]:
             raise ValueError("pinned protocol/table denominators")
+        ack=doc.index("The following acknowledgement is required for use of this dataset:")
+        attribution=" ".join(doc[ack+1:ack+3])
         s,summary=prepare(tables["samples"],tables["insects"],tables["flowers"])
         print("POMS_COUNTS "+json.dumps(summary,allow_nan=False),flush=True)
         read=lambda p:pd.read_csv(p,dtype={"station":str})
@@ -38,8 +40,8 @@ def run(weather,historical,original,prior,out):
         panels=geometry(s,w,f[f.year.between(2017,2023)],old["geometry"])
         for r in panels:print("POMS_COUNT_SUPPORT "+json.dumps(r,allow_nan=False),flush=True)
     report=dict(status="documented_count_and_capacity_audit_no_effect_fit",doi="10.5285/"+UID,
-        source_run=49177401273,archive=archive,attribution=ATTR,counts=summary,panels=panels,
-        warning="Exact identified-label capture counts only, not occupancy or total true focal abundance. Zero label count permitted only in reconciled group ledger with nonblank aggregated labels. No flower-row absence converted to zero. Five-to-seven-hour undisturbed sample criterion for support audit only. Existing station roster and geometry ceiling omit terrain; no new matching, causal inference, model fit or raw sample data.")
+        source_run=49177401273,archive=archive,member_sha256=MEMBER_SHA,attribution=attribution,counts=summary,panels=panels,
+        warning="Exact identified-label capture counts only, not occupancy or total true focal abundance. Zero label count permitted only in reconciled group ledger with nonblank aggregated labels. Unlinked flower records excluded with source denominator and year audit; no flower-row absence converted to zero. Five-to-seven-hour undisturbed sample criterion for support audit only. Geometry-only panels are pre-weather ceilings, not exposure-supported data. Visit counts combine same-day traps but remain correlated within stations and years. Existing station roster and geometry ceiling omit terrain; no new matching, causal inference, model fit or raw sample data.")
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False))
     print("POMS_COUNT_SUMMARY "+json.dumps({k:v for k,v in report.items() if k!="panels"},allow_nan=False),flush=True)
 if __name__=="__main__":

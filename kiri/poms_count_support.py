@@ -27,7 +27,15 @@ def prepare(s,i,f):
         raise ValueError("sample keys")
     for t in (i,f):
         if t.occurrence_id.isna().any() or t.occurrence_id.duplicated().any():raise ValueError("occurrence keys")
-        if t.sample_id.isna().any() or not set(t.sample_id)<=set(s.sample_id):raise ValueError("orphan occurrences")
+        if t.sample_id.isna().any():raise ValueError("missing occurrence sample key")
+    if not set(i.sample_id)<=set(s.sample_id):raise ValueError("orphan insect occurrences")
+    # The pinned source has 11 flower rows from nine 2017 sample IDs with
+    # no parent in the samples table. Keep the source denominator and an
+    # exclusion audit; do not infer a location, create a sample, or impute
+    # flowers for any observed trap. Insect joins remain strict.
+    source_flower_rows=len(f)
+    unlinked=f.loc[~f.sample_id.isin(s.sample_id)].copy()
+    f=f.loc[f.sample_id.isin(s.sample_id)].copy()
     s["year"]=pd.to_numeric(s.year,errors="coerce")
     s["date_parsed"]=pd.to_datetime(s.date,format="%d/%m/%Y",errors="coerce")
     s["date_valid"]=s.date_parsed.notna()&s.date_parsed.dt.year.eq(s.year)
@@ -78,7 +86,11 @@ def prepare(s,i,f):
     # Taxon richness of explicitly recorded flower rows only, not absence
     # or equivalent nectar amount; floral-unit definitions differ by taxon.
     s["flower_taxa"]=s.sample_id.map(f.groupby("sample_id").taxon_source.nunique()).where(s.flower_complete)
-    summary=dict(samples=len(s),specimens=len(i),flowers=len(f),invalid_specimen_rows=int((~i.valid_specimen).sum()),
+    summary=dict(samples=len(s),specimens=len(i),flowers=source_flower_rows,
+        linked_flower_rows=len(f),unlinked_flower_rows=len(unlinked),
+        unlinked_flower_samples=int(unlinked.sample_id.nunique()),
+        unlinked_flower_year_counts={str(k):int(v) for k,v in unlinked.year.fillna("missing").value_counts().items()},
+        invalid_specimen_rows=int((~i.valid_specimen).sum()),
         invalid_specimen_samples=len(bad),missing_aggregated_label_rows=int((~goodlabel).sum()),
         date_valid=int(s.date_valid.sum()),effort_valid=int(s.effort_ok.sum()),
         controls_complete=int(s.control_complete.sum()),
@@ -86,6 +98,34 @@ def prepare(s,i,f):
         flower_recorded_samples=int(s.flower_rows.notna().sum()),flower_complete_samples=int(s.flower_complete.sum()),
         focal=report)
     return s,summary
+
+def visit_units(a,sp):
+    dated=a[a.date_valid&a.date_parsed.notna()]
+    positive=dated[dated[sp].gt(0)]
+    visit=["station","x1km_square","date_parsed"]
+    exposure=["station","date_parsed"]
+    return dict(dated_samples=len(dated),monad_date_visits=len(dated[visit].drop_duplicates()),
+        station_date_units=len(dated[exposure].drop_duplicates()),
+        positive_monad_date_visits=len(positive[visit].drop_duplicates()),
+        positive_station_date_units=len(positive[exposure].drop_duplicates()))
+
+def count_panels(j):
+    panels=[]
+    for sp,group in FOCUS.items():
+        for scope,a in (("reconciled",j[j[sp].notna()]),
+            ("valid_effort",j[j[sp].notna()&j.effort_ok]),
+            ("valid_effort_flower_controls",j[j[sp].notna()&j.effort_ok&j.flower_complete&j.control_complete])):
+            positive=a[a[sp].gt(0)]
+            years=a.groupby("station").year.nunique()
+            pair_years=a[["station","year"]].drop_duplicates()
+            panels.append(dict(species=sp,scope=scope,samples=len(a),positive_samples=len(positive),
+                exact_label_zero_samples=int(a[sp].eq(0).sum()),
+                monads=int(a.x1km_square.nunique()),stations=int(a.station.nunique()),
+                station_years=len(pair_years),stations_with_3_years=int(years.ge(3).sum()),
+                positive_station_years=len(positive[["station","year"]].drop_duplicates()),
+                positive_stations=int(positive.station.nunique()),
+                max_disjoint_spatial_pairs=int(a.station.nunique()//2),**visit_units(a,sp)))
+    return panels
 
 def geometry(s,w,f,previous):
     q=s[s.sample_projection.eq("OSGB")&s.year.between(2017,2023)&s.year.eq(np.floor(s.year))].copy()
@@ -101,23 +141,9 @@ def geometry(s,w,f,previous):
         old=next(x for x in previous if x["radius_km"]==radius)
         if (len(g),g.station.nunique(),len(j),j.station.nunique())!=(old["geometry_samples"],old["geometry_stations"],old["archived_same_year_samples"],old["archived_same_year_stations"]):
             raise ValueError("V0.43 exact geometry replay")
-        panels=[]
-        for sp,group in FOCUS.items():
-            for scope,a in (("reconciled",j[j[sp].notna()]),
-                ("valid_effort",j[j[sp].notna()&j.effort_ok]),
-                ("valid_effort_flower_controls",j[j[sp].notna()&j.effort_ok&j.flower_complete&j.control_complete])):
-                positive=a[a[sp].gt(0)]
-                years=a.groupby("station").year.nunique()
-                pair_years=a[["station","year"]].drop_duplicates()
-                panels.append(dict(species=sp,scope=scope,samples=len(a),positive_samples=len(positive),
-                    exact_label_zero_samples=int(a[sp].eq(0).sum()),
-                    monads=int(a.x1km_square.nunique()),stations=int(a.station.nunique()),
-                    station_years=len(pair_years),stations_with_3_years=int(years.ge(3).sum()),
-                    positive_station_years=len(positive[["station","year"]].drop_duplicates()),
-                    positive_stations=int(positive.station.nunique()),
-                    max_disjoint_spatial_pairs=int(a.station.nunique()//2)))
         result=dict(radius_km=radius,geometry_samples=len(g),geometry_stations=int(g.station.nunique()),
             geometry_only_pair_ceiling=int(g.station.nunique()//2),archived_samples=len(j),
-            archived_stations=int(j.station.nunique()),archived_pair_ceiling=int(j.station.nunique()//2),panels=panels)
+            archived_stations=int(j.station.nunique()),archived_pair_ceiling=int(j.station.nunique()//2),
+            geometry_only_panels=count_panels(g),panels=count_panels(j))
         out.append(result)
     return out
