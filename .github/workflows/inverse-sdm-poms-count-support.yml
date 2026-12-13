@@ -1,0 +1,51 @@
+name: Inverse SDM V0.44 PoMS reconciled count support
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/poms_count_support.py','scripts/uk_poms_count_support.py','tests/test_poms_count_support.py','.github/workflows/inverse-sdm-poms-count-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/historical
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/original
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-poms-inventory-v043
+          run-id: 49177401273
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p test_poms_count_support.py -v
+      - run: python -m scripts.uk_poms_count_support --weather data/weather --historical data/historical --original data/original --prior data/prior --out results/poms_count
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-poms-count-support-v044
+          path: results/poms_count/
+          if-no-files-found: warn
