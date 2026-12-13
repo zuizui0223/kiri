@@ -18,12 +18,12 @@ def read(path,cols=None):
     if "slot" in d:d.slot=pd.to_datetime(d.slot,utc=True,errors="raise")
     return d
 
-def summarize_weather(f,w):
-    if len(f)!=599040 or f.duplicated(KEYS).any() or not f.slot.dt.year.eq(2019).all() or "fog" in f:raise ValueError("wrong label-free plan")
-    if w.duplicated(KEYS).any() or "fog" in w or not w.slot.dt.year.eq(2019).all():raise ValueError("wrong weather rows")
+def summarize_weather(f,w,year=2019,n_sites=520):
+    if len(f)!=n_sites*1152 or f.duplicated(KEYS).any() or not f.slot.dt.year.eq(year).all() or "fog" in f:raise ValueError("wrong label-free plan")
+    if w.duplicated(KEYS).any() or "fog" in w or not w.slot.dt.year.eq(year).all():raise ValueError("wrong weather rows")
     if not w[KEYS].merge(f[KEYS],on=KEYS,how="left",indicator=True,validate="one_to_one")._merge.eq("both").all():raise ValueError("unplanned weather")
     q=f[f.hour_in_window.ge(3)].merge(w,on=KEYS,how="left",validate="one_to_one")
-    if len(q)!=561600 or q.groupby("STATION").size().ne(1080).any():raise ValueError("target calendar identity")
+    if len(q)!=n_sites*1080 or q.STATION.nunique()!=n_sites or q.groupby("STATION").size().ne(1080).any():raise ValueError("target calendar identity")
     if not np.isfinite(q[["t_K","depression_K","wind_ms"]].to_numpy(float)).all():raise ValueError("incomplete common climate frame")
     if q.groupby("STATION")[["LONGITUDE","LATITUDE","ELEVATION","zone","block"]].nunique().gt(1).any().any():raise ValueError("moving metadata")
     sun=solar_elevation(q.slot.dt,q.LONGITUDE,q.LATITUDE)
