@@ -1,0 +1,42 @@
+name: Inverse SDM V0.27 chronic standardized butterfly spatial contrasts
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_chronic_index.py','scripts/ukbms_chronic_fog.py','tests/test_fog_chronic_index.py','.github/workflows/inverse-sdm-chronic-index.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chronic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt rasterio pyproj
+      - run: python -m unittest discover -s tests -p test_fog_chronic_index.py -v
+      - run: python -m scripts.ukbms_chronic_fog --stations data/weather/expanded_weather_stations.csv --history data/prior/historical_station_year_ledger.csv --out results/chronic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ukbms-chronic-index-v027
+          path: results/chronic/
+          if-no-files-found: warn
