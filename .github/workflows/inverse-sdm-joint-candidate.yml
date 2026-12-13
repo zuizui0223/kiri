@@ -1,0 +1,42 @@
+name: Inverse SDM V0.32 frozen common candidate support
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_joint_candidate.py','tests/test_fog_joint_candidate.py','scripts/uk_joint_candidate.py','.github/workflows/inverse-sdm-joint-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  joint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-alternative-climate-v031
+          run-id: 49070702199
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p test_fog_joint_candidate.py -v
+      - run: python -m scripts.uk_joint_candidate --stations data/weather/expanded_weather_stations.csv --prior data/prior --out results/joint
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-joint-candidate-v032
+          path: results/joint/
+          if-no-files-found: warn
