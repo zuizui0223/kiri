@@ -1,0 +1,32 @@
+name: Inverse SDM V0.17 NPMS monad support audit
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/npms_monad_support.py','.github/workflows/inverse-sdm-npms-monad.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: pip install -r requirements.txt rasterio pyproj
+      - run: python -m scripts.npms_monad_support --stations data/weather/stations.csv --out results/npms
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npms-monad-support-v017
+          path: results/npms/
+          if-no-files-found: warn
