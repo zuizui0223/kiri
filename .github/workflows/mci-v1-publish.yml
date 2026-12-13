@@ -1,0 +1,53 @@
+name: KIRI-MCI v1 pilot re-render and publish quicklooks
+on:
+  push:
+    branches: ['product/mountain-immersion-v1']
+    paths: ['.github/workflows/mci-v1-publish.yml']
+  workflow_dispatch:
+    inputs:
+      acc_run:
+        description: 'run id holding mci-acc-* artifacts'
+        default: '49179663232'
+permissions:
+  contents: write
+  actions: read
+env:
+  ACC_RUN: ${{ github.event.inputs.acc_run || '49179663232' }}
+  PIP: numpy scipy pandas xarray zarr gcsfs rasterio pyproj requests matplotlib affine
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: ['-17 28','-157 20','-85 10','9 47','120 23','37 -4','130 30','138 38']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-acc-*', merge-multiple: true, path: data/acc, run-id: '${{ env.ACC_RUN }}', github-token: '${{ github.token }}'}
+      - run: python -m scripts.mci_pilot render --acc data/acc --tile ${{ matrix.tile }} --out results/tiles
+      - id: name
+        run: echo "n=$(echo '${{ matrix.tile }}' | tr ' -' '_m')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: 'mci-look-${{ steps.name.outputs.n }}', path: 'results/tiles/*.png
+            results/tiles/*.json'}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'mci-cog-${{ steps.name.outputs.n }}', path: 'results/tiles/*.tif'}
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-look-*', merge-multiple: true, path: look}
+      - run: |
+          cd look
+          git init -q -b results/mci-pilot
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# KIRI-MCI v1 pilot quicklooks\n\nSource accumulation run %s, commit %s. Raw ERA5 frequency, uncalibrated.\n' "$ACC_RUN" "$GITHUB_SHA" > README.md
+          git add -A; git commit -q -m "MCI v1 pilot quicklooks from run $ACC_RUN"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/mci-pilot

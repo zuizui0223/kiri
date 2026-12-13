@@ -209,28 +209,38 @@ def render(acc_dir, w, s, out):
     rep.update(summarize(bands, aspect, valid))
     (out / f"{spec['id']}_summary.json").write_text(json.dumps(rep, indent=2, allow_nan=False, default=float))
     quicklook(bands, out / f"{spec['id']}_quicklook.png", spec["id"])
-    print(json.dumps({k: v for k, v in rep.items() if k not in ("by_elevation",)}))
+    print("MCI_SUMMARY " + json.dumps(rep, allow_nan=False, default=float))
     return rep
 
 
+SECTORS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+
+
 def summarize(b, aspect, valid):
+    """CIF by 250 m elevation band and by 8 aspect sectors (direction the slope faces)."""
     z = b["dsm_m"]; f = b["cif_annual"]; ok = valid & np.isfinite(f)
+    sector = (((aspect + 22.5) % 360) // 45).astype(int)
     rows = []
     for lo in range(0, 6000, 250):
         m = ok & (z >= lo) & (z < lo + 250)
         if m.sum() < 200:
             continue
-        north = m & ((aspect >= 315) | (aspect < 45)); south = m & (aspect >= 135) & (aspect < 225)
         r = dict(z_lo=lo, pixels=int(m.sum()), cif_mean=float(np.mean(f[m])), cif_p90=float(np.quantile(f[m], .9)),
                  day=float(np.nanmean(b["cif_day"][m])), night=float(np.nanmean(b["cif_night"][m])),
-                 dry=float(np.nanmean(b["cif_dry"][m])), below=float(np.nanmean(b["below_model_share"][m])))
-        if north.sum() >= 100 and south.sum() >= 100:
-            r.update(north=float(np.mean(f[north])), south=float(np.mean(f[south])))
+                 dry=float(np.nanmean(b["cif_dry"][m])), below=float(np.nanmean(b["below_model_share"][m])),
+                 jja=float(np.nanmean(np.mean([b[f"cif_{k:02d}"][m] for k in (6, 7, 8)], axis=0))),
+                 djf=float(np.nanmean(np.mean([b[f"cif_{k:02d}"][m] for k in (12, 1, 2)], axis=0))))
+        for i, name in enumerate(SECTORS):
+            q = m & (sector == i)
+            if q.sum() >= 100:
+                r[name] = float(np.mean(f[q]))
         rows.append(r)
     out = dict(by_elevation=rows)
     if ok.any():
+        mt = ok & (b["kapos_class"] > 0)
         out.update(cif_annual_mean=float(np.mean(f[ok])), cif_annual_max=float(np.max(f[ok])),
-                   cif_mountain_mean=float(np.mean(f[ok & (b["kapos_class"] > 0)])) if (ok & (b["kapos_class"] > 0)).any() else None,
+                   cif_mountain_mean=float(np.mean(f[mt])) if mt.any() else None,
+                   mountain_share=float(mt.sum() / ok.sum()),
                    peak_band=max(rows, key=lambda r: r["cif_mean"])["z_lo"] if rows else None)
     return out
 
