@@ -1,0 +1,36 @@
+name: Inverse SDM V0.21 observed fog and gridded climate controls
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_grid_climate.py','kiri/npms_cover_temporal.py','scripts/uk_surveys_grid_climate.py','tests/test_fog_grid_cover.py','.github/workflows/inverse-sdm-grid-controls.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  grid_controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: pip install -r requirements.txt rasterio pyproj
+      - run: python -m unittest discover -s tests -p test_fog_grid_cover.py -v
+      - run: python -m scripts.uk_surveys_grid_climate --stations data/weather/expanded_weather_stations.csv --out results/grid_controls
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-surveys-grid-controls-v021
+          path: results/grid_controls/
+          if-no-files-found: warn
