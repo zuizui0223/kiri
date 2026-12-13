@@ -60,9 +60,9 @@ def audit(events,weather,site):
     d=pd.DataFrame(rows,columns=columns)
     # V0.41 actual interior estimand must replay exactly.
     old=fog_support(events,weather,site)
-    x=d[d.mode.eq("interior")].merge(old,on=["event_key","year"],suffixes=("","_prior"),validate="one_to_one")
-    if len(x)!=len(old) or len(x)!=len(d[d.mode.eq("interior")]):raise ValueError("event keys")
+    x=d[d["mode"].eq("interior")].merge(old,on=["event_key","year"],suffixes=("","_prior"),validate="one_to_one")
+    if len(x)!=len(old) or len(x)!=len(d[d["mode"].eq("interior")]):raise ValueError("event keys")
     for k in ("planned","known","positive","supported"):
         if not x[k].eq(x[k+"_prior"]).all():raise ValueError("V0.41 replay "+k)
-    if not np.allclose(x.loc[x.supported,"rate"],x.loc[x.supported,"rate_prior"],atol=1e-12):raise ValueError("V0.41 rate replay")
+    if not np.allclose(x.loc[x.supported,"rate"].to_numpy(dtype=float),x.loc[x.supported,"rate_prior"].to_numpy(dtype=float),atol=1e-12):raise ValueError("V0.41 rate replay")
     return d,pd.DataFrame(months),pd.DataFrame(partition)

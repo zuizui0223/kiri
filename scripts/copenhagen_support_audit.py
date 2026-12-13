@@ -67,7 +67,7 @@ def run(prior,out):
         w={r["year"]:v for r,v in got if r["station"]==s["station"]}
         d,m,p=audit(e,w,s)
         previous=next(x for x in old["station_support"] if x["station"]==s["station"])
-        a=d[d.mode.eq("interior")]
+        a=d[d["mode"].eq("interior")]
         if len(a)!=previous["event_weather_rows"] or int(a.supported.sum())!=previous["supported_events"] or int((a.supported&a.positive.gt(0)).sum())!=previous["positive_fog_events"]:
             raise ValueError("original station support replay")
         month.append(m.assign(station=s["station"]))
