@@ -98,7 +98,7 @@ def run(frozen,target2016,target2018,target2017,out):
         if x.STATION.duplicated().any() or z.duplicated(["mode","STATION"]).any():raise ValueError("duplicate target")
         r["cohorts"][str(year)]=dict(planned=support(x),eligible=support(x[x.eligible]))
         for mode in MODES:
-            q=z[z.mode.eq(mode)].copy()
+            q=z[z["mode"].eq(mode)].copy()
             if len(q)!=EXPECTED[year] or set(q.STATION)!=set(x[x.eligible].STATION):raise ValueError("cohort replay")
             if set(q.STATION)&set(b["source_ids"]) or set(q.block)&set(b["source_blocks"]):raise ValueError("source overlap")
             p=fixed_predict(q,b,mode)
