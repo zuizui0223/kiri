@@ -20,13 +20,20 @@ def panel(path):
     d=d[d.ELEVATION.ge(1500)|d.era5_lowest_height_offset_m.le(-300)|d.old_route.eq("unresolved_height")].copy()
     return d
 
-def extract(path,out,shard,nshards=4):
+def extract(path,out,shard,nshards=4,*,prepared=False):
     import xarray as xr
     from scripts.era5_model_levels import URI,ALIASES
     from scripts.era5_physical_field import SURFACE
     from scripts.era5_station_profiles import grid_index,NEEDED
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
-    d=panel(path);slots=sorted(d.slot.unique())[shard::nshards];d=d[d.slot.isin(slots)]
+    if prepared:
+        d=pd.read_csv(path,dtype={"STATION":str},low_memory=False)
+        d.slot=pd.to_datetime(d.slot,utc=True,errors="raise")
+        if d.duplicated(KEYS).any() or not d.slot.dt.year.eq(2024).all() or not d.old_route.eq("unresolved_height").all():
+            raise ValueError("wrong prepared 2024 extension requests")
+        if not np.array_equal(route(d),d.old_route.to_numpy()):raise ValueError("changed request route")
+    else:d=panel(path)
+    slots=sorted(d.slot.unique())[shard::nshards];d=d[d.slot.isin(slots)]
     if d.empty:raise ValueError("empty predetermined shard")
     ds=xr.open_zarr(URI,chunks=None,storage_options={"token":"anon"})
     surf=xr.open_zarr(SURFACE,chunks=None,storage_options={"token":"anon"})
