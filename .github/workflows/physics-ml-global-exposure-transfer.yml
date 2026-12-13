@@ -1,0 +1,152 @@
+name: Global source transfer of vertical fog exposure
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_global_exposure_transfer.py','tests/test_physics_ml_global_exposure_transfer.py','.github/workflows/physics-ml-global-exposure-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_physics_ml_global_exposure_transfer.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-plan-v045
+          path: data/source
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/target
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          path: data/regional
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          path: data/globaltrain
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          path: data/trainplan
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_global_exposure_transfer plan --source data/source --target data/target --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/globaltrain/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-exposure-plan-v012
+          path: results/plan/
+  profiles:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-exposure-plan-v012
+          path: data/plan
+      - run: python -m scripts.era5_station_profiles data/plan/queries.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-exposure-profiles-v012-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-exposure-profiles-v012-*
+          path: data/profiles
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2019,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-exposure-surface-v012
+          path: results/surface/
+  evaluate:
+    needs: [plan,surface]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-exposure-plan-v012
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-calendar-panel-v045
+          path: data/source
+          run-id: 49042745373
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-exposure-surface-v012
+          path: data/sourceweather
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-validation
+          path: data/target
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-exposure-increment-v011
+          path: data/targetsites
+          run-id: 49064881154
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_global_exposure_transfer evaluate --parent data/parent --planroot data/plan --source data/source --sourceweather data/sourceweather --target data/target --targetsites data/targetsites --out results/transfer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-global-exposure-transfer-v012
+          path: results/transfer/
+          if-no-files-found: warn
