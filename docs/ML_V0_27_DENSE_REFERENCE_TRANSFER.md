@@ -56,3 +56,16 @@ labels do not make the whole target years untouched; new
 outcome is disjoint dense observed reference, conditional on
 routine report availability. Neither annual physical fog nor
 biological covariate release follows from a positive result.
+
+## Source acquisition checkpoint (run 49086785560)
+
+The original V0.20 metadata, feature and sparse-label identity checks passed:
+2019 520 sites / 45019 night slots / 16570 known /155 fog;
+2018 357 /30960 /13908 /205; 2016 288 /25250 /10891 /98.
+All four 2019 annual-report shards completed with exact sparse-label replay:
+130/130 stations in each shard, dense reference gate counts 24, 22, 26, 21
+(total 93/520, 17.9%). These are reference-coverage-eligible sites BEFORE
+intersecting weather support and >=30 matched sparse labels; do not call them
+the final calibration sample. No new sites, relaxed gates or target-model
+selection. The frozen fit and target-year evaluation are not yet verified.
+This low coverage eligibility also limits geographic/population generalization.
