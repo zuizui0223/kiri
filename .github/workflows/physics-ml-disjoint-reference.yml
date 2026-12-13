@@ -1,0 +1,203 @@
+name: Disjoint dense 2017 reference of fixed sparse exposure models
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_disjoint_reference_2017.py','tests/test_physics_ml_disjoint_reference_2017.py','.github/workflows/physics-ml-disjoint-reference.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze_plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_disjoint_reference_2017.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-exposure-static-v020
+          path: data/source
+          run-id: 49074545509
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          path: data/temporal
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/ml2018
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-plan-v016
+          path: data/ml2016
+          run-id: 49068375987
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          path: data/regional
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          path: data/globaltrain
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          path: data/trainplan
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_disjoint_reference_2017 freeze_plan --source data/source --temporal data/temporal --ml2018 data/ml2018 --ml2016 data/ml2016 --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/globaltrain/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disjoint-reference-plan-v021
+          path: results/plan/
+          if-no-files-found: warn
+  reference:
+    needs: freeze_plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      proceed: ${{ steps.audit.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: disjoint-reference-plan-v021
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-hybrid-annual-v065-*
+          path: data/annual
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+      - id: audit
+        run: python -m scripts.physics_ml_disjoint_reference_2017 reference --planroot data/plan --annual data/annual --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disjoint-reference-labels-v021
+          path: results/reference/
+          if-no-files-found: warn
+  profiles:
+    needs: [freeze_plan,reference]
+    if: needs.reference.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          name: disjoint-reference-plan-v021
+          path: data/plan
+      - run: python -m scripts.era5_station_profiles data/plan/queries.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disjoint-reference-profiles-v021-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: disjoint-reference-profiles-v021-*
+          path: data/profiles
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2017,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disjoint-reference-surface-v021
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: [freeze_plan,reference,surface]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-exposure-controls-v014
+          path: data/control
+          run-id: 49067451347
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          path: data/old
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-static-context-v019
+          path: data/context
+          run-id: 49070583715
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: disjoint-reference-plan-v021
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: disjoint-reference-labels-v021
+          path: data/reference
+      - uses: actions/download-artifact@v4
+        with:
+          name: disjoint-reference-surface-v021
+          path: data/surface
+      - run: python -m scripts.physics_ml_disjoint_reference_2017 evaluate --parent data/parent --control data/control --old data/old --context data/context --planroot data/plan --reference_root data/reference --surface data/surface/surface_route_pairs.csv.gz --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-disjoint-reference-v021
+          path: results/evaluation/
+          if-no-files-found: warn
