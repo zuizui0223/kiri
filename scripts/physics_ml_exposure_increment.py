@@ -23,7 +23,7 @@ PROBS=["p_physics_calibrated","p_hgb"]
 BASIC=["sin_lat","abs_lat","sin_lon","cos_lon","log_elev","t_mean","t_sd","d_mean","d_sd","wind_mean","wind_sd"]
 RICH=BASIC+["t_q05","t_q95","d_q05","d_q95","wind_q90","d_le1","d_le2","d_le5","humid_calm"]
 PROFILE=["rh_mean","cloud_mean","log_lwc_mean","lwc_ge001","log_proximity_mean","direct_fraction"]
-FOG=["log_hgb","log_physics","log_half"]
+FOG=["log_half"]
 SETS={"basic":BASIC,"rich":RICH,"rich_profile":RICH+PROFILE,
       "rich_fog":RICH+FOG,"rich_profile_fog":RICH+PROFILE+FOG}
 ALPHA=10.
