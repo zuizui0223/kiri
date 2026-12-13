@@ -10,7 +10,7 @@ class JointCandidate(unittest.TestCase):
             temperature=10.,precipitation=1000.,precip_seasonality=20.,precip_driest_quarter=100.,
             elevation=10.,**{str(y):.03 if i%2==0 else .005 for y in range(2021,2025)}) for i in range(14)])
         s=pd.DataFrame([dict(site=f"{i:02d}-{j}",station=f"{i:02d}",length=1000.) for i in range(14) for j in range(2)])
-        q=pd.DataFrame([dict(site=r.site,sp=sp,**{y:20. if int(r.station)%2==0 else 1. for y in range(2021,2025)})
+        q=pd.DataFrame([{"site":r.site,"sp":sp,**{y:20. if int(r.station)%2==0 else 1. for y in range(2021,2025)}}
             for r in s.itertuples() for sp in ("8","75")])
         return w,s,q
     def test_joint_support_not_values(self):
