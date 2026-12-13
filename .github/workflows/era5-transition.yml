@@ -2,7 +2,7 @@ name: ERA5-only contiguous fog transition benchmark V0.53
 on:
   push:
     branches: ['analysis/fog-probability-v0-1']
-    paths: ['kiri/era5_transition_calendar.py','scripts/era5_transition_benchmark.py','tests/test_era5_transition_calendar.py','.github/workflows/era5-transition.yml']
+    paths: ['kiri/era5_transition_calendar.py','tests/test_era5_transition_calendar.py','.github/workflows/era5-transition.yml']
   workflow_dispatch:
 permissions:
   contents: read

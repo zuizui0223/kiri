@@ -16,10 +16,10 @@ from scripts.weather_calibrate import metrics
 from kiri.fog_transition import propagate
 from kiri.fog_run_probability import coupling_strength,conditional_coupling,smooth,window_probability,observed_windows
 
-def read(path):
+def read(path,year=YEAR):
     q=pd.read_csv(path,dtype={"STATION":str},low_memory=False)
     q.slot=pd.to_datetime(q.slot,utc=True,errors="raise")
-    if q.duplicated(KEYS).any() or not q.slot.dt.year.eq(YEAR).all():raise ValueError("invalid station-time")
+    if q.duplicated(KEYS).any() or not q.slot.dt.year.eq(year).all():raise ValueError("invalid station-time")
     return q
 def plan(root,out):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
@@ -29,13 +29,13 @@ def plan(root,out):
     print(json.dumps(dict(status="outcome_blind_era5_transition_plan",stations=len(d),hours=int(q.slot.nunique()),
          windows=int(q.window.nunique()),rows=len(q),roles={k:dict(rows=len(v),stations=int(v.STATION.nunique()),hours=int(v.slot.nunique())) for k,v in q.groupby("role")}),allow_nan=False))
 
-def acquire(root,out,shard,nshards):
+def acquire(root,out,shard,nshards,year=YEAR):
     import xarray as xr
     from scripts.era5_physical_field import SURFACE
     from scripts.era5_station_profiles import grid_index
     from scripts.surface_thermo_benchmark import FIELDS
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
-    q=read(pathlib.Path(root)/"queries.csv.gz")
+    q=read(pathlib.Path(root)/"queries.csv.gz",year=year)
     if "fog" in q or not 0<=shard<nshards:raise ValueError("query must be label-free")
     slots=sorted(q.slot.unique())[shard::nshards]
     ds=xr.open_zarr(SURFACE,chunks=None,storage_options={"token":"anon"})
@@ -75,7 +75,7 @@ def acquire(root,out,shard,nshards):
     print(json.dumps(r))
     if r["successful_times"]<.8*len(slots):raise RuntimeError("insufficient hourly weather coverage")
 
-def evaluate(root,weather,obs,out,nshards):
+def evaluate(root,weather,obs,out,nshards,*,export_models=False):
     from kiri.fog_run_probability import conditional_coupling
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     frame=read(pathlib.Path(root)/"queries.csv.gz")
@@ -177,6 +177,11 @@ def evaluate(root,weather,obs,out,nshards):
         report["windows"][str(k)]=r;tables.append(z.assign(window_reports=k))
     te[KEYS+["window","block","day","fog","fog_lag1","known_transition","baseline","q01","q11","smoothed","recursive","observed_state","hours_since_reset"]].to_csv(out/"test_predictions.csv.gz",index=False)
     pd.concat(tables,ignore_index=True).to_csv(out/"window_predictions.csv.gz",index=False)
+    if export_models:
+        import joblib
+        joblib.dump(dict(status="2021_replayed_era5_transition_models",base=base,
+            transitions=transitions,features=FS,reference=prev,training_persistence=p11,
+            coupling_strength=strength),out/"transition_models.joblib")
     report["warning"]="2021 reused hourly visibility labels and blocks; no untouched global/year confirmation. Native .25 degree ERA5 only, reanalysis not operational forecast, station elevations/geometry metadata. No station-observed meteorology features; previous fog used only for fitting transition classes or explicit observed-state comparator. Known transition selection and 48h windows affect population; no annual hours. Joint k-report probabilities use sequential weather, not advance k-hour prediction. No fine-scale or ecology map release."
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False))
     compact=lambda r:dict(counts=r["counts"],gate=r["gate"],models={m:v["metrics"] for m,v in r["models"].items()},paired=r["paired"])
