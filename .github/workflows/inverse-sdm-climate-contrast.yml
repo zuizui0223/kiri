@@ -1,0 +1,36 @@
+name: Inverse SDM V0.12 climate matched station contrast
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_climate_contrast.py','scripts/global_fog_climate_contrast.py','tests/test_fog_climate_contrast.py','.github/workflows/inverse-sdm-climate-contrast.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-fog-weather-v010-*
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p test_fog_climate_contrast.py -v
+      - run: python -m scripts.global_fog_climate_contrast --weather data/weather --out results/contrast
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-fog-climate-contrast-v012
+          path: results/contrast/
+          if-no-files-found: warn

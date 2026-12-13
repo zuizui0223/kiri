@@ -1,0 +1,49 @@
+name: Inverse SDM V0.29 historical climate pair recurrence
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/uk_historical_fog_pairs.py','tests/test_uk_historical_fog_pairs.py','.github/workflows/inverse-sdm-historical-pairs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/original
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/historical
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_uk_historical_fog_pairs.py -v
+      - run: python -m scripts.uk_historical_fog_pairs --historical data/historical --original data/original --weather data/weather --pairs data/pairs --out results/historical_pairs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-fog-pairs-v029
+          path: results/historical_pairs/

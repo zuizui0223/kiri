@@ -1,0 +1,36 @@
+name: Inverse SDM V0.4 independent station proxy audit
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/japan_inverse_station_audit.py','tests/test_japan_inverse_station_audit.py','.github/workflows/inverse-sdm-station-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  station:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sampled-liquid-v010
+          run-id: 48944029750
+          github-token: ${{ github.token }}
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m unittest discover -s tests -p test_japan_inverse_station_audit.py -v
+      - run: python -m scripts.japan_inverse_station_audit --profiles data/profiles --out results/station
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japan-station-proxy-audit-v04
+          path: results/station/
+          if-no-files-found: warn

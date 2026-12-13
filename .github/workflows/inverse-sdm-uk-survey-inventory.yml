@@ -1,0 +1,30 @@
+name: Inverse SDM V0.15 UK standardized monitoring inventory
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/uk_standardized_survey_inventory.py','.github/workflows/inverse-sdm-uk-survey-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source: [npms, ukbms_sites, ukbms_indices]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.uk_standardized_survey_inventory --source ${{ matrix.source }} --out results/inventory
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-survey-inventory-v015-${{ matrix.source }}
+          path: results/inventory/
+          if-no-files-found: warn

@@ -1,0 +1,41 @@
+name: Inverse SDM V0.3
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/inverse_sdm.py','scripts/inverse_sdm.py','scripts/gbif_fog_inventory.py','tests/test_inverse_sdm.py','kiri/inverse_sdm_composition.py','tests/test_inverse_sdm_composition.py','scripts/inverse_sdm_composition.py','.github/workflows/inverse-sdm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p 'test_inverse_sdm*.py' -v
+      - run: python -m scripts.inverse_sdm --mode synthetic --out results/inverse_sdm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inverse-sdm-synthetic-v01
+          path: results/inverse_sdm/
+  gbif_inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python -m scripts.gbif_fog_inventory --out results/gbif_inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inverse-sdm-gbif-inventory-v01
+          path: results/gbif_inventory/

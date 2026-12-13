@@ -1,0 +1,36 @@
+name: Inverse SDM regional contrast audit
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/compare_fog_candidate_regions.py','.github/workflows/inverse-sdm-cross-region.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-observed-fog-community-v05
+          run-id: 49010232959
+          github-token: ${{ github.token }}
+          path: data/japan
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-biology-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/british
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.compare_fog_candidate_regions --japan data/japan/relative_share_contrasts.csv --british data/british/relative_share_contrasts.csv --out results/comparison
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regional-fog-contrast-v013
+          path: results/comparison/

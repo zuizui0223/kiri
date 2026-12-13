@@ -1,0 +1,58 @@
+name: Inverse SDM V0.2 real coordinate join and bias audit
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['scripts/inverse_sdm_real_pilot.py','scripts/inverse_sdm_bias_audit.py','tests/test_inverse_sdm_real_pilot.py','.github/workflows/inverse-sdm-real.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p 'test_inverse_sdm*.py' -v
+      - run: python -m scripts.inverse_sdm_bias_audit --out results/bias
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inverse-sdm-bias-v02
+          path: results/bias/
+  real_join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        tile: [0,1,2,3,4,5]
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-diagnostic-tile-v020-${{ matrix.tile }}
+          run-id: 48969199148
+          github-token: ${{ github.token }}
+          path: data/exposure
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m scripts.inverse_sdm_real_pilot --raster-root data/exposure --out results/real
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inverse-sdm-real-v02-${{ matrix.tile }}
+          path: results/real/
+          if-no-files-found: warn

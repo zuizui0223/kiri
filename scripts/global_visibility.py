@@ -73,7 +73,7 @@ def choose(s,keys):
             if id.startswith("999999"):continue
             groups.setdefault(id[0],[]).append(k)
         return [(k,g) for g,ks in sorted(groups.items()) for k in sorted(ks,key=rank)[:12]],"fallback_station_id_prefix_stratified_12_per_bin",repr(e)
-def process(job):
+def process(job,year=YEAR,include_weather=False):
     key,stratum=job;s=session();url=BASE+"/"+key
     d=pd.read_csv(io.BytesIO(get(s,url).content),dtype=str,low_memory=False)
     req={"STATION","DATE","LATITUDE","LONGITUDE","ELEVATION","REPORT_TYPE","VIS"}
@@ -83,7 +83,7 @@ def process(job):
     d=d.dropna(subset=["time"])
     d["slot"]=d.time.dt.round("h")
     d["offset_minutes"]=(d.time-d.slot).abs().dt.total_seconds()/60
-    d=d[(d.offset_minutes<=20)&(d.slot.dt.year==YEAR)].sort_values(["offset_minutes","time","REPORT_TYPE"]).drop_duplicates(["STATION","slot"])
+    d=d[(d.offset_minutes<=20)&(d.slot.dt.year==year)].sort_values(["offset_minutes","time","REPORT_TYPE"]).drop_duplicates(["STATION","slot"])
     for c in ["LATITUDE","LONGITUDE","ELEVATION"]:d[c]=pd.to_numeric(d[c],errors="coerce")
     d=d[d.LATITUDE.between(-90,90)&d.LONGITUDE.between(-180,180)].copy()
     d["visibility_m"]=d.VIS.map(visibility)
@@ -99,6 +99,13 @@ def process(job):
     # Archive all scheduled/available routine rows, including unknown labels.
     keep=["STATION","slot","time","offset_minutes","LATITUDE","LONGITUDE","ELEVATION","REPORT_TYPE",
           "visibility_m","manual_weather_codes","automated_weather_codes","weather_code_available","fog","source_key","sampling_stratum"]
+    if include_weather:
+        from kiri.fog_daily import decode_weather
+        for name in ("TMP","DEW","WND"):
+            raw=d[name] if name in d else pd.Series("",index=d.index)
+            target={"TMP":"temperature_C","DEW":"dewpoint_C","WND":"wind_ms"}[name]
+            d[target]=raw.map(lambda x:decode_weather(name,x))
+            keep.append(target)
     o=d[keep];meta={"key":key,"stratum":stratum,"raw_rows":n_raw,"routine_hourly":len(o),
           "labelled":int(o.fog.notna().sum()),"fog":int((o.fog==1).sum()),"status":"ok"}
     return o,meta

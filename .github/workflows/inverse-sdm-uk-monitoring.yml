@@ -1,0 +1,52 @@
+name: Inverse SDM V0.16 UK monitoring geometry and annual indices
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_monitoring.py','scripts/uk_monitoring_fog.py','tests/test_fog_monitoring.py','.github/workflows/inverse-sdm-uk-monitoring.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [ukbms,npms]
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-biology-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/biology
+      - run: pip install -r requirements.txt rasterio pyproj
+      - run: python -m unittest discover -s tests -p test_fog_monitoring.py -v
+      - run: python -m scripts.uk_monitoring_fog --source ${{ matrix.source }} --stations data/weather/stations.csv --pairs data/pairs --candidates data/biology/relative_share_contrasts.csv --out results/monitoring
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-monitoring-v016-${{ matrix.source }}
+          path: results/monitoring/
+          if-no-files-found: warn

@@ -1,0 +1,48 @@
+name: Inverse SDM V0.24 frozen temporal and spatial holdout
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_longitudinal_geo.py','scripts/uk_surveys_longitudinal_geo.py','tests/test_fog_longitudinal_geo.py','.github/workflows/inverse-sdm-longitudinal-geo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  geo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-anomaly-v023
+          run-id: 49063686186
+          github-token: ${{ github.token }}
+          path: data/anomaly
+      - run: pip install -r requirements.txt rasterio pyproj
+      - run: python -m unittest discover -s tests -p test_fog_longitudinal_geo.py -v
+      - run: python -m scripts.uk_surveys_longitudinal_geo --stations data/weather/expanded_weather_stations.csv --history data/prior/historical_station_year_ledger.csv --climate data/prior/grid_annual_climate.csv --prior data/anomaly/species_anomaly_contrasts.csv --out results/geo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-surveys-longitudinal-geo-v024
+          path: results/geo/
+          if-no-files-found: warn

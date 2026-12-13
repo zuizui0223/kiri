@@ -1,0 +1,77 @@
+name: Inverse SDM V0.8 within-station fog-day contrast
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_daily.py','scripts/japan_fog_daily_weather.py','scripts/japan_daily_fog_composition.py','tests/test_fog_daily.py','.github/workflows/inverse-sdm-daily.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2021,2022,2023,2024]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_daily.py -v
+      - run: python -m scripts.japan_fog_daily_weather --stations data/station/station_rates.csv --year ${{ matrix.year }} --out results/weather
+      - uses: actions/upload-artifact@v4
+        with:
+          name: japan-daily-weather-v08-${{ matrix.year }}
+          path: results/weather/
+  daily:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-station-proxy-audit-v04
+          run-id: 49001445831
+          github-token: ${{ github.token }}
+          path: data/station
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-snapshot-plan-v04
+          run-id: 49001033663
+          github-token: ${{ github.token }}
+          path: data/snapshot
+      - uses: actions/download-artifact@v4
+        with:
+          name: japan-observed-fog-community-v05
+          run-id: 49010232959
+          github-token: ${{ github.token }}
+          path: data/candidates
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: japan-daily-weather-v08-*
+          path: data/weather
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m scripts.japan_daily_fog_composition --stations data/station/station_rates.csv --plan data/snapshot/snapshot_plan.json --candidates data/candidates/relative_share_contrasts.csv --weather data/weather --out results/daily
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japan-daily-fog-composition-v08
+          path: results/daily/
+          if-no-files-found: warn
