@@ -1,0 +1,87 @@
+name: Frozen fog pair recurrence across years V0.71
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/fog_pair_year_recurrence.py','tests/test_fog_pair_year_recurrence.py','.github/workflows/fog-pair-year-recurrence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: synchronous-fog-contrasts-v070
+          run-id: 49069293666
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_pair_year_recurrence.py -v
+      - run: python -m scripts.fog_pair_year_recurrence freeze --parent data/parent --plan data/plan --out results/freeze
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          path: results/freeze/
+  annual:
+    needs: freeze
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2018,2019]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          path: data/freeze
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fog_pair_year_recurrence acquire --root data/freeze --year ${{ matrix.year }} --out results/annual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-pair-annual-v071-${{ matrix.year }}
+          path: results/annual/
+          if-no-files-found: warn
+  audit:
+    needs: annual
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frozen-pair-annual-v071-*
+          path: data/annual
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fog_pair_year_recurrence run --root data/freeze --annual data/annual --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-pair-year-recurrence-v071
+          path: results/audit/
+          if-no-files-found: warn
