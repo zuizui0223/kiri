@@ -1,0 +1,54 @@
+name: Inverse SDM V0.35 share scale identifiability
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_share_scale.py','scripts/uk_share_scale.py','tests/test_fog_share_scale.py','.github/workflows/inverse-sdm-share-scale.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-alternative-climate-v031
+          run-id: 49070702199
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-joint-candidate-v032
+          run-id: 49075722147
+          github-token: ${{ github.token }}
+          path: data/joint
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-index-composition-v034
+          run-id: 49084496863
+          github-token: ${{ github.token }}
+          path: data/composition
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p test_fog_share_scale.py -v
+      - run: python -m scripts.uk_share_scale --stations data/weather/expanded_weather_stations.csv --prior data/prior --joint data/joint --composition data/composition --out results/scale
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-share-scale-v035
+          path: results/scale/
+          if-no-files-found: warn
