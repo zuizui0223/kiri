@@ -25,7 +25,8 @@ def lag_stats(y,t,g,lag,mask=None):
     if not isinstance(lag,int) or not 0<lag<len(y):raise ValueError("lag")
     n=np.bincount(g[known],minlength=int(g.max())+1)
     m=np.bincount(g[known],weights=y[known],minlength=len(n))
-    p=np.divide(m,n,out=np.zeros_like(m),where=n>0)
+    # np.bincount returns integer dtype for an empty weighted input.
+    p=np.divide(m,n,out=np.zeros(len(n),dtype=float),where=n>0)
     dt=t[lag:]-t[:-lag]
     keep=known[:-lag]&known[lag:]&(dt>=lag*60-30)&(dt<=lag*60+30)
     if mask is not None:

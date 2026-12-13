@@ -10,6 +10,15 @@ class FogPersistenceTest(unittest.TestCase):
         self.assertEqual(s["previous_fog"],2)
         s=lag_stats(y,t,[0,1,0,1],1)
         self.assertAlmostEqual(s["expected_both_fog"],.75)
+    def test_station_without_any_known_labels(self):
+        s=lag_stats(np.full(4,np.nan),np.full(4,np.nan),[0,1,0,1],1)
+        self.assertEqual(s["pairs"],0)
+        self.assertEqual(s["expected_both_fog"],0.)
+        self.assertEqual(positive_runs(np.full(4,np.nan),np.full(4,np.nan)),[])
+    def test_known_all_nonfog(self):
+        s=lag_stats([0,0,0,0],np.arange(4)*60,[0,1,0,1],1)
+        self.assertEqual(s["pairs"],3)
+        self.assertEqual(s["expected_both_fog"],0.)
     def test_gap_and_censoring(self):
         y=[0,1,1,np.nan,1,0,1,1,0]
         t=np.arange(len(y))*60
