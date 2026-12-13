@@ -1,0 +1,1909 @@
+{
+  "status": "temporal_exposure_support_only_no_effect_fit",
+  "doi": "10.5285/5841bfae-471b-498c-af89-c30e5140d6c5",
+  "attribution": "The UK Pollinator Monitoring Scheme (UK PoMS) is a partnership funded jointly by the UK Centre for Ecology & Hydrology (UKCEH) and Joint Nature Conservation Committee (JNCC) (through funding from the Department for Environment, Food & Rural Affairs, Scottish Government, Welsh Government and Department of Agriculture, Environment and Rural Affairs for Northern Ireland). UKCEH\u2019s contribution is part-funded by the Natural Environment Research Council formerly as part of the UK-SCAPE programme (award NE/R016429/1) and now as part of the NC-UK programme (award NE/Y006208/1) delivering National Capability. Between 2017 and 2021, PoMS was funded by UKCEH and Defra (England), Welsh Government, Scottish Government, DAERA (Northern Ireland), and JNCC. PoMS is indebted to the many volunteers who carry out surveys and contribute data to the scheme.",
+  "archive": {
+    "url": "https://data-package.ceh.ac.uk/data/5841bfae-471b-498c-af89-c30e5140d6c5.zip",
+    "bytes": 886641,
+    "sha256": "e5ea7fabf913f0f68cf8f12ec1ad566cd23a904ce71b20ebcad6f521e19ed5d1"
+  },
+  "member_sha256": {
+    "ukpoms_1kmpantrapdata_2017-2023_samples.csv": "70f3429e5ed9022d3d7b80fc3f24c589ecc5faff608393bc53febfac49788277",
+    "ukpoms_1kmpantrapdata_2017-2023_insects.csv": "2423bc370f388a0dafd05c4bd3a7af7491909311ffe6bf4d6607a3697213dcb9",
+    "ukpoms_1kmpantrapdata_2017-2023_flowers.csv": "53daa167282092b7081190de00e020b4e2635fa5e7d4fc63d3454f7c338951ba",
+    "ukpoms_1kmpantrapdata_2017-2023_metadata.docx": "bfa5869067712102eef78ded286ea75dd97454cd98a07e079917c83ac39929b7"
+  },
+  "source_count_run": 49179818624,
+  "plan": {
+    "status": "frozen_before_hourly_acquisition",
+    "source_run": 49179818624,
+    "weather_roster_sha256": "84fa79bce8257555619774fd8f4f92c280974f2ccd06b28c09940b5e979f098d",
+    "count_evidence_sha256": "db1a71e8283605e81a25181cc3bc8f0cb06dcf83e8e201088964645e27edc257",
+    "stations": 7,
+    "station_years": 38,
+    "window": "seven_complete_preceding_Europe_London_civil_days",
+    "minimum_known_fraction": 0.8,
+    "minimum_each_local_day": 0.75
+  },
+  "acquisition": {
+    "requested": 38,
+    "downloaded": 38,
+    "acquired": 38,
+    "geometry_checked_stations": 7,
+    "legacy_six_hour_replays": 19,
+    "failures": {}
+  },
+  "panels": [
+    {
+      "radius_km": 5,
+      "source_samples": 200,
+      "source_dated_monad_date_visits": 40,
+      "excluded_invalid_date_samples": 0,
+      "ambiguous_monad_date_visits": 0,
+      "excluded_ambiguous_samples": 0,
+      "duplicate_trap_monad_date_visits": 0,
+      "invalid_trap_monad_date_visits": 0,
+      "multiple_station_monad_date_visits": 0,
+      "panels": [
+        {
+          "species": "Apis mellifera",
+          "scope": "valid_effort",
+          "samples": 188,
+          "positive_samples": 22,
+          "exact_label_zero_samples": 166,
+          "monads": 2,
+          "stations": 2,
+          "station_years": 14,
+          "stations_with_3_years": 2,
+          "positive_stations": 2,
+          "positive_station_years": 12,
+          "monad_date_visits": 40,
+          "station_date_units": 40,
+          "positive_monad_date_visits": 16,
+          "positive_station_date_units": 16,
+          "all_five_trap_visits": 33,
+          "retained_traps_per_visit": {
+            "1": 1,
+            "2": 1,
+            "4": 5,
+            "5": 33
+          },
+          "sample_station_hours": {
+            "n": 188,
+            "sum": 1127.0666666666666,
+            "min": 5.416666666666667,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.016666666666667,
+            "max": 6.333333333333333
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 40,
+            "sum": 1127.0666666666666,
+            "min": 5.416666666666667,
+            "q25": 29.21666666666667,
+            "median": 29.96666666666667,
+            "q75": 30.03333333333333,
+            "max": 30.983333333333334
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 40,
+            "sum": 1127.0666666666666,
+            "min": 5.416666666666667,
+            "q25": 29.21666666666667,
+            "median": 29.96666666666667,
+            "q75": 30.03333333333333,
+            "max": 30.983333333333334
+          },
+          "supported": {
+            "samples": 178,
+            "positive_samples": 22,
+            "exact_label_zero_samples": 156,
+            "monads": 2,
+            "stations": 2,
+            "station_years": 14,
+            "stations_with_3_years": 2,
+            "positive_stations": 2,
+            "positive_station_years": 12,
+            "monad_date_visits": 38,
+            "station_date_units": 38,
+            "positive_monad_date_visits": 16,
+            "positive_station_date_units": 16,
+            "all_five_trap_visits": 31,
+            "retained_traps_per_visit": {
+              "1": 1,
+              "2": 1,
+              "4": 5,
+              "5": 31
+            },
+            "sample_station_hours": {
+              "n": 178,
+              "sum": 1067.05,
+              "min": 5.416666666666667,
+              "q25": 5.983333333333333,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 6.333333333333333
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 38,
+              "sum": 1067.05,
+              "min": 5.416666666666667,
+              "q25": 29.15,
+              "median": 29.924999999999997,
+              "q75": 30.029166666666665,
+              "max": 30.983333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 38,
+              "sum": 1067.05,
+              "min": 5.416666666666667,
+              "q25": 29.15,
+              "median": 29.924999999999997,
+              "q75": 30.029166666666665,
+              "max": 30.983333333333334
+            }
+          },
+          "supported_fog_visits": 10,
+          "supported_fog_station_date_units": 10,
+          "supported_positive_capture_and_fog_visits": 4,
+          "supported_positive_capture_and_fog_station_date_units": 4,
+          "supported_positive_capture_and_fog_stations": 1,
+          "within_station_variation": {
+            "stations_with_supported_visits": 2,
+            "stations_with_at_least_two_supported_dates": 2,
+            "stations_with_varying_fog_rate": 2,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 38,
+            "rates_over_station_date_units": {
+              "n": 38,
+              "sum": 0.23667823622807857,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.004573170731707318,
+              "max": 0.05844155844155844
+            },
+            "within_station_rate_ranges": {
+              "n": 2,
+              "sum": 0.07640563029784586,
+              "min": 0.017964071856287425,
+              "q25": 0.02808344350260518,
+              "median": 0.03820281514892293,
+              "q75": 0.04832218679524068,
+              "max": 0.05844155844155844
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 14,
+              "stations": 2,
+              "monad_date_visits": 4,
+              "positive_visits": 1,
+              "supported_visits": 4,
+              "supported_positive_visits": 1,
+              "supported_stations": 2
+            },
+            {
+              "year": 2018,
+              "samples": 12,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 1,
+              "supported_visits": 3,
+              "supported_positive_visits": 1,
+              "supported_stations": 2
+            },
+            {
+              "year": 2019,
+              "samples": 35,
+              "stations": 2,
+              "monad_date_visits": 7,
+              "positive_visits": 3,
+              "supported_visits": 7,
+              "supported_positive_visits": 3,
+              "supported_stations": 2
+            },
+            {
+              "year": 2020,
+              "samples": 15,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 3,
+              "supported_visits": 3,
+              "supported_positive_visits": 3,
+              "supported_stations": 2
+            },
+            {
+              "year": 2021,
+              "samples": 34,
+              "stations": 2,
+              "monad_date_visits": 7,
+              "positive_visits": 3,
+              "supported_visits": 6,
+              "supported_positive_visits": 3,
+              "supported_stations": 2
+            },
+            {
+              "year": 2022,
+              "samples": 40,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 3,
+              "supported_visits": 7,
+              "supported_positive_visits": 3,
+              "supported_stations": 2
+            },
+            {
+              "year": 2023,
+              "samples": 38,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 2,
+              "supported_visits": 8,
+              "supported_positive_visits": 2,
+              "supported_stations": 2
+            }
+          ],
+          "window_support": {
+            "station_date_units": 40,
+            "supported_units": 38,
+            "overall_coverage_failures": 1,
+            "daily_coverage_failures": 2,
+            "expected_hour_counts": {
+              "168": 40
+            },
+            "known_fraction": {
+              "n": 40,
+              "sum": 38.83333333333333,
+              "min": 0.7678571428571429,
+              "q25": 0.96875,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 40,
+              "sum": 35.125,
+              "min": 0.0,
+              "q25": 0.8645833333333334,
+              "median": 0.9166666666666666,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        },
+        {
+          "species": "Apis mellifera",
+          "scope": "valid_effort_flower_controls",
+          "samples": 143,
+          "positive_samples": 19,
+          "exact_label_zero_samples": 124,
+          "monads": 2,
+          "stations": 2,
+          "station_years": 14,
+          "stations_with_3_years": 2,
+          "positive_stations": 2,
+          "positive_station_years": 12,
+          "monad_date_visits": 37,
+          "station_date_units": 37,
+          "positive_monad_date_visits": 15,
+          "positive_station_date_units": 15,
+          "all_five_trap_visits": 14,
+          "retained_traps_per_visit": {
+            "1": 1,
+            "2": 5,
+            "3": 6,
+            "4": 11,
+            "5": 14
+          },
+          "sample_station_hours": {
+            "n": 143,
+            "sum": 857.3333333333333,
+            "min": 5.416666666666667,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.016666666666667,
+            "max": 6.333333333333333
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 37,
+            "sum": 857.3333333333334,
+            "min": 5.416666666666667,
+            "q25": 17.916666666666668,
+            "median": 24.016666666666666,
+            "q75": 29.866666666666667,
+            "max": 30.983333333333334
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 37,
+            "sum": 857.3333333333334,
+            "min": 5.416666666666667,
+            "q25": 17.916666666666668,
+            "median": 24.016666666666666,
+            "q75": 29.866666666666667,
+            "max": 30.983333333333334
+          },
+          "supported": {
+            "samples": 135,
+            "positive_samples": 19,
+            "exact_label_zero_samples": 116,
+            "monads": 2,
+            "stations": 2,
+            "station_years": 14,
+            "stations_with_3_years": 2,
+            "positive_stations": 2,
+            "positive_station_years": 12,
+            "monad_date_visits": 35,
+            "station_date_units": 35,
+            "positive_monad_date_visits": 15,
+            "positive_station_date_units": 15,
+            "all_five_trap_visits": 14,
+            "retained_traps_per_visit": {
+              "1": 1,
+              "2": 5,
+              "3": 6,
+              "4": 9,
+              "5": 14
+            },
+            "sample_station_hours": {
+              "n": 135,
+              "sum": 809.2833333333333,
+              "min": 5.416666666666667,
+              "q25": 5.983333333333333,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 6.333333333333333
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 35,
+              "sum": 809.2833333333334,
+              "min": 5.416666666666667,
+              "q25": 17.90833333333333,
+              "median": 24.016666666666666,
+              "q75": 29.875,
+              "max": 30.983333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 35,
+              "sum": 809.2833333333334,
+              "min": 5.416666666666667,
+              "q25": 17.90833333333333,
+              "median": 24.016666666666666,
+              "q75": 29.875,
+              "max": 30.983333333333334
+            }
+          },
+          "supported_fog_visits": 8,
+          "supported_fog_station_date_units": 8,
+          "supported_positive_capture_and_fog_visits": 3,
+          "supported_positive_capture_and_fog_station_date_units": 3,
+          "supported_positive_capture_and_fog_stations": 1,
+          "within_station_variation": {
+            "stations_with_supported_visits": 2,
+            "stations_with_at_least_two_supported_dates": 2,
+            "stations_with_varying_fog_rate": 2,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 35,
+            "rates_over_station_date_units": {
+              "n": 35,
+              "sum": 0.2183841846006936,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.0,
+              "max": 0.05844155844155844
+            },
+            "within_station_rate_ranges": {
+              "n": 2,
+              "sum": 0.07640563029784586,
+              "min": 0.017964071856287425,
+              "q25": 0.02808344350260518,
+              "median": 0.03820281514892293,
+              "q75": 0.04832218679524068,
+              "max": 0.05844155844155844
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 9,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 1,
+              "supported_visits": 3,
+              "supported_positive_visits": 1,
+              "supported_stations": 2
+            },
+            {
+              "year": 2018,
+              "samples": 7,
+              "stations": 2,
+              "monad_date_visits": 2,
+              "positive_visits": 1,
+              "supported_visits": 2,
+              "supported_positive_visits": 1,
+              "supported_stations": 2
+            },
+            {
+              "year": 2019,
+              "samples": 28,
+              "stations": 2,
+              "monad_date_visits": 7,
+              "positive_visits": 3,
+              "supported_visits": 7,
+              "supported_positive_visits": 3,
+              "supported_stations": 2
+            },
+            {
+              "year": 2020,
+              "samples": 15,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 3,
+              "supported_visits": 3,
+              "supported_positive_visits": 3,
+              "supported_stations": 2
+            },
+            {
+              "year": 2021,
+              "samples": 23,
+              "stations": 2,
+              "monad_date_visits": 6,
+              "positive_visits": 2,
+              "supported_visits": 5,
+              "supported_positive_visits": 2,
+              "supported_stations": 2
+            },
+            {
+              "year": 2022,
+              "samples": 33,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 3,
+              "supported_visits": 7,
+              "supported_positive_visits": 3,
+              "supported_stations": 2
+            },
+            {
+              "year": 2023,
+              "samples": 28,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 2,
+              "supported_visits": 8,
+              "supported_positive_visits": 2,
+              "supported_stations": 2
+            }
+          ],
+          "window_support": {
+            "station_date_units": 37,
+            "supported_units": 35,
+            "overall_coverage_failures": 1,
+            "daily_coverage_failures": 2,
+            "expected_hour_counts": {
+              "168": 37
+            },
+            "known_fraction": {
+              "n": 37,
+              "sum": 35.886904761904766,
+              "min": 0.7678571428571429,
+              "q25": 0.9702380952380952,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 37,
+              "sum": 32.29166666666667,
+              "min": 0.0,
+              "q25": 0.8333333333333334,
+              "median": 0.9166666666666666,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        },
+        {
+          "species": "Myathropa florea",
+          "scope": "valid_effort",
+          "samples": 188,
+          "positive_samples": 2,
+          "exact_label_zero_samples": 186,
+          "monads": 2,
+          "stations": 2,
+          "station_years": 14,
+          "stations_with_3_years": 2,
+          "positive_stations": 1,
+          "positive_station_years": 2,
+          "monad_date_visits": 40,
+          "station_date_units": 40,
+          "positive_monad_date_visits": 2,
+          "positive_station_date_units": 2,
+          "all_five_trap_visits": 33,
+          "retained_traps_per_visit": {
+            "1": 1,
+            "2": 1,
+            "4": 5,
+            "5": 33
+          },
+          "sample_station_hours": {
+            "n": 188,
+            "sum": 1127.0666666666666,
+            "min": 5.416666666666667,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.016666666666667,
+            "max": 6.333333333333333
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 40,
+            "sum": 1127.0666666666666,
+            "min": 5.416666666666667,
+            "q25": 29.21666666666667,
+            "median": 29.96666666666667,
+            "q75": 30.03333333333333,
+            "max": 30.983333333333334
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 40,
+            "sum": 1127.0666666666666,
+            "min": 5.416666666666667,
+            "q25": 29.21666666666667,
+            "median": 29.96666666666667,
+            "q75": 30.03333333333333,
+            "max": 30.983333333333334
+          },
+          "supported": {
+            "samples": 178,
+            "positive_samples": 2,
+            "exact_label_zero_samples": 176,
+            "monads": 2,
+            "stations": 2,
+            "station_years": 14,
+            "stations_with_3_years": 2,
+            "positive_stations": 1,
+            "positive_station_years": 2,
+            "monad_date_visits": 38,
+            "station_date_units": 38,
+            "positive_monad_date_visits": 2,
+            "positive_station_date_units": 2,
+            "all_five_trap_visits": 31,
+            "retained_traps_per_visit": {
+              "1": 1,
+              "2": 1,
+              "4": 5,
+              "5": 31
+            },
+            "sample_station_hours": {
+              "n": 178,
+              "sum": 1067.05,
+              "min": 5.416666666666667,
+              "q25": 5.983333333333333,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 6.333333333333333
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 38,
+              "sum": 1067.05,
+              "min": 5.416666666666667,
+              "q25": 29.15,
+              "median": 29.924999999999997,
+              "q75": 30.029166666666665,
+              "max": 30.983333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 38,
+              "sum": 1067.05,
+              "min": 5.416666666666667,
+              "q25": 29.15,
+              "median": 29.924999999999997,
+              "q75": 30.029166666666665,
+              "max": 30.983333333333334
+            }
+          },
+          "supported_fog_visits": 10,
+          "supported_fog_station_date_units": 10,
+          "supported_positive_capture_and_fog_visits": 0,
+          "supported_positive_capture_and_fog_station_date_units": 0,
+          "supported_positive_capture_and_fog_stations": 0,
+          "within_station_variation": {
+            "stations_with_supported_visits": 2,
+            "stations_with_at_least_two_supported_dates": 2,
+            "stations_with_varying_fog_rate": 2,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 38,
+            "rates_over_station_date_units": {
+              "n": 38,
+              "sum": 0.23667823622807857,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.004573170731707318,
+              "max": 0.05844155844155844
+            },
+            "within_station_rate_ranges": {
+              "n": 2,
+              "sum": 0.07640563029784586,
+              "min": 0.017964071856287425,
+              "q25": 0.02808344350260518,
+              "median": 0.03820281514892293,
+              "q75": 0.04832218679524068,
+              "max": 0.05844155844155844
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 14,
+              "stations": 2,
+              "monad_date_visits": 4,
+              "positive_visits": 0,
+              "supported_visits": 4,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2018,
+              "samples": 12,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 0,
+              "supported_visits": 3,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2019,
+              "samples": 35,
+              "stations": 2,
+              "monad_date_visits": 7,
+              "positive_visits": 0,
+              "supported_visits": 7,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2020,
+              "samples": 15,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 0,
+              "supported_visits": 3,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2021,
+              "samples": 34,
+              "stations": 2,
+              "monad_date_visits": 7,
+              "positive_visits": 1,
+              "supported_visits": 6,
+              "supported_positive_visits": 1,
+              "supported_stations": 2
+            },
+            {
+              "year": 2022,
+              "samples": 40,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 0,
+              "supported_visits": 7,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2023,
+              "samples": 38,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 1,
+              "supported_visits": 8,
+              "supported_positive_visits": 1,
+              "supported_stations": 2
+            }
+          ],
+          "window_support": {
+            "station_date_units": 40,
+            "supported_units": 38,
+            "overall_coverage_failures": 1,
+            "daily_coverage_failures": 2,
+            "expected_hour_counts": {
+              "168": 40
+            },
+            "known_fraction": {
+              "n": 40,
+              "sum": 38.83333333333333,
+              "min": 0.7678571428571429,
+              "q25": 0.96875,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 40,
+              "sum": 35.125,
+              "min": 0.0,
+              "q25": 0.8645833333333334,
+              "median": 0.9166666666666666,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        },
+        {
+          "species": "Myathropa florea",
+          "scope": "valid_effort_flower_controls",
+          "samples": 143,
+          "positive_samples": 1,
+          "exact_label_zero_samples": 142,
+          "monads": 2,
+          "stations": 2,
+          "station_years": 14,
+          "stations_with_3_years": 2,
+          "positive_stations": 1,
+          "positive_station_years": 1,
+          "monad_date_visits": 37,
+          "station_date_units": 37,
+          "positive_monad_date_visits": 1,
+          "positive_station_date_units": 1,
+          "all_five_trap_visits": 14,
+          "retained_traps_per_visit": {
+            "1": 1,
+            "2": 5,
+            "3": 6,
+            "4": 11,
+            "5": 14
+          },
+          "sample_station_hours": {
+            "n": 143,
+            "sum": 857.3333333333333,
+            "min": 5.416666666666667,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.016666666666667,
+            "max": 6.333333333333333
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 37,
+            "sum": 857.3333333333334,
+            "min": 5.416666666666667,
+            "q25": 17.916666666666668,
+            "median": 24.016666666666666,
+            "q75": 29.866666666666667,
+            "max": 30.983333333333334
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 37,
+            "sum": 857.3333333333334,
+            "min": 5.416666666666667,
+            "q25": 17.916666666666668,
+            "median": 24.016666666666666,
+            "q75": 29.866666666666667,
+            "max": 30.983333333333334
+          },
+          "supported": {
+            "samples": 135,
+            "positive_samples": 1,
+            "exact_label_zero_samples": 134,
+            "monads": 2,
+            "stations": 2,
+            "station_years": 14,
+            "stations_with_3_years": 2,
+            "positive_stations": 1,
+            "positive_station_years": 1,
+            "monad_date_visits": 35,
+            "station_date_units": 35,
+            "positive_monad_date_visits": 1,
+            "positive_station_date_units": 1,
+            "all_five_trap_visits": 14,
+            "retained_traps_per_visit": {
+              "1": 1,
+              "2": 5,
+              "3": 6,
+              "4": 9,
+              "5": 14
+            },
+            "sample_station_hours": {
+              "n": 135,
+              "sum": 809.2833333333333,
+              "min": 5.416666666666667,
+              "q25": 5.983333333333333,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 6.333333333333333
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 35,
+              "sum": 809.2833333333334,
+              "min": 5.416666666666667,
+              "q25": 17.90833333333333,
+              "median": 24.016666666666666,
+              "q75": 29.875,
+              "max": 30.983333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 35,
+              "sum": 809.2833333333334,
+              "min": 5.416666666666667,
+              "q25": 17.90833333333333,
+              "median": 24.016666666666666,
+              "q75": 29.875,
+              "max": 30.983333333333334
+            }
+          },
+          "supported_fog_visits": 8,
+          "supported_fog_station_date_units": 8,
+          "supported_positive_capture_and_fog_visits": 0,
+          "supported_positive_capture_and_fog_station_date_units": 0,
+          "supported_positive_capture_and_fog_stations": 0,
+          "within_station_variation": {
+            "stations_with_supported_visits": 2,
+            "stations_with_at_least_two_supported_dates": 2,
+            "stations_with_varying_fog_rate": 2,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 35,
+            "rates_over_station_date_units": {
+              "n": 35,
+              "sum": 0.2183841846006936,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.0,
+              "max": 0.05844155844155844
+            },
+            "within_station_rate_ranges": {
+              "n": 2,
+              "sum": 0.07640563029784586,
+              "min": 0.017964071856287425,
+              "q25": 0.02808344350260518,
+              "median": 0.03820281514892293,
+              "q75": 0.04832218679524068,
+              "max": 0.05844155844155844
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 9,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 0,
+              "supported_visits": 3,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2018,
+              "samples": 7,
+              "stations": 2,
+              "monad_date_visits": 2,
+              "positive_visits": 0,
+              "supported_visits": 2,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2019,
+              "samples": 28,
+              "stations": 2,
+              "monad_date_visits": 7,
+              "positive_visits": 0,
+              "supported_visits": 7,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2020,
+              "samples": 15,
+              "stations": 2,
+              "monad_date_visits": 3,
+              "positive_visits": 0,
+              "supported_visits": 3,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2021,
+              "samples": 23,
+              "stations": 2,
+              "monad_date_visits": 6,
+              "positive_visits": 0,
+              "supported_visits": 5,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2022,
+              "samples": 33,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 0,
+              "supported_visits": 7,
+              "supported_positive_visits": 0,
+              "supported_stations": 2
+            },
+            {
+              "year": 2023,
+              "samples": 28,
+              "stations": 2,
+              "monad_date_visits": 8,
+              "positive_visits": 1,
+              "supported_visits": 8,
+              "supported_positive_visits": 1,
+              "supported_stations": 2
+            }
+          ],
+          "window_support": {
+            "station_date_units": 37,
+            "supported_units": 35,
+            "overall_coverage_failures": 1,
+            "daily_coverage_failures": 2,
+            "expected_hour_counts": {
+              "168": 37
+            },
+            "known_fraction": {
+              "n": 37,
+              "sum": 35.886904761904766,
+              "min": 0.7678571428571429,
+              "q25": 0.9702380952380952,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 37,
+              "sum": 32.29166666666667,
+              "min": 0.0,
+              "q25": 0.8333333333333334,
+              "median": 0.9166666666666666,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "radius_km": 10,
+      "source_samples": 518,
+      "source_dated_monad_date_visits": 104,
+      "excluded_invalid_date_samples": 0,
+      "ambiguous_monad_date_visits": 0,
+      "excluded_ambiguous_samples": 0,
+      "duplicate_trap_monad_date_visits": 0,
+      "invalid_trap_monad_date_visits": 0,
+      "multiple_station_monad_date_visits": 0,
+      "panels": [
+        {
+          "species": "Apis mellifera",
+          "scope": "valid_effort",
+          "samples": 454,
+          "positive_samples": 41,
+          "exact_label_zero_samples": 413,
+          "monads": 7,
+          "stations": 7,
+          "station_years": 37,
+          "stations_with_3_years": 6,
+          "positive_stations": 6,
+          "positive_station_years": 23,
+          "monad_date_visits": 100,
+          "station_date_units": 100,
+          "positive_monad_date_visits": 30,
+          "positive_station_date_units": 30,
+          "all_five_trap_visits": 74,
+          "retained_traps_per_visit": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 16,
+            "5": 74
+          },
+          "sample_station_hours": {
+            "n": 454,
+            "sum": 2739.2833333333333,
+            "min": 5.0,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.033333333333333,
+            "max": 7.0
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 100,
+            "sum": 2739.2833333333333,
+            "min": 5.0,
+            "q25": 26.90833333333333,
+            "median": 29.9,
+            "q75": 30.083333333333332,
+            "max": 34.083333333333336
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 100,
+            "sum": 2739.2833333333333,
+            "min": 5.0,
+            "q25": 26.90833333333333,
+            "median": 29.9,
+            "q75": 30.083333333333332,
+            "max": 34.083333333333336
+          },
+          "supported": {
+            "samples": 367,
+            "positive_samples": 35,
+            "exact_label_zero_samples": 332,
+            "monads": 6,
+            "stations": 6,
+            "station_years": 33,
+            "stations_with_3_years": 5,
+            "positive_stations": 5,
+            "positive_station_years": 20,
+            "monad_date_visits": 82,
+            "station_date_units": 82,
+            "positive_monad_date_visits": 25,
+            "positive_station_date_units": 25,
+            "all_five_trap_visits": 59,
+            "retained_traps_per_visit": {
+              "1": 3,
+              "2": 4,
+              "3": 3,
+              "4": 13,
+              "5": 59
+            },
+            "sample_station_hours": {
+              "n": 367,
+              "sum": 2198.8166666666666,
+              "min": 5.0,
+              "q25": 5.966666666666667,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 7.0
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 82,
+              "sum": 2198.8166666666666,
+              "min": 5.0,
+              "q25": 24.554166666666667,
+              "median": 29.883333333333333,
+              "q75": 30.029166666666665,
+              "max": 32.43333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 82,
+              "sum": 2198.8166666666666,
+              "min": 5.0,
+              "q25": 24.554166666666667,
+              "median": 29.883333333333333,
+              "q75": 30.029166666666665,
+              "max": 32.43333333333334
+            }
+          },
+          "supported_fog_visits": 23,
+          "supported_fog_station_date_units": 23,
+          "supported_positive_capture_and_fog_visits": 6,
+          "supported_positive_capture_and_fog_station_date_units": 6,
+          "supported_positive_capture_and_fog_stations": 2,
+          "within_station_variation": {
+            "stations_with_supported_visits": 6,
+            "stations_with_at_least_two_supported_dates": 6,
+            "stations_with_varying_fog_rate": 6,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 82,
+            "rates_over_station_date_units": {
+              "n": 82,
+              "sum": 0.5421478922602744,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.006070176719731269,
+              "max": 0.0963855421686747
+            },
+            "within_station_rate_ranges": {
+              "n": 6,
+              "sum": 0.27271695081723735,
+              "min": 0.017964071856287425,
+              "q25": 0.02639751552795031,
+              "median": 0.037540528926911204,
+              "q75": 0.05483745813934493,
+              "max": 0.0963855421686747
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 29,
+              "stations": 5,
+              "monad_date_visits": 8,
+              "positive_visits": 2,
+              "supported_visits": 8,
+              "supported_positive_visits": 2,
+              "supported_stations": 5
+            },
+            {
+              "year": 2018,
+              "samples": 25,
+              "stations": 3,
+              "monad_date_visits": 7,
+              "positive_visits": 2,
+              "supported_visits": 7,
+              "supported_positive_visits": 2,
+              "supported_stations": 3
+            },
+            {
+              "year": 2019,
+              "samples": 103,
+              "stations": 7,
+              "monad_date_visits": 22,
+              "positive_visits": 4,
+              "supported_visits": 18,
+              "supported_positive_visits": 4,
+              "supported_stations": 6
+            },
+            {
+              "year": 2020,
+              "samples": 28,
+              "stations": 5,
+              "monad_date_visits": 6,
+              "positive_visits": 6,
+              "supported_visits": 5,
+              "supported_positive_visits": 5,
+              "supported_stations": 4
+            },
+            {
+              "year": 2021,
+              "samples": 87,
+              "stations": 5,
+              "monad_date_visits": 18,
+              "positive_visits": 5,
+              "supported_visits": 14,
+              "supported_positive_visits": 5,
+              "supported_stations": 5
+            },
+            {
+              "year": 2022,
+              "samples": 87,
+              "stations": 5,
+              "monad_date_visits": 19,
+              "positive_visits": 5,
+              "supported_visits": 14,
+              "supported_positive_visits": 4,
+              "supported_stations": 4
+            },
+            {
+              "year": 2023,
+              "samples": 95,
+              "stations": 7,
+              "monad_date_visits": 20,
+              "positive_visits": 6,
+              "supported_visits": 16,
+              "supported_positive_visits": 3,
+              "supported_stations": 6
+            }
+          ],
+          "window_support": {
+            "station_date_units": 100,
+            "supported_units": 82,
+            "overall_coverage_failures": 16,
+            "daily_coverage_failures": 18,
+            "expected_hour_counts": {
+              "168": 100
+            },
+            "known_fraction": {
+              "n": 100,
+              "sum": 85.35119047619047,
+              "min": 0.0,
+              "q25": 0.9389880952380952,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 100,
+              "sum": 76.58333333333333,
+              "min": 0.0,
+              "q25": 0.78125,
+              "median": 0.9166666666666666,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        },
+        {
+          "species": "Apis mellifera",
+          "scope": "valid_effort_flower_controls",
+          "samples": 330,
+          "positive_samples": 32,
+          "exact_label_zero_samples": 298,
+          "monads": 7,
+          "stations": 7,
+          "station_years": 37,
+          "stations_with_3_years": 6,
+          "positive_stations": 5,
+          "positive_station_years": 20,
+          "monad_date_visits": 96,
+          "station_date_units": 96,
+          "positive_monad_date_visits": 26,
+          "positive_station_date_units": 26,
+          "all_five_trap_visits": 23,
+          "retained_traps_per_visit": {
+            "1": 7,
+            "2": 17,
+            "3": 22,
+            "4": 27,
+            "5": 23
+          },
+          "sample_station_hours": {
+            "n": 330,
+            "sum": 1988.2166666666667,
+            "min": 5.0,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.033333333333333,
+            "max": 7.0
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 96,
+            "sum": 1988.2166666666667,
+            "min": 5.0,
+            "q25": 16.35,
+            "median": 23.825,
+            "q75": 26.854166666666664,
+            "max": 30.983333333333334
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 96,
+            "sum": 1988.2166666666667,
+            "min": 5.0,
+            "q25": 16.35,
+            "median": 23.825,
+            "q75": 26.854166666666664,
+            "max": 30.983333333333334
+          },
+          "supported": {
+            "samples": 266,
+            "positive_samples": 28,
+            "exact_label_zero_samples": 238,
+            "monads": 6,
+            "stations": 6,
+            "station_years": 33,
+            "stations_with_3_years": 5,
+            "positive_stations": 4,
+            "positive_station_years": 18,
+            "monad_date_visits": 78,
+            "station_date_units": 78,
+            "positive_monad_date_visits": 22,
+            "positive_station_date_units": 22,
+            "all_five_trap_visits": 20,
+            "retained_traps_per_visit": {
+              "1": 7,
+              "2": 13,
+              "3": 19,
+              "4": 19,
+              "5": 20
+            },
+            "sample_station_hours": {
+              "n": 266,
+              "sum": 1592.0166666666664,
+              "min": 5.0,
+              "q25": 5.970833333333333,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 6.566666666666666
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 78,
+              "sum": 1592.0166666666667,
+              "min": 5.0,
+              "q25": 14.058333333333334,
+              "median": 20.766666666666666,
+              "q75": 27.904166666666665,
+              "max": 30.983333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 78,
+              "sum": 1592.0166666666667,
+              "min": 5.0,
+              "q25": 14.058333333333334,
+              "median": 20.766666666666666,
+              "q75": 27.904166666666665,
+              "max": 30.983333333333334
+            }
+          },
+          "supported_fog_visits": 21,
+          "supported_fog_station_date_units": 21,
+          "supported_positive_capture_and_fog_visits": 5,
+          "supported_positive_capture_and_fog_station_date_units": 5,
+          "supported_positive_capture_and_fog_stations": 2,
+          "within_station_variation": {
+            "stations_with_supported_visits": 6,
+            "stations_with_at_least_two_supported_dates": 6,
+            "stations_with_varying_fog_rate": 6,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 78,
+            "rates_over_station_date_units": {
+              "n": 78,
+              "sum": 0.5238538406328894,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.005979113202167095,
+              "max": 0.0963855421686747
+            },
+            "within_station_rate_ranges": {
+              "n": 6,
+              "sum": 0.27271695081723735,
+              "min": 0.017964071856287425,
+              "q25": 0.02639751552795031,
+              "median": 0.037540528926911204,
+              "q75": 0.05483745813934493,
+              "max": 0.0963855421686747
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 20,
+              "stations": 5,
+              "monad_date_visits": 7,
+              "positive_visits": 2,
+              "supported_visits": 7,
+              "supported_positive_visits": 2,
+              "supported_stations": 5
+            },
+            {
+              "year": 2018,
+              "samples": 17,
+              "stations": 3,
+              "monad_date_visits": 6,
+              "positive_visits": 2,
+              "supported_visits": 6,
+              "supported_positive_visits": 2,
+              "supported_stations": 3
+            },
+            {
+              "year": 2019,
+              "samples": 77,
+              "stations": 7,
+              "monad_date_visits": 22,
+              "positive_visits": 4,
+              "supported_visits": 18,
+              "supported_positive_visits": 4,
+              "supported_stations": 6
+            },
+            {
+              "year": 2020,
+              "samples": 25,
+              "stations": 5,
+              "monad_date_visits": 6,
+              "positive_visits": 4,
+              "supported_visits": 5,
+              "supported_positive_visits": 4,
+              "supported_stations": 4
+            },
+            {
+              "year": 2021,
+              "samples": 59,
+              "stations": 5,
+              "monad_date_visits": 17,
+              "positive_visits": 4,
+              "supported_visits": 13,
+              "supported_positive_visits": 4,
+              "supported_stations": 5
+            },
+            {
+              "year": 2022,
+              "samples": 63,
+              "stations": 5,
+              "monad_date_visits": 18,
+              "positive_visits": 4,
+              "supported_visits": 13,
+              "supported_positive_visits": 3,
+              "supported_stations": 4
+            },
+            {
+              "year": 2023,
+              "samples": 69,
+              "stations": 7,
+              "monad_date_visits": 20,
+              "positive_visits": 6,
+              "supported_visits": 16,
+              "supported_positive_visits": 3,
+              "supported_stations": 6
+            }
+          ],
+          "window_support": {
+            "station_date_units": 96,
+            "supported_units": 78,
+            "overall_coverage_failures": 16,
+            "daily_coverage_failures": 18,
+            "expected_hour_counts": {
+              "168": 96
+            },
+            "known_fraction": {
+              "n": 96,
+              "sum": 81.42261904761904,
+              "min": 0.0,
+              "q25": 0.9345238095238095,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 96,
+              "sum": 72.79166666666667,
+              "min": 0.0,
+              "q25": 0.75,
+              "median": 0.8958333333333333,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        },
+        {
+          "species": "Myathropa florea",
+          "scope": "valid_effort",
+          "samples": 454,
+          "positive_samples": 3,
+          "exact_label_zero_samples": 451,
+          "monads": 7,
+          "stations": 7,
+          "station_years": 37,
+          "stations_with_3_years": 6,
+          "positive_stations": 2,
+          "positive_station_years": 3,
+          "monad_date_visits": 100,
+          "station_date_units": 100,
+          "positive_monad_date_visits": 3,
+          "positive_station_date_units": 3,
+          "all_five_trap_visits": 74,
+          "retained_traps_per_visit": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 16,
+            "5": 74
+          },
+          "sample_station_hours": {
+            "n": 454,
+            "sum": 2739.2833333333333,
+            "min": 5.0,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.033333333333333,
+            "max": 7.0
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 100,
+            "sum": 2739.2833333333333,
+            "min": 5.0,
+            "q25": 26.90833333333333,
+            "median": 29.9,
+            "q75": 30.083333333333332,
+            "max": 34.083333333333336
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 100,
+            "sum": 2739.2833333333333,
+            "min": 5.0,
+            "q25": 26.90833333333333,
+            "median": 29.9,
+            "q75": 30.083333333333332,
+            "max": 34.083333333333336
+          },
+          "supported": {
+            "samples": 367,
+            "positive_samples": 3,
+            "exact_label_zero_samples": 364,
+            "monads": 6,
+            "stations": 6,
+            "station_years": 33,
+            "stations_with_3_years": 5,
+            "positive_stations": 2,
+            "positive_station_years": 3,
+            "monad_date_visits": 82,
+            "station_date_units": 82,
+            "positive_monad_date_visits": 3,
+            "positive_station_date_units": 3,
+            "all_five_trap_visits": 59,
+            "retained_traps_per_visit": {
+              "1": 3,
+              "2": 4,
+              "3": 3,
+              "4": 13,
+              "5": 59
+            },
+            "sample_station_hours": {
+              "n": 367,
+              "sum": 2198.8166666666666,
+              "min": 5.0,
+              "q25": 5.966666666666667,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 7.0
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 82,
+              "sum": 2198.8166666666666,
+              "min": 5.0,
+              "q25": 24.554166666666667,
+              "median": 29.883333333333333,
+              "q75": 30.029166666666665,
+              "max": 32.43333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 82,
+              "sum": 2198.8166666666666,
+              "min": 5.0,
+              "q25": 24.554166666666667,
+              "median": 29.883333333333333,
+              "q75": 30.029166666666665,
+              "max": 32.43333333333334
+            }
+          },
+          "supported_fog_visits": 23,
+          "supported_fog_station_date_units": 23,
+          "supported_positive_capture_and_fog_visits": 0,
+          "supported_positive_capture_and_fog_station_date_units": 0,
+          "supported_positive_capture_and_fog_stations": 0,
+          "within_station_variation": {
+            "stations_with_supported_visits": 6,
+            "stations_with_at_least_two_supported_dates": 6,
+            "stations_with_varying_fog_rate": 6,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 82,
+            "rates_over_station_date_units": {
+              "n": 82,
+              "sum": 0.5421478922602744,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.006070176719731269,
+              "max": 0.0963855421686747
+            },
+            "within_station_rate_ranges": {
+              "n": 6,
+              "sum": 0.27271695081723735,
+              "min": 0.017964071856287425,
+              "q25": 0.02639751552795031,
+              "median": 0.037540528926911204,
+              "q75": 0.05483745813934493,
+              "max": 0.0963855421686747
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 29,
+              "stations": 5,
+              "monad_date_visits": 8,
+              "positive_visits": 0,
+              "supported_visits": 8,
+              "supported_positive_visits": 0,
+              "supported_stations": 5
+            },
+            {
+              "year": 2018,
+              "samples": 25,
+              "stations": 3,
+              "monad_date_visits": 7,
+              "positive_visits": 0,
+              "supported_visits": 7,
+              "supported_positive_visits": 0,
+              "supported_stations": 3
+            },
+            {
+              "year": 2019,
+              "samples": 103,
+              "stations": 7,
+              "monad_date_visits": 22,
+              "positive_visits": 1,
+              "supported_visits": 18,
+              "supported_positive_visits": 1,
+              "supported_stations": 6
+            },
+            {
+              "year": 2020,
+              "samples": 28,
+              "stations": 5,
+              "monad_date_visits": 6,
+              "positive_visits": 0,
+              "supported_visits": 5,
+              "supported_positive_visits": 0,
+              "supported_stations": 4
+            },
+            {
+              "year": 2021,
+              "samples": 87,
+              "stations": 5,
+              "monad_date_visits": 18,
+              "positive_visits": 1,
+              "supported_visits": 14,
+              "supported_positive_visits": 1,
+              "supported_stations": 5
+            },
+            {
+              "year": 2022,
+              "samples": 87,
+              "stations": 5,
+              "monad_date_visits": 19,
+              "positive_visits": 0,
+              "supported_visits": 14,
+              "supported_positive_visits": 0,
+              "supported_stations": 4
+            },
+            {
+              "year": 2023,
+              "samples": 95,
+              "stations": 7,
+              "monad_date_visits": 20,
+              "positive_visits": 1,
+              "supported_visits": 16,
+              "supported_positive_visits": 1,
+              "supported_stations": 6
+            }
+          ],
+          "window_support": {
+            "station_date_units": 100,
+            "supported_units": 82,
+            "overall_coverage_failures": 16,
+            "daily_coverage_failures": 18,
+            "expected_hour_counts": {
+              "168": 100
+            },
+            "known_fraction": {
+              "n": 100,
+              "sum": 85.35119047619047,
+              "min": 0.0,
+              "q25": 0.9389880952380952,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 100,
+              "sum": 76.58333333333333,
+              "min": 0.0,
+              "q25": 0.78125,
+              "median": 0.9166666666666666,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        },
+        {
+          "species": "Myathropa florea",
+          "scope": "valid_effort_flower_controls",
+          "samples": 330,
+          "positive_samples": 1,
+          "exact_label_zero_samples": 329,
+          "monads": 7,
+          "stations": 7,
+          "station_years": 37,
+          "stations_with_3_years": 6,
+          "positive_stations": 1,
+          "positive_station_years": 1,
+          "monad_date_visits": 96,
+          "station_date_units": 96,
+          "positive_monad_date_visits": 1,
+          "positive_station_date_units": 1,
+          "all_five_trap_visits": 23,
+          "retained_traps_per_visit": {
+            "1": 7,
+            "2": 17,
+            "3": 22,
+            "4": 27,
+            "5": 23
+          },
+          "sample_station_hours": {
+            "n": 330,
+            "sum": 1988.2166666666667,
+            "min": 5.0,
+            "q25": 5.983333333333333,
+            "median": 6.0,
+            "q75": 6.033333333333333,
+            "max": 7.0
+          },
+          "retained_trap_station_hours_per_visit": {
+            "n": 96,
+            "sum": 1988.2166666666667,
+            "min": 5.0,
+            "q25": 16.35,
+            "median": 23.825,
+            "q75": 26.854166666666664,
+            "max": 30.983333333333334
+          },
+          "retained_trap_station_hours_per_exposure_unit": {
+            "n": 96,
+            "sum": 1988.2166666666667,
+            "min": 5.0,
+            "q25": 16.35,
+            "median": 23.825,
+            "q75": 26.854166666666664,
+            "max": 30.983333333333334
+          },
+          "supported": {
+            "samples": 266,
+            "positive_samples": 1,
+            "exact_label_zero_samples": 265,
+            "monads": 6,
+            "stations": 6,
+            "station_years": 33,
+            "stations_with_3_years": 5,
+            "positive_stations": 1,
+            "positive_station_years": 1,
+            "monad_date_visits": 78,
+            "station_date_units": 78,
+            "positive_monad_date_visits": 1,
+            "positive_station_date_units": 1,
+            "all_five_trap_visits": 20,
+            "retained_traps_per_visit": {
+              "1": 7,
+              "2": 13,
+              "3": 19,
+              "4": 19,
+              "5": 20
+            },
+            "sample_station_hours": {
+              "n": 266,
+              "sum": 1592.0166666666664,
+              "min": 5.0,
+              "q25": 5.970833333333333,
+              "median": 6.0,
+              "q75": 6.016666666666667,
+              "max": 6.566666666666666
+            },
+            "retained_trap_station_hours_per_visit": {
+              "n": 78,
+              "sum": 1592.0166666666667,
+              "min": 5.0,
+              "q25": 14.058333333333334,
+              "median": 20.766666666666666,
+              "q75": 27.904166666666665,
+              "max": 30.983333333333334
+            },
+            "retained_trap_station_hours_per_exposure_unit": {
+              "n": 78,
+              "sum": 1592.0166666666667,
+              "min": 5.0,
+              "q25": 14.058333333333334,
+              "median": 20.766666666666666,
+              "q75": 27.904166666666665,
+              "max": 30.983333333333334
+            }
+          },
+          "supported_fog_visits": 21,
+          "supported_fog_station_date_units": 21,
+          "supported_positive_capture_and_fog_visits": 0,
+          "supported_positive_capture_and_fog_station_date_units": 0,
+          "supported_positive_capture_and_fog_stations": 0,
+          "within_station_variation": {
+            "stations_with_supported_visits": 6,
+            "stations_with_at_least_two_supported_dates": 6,
+            "stations_with_varying_fog_rate": 6,
+            "stations_with_only_zero_fog_rates": 0,
+            "supported_station_date_units": 78,
+            "rates_over_station_date_units": {
+              "n": 78,
+              "sum": 0.5238538406328894,
+              "min": 0.0,
+              "q25": 0.0,
+              "median": 0.0,
+              "q75": 0.005979113202167095,
+              "max": 0.0963855421686747
+            },
+            "within_station_rate_ranges": {
+              "n": 6,
+              "sum": 0.27271695081723735,
+              "min": 0.017964071856287425,
+              "q25": 0.02639751552795031,
+              "median": 0.037540528926911204,
+              "q75": 0.05483745813934493,
+              "max": 0.0963855421686747
+            }
+          },
+          "year_support": [
+            {
+              "year": 2017,
+              "samples": 20,
+              "stations": 5,
+              "monad_date_visits": 7,
+              "positive_visits": 0,
+              "supported_visits": 7,
+              "supported_positive_visits": 0,
+              "supported_stations": 5
+            },
+            {
+              "year": 2018,
+              "samples": 17,
+              "stations": 3,
+              "monad_date_visits": 6,
+              "positive_visits": 0,
+              "supported_visits": 6,
+              "supported_positive_visits": 0,
+              "supported_stations": 3
+            },
+            {
+              "year": 2019,
+              "samples": 77,
+              "stations": 7,
+              "monad_date_visits": 22,
+              "positive_visits": 0,
+              "supported_visits": 18,
+              "supported_positive_visits": 0,
+              "supported_stations": 6
+            },
+            {
+              "year": 2020,
+              "samples": 25,
+              "stations": 5,
+              "monad_date_visits": 6,
+              "positive_visits": 0,
+              "supported_visits": 5,
+              "supported_positive_visits": 0,
+              "supported_stations": 4
+            },
+            {
+              "year": 2021,
+              "samples": 59,
+              "stations": 5,
+              "monad_date_visits": 17,
+              "positive_visits": 0,
+              "supported_visits": 13,
+              "supported_positive_visits": 0,
+              "supported_stations": 5
+            },
+            {
+              "year": 2022,
+              "samples": 63,
+              "stations": 5,
+              "monad_date_visits": 18,
+              "positive_visits": 0,
+              "supported_visits": 13,
+              "supported_positive_visits": 0,
+              "supported_stations": 4
+            },
+            {
+              "year": 2023,
+              "samples": 69,
+              "stations": 7,
+              "monad_date_visits": 20,
+              "positive_visits": 1,
+              "supported_visits": 16,
+              "supported_positive_visits": 1,
+              "supported_stations": 6
+            }
+          ],
+          "window_support": {
+            "station_date_units": 96,
+            "supported_units": 78,
+            "overall_coverage_failures": 16,
+            "daily_coverage_failures": 18,
+            "expected_hour_counts": {
+              "168": 96
+            },
+            "known_fraction": {
+              "n": 96,
+              "sum": 81.42261904761904,
+              "min": 0.0,
+              "q25": 0.9345238095238095,
+              "median": 0.9761904761904762,
+              "q75": 0.9940476190476191,
+              "max": 1.0
+            },
+            "minimum_daily_known_fraction": {
+              "n": 96,
+              "sum": 72.79166666666667,
+              "min": 0.0,
+              "q25": 0.75,
+              "median": 0.8958333333333333,
+              "q75": 0.9583333333333334,
+              "max": 1.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "warning": "New post-capacity preceding-week diagnostic, not a validated biological lag or effect. Fixed optimistic geometry lacks terrain and historical nearest-network validation. Known-label hourly station fog is not trap microclimate. Dates/traps are correlated within seven sites; original six-pair spatial gate remains failed. Exact recorded-label catches only, no occupancy or species identification completeness. No effect fit, p-value, new taxon, lag search or raw survey data exported."
+}
