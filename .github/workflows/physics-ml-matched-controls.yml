@@ -1,0 +1,72 @@
+name: Matched complexity physics and shrinkage controls across years
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_matched_controls.py','tests/test_physics_ml_matched_controls.py','.github/workflows/physics-ml-matched-controls.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_matched_controls.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-context-v04
+          run-id: 49047380313
+          github-token: ${{ github.token }}
+          path: data/context
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-2019-transfer
+          run-id: 49044928646
+          github-token: ${{ github.token }}
+          path: data/transfer
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-validation
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+          path: data/fresh
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - run: python -m scripts.physics_ml_matched_controls --parent data/parent --context data/context --transfer data/transfer --fresh data/fresh --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/globaltrain/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --out results/matched
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-matched-controls-v07
+          path: results/matched/
+          if-no-files-found: warn
