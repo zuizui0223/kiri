@@ -72,12 +72,12 @@ def fetch(c,rel,stations):
         OR (g.grp='nymphalidae' AND taxfamily='NYMPHALIDAE')
     )
     SELECT station,phase_id AS "period",window_id AS "window",grp,
-      count(DISTINCT (sp,observer,yy,mm,dd)) total,
-      count(DISTINCT (observer,yy,mm,dd)) days,
-      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE species_name='Aphantopus hyperantus') focal_a,
-      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE species_name='Maniola jurtina') focal_m,
-      count(DISTINCT sp) FILTER(WHERE species_name='Aphantopus hyperantus') keys_a,
-      count(DISTINCT sp) FILTER(WHERE species_name='Maniola jurtina') keys_m,
+      count(DISTINCT (sp,observer,yy,mm,dd)) AS "total",
+      count(DISTINCT (observer,yy,mm,dd)) AS "days",
+      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE species_name='Aphantopus hyperantus') AS "focal_a",
+      count(DISTINCT (sp,observer,yy,mm,dd)) FILTER(WHERE species_name='Maniola jurtina') AS "focal_m",
+      count(DISTINCT sp) FILTER(WHERE species_name='Aphantopus hyperantus') AS "keys_a",
+      count(DISTINCT sp) FILTER(WHERE species_name='Maniola jurtina') AS "keys_m",
       global_keys_a,global_keys_m
     FROM grouped CROSS JOIN focal_keys GROUP BY ALL
     """
