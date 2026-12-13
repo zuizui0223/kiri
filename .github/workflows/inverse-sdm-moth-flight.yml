@@ -1,0 +1,63 @@
+name: Inverse SDM V0.40 moth flight-window and ECN metadata support
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_moth_flight.py','scripts/uk_moth_flight.py','tests/test_fog_moth_flight.py','data_sources/ecn_representative_sites.csv','.github/workflows/inverse-sdm-moth-flight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  flight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/original
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-joint-candidate-v032
+          run-id: 49075722147
+          github-token: ${{ github.token }}
+          path: data/joint
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/historical
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-hourly-ecology-v038
+          run-id: 49087097117
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_moth_flight.py -v
+      - run: python -m scripts.uk_moth_flight --original data/original --weather data/weather --pairs data/pairs --joint data/joint --historical data/historical --prior data/prior --out results/moth_flight
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-moth-flight-v040
+          path: results/moth_flight/
+          if-no-files-found: warn
