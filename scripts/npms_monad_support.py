@@ -85,12 +85,28 @@ def run(stationpath,out):
         root=pathlib.Path(tmp);t,manifest=acquire_tables("npms",root);tables,inventory=metadata_tables(root)
         s=t["sampleinfowithlatlong_2015to2025.csv"];o=t["occurrences_2015to2025.csv"];a=t["sampleattributes_2015to2025.csv"];d=t["dominscores.csv"];l=t["locations_2015to2025.csv"]
         if (len(s),len(o),len(a),len(l))!=(27611,271701,293561,5360):raise ValueError("denominator")
-        if s.id.duplicated().any() or o.id.duplicated().any():raise ValueError("duplicate source keys")
+        if s.id.isna().any() or s.id.duplicated().any():raise ValueError("duplicate/missing sample keys")
+        # Exact copies can be deduplicated; if a source occurrence ID maps to
+        # conflicting records, exclude every row for that ID and audit loss.
+        occurrence_rows_original=len(o)
+        missing_occurrence_id=int(o.id.isna().sum())
+        o=o[o.id.notna()].copy()
+        before=len(o);o=o.drop_duplicates()
+        exact_copies=before-len(o)
+        conflicts=o.id.duplicated(keep=False)
+        conflict_rows=int(conflicts.sum())
+        conflict_ids=int(o.loc[conflicts,"id"].nunique())
+        o=o[~conflicts].copy()
+        key_audit=dict(original_rows=occurrence_rows_original,missing_id_rows=missing_occurrence_id,
+            exact_duplicate_rows=exact_copies,conflicting_id_rows=conflict_rows,
+            conflicting_ids=conflict_ids,retained_rows=len(o))
+        print("NPMS_OCCURRENCE_KEYS "+json.dumps(key_audit),flush=True)
+        if o.id.duplicated().any():raise ValueError("occurrence dedup failed")
         s["year"]=pd.to_datetime(s.date_start,errors="coerce",dayfirst=True,format="mixed").dt.year
         recent=s[s.year.between(2021,2024)].copy()
         if len(recent)!=8938:raise ValueError("recent denominator")
         r=dict(status="monad_geometry_and_protocol_support_only",source=manifest,metadata_tables=tables,
-            inventory_survey_id=inventory,recent_samples=len(recent),
+            inventory_survey_id=inventory,recent_samples=len(recent),occurrence_key_audit=key_audit,
             entered_sref_system_counts=metric_counts(recent.entered_sref_system),
             entered_sref_format_counts=metric_counts(recent.entered_sref.map(format_class)),
             monad_format_counts=metric_counts(recent.monad.map(format_class)),

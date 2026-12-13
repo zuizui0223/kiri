@@ -1,0 +1,44 @@
+name: Inverse SDM V0.18 frozen Iberian pair sensitivity
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/fog_pair_robustness.py','scripts/iberian_pair_robustness.py','.github/workflows/inverse-sdm-iberian-robustness.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-western_iberia
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-climate-contrast-v012
+          run-id: 49017050538
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-paired-biology-v014-western_iberia
+          run-id: 49043644071
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt rasterio 'duckdb>=1.4,<2' 'h3>=4.2,<5'
+      - run: python -m scripts.iberian_pair_robustness --stations data/weather/stations.csv --pairs data/pairs --prior data/prior/species_pair_contrasts.csv --out results/robustness
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iberian-pair-robustness-v018
+          path: results/robustness/
+          if-no-files-found: warn
