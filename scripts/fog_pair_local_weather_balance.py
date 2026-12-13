@@ -90,6 +90,17 @@ def summarize(q):
     if len(v):r.update(median_aligned_delta=float(a.median()),median_known_slots=float(v.known_slots.median()))
     return r
 
+def contrast_rows(sa,sb,minimum,stats):
+    # The support threshold and the actual minimum among 48 strata
+    # are distinct quantities. Do not overwrite either.
+    rows=[]
+    for mode,r in stats.items():
+        r=dict(r)
+        observed_min=r.pop("min_days")
+        rows.append(dict(station_a=sa,station_b=sb,min_days=minimum,
+            observed_min_days=observed_min,weather_mode=mode,**r))
+    return rows
+
 def run(root,reportroot,weatherroot,recurrence,out):
     out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True)
     p,s,q=frozen(root);rr=pd.read_csv(pathlib.Path(recurrence)/"pair_year_recurrence.csv.gz",dtype={"station_a":str,"station_b":str})
@@ -106,7 +117,7 @@ def run(root,reportroot,weatherroot,recurrence,out):
         for sa,sb in q[["station_a","station_b"]].drop_duplicates().itertuples(index=False,name=None):
             for minimum in (10,5):
                 z=evaluate(a[sa],a[sb],minimum)
-                rows.extend(dict(station_a=sa,station_b=sb,min_days=minimum,weather_mode=k,**r) for k,r in z.items())
+                rows.extend(contrast_rows(sa,sb,minimum,z))
         z=q.merge(pd.DataFrame(rows),on=["station_a","station_b"],validate="many_to_many").assign(year=year)
         z["delta"]=pd.to_numeric(z.delta,errors="raise").astype(float)
         x=z[z.min_days.eq(10)&z.weather_mode.eq("original")].merge(rr[rr.year.eq(year)][["station_a","station_b","caliper","method","full_gate","full_delta"]],on=["station_a","station_b","caliper","method"],validate="one_to_one")

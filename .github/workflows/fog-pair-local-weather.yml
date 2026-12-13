@@ -1,8 +1,5 @@
 name: Frozen fog pair local weather sensitivity V0.74
 on:
-  push:
-    branches: ['analysis/fog-probability-v0-1']
-    paths: ['kiri/fog_local_weather_balance.py','scripts/fog_pair_local_weather_balance.py','tests/test_fog_local_weather_balance.py','.github/workflows/fog-pair-local-weather.yml']
   workflow_dispatch:
 permissions:
   contents: read
