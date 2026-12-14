@@ -1,0 +1,109 @@
+name: MCI thermodynamic regional and temporal transfer
+on:
+  push:
+    branches: ['product/mountain-immersion-v1']
+    paths: ['kiri/mci*.py', 'scripts/mci*.py', 'tests/test_mci*.py', 'config/mci_transfer_protocol.json', 'requirements-mci.txt', '.github/workflows/mci-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mci-thermodynamic-transfer
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: '1'
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m unittest discover -s tests -v
+      - run: pip freeze > mci-environment.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: mci-transfer-environment, path: mci-environment.txt}
+  observations:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - run: sha256sum config/mci_transfer_protocol.json > protocol.sha256
+      - run: >-
+          python -m scripts.mci_station_inventory
+          --years 1995 2005 2015 2018
+          --frozen-plan docs/mci_phase_c/observation_plan.json
+          --out results/observations
+      - run: >-
+          python -m scripts.mci_station_features terrain
+          --observations results/observations/observations.csv
+          --halo --out results/terrain
+      - run: cp config/mci_transfer_protocol.json protocol.sha256 results/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-transfer-observations, path: 'results/'}
+  probe:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m scripts.mci_thermal_probe --out results/probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-transfer-probe, path: results/probe/}
+  features:
+    needs: [observations, probe]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-transfer-observations, path: data/pilot}
+      - run: >-
+          python -m scripts.mci_station_features extract
+          --observations data/pilot/observations/observations.csv
+          --terrain data/pilot/terrain/terrain.csv
+          --years 1995 2005 2015 2018 --thermodynamics
+          --shard ${{ matrix.shard }} --nshards 16
+          --out results/features
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-transfer-features-${{ matrix.shard }}', path: results/features/}
+  evaluate:
+    needs: features
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-transfer-features-*', merge-multiple: true, path: data/features}
+      - run: python -m scripts.mci_station_features combine --root data/features --nshards 16 --out results/panel
+      - run: >-
+          python -m scripts.mci_transfer --input results/panel/panel.csv.gz
+          --protocol config/mci_transfer_protocol.json --out results/transfer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-transfer-results, path: 'results/'}

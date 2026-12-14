@@ -52,6 +52,13 @@ Accumulation is partitioned by month. Incomplete requested reads or incomplete v
 
 The implemented Phase C protocol is documented in [MCI_PHASE_C.md](MCI_PHASE_C.md). It uses metadata-selected mountain stations, routine reports, explicit unknown labels, a fixed 1995/2015 sample, contemporaneous ERA5 winds and actual model orography, and leave-one-region-out evaluation.
 
+The [thermodynamic transfer extension](MCI_THERMODYNAMIC_TRANSFER.md) freezes
+2005/2018 as withheld years, retains the original station selection, adds
+model-level thermodynamics and a training-only prevalence baseline, and uses
+nested geographic selection for shallow boosting. The independent
+[station-history audit](MCI_OBSERVATION_SOURCE_AUDIT.md) preserves unresolved
+coordinate/height discrepancies; current coordinates do not overwrite history.
+
 Before any validated global MCI claim:
 
 1. Establish adequate label ascertainment across seasons, day/night, climate regions and historical periods. Add independent cloud-immersion series, not only selected weather reports.
@@ -64,7 +71,7 @@ COG, STAC and archival distribution remain planned. Integer encoding must be app
 
 ## Reproduction and sources
 
-Install the tested MCI dependencies with `python -m pip install -r requirements-mci.txt`. The pinned xarray/Zarr pair avoids a reproduced incompatible-API failure. Actions records the full installed environment as an artifact. Raw full-period accumulation is manually dispatched; the new calibration workflow runs on relevant product-branch changes.
+Install the tested MCI dependencies with `python -m pip install -r requirements-mci.txt`. The pinned xarray/Zarr pair avoids a reproduced incompatible-API failure. Actions records the full installed environment as an artifact. Raw full-period accumulation and frozen Phase C acquisition are manually dispatched; the thermodynamic transfer workflow runs on relevant product-branch changes.
 
 - [ECMWF cloud fraction definition](https://codes.ecmwf.int/grib/param-db/248)
 - [ERA5 complete dataset](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-complete?tab=overview)

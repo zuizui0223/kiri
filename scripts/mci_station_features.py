@@ -51,55 +51,110 @@ def terrain_point(z, lon, lat, west, south, sigma_m=500.):
     return result
 
 
-def prepare_terrain(observations, out, cache):
+def prepare_terrain(observations, out, cache, halo=False):
+    from functools import lru_cache
+    import hashlib
     from scripts.mci_pilot import dem_tile
     from scripts.global_tile_pilot import urls
+    from kiri.mci_terrain import terrain_from_sources
     out, cache = pathlib.Path(out), pathlib.Path(cache)
     out.mkdir(parents=True, exist_ok=True)
     cache.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(observations, dtype={"station_id": str}, low_memory=False)
     names = ["station_id", "region", "latitude", "longitude", "elevation_m"]
-    stations = d[names].drop_duplicates()
-    if stations.station_id.duplicated().any():
-        raise ValueError("station metadata changes; split or reconcile station versions before collocation")
-    rows, ledger = [], []
+    stations = d[names].drop_duplicates().sort_values(names).copy()
+    if not np.isfinite(stations[["latitude", "longitude", "elevation_m"]].to_numpy()).all():
+        raise ValueError("station terrain requires finite report metadata")
+    # Preserve report-coordinate versions. Current history never overwrites them.
+    stations["station_metadata_version"] = [hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()[:16]
+                                             for r in stations.to_dict("records")]
     stations["west"] = np.floor(stations.longitude).astype(int)
     stations["south"] = np.floor(stations.latitude).astype(int)
-    for (w, s), group in stations.groupby(["west", "south"], sort=True):
+    rows, ledger = [], {}
+
+    @lru_cache(maxsize=2)
+    def load_tile(w, s):
         rec = dict(west=int(w), south=int(s), source_url=urls(int(w), int(s))[0])
         path = cache / f"dem_{w}_{s}.npy"
         try:
-            if path.exists():
-                z = np.load(path, allow_pickle=False)
-            else:
+            if not path.exists():
                 z = dem_tile(int(w), int(s))
                 if z is None:
                     raise ValueError("source terrain tile unavailable")
                 np.save(path, z)
-            for row in group.to_dict("records"):
-                f = terrain_point(z, row["longitude"], row["latitude"], int(w), int(s))
-                f["station_minus_dsm_m"] = float(row["elevation_m"] - f["dsm_m"])
-                rows.append({**row, **f})
-            rec["status"] = "ok"
+            z = np.load(path, mmap_mode="r", allow_pickle=False)
+            rec.update(status="ok", cache_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                       shape=list(z.shape))
         except Exception as exc:
             rec.update(status="failed", error=repr(exc))
-            for row in group.to_dict("records"):
-                rows.append({**row, "terrain_supported": False, "dsm_m": np.nan,
-                             "dzdx_east": np.nan, "dzdy_north": np.nan,
-                             "terrain_slope": np.nan, "station_minus_dsm_m": np.nan})
-        ledger.append(rec)
+            z = None
+        ledger[(w, s)] = rec
         print(json.dumps(rec), flush=True)
+        return z
+
+    @lru_cache(maxsize=8)
+    def load_source(w, s):
+        import requests
+        import rasterio
+        url = urls(int(w), int(s))[0]
+        path = cache / f"native_dem_{w}_{s}.tif"
+        rec = dict(west=int(w), south=int(s), source_url=url, source_kind="native_geotiff")
+        try:
+            if not path.exists():
+                response = requests.get(url, timeout=(15, 120))
+                response.raise_for_status()
+                payload = response.content
+                temporary = path.with_suffix(".partial")
+                temporary.write_bytes(payload)
+                with rasterio.open(temporary) as src:
+                    if src.count != 1:
+                        raise ValueError("expected one-band source DSM")
+                temporary.replace(path)
+            with rasterio.open(path) as src:
+                rec.update(shape=list(src.shape), transform=list(src.transform), crs=str(src.crs))
+            rec.update(status="ok", source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        except Exception as exc:
+            rec.update(status="failed", error=repr(exc))
+            path = None
+        ledger[(w, s)] = rec
+        print(json.dumps(rec), flush=True)
+        return path
+
+    for row in stations.to_dict("records"):
+        w, s = int(row["west"]), int(row["south"])
+        try:
+            if halo:
+                f = terrain_from_sources(load_source, row["longitude"], row["latitude"])
+            else:
+                z = load_tile(w, s)
+                if z is None:
+                    raise ValueError("source terrain tile unavailable")
+                f = terrain_point(z, row["longitude"], row["latitude"], w, s)
+                f["terrain_tiles"] = [[w, s]]
+                f["terrain_missing_tiles"] = []
+                f["terrain_reason"] = "single_tile_supported" if f["terrain_supported"] else "single_tile_edge_or_nodata"
+            f["station_minus_dsm_m"] = float(row["elevation_m"] - f["dsm_m"])
+        except Exception as exc:
+            f = dict(terrain_supported=False, dsm_m=np.nan, dzdx_east=np.nan, dzdy_north=np.nan,
+                     terrain_slope=np.nan, station_minus_dsm_m=np.nan, terrain_reason=repr(exc),
+                     terrain_tiles=[[w, s]], terrain_missing_tiles=[[w, s]])
+        for field in ["terrain_tiles", "terrain_missing_tiles"]:
+            f[field] = json.dumps(f[field])
+        rows.append({**row, **f})
     result = pd.DataFrame(rows)
     result["station_dsm_large_discrepancy"] = result.station_minus_dsm_m.abs() > 250
     result.to_csv(out / "terrain.csv", index=False)
-    (out / "terrain_ledger.json").write_text(json.dumps(ledger, indent=2))
-    meta = dict(status="actual_station_terrain_inventory", stations=len(result),
-                terrain_supported=int(result.terrain_supported.sum()),
-                smoothing_sigma_m=500, slope_units="degrees", gradient_units="metres/metre",
-                height_reference="station metadata for atmospheric query; fixed GLO-90 DSM for terrain only",
+    records = [ledger[key] for key in sorted(ledger)]
+    (out / "terrain_ledger.json").write_text(json.dumps(records, indent=2))
+    meta = dict(status="actual_station_terrain_inventory", stations=int(result.station_id.nunique()),
+                station_metadata_versions=len(result), terrain_supported=int(result.terrain_supported.sum()),
+                real_neighbor_halo=bool(halo), smoothing_sigma_m=500,
+                slope_units="degrees", gradient_units="metres/metre",
+                height_reference="reported station metadata for atmospheric query; fixed GLO-90 DSM for terrain only",
+                metadata_versions_note="Report coordinates and heights retained separately; no DEM-peak or current-history relocation",
                 large_height_discrepancy_threshold_m=250,
-                large_height_discrepancy_stations=result.loc[result.station_dsm_large_discrepancy, "station_id"].tolist(),
-                unsupported_tiles=sum(r["status"] != "ok" for r in ledger))
+                large_height_discrepancy_stations=sorted(result.loc[result.station_dsm_large_discrepancy, "station_id"].unique().tolist()),
+                unsupported_tiles=sum(r["status"] != "ok" for r in records))
     (out / "terrain_summary.json").write_text(json.dumps(meta, indent=2))
     print(json.dumps(meta), flush=True)
 
@@ -115,11 +170,14 @@ def prepare_panel(observations, terrain, years):
     tr = pd.read_csv(terrain, dtype={"station_id": str})
     fields = ["station_id", "dsm_m", "dzdx_east", "dzdy_north", "terrain_slope",
               "terrain_supported", "station_minus_dsm_m"]
-    d = d.merge(tr[fields], on="station_id", how="left", validate="many_to_one")
+    metadata = ["station_id", "region", "latitude", "longitude", "elevation_m"]
+    join = metadata if set(metadata) <= set(tr) else ["station_id"]
+    extras = [k for k in ["station_metadata_version", "terrain_reason"] if k in tr]
+    d = d.merge(tr[list(dict.fromkeys(join + fields + extras))], on=join, how="left", validate="many_to_one")
     return d.sort_values(["slot", "station_id"]).reset_index(drop=True), schedule
 
 
-def extract(observations, terrain, years, out, shard=0, nshards=1):
+def extract(observations, terrain, years, out, shard=0, nshards=1, thermodynamics=False):
     from scripts.mci_era5 import Source, MODEL, SURFACE
     if not 0 <= shard < nshards:
         raise ValueError("invalid shard")
@@ -127,7 +185,8 @@ def extract(observations, terrain, years, out, shard=0, nshards=1):
     out.mkdir(parents=True, exist_ok=True)
     d, schedule = prepare_panel(observations, terrain, years)
     plan = sorted(d.slot.unique())[shard::nshards]
-    source = Source() if plan else None
+    source = Source(thermodynamics=thermodynamics) if plan else None
+    thermal_metadata = source.thermodynamic_metadata if source is not None else None
     ledger, frames = [], []
     started = time.monotonic()
     try:
@@ -155,6 +214,10 @@ def extract(observations, terrain, years, out, shard=0, nshards=1):
                     rec.update(status="ok", profile_supported=int(q.profile_supported.sum()),
                                below_model_surface=int(q.below_model_surface.sum()),
                                precipitation_qc=source.last_precip_qc.copy())
+                    if thermodynamics:
+                        rec.update(thermodynamic_supported=int(q.thermodynamic_supported.sum()),
+                                   thermodynamic_below_any_corner_ground=int((q.thermodynamic_below_ground_weight > 1e-12).sum()),
+                                   thermodynamic_qc=source.last_thermodynamic_qc.copy())
                     break
                 except Exception as exc:
                     rec["error"] = repr(exc)
@@ -177,7 +240,10 @@ def extract(observations, terrain, years, out, shard=0, nshards=1):
                    rows=len(result), elapsed_seconds=time.monotonic() - started,
                    model_source=MODEL, surface_source=SURFACE, raw_cf_definition="model cloud fraction at station height",
                    terrain_sigma_m=500, terrain_slope_units="degrees", upslope_wind_units="m/s",
+                   thermodynamics=bool(thermodynamics), thermodynamic_source=thermal_metadata,
                    target_scope="ascertainable routine station reports; not canopy immersion truth or a climate normal")
+    if thermodynamics:
+        summary["thermodynamic_supported"] = int(result.thermodynamic_supported.sum()) if len(result) else 0
     (out / f"summary_{shard:02d}.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary), flush=True)
     if not complete:
@@ -194,6 +260,12 @@ def combine(root, out, nshards):
             raise ValueError("missing/incomplete/incompatible feature shard")
         if summaries and meta["years"] != summaries[0]["years"]:
             raise ValueError("mixed feature sampling years")
+        if summaries and meta.get("thermodynamics", False) != summaries[0].get("thermodynamics", False):
+            raise ValueError("mixed thermal and nonthermal feature shards")
+        if summaries and meta.get("thermodynamics", False) and meta.get("thermodynamic_source") and summaries[0].get("thermodynamic_source"):
+            for field in ("version", "hybrid_coefficients_sha256"):
+                if meta["thermodynamic_source"][field] != summaries[0]["thermodynamic_source"][field]:
+                    raise ValueError("incompatible thermodynamic feature provenance")
         q = pd.read_csv(root / f"features_{shard:02d}.csv.gz", dtype={"station_id": str})
         if len(q) != meta["rows"]:
             raise ValueError("feature row count differs from manifest")
@@ -209,6 +281,16 @@ def combine(root, out, nshards):
                 regions=sorted(d.region.unique()), profile_supported=int(d.profile_supported.sum()),
                 unknown_labels=int(d.y.isna().sum()), shards=summaries,
                 scope="paired sampled station reports only; not a 1991-2020 climatology")
+    if summaries[0].get("thermodynamics", False):
+        meta["thermodynamic_supported"] = int(d.thermodynamic_supported.sum())
+        audit = d.assign(label_status=np.where(d.y.isna(), "unknown", np.where(d.y == 1, "positive", "negative")),
+                         thermal_unsupported=~d.thermodynamic_supported.astype(bool),
+                         below_corner_ground=d.thermodynamic_below_ground_weight > 1e-12)
+        support = audit.groupby(["region", "label_status"], dropna=False).agg(
+            rows=("station_id", "size"), thermal_supported=("thermodynamic_supported", "sum"),
+            thermal_unsupported=("thermal_unsupported", "sum"), below_corner_ground=("below_corner_ground", "sum"))
+        support.to_csv(out / "thermodynamic_support.csv")
+        meta["thermodynamic_support_file"] = "thermodynamic_support.csv"
     (out / "feature_summary.json").write_text(json.dumps(meta, indent=2))
     print(json.dumps({k: v for k, v in meta.items() if k != "shards"}), flush=True)
 
@@ -220,6 +302,7 @@ def main():
     p.add_argument("--observations", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--cache", default="data/mci_terrain")
+    p.add_argument("--halo", action="store_true", help="read neighbouring terrain tiles for supported edge gradients")
     p = sub.add_parser("extract")
     p.add_argument("--observations", required=True)
     p.add_argument("--terrain", required=True)
@@ -227,15 +310,17 @@ def main():
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--nshards", type=int, default=1)
     p.add_argument("--out", required=True)
+    p.add_argument("--thermodynamics", action="store_true", help="read and validate model-level T/q/condensate/omega and hybrid pressure")
     p = sub.add_parser("combine")
     p.add_argument("--root", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--nshards", required=True, type=int)
     args = parser.parse_args()
     if args.mode == "terrain":
-        prepare_terrain(args.observations, args.out, args.cache)
+        prepare_terrain(args.observations, args.out, args.cache, halo=args.halo)
     elif args.mode == "extract":
-        extract(args.observations, args.terrain, args.years, args.out, args.shard, args.nshards)
+        extract(args.observations, args.terrain, args.years, args.out, args.shard, args.nshards,
+                thermodynamics=args.thermodynamics)
     else:
         combine(args.root, args.out, args.nshards)
 

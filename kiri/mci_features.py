@@ -16,7 +16,7 @@ def upslope_velocity(u, v, dzdx_east, dzdy_north):
 
 
 def collocate_profiles(lon, lat, elevation_m, column_ids, h, c, u, v,
-                       precip_mm_h, surface_m):
+                       precip_mm_h, surface_m, thermodynamics=None):
     """Bilinear column interpolation at each station's own absolute height.
 
     Profiles are level x column, top to bottom; column_ids sorted ascending.
@@ -68,4 +68,8 @@ def collocate_profiles(lon, lat, elevation_m, column_ids, h, c, u, v,
     result["below_model_surface"] = np.where(supported, z < result["model_surface_m"], False)
     result["wind_speed"] = np.hypot(result["u_at_height"], result["v_at_height"])
     result["profile_supported"] = supported
+    if thermodynamics is not None:
+        from kiri.mci_thermodynamics import collocate_thermodynamics
+        result.update(collocate_thermodynamics(lon, lat, z, cols, h, ground,
+                                               thermodynamics, base_supported=supported))
     return result

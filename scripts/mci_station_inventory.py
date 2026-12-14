@@ -132,6 +132,33 @@ def _requested_slots(path):
     return slots
 
 
+def load_frozen_plan(path):
+    """Reuse selected identities without looking at the new years' weather.
+
+    A station outside its archived metadata period remains selected and receives
+    an explicit unavailable ledger record; it is never replaced by a more
+    convenient station. Report-level coordinates still come from each source.
+    """
+    path = pathlib.Path(path)
+    payload = path.read_bytes()
+    original = json.loads(payload)
+    selected = pd.DataFrame(original["selected_stations"])
+    required = {"station_id", "station_name", "region", "region_role", "station_group",
+                "latitude", "longitude", "elevation_m", "begin", "end"}
+    if not required <= set(selected) or not len(selected):
+        raise ValueError("frozen station plan has missing station metadata")
+    selected["station_id"] = selected.station_id.astype(str)
+    if selected.station_id.duplicated().any() or not selected.station_id.str.fullmatch(r"\d{11}").all():
+        raise ValueError("frozen station identifiers must be unique eleven-digit strings")
+    selected["selected"] = True
+    selected["selection_reason"] = "reused_frozen_phase_c_identity_no_reselection"
+    regions = original["regions"]
+    provenance = dict(original.get("history", {}), frozen_plan_path=str(path),
+                      frozen_plan_sha256=hashlib.sha256(payload).hexdigest(),
+                      frozen_selection_years=original.get("years"))
+    return selected, regions, provenance, original
+
+
 def run(args):
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -142,7 +169,14 @@ def run(args):
     config_path = pathlib.Path(args.regions)
     config = json.loads(config_path.read_text())
     required_history = {"USAF", "WBAN", "STATION NAME", "LAT", "LON", "ELEV(M)", "BEGIN", "END"}
-    if args.history_csv:
+    if getattr(args, "frozen_plan", None):
+        if args.history_csv:
+            raise ValueError("frozen-plan and history-csv are mutually exclusive")
+        selected, region_inventory, history_provenance, original = load_frozen_plan(args.frozen_plan)
+        config = original["region_config"]
+        candidates = selected.copy()
+        config_sha256 = original["region_config_sha256"]
+    elif args.history_csv:
         path = pathlib.Path(args.history_csv)
         payload = path.read_bytes()
         history = _csv_bytes(payload, required_history)
@@ -150,19 +184,22 @@ def run(args):
                                   sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))
     else:
         history, history_provenance = _fetch_csv(HISTORY_URL, cache / "isd-history.csv", required_history)
-    candidates, region_inventory = select_station_candidates(history, config["regions"], years,
-                                                              args.max_stations_per_region)
-    selected = candidates.loc[candidates.selected].copy()
+    if not getattr(args, "frozen_plan", None):
+        candidates, region_inventory = select_station_candidates(history, config["regions"], years,
+                                                                  args.max_stations_per_region)
+        selected = candidates.loc[candidates.selected].copy()
+        config_sha256 = hashlib.sha256(config_path.read_bytes()).hexdigest()
     candidates.to_csv(out / "candidate_stations.csv", index=False)
     selected.to_csv(out / "selected_stations.csv", index=False)
     plan = dict(status="metadata_frozen_before_weather_read", years=years,
                 max_stations_per_region=args.max_stations_per_region,
-                region_config_sha256=hashlib.sha256(config_path.read_bytes()).hexdigest(),
+                region_config_sha256=config_sha256,
                 region_config=config, history=history_provenance,
                 routine_report_types=["FM-12", "FM-15"], interval_hours=3,
                 max_time_offset_minutes=args.max_offset_minutes,
                 accepted_qc=sorted(QC_STRICT if args.strict_qc else QC_PASS),
-                selection="metadata_overlap_years_then_record_span_then_station_id_no_weather_selection",
+                selection=("reuse_frozen_plan_identifiers_no_reselection" if getattr(args, "frozen_plan", None)
+                           else "metadata_overlap_years_then_record_span_then_station_id_no_weather_selection"),
                 colocated_group_note="Within 2 km and 100 m elevation, one identifier selected; groups are conservative aliases, not independently verified station histories",
                 target=LABEL_SCOPE, regions=region_inventory, selected_stations=selected.to_dict("records"),
                 sources=[HISTORY_URL, GLOBAL_HOURLY_BASE, FORMAT_URL],
@@ -248,6 +285,7 @@ def main():
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=4)
     parser.add_argument("--cache", help="Raw NOAA CSV cache with source URL and SHA256 sidecars")
     parser.add_argument("--history-csv", help="Explicit local metadata snapshot instead of downloading the NOAA history")
+    parser.add_argument("--frozen-plan", help="Reuse a prior plan.json's selected station identities, including unavailable stations")
     parser.add_argument("--timestamps", help="Optional CSV with exact three-hour UTC targets in slot or time column")
     parser.add_argument("--strict-qc", action="store_true", help="Use only QC 1/5 instead of default gross/full checks 0/1/4/5")
     parser.add_argument("--max-offset-minutes", type=float, default=30)

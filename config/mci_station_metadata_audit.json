@@ -1,0 +1,712 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-14",
+  "baseline_commit": "05214955f68aa8b85d2161854ad5e7c8d111249f",
+  "status": "source_audit_completed_historical_coordinates_unresolved",
+  "purpose": "Provenance and uncertainty audit only; not executable station-coordinate overrides",
+  "release_ready": false,
+  "pipeline_coordinates_modified": false,
+  "source_epochs_note": "Station-series start/end do not establish validity of present coordinates or sensor height.",
+  "screening_distance_note": "WGS84 geodesic treating published numeric latitude/longitude as degrees; unspecified historical datums and source rounding preclude90m precision claims.",
+  "sources": {
+    "cwa_current": {
+      "url": "https://hdps.cwa.gov.tw/static/state.html",
+      "publisher": "Taiwan Central Weather Administration",
+      "scope": "Current station table; data-start is not coordinate-validity start"
+    },
+    "cwb_2009": {
+      "url": "https://photino.cwa.gov.tw/rdcweb/lib/clm/rep/2008_rep.pdf",
+      "publisher": "Taiwan Central Weather Bureau",
+      "title": "Statistics of Climate Changes in Taiwan 1897–2008",
+      "published": "2009-12",
+      "location": "Appendix1; PDF pages27–28, printed pages47–50",
+      "scope": "Historical station and instrument changes; geographic datum not stated in the cited table"
+    },
+    "smn_current": {
+      "url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv",
+      "publisher": "MeteoSwiss",
+      "attribution": "Source: MeteoSwiss",
+      "scope": "Current station and barometer heights and WGS84 coordinates; station_data_since is not a coordinate epoch"
+    },
+    "smn_1987": {
+      "url": "https://www.meteosuisse.admin.ch/dam/jcr:a309f06f-9df1-4918-a469-4d6ac60706f2/arbeitsbericht140.pdf",
+      "publisher": "Swiss Meteorological Institute",
+      "title": "Arbeitsbericht140",
+      "published": "1987-02",
+      "location": "Table1, PDF page9, printed page3",
+      "scope": "Historical ANETZ locations in Swiss national grid; two rows visually checked from downloaded PDF"
+    },
+    "hfsjg_ostgrat": {
+      "url": "https://www.hfsjg.ch/meteo/index.html",
+      "publisher": "International Foundation High Altitude Research Stations Jungfraujoch and Gornergrat",
+      "scope": "Different station Jungfrau Ostgrat; explicitly operating since2020-09-10"
+    },
+    "aemet_izana": {
+      "url": "https://izana.aemet.es/site-location/",
+      "publisher": "AEMET Izaña Atmospheric Research Center",
+      "scope": "Current atmospheric observatory location; exact WMO60010 sensor correspondence and historical coordinate epoch not supplied"
+    },
+    "cma_lhasa": {
+      "url": "https://k.data.cma.cn/pic/static/doc/B/B.0011.0001C/UPAR_CHN_MUL_STATION.pdf",
+      "publisher": "China Meteorological Administration",
+      "location": "PDF page1, station55591",
+      "scope": "Upper-air station table; corroborates Lhasa city, not Gonggar airport; no precise historic epoch"
+    },
+    "lhasa_2010_campaign": {
+      "url": "https://doi.org/10.1029/2012GL052996",
+      "publisher": "Geophysical Research Letters",
+      "title": "In situ water vapor and ozone measurements in Lhasa and Kunming during the Asian summer monsoon",
+      "scope": "Primary campaign report;2010Lhasa station55591 at29.66N91.14E3650m, rounded coordinates"
+    }
+  },
+  "meteoswiss_downloaded_rows": {
+    "JUN": {
+      "station_abbr": "JUN",
+      "station_name": "Jungfraujoch",
+      "station_canton": "VS",
+      "station_wigos_id": "0-20000-0-06730",
+      "station_type_de": "Automatische Wetterstationen - Messwerte",
+      "station_type_fr": "Stations météorologiques automatiques - Valeurs mesurées",
+      "station_type_it": "Stazioni meteorologiche automatiche - Valori misurati",
+      "station_type_en": "Automatic weather stations - Measurement values",
+      "station_dataowner": "MeteoSchweiz",
+      "station_data_since": "01.01.1931",
+      "station_height_masl": "3571.0",
+      "station_height_barometer_masl": "3576.0",
+      "station_coordinates_lv95_east": "2641939.0",
+      "station_coordinates_lv95_north": "1155287.0",
+      "station_coordinates_wgs84_lat": "46.547556",
+      "station_coordinates_wgs84_lon": "7.985444",
+      "station_exposition_de": "Passlage",
+      "station_exposition_fr": "Col",
+      "station_exposition_it": "Passo",
+      "station_exposition_en": "pass",
+      "station_url_de": "https://www.meteoschweiz.admin.ch/service-und-publikationen/applikationen/messwerte-und-messnetze.html#param=messnetz-automatisch&station=JUN",
+      "station_url_fr": "https://www.meteosuisse.admin.ch/services-et-publications/applications/valeurs-mesurees-et-reseaux-de-mesure.html#param=messnetz-automatisch&station=JUN",
+      "station_url_it": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=JUN",
+      "station_url_en": "https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-automatisch&station=JUN"
+    },
+    "SAE": {
+      "station_abbr": "SAE",
+      "station_name": "Säntis",
+      "station_canton": "AI",
+      "station_wigos_id": "0-20000-0-06680",
+      "station_type_de": "Automatische Wetterstationen - Messwerte",
+      "station_type_fr": "Stations météorologiques automatiques - Valeurs mesurées",
+      "station_type_it": "Stazioni meteorologiche automatiche - Valori misurati",
+      "station_type_en": "Automatic weather stations - Measurement values",
+      "station_dataowner": "MeteoSchweiz",
+      "station_data_since": "01.01.1864",
+      "station_height_masl": "2501.0",
+      "station_height_barometer_masl": "2494.0",
+      "station_coordinates_lv95_east": "2744188.0",
+      "station_coordinates_lv95_north": "1234920.0",
+      "station_coordinates_wgs84_lat": "47.249447",
+      "station_coordinates_wgs84_lon": "9.343469",
+      "station_exposition_de": "Gipfellage",
+      "station_exposition_fr": "Sommet",
+      "station_exposition_it": "Vetta",
+      "station_exposition_en": "crest",
+      "station_url_de": "https://www.meteoschweiz.admin.ch/service-und-publikationen/applikationen/messwerte-und-messnetze.html#param=messnetz-automatisch&station=SAE",
+      "station_url_fr": "https://www.meteosuisse.admin.ch/services-et-publications/applications/valeurs-mesurees-et-reseaux-de-mesure.html#param=messnetz-automatisch&station=SAE",
+      "station_url_it": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=SAE",
+      "station_url_en": "https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-automatisch&station=SAE"
+    }
+  },
+  "stations": [
+    {
+      "station_id": "46755099999",
+      "station_name": "Yushan",
+      "region": "Taiwan",
+      "phase_c_report_metadata": {
+        "latitude": 23.483,
+        "longitude": 120.95,
+        "elevation_m": 3850.0,
+        "dsm_m": 3050.95458984375,
+        "station_minus_dsm_m": 799.04541015625
+      },
+      "phase_c_report_years": [
+        1995
+      ],
+      "noaa_history_metadata": {
+        "station_name": "MOUNT MORRISON",
+        "latitude": "23.483",
+        "longitude": "120.95",
+        "elevation_m": "3850.0",
+        "begin": "1973-01-01",
+        "end": "1997-12-31"
+      },
+      "candidates": [
+        {
+          "source_id": "cwa_current",
+          "latitude": 23.48718,
+          "longitude": 120.95943,
+          "station_elevation_m": 3844.8,
+          "coordinate_epoch": "current table; validity interval unknown",
+          "source_station_id": "467550",
+          "source_data_start": "1943-10-01",
+          "coordinate_datum": "not explicit in retrieved table",
+          "approximate_shift_from_report_m": 1068.764,
+          "diagnostic_dsm_m": 3817.966064453125,
+          "diagnostic_station_minus_dsm_m": 26.833935546875182,
+          "diagnostic_dsm_cache_sha256": "7103ec52e0642a96a8a58c76ad6bdd663702446d3c3e014f244107a0c788d9eb",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        },
+        {
+          "source_id": "cwb_2009",
+          "latitude": 23.48930277777778,
+          "longitude": 120.9517388888889,
+          "station_elevation_m": 3844.8,
+          "coordinate_epoch": "2007 table entry",
+          "latitude_verbatim": "23°29′21.49″",
+          "longitude_verbatim": "120°57′06.26″",
+          "barometer_elevation_m": 3845.7,
+          "coordinate_datum": "not explicit in cited table",
+          "approximate_shift_from_report_m": 720.284,
+          "diagnostic_dsm_m": 3329.9326171875,
+          "diagnostic_station_minus_dsm_m": 514.8673828125002,
+          "diagnostic_dsm_cache_sha256": "7103ec52e0642a96a8a58c76ad6bdd663702446d3c3e014f244107a0c788d9eb",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        }
+      ],
+      "findings": [
+        "Current official position differs from the Phase C report position by about1.07km.",
+        "The2007 precise longitude conflicts with the current table; neither is silently propagated across1991–2020.",
+        "Historical1991–1995station elevation3844.8m and barometer3845.7m are explicit, versus NOAA3850m."
+      ],
+      "action": "retain_report_coordinates_flag_precision_and_conflicting_official_epochs",
+      "can_verify90m_historical_point_location": false,
+      "eligible_for_automatic_override": false
+    },
+    {
+      "station_id": "06680099999",
+      "station_name": "Säntis",
+      "region": "Alps",
+      "phase_c_report_metadata": {
+        "latitude": 47.25,
+        "longitude": 9.35,
+        "elevation_m": 2500.0,
+        "dsm_m": 2203.591796875,
+        "station_minus_dsm_m": 296.408203125
+      },
+      "phase_c_report_years": [
+        1995,
+        2015
+      ],
+      "noaa_history_metadata": {
+        "station_name": "SAENTIS",
+        "latitude": "47.25",
+        "longitude": "9.35",
+        "elevation_m": "2500.0",
+        "begin": "1935-01-01",
+        "end": "2025-08-24"
+      },
+      "candidates": [
+        {
+          "source_id": "smn_current",
+          "latitude": 47.249447,
+          "longitude": 9.343469,
+          "station_elevation_m": 2501.0,
+          "coordinate_epoch": "current table; validity interval unknown",
+          "source_station_id": "SAE",
+          "wigos_id": "0-20000-0-06680",
+          "barometer_elevation_m": 2494.0,
+          "coordinate_datum": "WGS84",
+          "approximate_shift_from_report_m": 498.211,
+          "diagnostic_dsm_m": 2421.755615234375,
+          "diagnostic_station_minus_dsm_m": 79.244384765625,
+          "diagnostic_dsm_cache_sha256": "3a232e34dc0a1c46431710ae8e492d0e9047b707e22b1d49f1edad85e1507eff",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        },
+        {
+          "source_id": "smn_1987",
+          "latitude": 47.24928435494741,
+          "longitude": 9.34230120823548,
+          "station_elevation_m": 2490.0,
+          "coordinate_epoch": "published1987-02",
+          "coordinates_verbatim": "744100 / 234900",
+          "source_crs": "Swiss national grid; interpreted as EPSG:21781",
+          "derived_crs": "EPSG:4326",
+          "conversion": "pyproj Transformer always_xy=True",
+          "coordinate_precision_note": "10–100m printed national-grid precision; no continuous location history",
+          "approximate_shift_from_report_m": 588.212,
+          "diagnostic_dsm_m": 2394.292724609375,
+          "diagnostic_station_minus_dsm_m": 95.707275390625,
+          "diagnostic_dsm_cache_sha256": "3a232e34dc0a1c46431710ae8e492d0e9047b707e22b1d49f1edad85e1507eff",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        }
+      ],
+      "findings": [
+        "The current WIGOS ID maps directly to NOAA WMO06680.",
+        "1987 projected coordinates are close to the current station but station and barometer height definitions differ.",
+        "The original station-minus-DSM discrepancy does not establish a true atmospheric vertical offset."
+      ],
+      "action": "retain_report_metadata_current_coordinate_sensitivity_requires_explicit_label",
+      "can_verify90m_historical_point_location": false,
+      "eligible_for_automatic_override": false
+    },
+    {
+      "station_id": "06730099999",
+      "station_name": "Jungfraujoch",
+      "region": "Alps",
+      "phase_c_report_metadata": {
+        "latitude": 46.55,
+        "longitude": 7.9833333,
+        "elevation_m": 3576.0,
+        "dsm_m": 3334.724609375,
+        "station_minus_dsm_m": 241.275390625
+      },
+      "phase_c_report_years": [
+        1995,
+        2015
+      ],
+      "noaa_history_metadata": {
+        "station_name": "JUNGFRAUJOCH",
+        "latitude": "46.55",
+        "longitude": "7.983",
+        "elevation_m": "3576.0",
+        "begin": "1935-01-01",
+        "end": "2025-08-24"
+      },
+      "candidates": [
+        {
+          "source_id": "smn_current",
+          "latitude": 46.547556,
+          "longitude": 7.985444,
+          "station_elevation_m": 3571.0,
+          "coordinate_epoch": "current table; validity interval unknown",
+          "source_station_id": "JUN",
+          "wigos_id": "0-20000-0-06730",
+          "barometer_elevation_m": 3576.0,
+          "coordinate_datum": "WGS84",
+          "approximate_shift_from_report_m": 316.251,
+          "diagnostic_dsm_m": 3488.762939453125,
+          "diagnostic_station_minus_dsm_m": 82.237060546875,
+          "diagnostic_dsm_cache_sha256": "21acd2dfac0a2f2bdd0310086b9f31b5638fbb719d7a512d6c438bf61414b93a",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        },
+        {
+          "source_id": "smn_1987",
+          "latitude": 46.5474522946849,
+          "longitude": 7.985331485827445,
+          "station_elevation_m": 3580.0,
+          "coordinate_epoch": "published1987-02",
+          "coordinates_verbatim": "641930 / 155275",
+          "source_crs": "Swiss national grid; interpreted as EPSG:21781",
+          "derived_crs": "EPSG:4326",
+          "conversion": "pyproj Transformer always_xy=True",
+          "coordinate_precision_note": "5–10m printed national-grid precision; no continuous location history",
+          "approximate_shift_from_report_m": 322.012,
+          "diagnostic_dsm_m": 3461.929931640625,
+          "diagnostic_station_minus_dsm_m": 118.070068359375,
+          "diagnostic_dsm_cache_sha256": "21acd2dfac0a2f2bdd0310086b9f31b5638fbb719d7a512d6c438bf61414b93a",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        },
+        {
+          "source_id": "hfsjg_ostgrat",
+          "latitude": 46.54543,
+          "longitude": 7.97152,
+          "station_elevation_m": 3706.0,
+          "coordinate_epoch": "since2020-09-10",
+          "source_station_id": "Jungfrau Ostgrat",
+          "eligible_as_same_station": false,
+          "approximate_shift_from_report_m": 1038.729,
+          "diagnostic_dsm_m": 3608.843505859375,
+          "diagnostic_station_minus_dsm_m": 97.156494140625,
+          "diagnostic_dsm_cache_sha256": "21acd2dfac0a2f2bdd0310086b9f31b5638fbb719d7a512d6c438bf61414b93a",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        }
+      ],
+      "findings": [
+        "NOAA3576m equals the current SMN barometer height, while station height is3571m.",
+        "Historical1987national-grid point is close to currentJUN; historicalinstrumentheightdefinition remains unresolved.",
+        "Jungfrau Ostgrat is a distinct station and is ineligible to replace historicalJUN."
+      ],
+      "action": "retain_report_metadata_fix_tile_halo_separately_do_not_substitute_ostgrat",
+      "can_verify90m_historical_point_location": false,
+      "eligible_for_automatic_override": false
+    },
+    {
+      "station_id": "60010099999",
+      "station_name": "Izaña",
+      "region": "Tenerife",
+      "phase_c_report_metadata": {
+        "latitude": 28.3166666,
+        "longitude": -16.5,
+        "elevation_m": 2368.0,
+        "dsm_m": 2173.1201171875,
+        "station_minus_dsm_m": 194.8798828125
+      },
+      "phase_c_report_years": [
+        1995,
+        2015
+      ],
+      "noaa_history_metadata": {
+        "station_name": "IZANA",
+        "latitude": "28.317",
+        "longitude": "-16.5",
+        "elevation_m": "2368.0",
+        "begin": "1947-01-01",
+        "end": "2025-08-24"
+      },
+      "candidates": [
+        {
+          "source_id": "aemet_izana",
+          "latitude": 28.3089833,
+          "longitude": -16.4993833,
+          "station_elevation_m": 2372.899,
+          "coordinate_epoch": "current website; validity interval unknown",
+          "latitude_verbatim": "28°18′32.34″N",
+          "longitude_verbatim": "16°29′57.78″W",
+          "coordinate_datum": "not explicit in retrieved table",
+          "exact_synop_sensor_correspondence_verified": false,
+          "approximate_shift_from_report_m": 853.643,
+          "diagnostic_dsm_m": 2362.923095703125,
+          "diagnostic_station_minus_dsm_m": 9.975904296874887,
+          "diagnostic_dsm_cache_sha256": "dd9d122f58d77365138872307e1c9a16d12ba68ae854714f72b7bab9f25240b7",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        }
+      ],
+      "findings": [
+        "AEMET publishes a precise atmospheric-observatory position, about854m from the report coordinates.",
+        "The location page is not a historical WMO60010 instrument-location ledger; its2372.899m need not be the SYNOP observing height."
+      ],
+      "action": "retain_report_metadata_until_instrument_identity_and_epoch_reconciled",
+      "can_verify90m_historical_point_location": false,
+      "eligible_for_automatic_override": false
+    },
+    {
+      "station_id": "55591099999",
+      "station_name": "Lhasa",
+      "region": "Himalaya",
+      "phase_c_report_metadata": {
+        "latitude": 29.6666667,
+        "longitude": 91.1333333,
+        "elevation_m": 3650.0,
+        "dsm_m": 3653.36865234375,
+        "station_minus_dsm_m": -3.36865234375
+      },
+      "phase_c_report_years": [
+        1995,
+        2015
+      ],
+      "noaa_history_metadata": {
+        "station_name": "LHASA / GONGGAR",
+        "latitude": "29.298",
+        "longitude": "90.912",
+        "elevation_m": "3570.0",
+        "begin": "1956-08-20",
+        "end": "2025-08-24"
+      },
+      "candidates": [
+        {
+          "source_id": "cma_lhasa",
+          "latitude": 29.67,
+          "longitude": 91.13,
+          "station_elevation_m": 3648.9,
+          "coordinate_epoch": "undated official upper-air station list",
+          "source_station_id": "55591",
+          "coordinate_precision_note": "two decimal degrees; not a90m location proof",
+          "approximate_shift_from_report_m": 490.554,
+          "diagnostic_dsm_m": 3653.78662109375,
+          "diagnostic_station_minus_dsm_m": -4.886621093749909,
+          "diagnostic_dsm_cache_sha256": "9bd0986c159bc1d52c00db4069450fa62b982737c880ae3543d946fb23c89d3f",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        },
+        {
+          "source_id": "lhasa_2010_campaign",
+          "latitude": 29.66,
+          "longitude": 91.14,
+          "station_elevation_m": 3650.0,
+          "coordinate_epoch": "summer2010fieldcampaign",
+          "source_station_id": "55591",
+          "coordinate_precision_note": "two decimal degrees; upper-air launch campaign",
+          "approximate_shift_from_report_m": 981.144,
+          "diagnostic_dsm_m": 3655.03955078125,
+          "diagnostic_station_minus_dsm_m": -5.03955078125,
+          "diagnostic_dsm_cache_sha256": "9bd0986c159bc1d52c00db4069450fa62b982737c880ae3543d946fb23c89d3f",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        }
+      ],
+      "findings": [
+        "Official CMA station55591 and the2010primary field report support the Lhasa-city identity.",
+        "The current NOAA history entry namedLHASA/GONGGAR is about46km from the actual Phase C report coordinates.",
+        "Do not overwrite1995/2015 report coordinates with the current airport location."
+      ],
+      "action": "retain_report_coordinates_reject_airport_history_overwrite",
+      "can_verify90m_historical_point_location": false,
+      "eligible_for_automatic_override": false
+    },
+    {
+      "station_id": "46765099999",
+      "station_name": "Joyutang / Sun Moon Lake",
+      "region": "Taiwan",
+      "phase_c_report_metadata": {
+        "latitude": 23.883,
+        "longitude": 120.85,
+        "elevation_m": 1015.0,
+        "dsm_m": 1148.6353759765625,
+        "station_minus_dsm_m": -133.6353759765625
+      },
+      "phase_c_report_years": [
+        1995
+      ],
+      "noaa_history_metadata": {
+        "station_name": "JOYUTANG",
+        "latitude": "23.883",
+        "longitude": "120.85",
+        "elevation_m": "1015.0",
+        "begin": "1973-01-01",
+        "end": "1997-12-31"
+      },
+      "candidates": [
+        {
+          "source_id": "cwa_current",
+          "latitude": 23.881325,
+          "longitude": 120.90805,
+          "station_elevation_m": 1017.5,
+          "coordinate_epoch": "current table; validity interval unknown",
+          "source_station_id": "467650",
+          "source_data_start": "1941-11-01",
+          "coordinate_datum": "not explicit in retrieved table",
+          "approximate_shift_from_report_m": 5914.966,
+          "diagnostic_dsm_m": 998.41357421875,
+          "diagnostic_station_minus_dsm_m": 19.08642578125,
+          "diagnostic_dsm_cache_sha256": "7103ec52e0642a96a8a58c76ad6bdd663702446d3c3e014f244107a0c788d9eb",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        },
+        {
+          "source_id": "cwb_2009",
+          "latitude": 23.883333333333333,
+          "longitude": 120.9,
+          "station_elevation_m": 1014.8,
+          "coordinate_epoch": "1983-05-31 entry; latitude/elevation carried from prior table row",
+          "longitude_verbatim": "120°54′",
+          "barometer_elevation_m": 1007.4,
+          "coordinate_precision_note": "one arcminute; latitude/elevation inheritance stated, not a precise location",
+          "approximate_shift_from_report_m": 5092.305,
+          "diagnostic_dsm_m": 924.2396850585938,
+          "diagnostic_station_minus_dsm_m": 90.5603149414062,
+          "diagnostic_dsm_cache_sha256": "7103ec52e0642a96a8a58c76ad6bdd663702446d3c3e014f244107a0c788d9eb",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        },
+        {
+          "source_id": "cwb_2009",
+          "latitude": 23.882994444444446,
+          "longitude": 120.89989444444446,
+          "station_elevation_m": 1014.8,
+          "coordinate_epoch": "2005 resurvey row",
+          "latitude_verbatim": "23°52′58.78″",
+          "longitude_verbatim": "120°53′59.62″",
+          "coordinate_datum": "not explicit in cited table",
+          "approximate_shift_from_report_m": 5081.428,
+          "diagnostic_dsm_m": 923.6270751953125,
+          "diagnostic_station_minus_dsm_m": 91.17292480468745,
+          "diagnostic_dsm_cache_sha256": "7103ec52e0642a96a8a58c76ad6bdd663702446d3c3e014f244107a0c788d9eb",
+          "diagnostic_dsm_lookup": "same raw one-degree grid-cell lookup as Phase C; screening only, not selection or epoch evidence",
+          "applied_to_pipeline": false
+        }
+      ],
+      "findings": [
+        "Phase C longitude120.85E equals the older120°51′metadata, whereas the1983entry gives120°54′.",
+        "The historical ledger documents1999earthquake damage, temporarygarage observations and rebuilding; exact observing-point epochs must be resolved.",
+        "Current official position lies about5.92km from the Phase C report position."
+      ],
+      "action": "retain_source_rows_flag_stale_coordinate_history_do_not_claim90m_validation",
+      "can_verify90m_historical_point_location": false,
+      "eligible_for_automatic_override": false
+    }
+  ],
+  "independent_cloud_immersion": {
+    "target_doi": "10.5066/P9UQCN4T",
+    "sciencebase_item": "5f7cc24f82ce1d74e7db5531",
+    "status": "metadata_confirmed_data_not_acquired",
+    "observations_acquired": 0,
+    "source_files_acquired": 0,
+    "held_out_from_training": true,
+    "held_out_from_tuning": true,
+    "external_validation_executed": false,
+    "primary_catalog_url": "https://www.usgs.gov/data/temperature-relative-humidity-and-cloud-immersion-data-luquillo-mountains-eastern-puerto-rico",
+    "catalog_claims": {
+      "site_elevations_m": [
+        675,
+        1006
+      ],
+      "cadence_minutes": 30,
+      "cloud_series_period": "2014-04 through2018-11",
+      "target": "binary camera-inferred forest cloud immersion"
+    },
+    "unverified": [
+      "actual data filenames",
+      "timezone",
+      "missing-value encoding",
+      "binary label dictionary",
+      "exact site coordinates",
+      "row counts",
+      "data integrity hashes"
+    ],
+    "access": {
+      "sciencebase_json_http_status": 403,
+      "usgs_xml_http_status": 403,
+      "blocked_body": "Your request was blocked.",
+      "catalog_data_gov_http_status": 200,
+      "catalog_data_gov_raw_http_status": 200
+    },
+    "alternatives": [
+      {
+        "doi": "10.5066/F7HQ3X52",
+        "url": "https://www.hydroshare.org/resource/d346b889cf764d508940f6f14943e39c/",
+        "status": "metadata_and_external_link_only",
+        "reason": "HydroShare reports2.7KB resource and explicitly says linkedcontent is not stored there; no camera series obtained"
+      },
+      {
+        "doi": "10.2737/RDS-2017-0023",
+        "url": "https://acp.copernicus.org/articles/17/7245/2017/acp-17-7245-2017-assets.html",
+        "status": "supporting_hourly_ceilometer_not_point_immersion_truth",
+        "supersedes_unverified_doi_lead": "10.4273/RDS-2017-0023"
+      },
+      {
+        "doi": "10.2737/RDS-2022-0050",
+        "url": "https://agdatacommons.nal.usda.gov/articles/dataset/Luquillo_Experimental_Forest_atmospheric_and_high_and_mid_elevation_weather_data/27010285",
+        "status": "daily_ceilometer_weather_summary_not_point_immersion_truth"
+      }
+    ]
+  },
+  "retrieval_ledger": [
+    {
+      "url": "https://data.usgs.gov/datacatalog/metadata/USGS.5f7cc24f82ce1d74e7db5531.xml",
+      "final_url": "https://data.usgs.gov/datacatalog/metadata/USGS.5f7cc24f82ce1d74e7db5531.xml",
+      "status": 403,
+      "bytes": 25,
+      "sha256": "870d84f11d07934098167265fdbe64f27821a0e5d7843d66b6a27efe8a02461b",
+      "fetched_at": "2026-12-14T11:01:27.936848+00:00",
+      "content_type": "text/plain",
+      "body": "Your request was blocked."
+    },
+    {
+      "url": "https://catalog.data.gov/dataset/temperature-relative-humidity-and-cloud-immersion-data-for-luquillo-mountains-ea-2014-2019",
+      "final_url": "https://catalog.data.gov/dataset/temperature-relative-humidity-and-cloud-immersion-data-for-luquillo-mountains-ea-2014-2019",
+      "status": 200,
+      "bytes": 148312,
+      "sha256": "b6a1a7a759cf3c4675a2815f245a9b92bbe7abb79dbc175d8902c8b4650a183c",
+      "fetched_at": "2026-12-14T11:01:33.401657+00:00",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.sciencebase.gov/catalog/item/5f7cc24f82ce1d74e7db5531?format=json",
+      "final_url": "https://www.sciencebase.gov/catalog/item/5f7cc24f82ce1d74e7db5531?format=json",
+      "status": 403,
+      "bytes": 25,
+      "sha256": "870d84f11d07934098167265fdbe64f27821a0e5d7843d66b6a27efe8a02461b",
+      "fetched_at": "2026-12-14T11:01:38.929050+00:00",
+      "content_type": "text/plain",
+      "body": "Your request was blocked."
+    },
+    {
+      "url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv",
+      "final_url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv",
+      "status": 200,
+      "bytes": 151779,
+      "sha256": "8087e755a9ec71b50313bd9be61d1159c53afb03fa34b9750fae49dcc111854b",
+      "fetched_at": "2026-12-14T11:02:22.886426+00:00",
+      "content_type": "text/csv"
+    },
+    {
+      "url": "https://catalog.data.gov/harvest_record/4dda8380-83e6-4e8d-914d-16c7cb841682/raw",
+      "final_url": "https://catalog.data.gov/harvest_record/4dda8380-83e6-4e8d-914d-16c7cb841682/raw",
+      "status": 200,
+      "bytes": 4559,
+      "sha256": "fe5931d905d3b6c6b879a6d1650ebacff59a1c00ccb461f0abe506d5860b12f7",
+      "fetched_at": "2026-12-14T11:02:23.014434+00:00",
+      "content_type": "application/json"
+    },
+    {
+      "url": "https://hdps.cwa.gov.tw/static/state.html",
+      "final_url": "https://hdps.cwa.gov.tw/static/state.html",
+      "status": 200,
+      "bytes": 519934,
+      "sha256": "e25f41261377e99bb22c72dff83a6bcf3d9ba3a2dbfcaf90c2a03cc5e83727e4",
+      "fetched_at": "2026-12-14T11:02:24.010935+00:00",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.meteosuisse.admin.ch/dam/jcr:a309f06f-9df1-4918-a469-4d6ac60706f2/arbeitsbericht140.pdf",
+      "final_url": "https://www.meteosuisse.admin.ch/dam/jcr:a309f06f-9df1-4918-a469-4d6ac60706f2/arbeitsbericht140.pdf",
+      "status": 200,
+      "bytes": 3851334,
+      "sha256": "fd57fb20975e14dbcb5dc167ebc8f48e622789f73e25f59051cd03312d9f39d8",
+      "fetched_at": "2026-12-14T11:03:32.020947+00:00",
+      "content_type": "application/pdf;charset=UTF-8"
+    },
+    {
+      "url": "https://etour.cwa.gov.tw/station_inpage.php?stn_id=24",
+      "final_url": "https://etour.cwa.gov.tw/station_inpage.php?stn_id=24",
+      "status": 200,
+      "bytes": 14435,
+      "sha256": "1f7cae18f3b4347c5b3383983bfe69a4e3e21135fe2cdd00967b5e1835673f4d",
+      "fetched_at": "2026-12-14T11:03:29.822772+00:00",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://www.hfsjg.ch/meteo/index.html",
+      "final_url": "https://www.hfsjg.ch/meteo/index.html",
+      "status": 200,
+      "bytes": 2998,
+      "sha256": "855ca92b30766c45786961d15d1a63c138d48136b7c70265c696d9bfd5aac0a1",
+      "fetched_at": "2026-12-14T11:03:29.591477+00:00",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://izana.aemet.es/site-location/",
+      "final_url": "https://izana.aemet.es/site-location/",
+      "status": 200,
+      "bytes": 59764,
+      "sha256": "ff8c23a32a7ab49b4ade785ede7e1a1ccee2949aeb5daa33b0a65df561d160d5",
+      "fetched_at": "2026-12-14T11:03:29.468187+00:00",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://photino.cwa.gov.tw/rdcweb/lib/clm/rep/2008_rep.pdf",
+      "final_url": "https://photino.cwa.gov.tw/rdcweb/lib/clm/rep/2008_rep.pdf",
+      "status": 200,
+      "bytes": 1443295,
+      "sha256": "5ca62ee9251b830d68b00e78f2ca3544e2fb9af57e561adcb2c5bbd6fe9c4d47",
+      "fetched_at": "2026-12-14T11:04:47.163431+00:00",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://k.data.cma.cn/pic/static/doc/B/B.0011.0001C/UPAR_CHN_MUL_STATION.pdf",
+      "final_url": "https://k.data.cma.cn/pic/static/doc/B/B.0011.0001C/UPAR_CHN_MUL_STATION.pdf",
+      "status": 200,
+      "bytes": 195364,
+      "sha256": "b042ab16708437fb3ed38b0249ae693022cfe99dfd1bfb45c5346dabe835dcad",
+      "fetched_at": "2026-12-14T11:04:45.058787+00:00",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://www.hydroshare.org/resource/d346b889cf764d508940f6f14943e39c/",
+      "final_url": "https://www.hydroshare.org/resource/d346b889cf764d508940f6f14943e39c/",
+      "status": 200,
+      "bytes": 145573,
+      "sha256": "420efca05ce839b8f9ffdc57e0c742ff08757d14b1a05bcbab4957ee56b6f0d1",
+      "fetched_at": "2026-12-14T11:04:43.504361+00:00",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://www.usgs.gov/data/temperature-relative-humidity-and-cloud-immersion-data-luquillo-mountains-eastern-puerto-rico",
+      "error": "HTTPSConnectionPool(host='www.usgs.gov', port=443): Read timed out. (read timeout=25)"
+    }
+  ]
+}

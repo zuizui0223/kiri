@@ -1,6 +1,7 @@
 """ERA5 access for KIRI-MCI: ARCO model-level geopotential + cloud fraction, surface precipitation.
 Probe mode records variables, chunking, time coverage and measured read time per slot."""
 import argparse
+import hashlib
 import json
 import pathlib
 import time
@@ -16,7 +17,13 @@ ALIASES = {"geopotential": ["geopotential", "z"],
            "cloud": ["fraction_of_cloud_cover", "cloud_cover", "cc"],
            "precip": ["total_precipitation", "tp"],
            "u": ["u_component_of_wind", "u"],
-           "v": ["v_component_of_wind", "v"]}
+           "v": ["v_component_of_wind", "v"],
+           "temperature_k": ["temperature", "t"],
+           "specific_humidity_kg_kg": ["specific_humidity", "q"],
+           "cloud_liquid_kg_kg": ["specific_cloud_liquid_water_content", "clwc"],
+           "cloud_ice_kg_kg": ["specific_cloud_ice_water_content", "ciwc"],
+           "omega_pa_s": ["vertical_velocity", "w"],
+           "surface_pressure": ["surface_pressure", "sp"]}
 G = 9.80665
 # Observed converted ERA5 values include -1.86e-6 to -3.73e-6 mm at dry
 # points. This numerical tolerance is 10,000 times below the 0.1 mm dry
@@ -68,7 +75,7 @@ def pick(ds, key, dims):
 
 
 class Source:
-    def __init__(self):
+    def __init__(self, thermodynamics=False):
         # Honour a configured HTTPS proxy without weakening TLS validation.
         o = dict(chunks=None, storage_options={"token": "anon", "session_kwargs": {"trust_env": True}})
         self.ml = xr.open_zarr(MODEL, **o)
@@ -88,9 +95,68 @@ class Source:
             raise ValueError("unexpected source grid")
         self.ym = np.empty(721, int); self.xm = np.empty(1440, int)
         self.ym[iy] = np.arange(721); self.xm[ix] = np.arange(1440)
+        self.thermodynamics = bool(thermodynamics)
+        self.thermodynamic_metadata = None
+        if self.thermodynamics:
+            self._configure_thermodynamics()
         self.pool = ThreadPoolExecutor(3)
         self._ground_by_year = {}
         self.last_precip_qc = {}
+        self.last_thermodynamic_qc = {}
+
+    def _configure_thermodynamics(self):
+        """Validate actual units, level coordinates and source hybrid metadata."""
+        from kiri.mci_thermodynamics import hybrid_coefficients, THERMODYNAMIC_VERSION, REFERENCE_URLS
+        if not np.array_equal(self.ml.hybrid.values, np.arange(1, 138)):
+            raise ValueError("thermal extraction requires the complete ERA5 L137 coordinate")
+        fields = ("temperature_k", "specific_humidity_kg_kg", "cloud_liquid_kg_kg",
+                  "cloud_ice_kg_kg", "omega_pa_s")
+        self.thermal_names = {key: pick(self.ml, key, ("time", "hybrid")) for key in fields}
+        allowed = {"temperature_k": ("K", "kelvin"),
+                   "specific_humidity_kg_kg": ("kg kg**-1", "kg kg-1", "kg/kg"),
+                   "cloud_liquid_kg_kg": ("kg kg**-1", "kg kg-1", "kg/kg"),
+                   "cloud_ice_kg_kg": ("kg kg**-1", "kg kg-1", "kg/kg"),
+                   "omega_pa_s": ("Pa s**-1", "Pa s-1", "Pa/s")}
+        variables, reference = {}, None
+        for key, name in self.thermal_names.items():
+            data = self.ml[name]
+            if set(data.dims) != {"time", "hybrid", "latitude", "longitude"}:
+                raise ValueError(f"unexpected model-level thermal dimensions: {name}")
+            if data.attrs.get("units") not in allowed[key]:
+                raise ValueError(f"unexpected thermal units: {name}: {data.attrs.get('units')}")
+            coeff = hybrid_coefficients(data.attrs)
+            pv = np.concatenate(coeff)
+            if reference is not None and not np.array_equal(pv, reference):
+                raise ValueError("model-level thermal fields have different hybrid coefficients")
+            reference = pv
+            variables[key] = dict(name=name, units=data.attrs["units"], dims=list(data.dims),
+                                  chunks=[int(x) for x in (data.encoding.get("chunks") or [])],
+                                  param_id=data.attrs.get("GRIB_paramId"))
+        self.hybrid_a, self.hybrid_b = coeff
+        self.sp = pick(self.sf, "surface_pressure", ("time", "latitude", "longitude"))
+        sp = self.sf[self.sp]
+        if set(sp.dims) != {"time", "latitude", "longitude"} or sp.attrs.get("units") != "Pa":
+            raise ValueError("surface pressure must be a time/latitude/longitude field in Pa")
+        variables["surface_pressure_pa"] = dict(name=self.sp, units=sp.attrs["units"], dims=list(sp.dims),
+                                                chunks=[int(x) for x in (sp.encoding.get("chunks") or [])])
+        self.thermodynamic_metadata = dict(
+            version=THERMODYNAMIC_VERSION, model_source=MODEL, surface_source=SURFACE,
+            variables=variables, full_levels=[int(x) for x in mci.LEVELS],
+            hybrid_coefficient_origin="GRIB_pv on each actual model-level variable; exact equality checked",
+            hybrid_coefficients_sha256=hashlib.sha256(reference.astype("<f8").tobytes()).hexdigest(),
+            pressure_formula="p_half=a+b*sp; p_full=(p_half_above+p_half_below)/2",
+            pressure_units="Pa", pressure_height_interpolation="log-linear",
+            humidity_phase="liquid water, also below freezing; not mixed phase",
+            humidity_definition="e/es; e=p*q/(0.621981+(1-0.621981)*q)",
+            saturation_pressure_pa="611.21*exp(17.502*(T-273.16)/(T-32.19))",
+            saturation_deficit_units="Pa; signed es-e, supersaturation retained",
+            omega_definition="pressure tendency Pa/s; positive downward, not geometric m/s",
+            ground_policy="no extrapolation below any positive-weight corner's actual model ground",
+            below_lowest_policy="nearest level only above actual model ground; weight reported",
+            condensate_policy="negative values remain invalid; no numerical clipping",
+            references=REFERENCE_URLS,
+            declared_valid_time={kind: {key: ds.attrs.get(key) for key in ("valid_time_start", "valid_time_stop")}
+                                 for kind, ds in (("model", self.ml), ("surface", self.sf))})
 
     def index(self, ids):
         iy, ix = np.divmod(np.asarray(ids, np.int64), 1440)
@@ -103,8 +169,19 @@ class Source:
         return self.sf[self.p].sel(time=t).transpose("latitude", "longitude").values
 
     def _selected_ml(self, var, t, ys, xs):
-        # Extract in the worker so completed futures retain point columns only.
-        return self._ml(var, t)[:, ys, xs].copy()
+        # Paired vectorized indexing selects only requested columns before
+        # materialization. Global source chunks still require decompression,
+        # but no completed future retains a full global 50-level field.
+        return (self.ml[var].sel(time=t, hybrid=mci.LEVELS)
+                .isel(latitude=xr.DataArray(ys, dims="column"),
+                      longitude=xr.DataArray(xs, dims="column"))
+                .transpose("hybrid", "column").values)
+
+    def _selected_surface(self, var, t, ys, xs):
+        return (self.sf[var].sel(time=t)
+                .isel(latitude=xr.DataArray(ys, dims="column"),
+                      longitude=xr.DataArray(xs, dims="column"))
+                .transpose("column").values)
 
     def fetch(self, t, ids):
         """Heights (m) and cloud fraction (L, K), precip mm/h (K,) for columns ids at time t."""
@@ -143,16 +220,32 @@ class Source:
         return self._ground_by_year[year][ys, xs]
 
     def fetch_features(self, t, ids):
-        """Profiles for cloud and wind, precipitation and actual model surface."""
+        """Cloud/wind profiles and optionally T, q, pressure, condensate, omega."""
         stamp = np.datetime64(pd.Timestamp(t), "ns")
         ys, xs = self.index(ids)
         names = {key: pick(self.ml, key, ("time", "hybrid")) for key in ("u", "v")}
         h, c, p = self.fetch(stamp, ids)
+        if self.thermodynamics:
+            names.update(self.thermal_names)
         futures = {key: self.pool.submit(self._selected_ml, name, stamp, ys, xs)
                    for key, name in names.items()}
+        pressure_future = self.pool.submit(self._selected_surface, self.sp, stamp, ys, xs) if self.thermodynamics else None
         ground = self.surface_height(stamp, ids)
-        return dict(h=h, c=c, u=futures["u"].result(), v=futures["v"].result(),
-                    precip_mm_h=p, surface_m=ground)
+        result = dict(h=h, c=c, u=futures["u"].result(), v=futures["v"].result(),
+                      precip_mm_h=p, surface_m=ground)
+        if self.thermodynamics:
+            from kiri.mci_thermodynamics import hybrid_pressure
+            fields = {key: futures[key].result() for key in self.thermal_names}
+            sp = pressure_future.result()
+            fields["pressure_pa"] = hybrid_pressure(sp, self.hybrid_a, self.hybrid_b, mci.LEVELS)
+            self.last_thermodynamic_qc = {
+                key: dict(nonfinite_values=int((~np.isfinite(value)).sum()),
+                          negative_values=int((value < 0).sum()),
+                          min=float(np.min(value[np.isfinite(value)])) if np.isfinite(value).any() else None,
+                          max=float(np.max(value[np.isfinite(value)])) if np.isfinite(value).any() else None)
+                for key, value in {**fields, "surface_pressure_pa": sp}.items()}
+            result["thermodynamics"] = fields
+        return result
 
     def close(self):
         self.pool.shutdown(wait=True)
