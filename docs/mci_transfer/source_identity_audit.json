@@ -1,0 +1,11 @@
+{
+  "routine_rows": 115386,
+  "station_years": 80,
+  "same_keys": true,
+  "same_reports_and_raw_evidence": true,
+  "same_source_urls_hashes_and_status": true,
+  "frozen_plan_sha256": "8be583915f7aa35fca3f2205996d8d1ed5b881f11a18db00f07ae50566b82a33",
+  "weather_annotation_changed_rows": 201,
+  "original_observations_sha256": "852e8e33560bdadf9f4e5a8ff9ddc505ce5e50a064414ef84960e28d40ecdbbf",
+  "corrected_observations_sha256": "43bb1b2dbfc4fe0a8c357c42d7f57ac09abec5481608c914fa745856ca5edb8f"
+}

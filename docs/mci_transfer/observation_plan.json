@@ -1,0 +1,749 @@
+{
+  "status": "metadata_frozen_before_weather_read",
+  "years": [
+    1995,
+    2005,
+    2015,
+    2018
+  ],
+  "max_stations_per_region": 3,
+  "region_config_sha256": "df2fa0d4bf4fccd168898844b57b9a47420161d81f6999daf77b5446be8e69e3",
+  "region_config": {
+    "version": "mci-observation-inventory-v1",
+    "note": "Metadata-only candidate regions frozen before reading weather labels. Elevation and bounding boxes identify candidates, not a validated mountain mask. No lowland airport is substituted when a pilot mountain region has no candidate. Four calibration extensions are distinct from the original eight map-pilot regions.",
+    "selection": "Requested-year metadata overlap count descending, full metadata record span descending, then station ID ascending; one ID per conservative co-located station group; no selection on observed fog or label completeness.",
+    "regions": [
+      {
+        "name": "Tenerife",
+        "role": "pilot",
+        "bbox": [
+          -16.95,
+          27.95,
+          -16.05,
+          28.65
+        ],
+        "min_elevation_m": 300
+      },
+      {
+        "name": "Maui",
+        "role": "pilot",
+        "bbox": [
+          -156.8,
+          20.5,
+          -155.9,
+          21.1
+        ],
+        "min_elevation_m": 300
+      },
+      {
+        "name": "Monteverde",
+        "role": "pilot",
+        "bbox": [
+          -85.2,
+          10.05,
+          -84.4,
+          10.65
+        ],
+        "min_elevation_m": 500
+      },
+      {
+        "name": "Alps",
+        "role": "pilot",
+        "bbox": [
+          5.0,
+          44.0,
+          16.5,
+          48.5
+        ],
+        "min_elevation_m": 1000
+      },
+      {
+        "name": "Taiwan",
+        "role": "pilot",
+        "bbox": [
+          120.0,
+          21.8,
+          122.1,
+          25.4
+        ],
+        "min_elevation_m": 500
+      },
+      {
+        "name": "Kilimanjaro",
+        "role": "pilot",
+        "bbox": [
+          36.9,
+          -3.8,
+          37.7,
+          -2.7
+        ],
+        "min_elevation_m": 1000
+      },
+      {
+        "name": "Yakushima",
+        "role": "pilot",
+        "bbox": [
+          130.35,
+          30.1,
+          130.75,
+          30.55
+        ],
+        "min_elevation_m": 200
+      },
+      {
+        "name": "Sado",
+        "role": "pilot",
+        "bbox": [
+          138.1,
+          37.75,
+          138.6,
+          38.4
+        ],
+        "min_elevation_m": 200
+      },
+      {
+        "name": "Rockies",
+        "role": "calibration_extension",
+        "bbox": [
+          -115.0,
+          36.0,
+          -104.0,
+          45.0
+        ],
+        "min_elevation_m": 1500
+      },
+      {
+        "name": "Andes",
+        "role": "calibration_extension",
+        "bbox": [
+          -80.0,
+          -18.0,
+          -65.0,
+          -8.0
+        ],
+        "min_elevation_m": 1500
+      },
+      {
+        "name": "Himalaya",
+        "role": "calibration_extension",
+        "bbox": [
+          80.0,
+          25.0,
+          92.0,
+          32.0
+        ],
+        "min_elevation_m": 1500
+      },
+      {
+        "name": "Appalachians",
+        "role": "calibration_extension",
+        "bbox": [
+          -84.0,
+          36.0,
+          -68.0,
+          45.0
+        ],
+        "min_elevation_m": 700
+      }
+    ]
+  },
+  "history": {
+    "url": "https://noaa-isd-pds.s3.amazonaws.com/isd-history.csv",
+    "sha256": "1994747ab4af1b97e63adb434b4d0d022f2daee76f0c144ea9ab46be2d906604",
+    "bytes": 2914601,
+    "retrieved_utc": "2026-12-14T10:14:53.259762+00:00",
+    "from_cache": false,
+    "etag": "\"b086d8ee9fdbfa8cf545847827031e0b\"",
+    "last_modified": "Sat, 30 Aug 2025 01:27:57 GMT",
+    "frozen_plan_path": "docs/mci_phase_c/observation_plan.json",
+    "frozen_plan_sha256": "8be583915f7aa35fca3f2205996d8d1ed5b881f11a18db00f07ae50566b82a33",
+    "frozen_selection_years": [
+      1995,
+      2015
+    ]
+  },
+  "routine_report_types": [
+    "FM-12",
+    "FM-15"
+  ],
+  "interval_hours": 3,
+  "max_time_offset_minutes": 30,
+  "accepted_qc": [
+    "0",
+    "1",
+    "4",
+    "5"
+  ],
+  "selection": "reuse_frozen_plan_identifiers_no_reselection",
+  "colocated_group_note": "Within 2 km and 100 m elevation, one identifier selected; groups are conservative aliases, not independently verified station histories",
+  "target": "visibility_and_present_weather_fog_proxy_not_canopy_truth",
+  "regions": [
+    {
+      "region": "Tenerife",
+      "role": "pilot",
+      "bbox": [
+        -16.95,
+        27.95,
+        -16.05,
+        28.65
+      ],
+      "min_elevation_m": 300,
+      "metadata_candidates": 2,
+      "physical_station_groups": 2,
+      "selected_stations": 2,
+      "selected_ids": [
+        "60010099999",
+        "60015099999"
+      ],
+      "status": "pending_actual_record_audit"
+    },
+    {
+      "region": "Maui",
+      "role": "pilot",
+      "bbox": [
+        -156.8,
+        20.5,
+        -155.9,
+        21.1
+      ],
+      "min_elevation_m": 300,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate"
+    },
+    {
+      "region": "Monteverde",
+      "role": "pilot",
+      "bbox": [
+        -85.2,
+        10.05,
+        -84.4,
+        10.65
+      ],
+      "min_elevation_m": 500,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate"
+    },
+    {
+      "region": "Alps",
+      "role": "pilot",
+      "bbox": [
+        5.0,
+        44.0,
+        16.5,
+        48.5
+      ],
+      "min_elevation_m": 1000,
+      "metadata_candidates": 146,
+      "physical_station_groups": 137,
+      "selected_stations": 3,
+      "selected_ids": [
+        "06680099999",
+        "06730099999",
+        "07593099999"
+      ],
+      "status": "pending_actual_record_audit"
+    },
+    {
+      "region": "Taiwan",
+      "role": "pilot",
+      "bbox": [
+        120.0,
+        21.8,
+        122.1,
+        25.4
+      ],
+      "min_elevation_m": 500,
+      "metadata_candidates": 4,
+      "physical_station_groups": 3,
+      "selected_stations": 3,
+      "selected_ids": [
+        "59353099999",
+        "46755099999",
+        "46765099999"
+      ],
+      "status": "pending_actual_record_audit"
+    },
+    {
+      "region": "Kilimanjaro",
+      "role": "pilot",
+      "bbox": [
+        36.9,
+        -3.8,
+        37.7,
+        -2.7
+      ],
+      "min_elevation_m": 1000,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate"
+    },
+    {
+      "region": "Yakushima",
+      "role": "pilot",
+      "bbox": [
+        130.35,
+        30.1,
+        130.75,
+        30.55
+      ],
+      "min_elevation_m": 200,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate"
+    },
+    {
+      "region": "Sado",
+      "role": "pilot",
+      "bbox": [
+        138.1,
+        37.75,
+        138.6,
+        38.4
+      ],
+      "min_elevation_m": 200,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate"
+    },
+    {
+      "region": "Rockies",
+      "role": "calibration_extension",
+      "bbox": [
+        -115.0,
+        36.0,
+        -104.0,
+        45.0
+      ],
+      "min_elevation_m": 1500,
+      "metadata_candidates": 150,
+      "physical_station_groups": 116,
+      "selected_stations": 3,
+      "selected_ids": [
+        "72569024089",
+        "72466093037",
+        "72469523036"
+      ],
+      "status": "pending_actual_record_audit"
+    },
+    {
+      "region": "Andes",
+      "role": "calibration_extension",
+      "bbox": [
+        -80.0,
+        -18.0,
+        -65.0,
+        -8.0
+      ],
+      "min_elevation_m": 1500,
+      "metadata_candidates": 14,
+      "physical_station_groups": 14,
+      "selected_stations": 3,
+      "selected_ids": [
+        "85201099999",
+        "85242099999",
+        "84752099999"
+      ],
+      "status": "pending_actual_record_audit"
+    },
+    {
+      "region": "Himalaya",
+      "role": "calibration_extension",
+      "bbox": [
+        80.0,
+        25.0,
+        92.0,
+        32.0
+      ],
+      "min_elevation_m": 1500,
+      "metadata_candidates": 21,
+      "physical_station_groups": 21,
+      "selected_stations": 3,
+      "selected_ids": [
+        "42516099999",
+        "42295099999",
+        "55591099999"
+      ],
+      "status": "pending_actual_record_audit"
+    },
+    {
+      "region": "Appalachians",
+      "role": "calibration_extension",
+      "bbox": [
+        -84.0,
+        36.0,
+        -68.0,
+        45.0
+      ],
+      "min_elevation_m": 700,
+      "metadata_candidates": 20,
+      "physical_station_groups": 13,
+      "selected_stations": 3,
+      "selected_ids": [
+        "72412003872",
+        "72412503859",
+        "72411599999"
+      ],
+      "status": "pending_actual_record_audit"
+    }
+  ],
+  "selected_stations": [
+    {
+      "station_id": "60010099999",
+      "station_name": "IZANA",
+      "latitude": 28.317,
+      "longitude": -16.5,
+      "elevation_m": 2368.0,
+      "begin": "1947-01-01",
+      "end": "2025-08-24",
+      "record_days": 28726,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Tenerife",
+      "region_role": "pilot",
+      "station_group": "Tenerife:60010099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "60015099999",
+      "station_name": "TENERIFE NORTE",
+      "latitude": 28.483,
+      "longitude": -16.342,
+      "elevation_m": 631.9,
+      "begin": "1947-01-01",
+      "end": "2025-08-24",
+      "record_days": 28726,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Tenerife",
+      "region_role": "pilot",
+      "station_group": "Tenerife:60015099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "06680099999",
+      "station_name": "SAENTIS",
+      "latitude": 47.25,
+      "longitude": 9.35,
+      "elevation_m": 2500.0,
+      "begin": "1935-01-01",
+      "end": "2025-08-24",
+      "record_days": 33109,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Alps",
+      "region_role": "pilot",
+      "station_group": "Alps:06680099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "06730099999",
+      "station_name": "JUNGFRAUJOCH",
+      "latitude": 46.55,
+      "longitude": 7.983,
+      "elevation_m": 3576.0,
+      "begin": "1935-01-01",
+      "end": "2025-08-24",
+      "record_days": 33109,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Alps",
+      "region_role": "pilot",
+      "station_group": "Alps:06730099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "07593099999",
+      "station_name": "BRIANCON",
+      "latitude": 44.917,
+      "longitude": 6.65,
+      "elevation_m": 1336.0,
+      "begin": "1934-08-01",
+      "end": "2024-09-24",
+      "record_days": 32928,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Alps",
+      "region_role": "pilot",
+      "station_group": "Alps:07593099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "59353099999",
+      "station_name": "ALI SHAN",
+      "latitude": 23.517,
+      "longitude": 120.8,
+      "elevation_m": 2408.0,
+      "begin": "1949-09-30",
+      "end": "2001-12-12",
+      "record_days": 19067,
+      "overlap_years": 1,
+      "metadata_coverage_years": "1995",
+      "region": "Taiwan",
+      "region_role": "pilot",
+      "station_group": "Taiwan:46753099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "46755099999",
+      "station_name": "MOUNT MORRISON",
+      "latitude": 23.483,
+      "longitude": 120.95,
+      "elevation_m": 3850.0,
+      "begin": "1973-01-01",
+      "end": "1997-12-31",
+      "record_days": 9131,
+      "overlap_years": 1,
+      "metadata_coverage_years": "1995",
+      "region": "Taiwan",
+      "region_role": "pilot",
+      "station_group": "Taiwan:46755099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "46765099999",
+      "station_name": "JOYUTANG",
+      "latitude": 23.883,
+      "longitude": 120.85,
+      "elevation_m": 1015.0,
+      "begin": "1973-01-01",
+      "end": "1997-12-31",
+      "record_days": 9131,
+      "overlap_years": 1,
+      "metadata_coverage_years": "1995",
+      "region": "Taiwan",
+      "region_role": "pilot",
+      "station_group": "Taiwan:46765099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "72569024089",
+      "station_name": "NATRONA COUNTY INTERNATIONAL AP",
+      "latitude": 42.898,
+      "longitude": -106.474,
+      "elevation_m": 1621.1,
+      "begin": "1940-01-01",
+      "end": "2025-08-27",
+      "record_days": 31286,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Rockies",
+      "region_role": "calibration_extension",
+      "station_group": "Rockies:72569024089",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "72466093037",
+      "station_name": "CITY OF COLORADO SPRINGS MUNICIPAL AP",
+      "latitude": 38.809,
+      "longitude": -104.689,
+      "elevation_m": 1884.2,
+      "begin": "1942-09-01",
+      "end": "2025-08-27",
+      "record_days": 30312,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Rockies",
+      "region_role": "calibration_extension",
+      "station_group": "Rockies:72466093037",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "72469523036",
+      "station_name": "BUCKLEY AIR FORCE BASE",
+      "latitude": 39.717,
+      "longitude": -104.75,
+      "elevation_m": 1726.1,
+      "begin": "1944-03-01",
+      "end": "2025-08-25",
+      "record_days": 29763,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Rockies",
+      "region_role": "calibration_extension",
+      "station_group": "Rockies:72469523036",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "85201099999",
+      "station_name": "EL ALTO INTL",
+      "latitude": -16.513,
+      "longitude": -68.192,
+      "elevation_m": 4061.5,
+      "begin": "1936-04-01",
+      "end": "2025-08-24",
+      "record_days": 32653,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Andes",
+      "region_role": "calibration_extension",
+      "station_group": "Andes:85201099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "85242099999",
+      "station_name": "JUAN MENDOZA",
+      "latitude": -17.963,
+      "longitude": -67.076,
+      "elevation_m": 3702.1,
+      "begin": "1938-03-01",
+      "end": "2025-08-24",
+      "record_days": 31954,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Andes",
+      "region_role": "calibration_extension",
+      "station_group": "Andes:85242099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "84752099999",
+      "station_name": "RODRIGUEZ BALLON",
+      "latitude": -16.341,
+      "longitude": -71.583,
+      "elevation_m": 2561.8,
+      "begin": "1942-01-01",
+      "end": "2025-08-24",
+      "record_days": 30552,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Andes",
+      "region_role": "calibration_extension",
+      "station_group": "Andes:84752099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "42516099999",
+      "station_name": "SHILLONG",
+      "latitude": 25.567,
+      "longitude": 91.883,
+      "elevation_m": 1598.0,
+      "begin": "1944-01-01",
+      "end": "2025-08-24",
+      "record_days": 29822,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Himalaya",
+      "region_role": "calibration_extension",
+      "station_group": "Himalaya:42516099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "42295099999",
+      "station_name": "DARJEELING",
+      "latitude": 27.05,
+      "longitude": 88.267,
+      "elevation_m": 2128.0,
+      "begin": "1944-01-01",
+      "end": "2025-01-31",
+      "record_days": 29617,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Himalaya",
+      "region_role": "calibration_extension",
+      "station_group": "Himalaya:42295099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "55591099999",
+      "station_name": "LHASA / GONGGAR",
+      "latitude": 29.298,
+      "longitude": 90.912,
+      "elevation_m": 3570.0,
+      "begin": "1956-08-20",
+      "end": "2025-08-24",
+      "record_days": 25207,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Himalaya",
+      "region_role": "calibration_extension",
+      "station_group": "Himalaya:55591099999",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "72412003872",
+      "station_name": "RALEIGH COUNTY MEMORIAL AIRPORT",
+      "latitude": 37.784,
+      "longitude": -81.123,
+      "elevation_m": 760.2,
+      "begin": "1973-01-01",
+      "end": "2025-08-27",
+      "record_days": 19232,
+      "overlap_years": 2,
+      "metadata_coverage_years": "1995;2015",
+      "region": "Appalachians",
+      "region_role": "calibration_extension",
+      "station_group": "Appalachians:72412003872",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "72412503859",
+      "station_name": "MERCER COUNTY AIRPORT",
+      "latitude": 37.298,
+      "longitude": -81.204,
+      "elevation_m": 870.1,
+      "begin": "2000-01-01",
+      "end": "2025-08-27",
+      "record_days": 9371,
+      "overlap_years": 1,
+      "metadata_coverage_years": "2015",
+      "region": "Appalachians",
+      "region_role": "calibration_extension",
+      "station_group": "Appalachians:72412503859",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    },
+    {
+      "station_id": "72411599999",
+      "station_name": "INGALLS FLD",
+      "latitude": 37.95,
+      "longitude": -79.833,
+      "elevation_m": 1156.0,
+      "begin": "1973-01-01",
+      "end": "1997-12-31",
+      "record_days": 9131,
+      "overlap_years": 1,
+      "metadata_coverage_years": "1995",
+      "region": "Appalachians",
+      "region_role": "calibration_extension",
+      "station_group": "Appalachians:72411593757",
+      "selected": true,
+      "selection_reason": "reused_frozen_phase_c_identity_no_reselection"
+    }
+  ],
+  "sources": [
+    "https://noaa-isd-pds.s3.amazonaws.com/isd-history.csv",
+    "https://noaa-global-hourly-pds.s3.amazonaws.com",
+    "https://www.ncei.noaa.gov/pub/data/noaa/isd-format-document.pdf"
+  ],
+  "year_boundary_note": "Each year is read from its own source file; a report just before Jan 1 in a non-requested prior-year file is not imported"
+}

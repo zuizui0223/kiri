@@ -1,0 +1,362 @@
+[
+  {
+    "west": -107,
+    "south": 42,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N42_00_W107_00_DEM/Copernicus_DSM_COG_30_N42_00_W107_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -107.00041666666667,
+      0.0,
+      -0.0008333333333333334,
+      43.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "fa33c3c9b1048f638cb0ded28dc04e550ebc57d247c4e828492bcf359546ebad"
+  },
+  {
+    "west": -105,
+    "south": 38,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N38_00_W105_00_DEM/Copernicus_DSM_COG_30_N38_00_W105_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -105.00041666666667,
+      0.0,
+      -0.0008333333333333334,
+      39.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "dc03566fed016c100e516ba48d8b1ab58840bad74eeafc97eb0aea5babf7af2b"
+  },
+  {
+    "west": -105,
+    "south": 39,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N39_00_W105_00_DEM/Copernicus_DSM_COG_30_N39_00_W105_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -105.00041666666667,
+      0.0,
+      -0.0008333333333333334,
+      40.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "17d5fdc108727c58ad1c4865f741939d3ca4814cc1416dc2bafb35314c60699d"
+  },
+  {
+    "west": -82,
+    "south": 37,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N37_00_W082_00_DEM/Copernicus_DSM_COG_30_N37_00_W082_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -82.00041666666667,
+      0.0,
+      -0.0008333333333333334,
+      38.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "8b57716e83bc0d890b80b45fe9e16daa55870281bc8ee283090e8377a709471b"
+  },
+  {
+    "west": -72,
+    "south": -17,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_S17_00_W072_00_DEM/Copernicus_DSM_COG_30_S17_00_W072_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -72.00041666666667,
+      0.0,
+      -0.0008333333333333334,
+      -15.999583333333334,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "898d41438a4b78f5234e0ec838f3601b6773876cbfa4f0d552f73721e0a9c57f"
+  },
+  {
+    "west": -69,
+    "south": -17,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_S17_00_W069_00_DEM/Copernicus_DSM_COG_30_S17_00_W069_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -69.00041666666667,
+      0.0,
+      -0.0008333333333333334,
+      -15.999583333333334,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "1b3d6c1fd0e7510031d70a8a89c991f76a5e694afe8c474b20a6d55c4147a994"
+  },
+  {
+    "west": -68,
+    "south": -18,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_S18_00_W068_00_DEM/Copernicus_DSM_COG_30_S18_00_W068_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -68.00041666666667,
+      0.0,
+      -0.0008333333333333334,
+      -16.999583333333334,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "7b8f2c0d4a1380a34fd5bbaefdc00a537edb7b9adf06a1a9339be055a63978a6"
+  },
+  {
+    "west": -17,
+    "south": 28,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N28_00_W017_00_DEM/Copernicus_DSM_COG_30_N28_00_W017_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      -17.000416666666666,
+      0.0,
+      -0.0008333333333333334,
+      29.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "cbc0c961e0e2e19990d74d3481e7176ae3f6a23101f511d5d9395e430288b1f6"
+  },
+  {
+    "west": 7,
+    "south": 46,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N46_00_E007_00_DEM/Copernicus_DSM_COG_30_N46_00_E007_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      6.999583333333334,
+      0.0,
+      -0.0008333333333333334,
+      47.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "3528ab5ba11ec63b6fd3dff91736911e69a0af0d87e50c7b61bc259deab9e732"
+  },
+  {
+    "west": 8,
+    "south": 46,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N46_00_E008_00_DEM/Copernicus_DSM_COG_30_N46_00_E008_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      7.999583333333334,
+      0.0,
+      -0.0008333333333333334,
+      47.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "27f1c6555357b4933eaeda91b39bdfab79a2d4688c6562ca26af374f6e3ab4fc"
+  },
+  {
+    "west": 9,
+    "south": 47,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N47_00_E009_00_DEM/Copernicus_DSM_COG_30_N47_00_E009_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      8.999583333333334,
+      0.0,
+      -0.0008333333333333334,
+      48.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "51f5f20d1a5c8351dd8f8a18e8ae376bf93253c300d95a6e0b54c9fe75640a4c"
+  },
+  {
+    "west": 88,
+    "south": 27,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N27_00_E088_00_DEM/Copernicus_DSM_COG_30_N27_00_E088_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      87.99958333333333,
+      0.0,
+      -0.0008333333333333334,
+      28.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "c277a2996a42b38aae483e82fe8c09307ffa8da90545472a30a41d3f34ba132b"
+  },
+  {
+    "west": 91,
+    "south": 25,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N25_00_E091_00_DEM/Copernicus_DSM_COG_30_N25_00_E091_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      90.99958333333333,
+      0.0,
+      -0.0008333333333333334,
+      26.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "60ea22791edb14acf22205ea07c04e014aea947af8fbd7c41505992b571df230"
+  },
+  {
+    "west": 91,
+    "south": 29,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N29_00_E091_00_DEM/Copernicus_DSM_COG_30_N29_00_E091_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      90.99958333333333,
+      0.0,
+      -0.0008333333333333334,
+      30.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "4e6cb994c4c6678235065ccd8ea1216d68c13a24dbaf0d8b82aff498a877d00f"
+  },
+  {
+    "west": 120,
+    "south": 23,
+    "source_url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N23_00_E120_00_DEM/Copernicus_DSM_COG_30_N23_00_E120_00_DEM.tif",
+    "source_kind": "native_geotiff",
+    "shape": [
+      1200,
+      1200
+    ],
+    "transform": [
+      0.0008333333333333334,
+      0.0,
+      119.99958333333333,
+      0.0,
+      -0.0008333333333333334,
+      24.000416666666666,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "crs": "EPSG:4326",
+    "status": "ok",
+    "source_sha256": "ce7758a10637e24f9da5dc1292811fb3eafcc63b680b31fc06d7869eaf063161"
+  }
+]

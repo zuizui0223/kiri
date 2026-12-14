@@ -1,0 +1,468 @@
+{
+  "comparison": "Original and corrected GitHub Actions results using the same recorded dependency versions and frozen model protocol; no new model settings or outcome-driven filtering.",
+  "original_run_id": 49274262057,
+  "corrected_run_id": 49279061416,
+  "corrected_artifact_id": 16748617909,
+  "corrected_artifact_sha256": "e2332cd7c3294167bd23e781fd8973034047de6fae3552717ae4958a1c6a0372",
+  "release_ready": false,
+  "recorded_dependency_files_byte_identical": true,
+  "dependency_file_sha256": "34d5d694c532cde9d6face0693b17f0cd1d88b82ce88019d40242ca6169bb182",
+  "numpy": "2.4.6",
+  "scikit_learn": "1.9.1",
+  "pandas": "3.1.2",
+  "scipy": "1.17.1",
+  "protocol_sha256": "c702053640a1f2ae97b7474c485621fbbe63d47bf8446528746e76004fb59171",
+  "original_panel_sha256": "f38ed9283c36b485f096db97d3916ee2067b62ffae8685f2d32f4c235b7c28a1",
+  "corrected_panel_sha256": "b398e6789cc09a76288a8bebdb8115098999b0c1b9a6e1fc85f7f17fbe5aa263",
+  "input_order_and_station_slot_keys_identical": true,
+  "model_predictor_columns_checked_exactly": [
+    "raw_cf",
+    "height_above_model_m",
+    "latitude",
+    "longitude",
+    "elevation_m",
+    "is_day",
+    "temperature_k",
+    "relative_humidity_water",
+    "saturation_deficit_water_pa",
+    "cloud_liquid_kg_kg",
+    "cloud_ice_kg_kg",
+    "omega_pa_s",
+    "thermodynamic_supported",
+    "thermodynamic_below_ground_weight"
+  ],
+  "model_predictor_changes": 0,
+  "full_inventory_label_changes": {
+    "rows": 115386,
+    "label_changes": 20,
+    "negative_to_unknown": 19,
+    "unknown_to_negative": 1,
+    "positive_label_changes": 0,
+    "known_before": 30440,
+    "known_after": 30422
+  },
+  "sampled_panel_label_changes": {
+    "rows": 15206,
+    "label_changes": 1,
+    "negative_to_unknown": 1,
+    "unknown_to_negative": 0,
+    "positive_label_changes": 0,
+    "known_before": 4114,
+    "known_after": 4113
+  },
+  "sampled_changed_rows": [
+    {
+      "station_id": "06730099999",
+      "slot": "1995-09-28 12:00:00+00:00",
+      "region_before": "Alps",
+      "y_before": 0.0,
+      "y_after": null,
+      "label_reason_before": "explicit_weather_and_visibility_above_fog_threshold",
+      "label_reason_after": "rejected_present_weather"
+    }
+  ],
+  "validation_year_label_changes": 0,
+  "primary_pooled_metric_changes": [
+    {
+      "view": "region_temporal",
+      "period": "all",
+      "model": "hgb_thermo",
+      "n_regions_original": 5,
+      "n_regions_corrected": 5,
+      "n_regions_change": 0,
+      "n_scored_original": 1225,
+      "n_scored_corrected": 1225,
+      "n_scored_change": 0,
+      "n_roc_auc_regions_original": 5,
+      "n_roc_auc_regions_corrected": 5,
+      "n_roc_auc_regions_change": 0,
+      "n_pr_auc_regions_original": 5,
+      "n_pr_auc_regions_corrected": 5,
+      "n_pr_auc_regions_change": 0,
+      "brier_original": 0.07731649882966318,
+      "brier_corrected": 0.0773480978311852,
+      "brier_change": 3.1599001522011894e-05,
+      "log_loss_original": 0.2708743489586688,
+      "log_loss_corrected": 0.2712349338726336,
+      "log_loss_change": 0.00036058491396478987,
+      "roc_auc_original": 0.7668132185187975,
+      "roc_auc_corrected": 0.7576604577437133,
+      "roc_auc_change": -0.009152760775084201,
+      "pr_auc_original": 0.2924630416203785,
+      "pr_auc_corrected": 0.28985568906746134,
+      "pr_auc_change": -0.0026073525529171637,
+      "station_month_diel_mae_original": 0.13697064178043641,
+      "station_month_diel_mae_corrected": 0.13613224494891624,
+      "station_month_diel_mae_change": -0.0008383968315201773,
+      "bias_original": 0.05190215654251944,
+      "bias_corrected": 0.04937264912375106,
+      "bias_change": -0.0025295074187683744
+    },
+    {
+      "view": "region_temporal",
+      "period": "all",
+      "model": "logistic_height",
+      "n_regions_original": 5,
+      "n_regions_corrected": 5,
+      "n_regions_change": 0,
+      "n_scored_original": 1225,
+      "n_scored_corrected": 1225,
+      "n_scored_change": 0,
+      "n_roc_auc_regions_original": 5,
+      "n_roc_auc_regions_corrected": 5,
+      "n_roc_auc_regions_change": 0,
+      "n_pr_auc_regions_original": 5,
+      "n_pr_auc_regions_corrected": 5,
+      "n_pr_auc_regions_change": 0,
+      "brier_original": 0.0893942716132757,
+      "brier_corrected": 0.08939598046504031,
+      "brier_change": 1.708851764606334e-06,
+      "log_loss_original": 0.309756806753926,
+      "log_loss_corrected": 0.30980765102683716,
+      "log_loss_change": 5.084427291118798e-05,
+      "roc_auc_original": 0.7162902541051338,
+      "roc_auc_corrected": 0.715445156314815,
+      "roc_auc_change": -0.0008450977903188273,
+      "pr_auc_original": 0.30603700732535116,
+      "pr_auc_corrected": 0.3063851594052228,
+      "pr_auc_change": 0.0003481520798716553,
+      "station_month_diel_mae_original": 0.13602806375539717,
+      "station_month_diel_mae_corrected": 0.13619708376901163,
+      "station_month_diel_mae_change": 0.00016902001361446262,
+      "bias_original": -0.003408297901786833,
+      "bias_corrected": -0.0031492743631456655,
+      "bias_change": 0.0002590235386411674
+    },
+    {
+      "view": "region_temporal",
+      "period": "all",
+      "model": "logistic_thermo",
+      "n_regions_original": 5,
+      "n_regions_corrected": 5,
+      "n_regions_change": 0,
+      "n_scored_original": 1225,
+      "n_scored_corrected": 1225,
+      "n_scored_change": 0,
+      "n_roc_auc_regions_original": 5,
+      "n_roc_auc_regions_corrected": 5,
+      "n_roc_auc_regions_change": 0,
+      "n_pr_auc_regions_original": 5,
+      "n_pr_auc_regions_corrected": 5,
+      "n_pr_auc_regions_change": 0,
+      "brier_original": 0.07666015066250816,
+      "brier_corrected": 0.07661901062249449,
+      "brier_change": -4.1140040013668e-05,
+      "log_loss_original": 0.27316893362742,
+      "log_loss_corrected": 0.2731020226262045,
+      "log_loss_change": -6.691100121553051e-05,
+      "roc_auc_original": 0.7786509154601327,
+      "roc_auc_corrected": 0.7784870857542052,
+      "roc_auc_change": -0.00016382970592743185,
+      "pr_auc_original": 0.3166803931800394,
+      "pr_auc_corrected": 0.31681692087398156,
+      "pr_auc_change": 0.0001365276939421789,
+      "station_month_diel_mae_original": 0.11436236213499318,
+      "station_month_diel_mae_corrected": 0.11436111675350753,
+      "station_month_diel_mae_change": -1.2453814856455692e-06,
+      "bias_original": 0.003622876949872985,
+      "bias_corrected": 0.003582911529746919,
+      "bias_change": -3.9965420126066194e-05
+    },
+    {
+      "view": "region_temporal",
+      "period": "all",
+      "model": "raw_cf",
+      "n_regions_original": 5,
+      "n_regions_corrected": 5,
+      "n_regions_change": 0,
+      "n_scored_original": 1225,
+      "n_scored_corrected": 1225,
+      "n_scored_change": 0,
+      "n_roc_auc_regions_original": 5,
+      "n_roc_auc_regions_corrected": 5,
+      "n_roc_auc_regions_change": 0,
+      "n_pr_auc_regions_original": 5,
+      "n_pr_auc_regions_corrected": 5,
+      "n_pr_auc_regions_change": 0,
+      "brier_original": 0.13493970573156755,
+      "brier_corrected": 0.13493970573156755,
+      "brier_change": 0.0,
+      "log_loss_original": 0.4998905271370039,
+      "log_loss_corrected": 0.4998905271370039,
+      "log_loss_change": 0.0,
+      "roc_auc_original": 0.7567918519102937,
+      "roc_auc_corrected": 0.7567918519102937,
+      "roc_auc_change": 0.0,
+      "pr_auc_original": 0.33591649013736957,
+      "pr_auc_corrected": 0.33591649013736957,
+      "pr_auc_change": 0.0,
+      "station_month_diel_mae_original": 0.1760922223325289,
+      "station_month_diel_mae_corrected": 0.1760922223325289,
+      "station_month_diel_mae_change": 0.0,
+      "bias_original": -0.0408187991274804,
+      "bias_corrected": -0.0408187991274804,
+      "bias_change": 0.0
+    },
+    {
+      "view": "region_temporal",
+      "period": "all",
+      "model": "train_prevalence",
+      "n_regions_original": 5,
+      "n_regions_corrected": 5,
+      "n_regions_change": 0,
+      "n_scored_original": 1225,
+      "n_scored_corrected": 1225,
+      "n_scored_change": 0,
+      "n_roc_auc_regions_original": 5,
+      "n_roc_auc_regions_corrected": 5,
+      "n_roc_auc_regions_change": 0,
+      "n_pr_auc_regions_original": 5,
+      "n_pr_auc_regions_corrected": 5,
+      "n_pr_auc_regions_change": 0,
+      "brier_original": 0.16894619982866305,
+      "brier_corrected": 0.16912183794373575,
+      "brier_change": 0.0001756381150727071,
+      "log_loss_original": 0.5393938434361981,
+      "log_loss_corrected": 0.5398230413858185,
+      "log_loss_change": 0.0004291979496203746,
+      "roc_auc_original": 0.5,
+      "roc_auc_corrected": 0.5,
+      "roc_auc_change": 0.0,
+      "pr_auc_original": 0.16121191652311023,
+      "pr_auc_corrected": 0.16121191652311023,
+      "pr_auc_change": 0.0,
+      "station_month_diel_mae_original": 0.2919579183507109,
+      "station_month_diel_mae_corrected": 0.29227310390861805,
+      "station_month_diel_mae_change": 0.0003151855579071605,
+      "bias_original": 0.09177100120929642,
+      "bias_corrected": 0.09215317889712529,
+      "bias_change": 0.0003821776878288746
+    }
+  ],
+  "primary_prediction_changes": [
+    {
+      "model": "raw_cf",
+      "n_matched_scored": 1225,
+      "mean_absolute_probability_change": 0.0,
+      "max_absolute_probability_change": 0.0,
+      "alps_max_absolute_probability_change": 0.0
+    },
+    {
+      "model": "train_prevalence",
+      "n_matched_scored": 1225,
+      "mean_absolute_probability_change": 0.00038094571409984354,
+      "max_absolute_probability_change": 0.0006086383685627306,
+      "alps_max_absolute_probability_change": 0.0
+    },
+    {
+      "model": "logistic_height",
+      "n_matched_scored": 1225,
+      "mean_absolute_probability_change": 0.0002412011880367479,
+      "max_absolute_probability_change": 0.0037691564103892183,
+      "alps_max_absolute_probability_change": 4.440892098500626e-16
+    },
+    {
+      "model": "logistic_thermo",
+      "n_matched_scored": 1225,
+      "mean_absolute_probability_change": 0.00022810061462049498,
+      "max_absolute_probability_change": 0.0046431169835378094,
+      "alps_max_absolute_probability_change": 4.440892098500626e-16
+    },
+    {
+      "model": "hgb_thermo",
+      "n_matched_scored": 1225,
+      "mean_absolute_probability_change": 0.004992964209036671,
+      "max_absolute_probability_change": 0.08674135489014674,
+      "alps_max_absolute_probability_change": 0.0
+    }
+  ],
+  "fit_changes": [
+    {
+      "fold_id": "outside_Alps",
+      "n_train_original": 466,
+      "n_train_corrected": 466,
+      "training_keys_identical": true,
+      "hgb_original": {
+        "max_leaf_nodes": 15,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 15,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": false
+    },
+    {
+      "fold_id": "outside_Andes",
+      "n_train_original": 529,
+      "n_train_corrected": 528,
+      "training_keys_identical": false,
+      "hgb_original": {
+        "max_leaf_nodes": 15,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 15,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": false
+    },
+    {
+      "fold_id": "outside_Appalachians",
+      "n_train_original": 561,
+      "n_train_corrected": 560,
+      "training_keys_identical": false,
+      "hgb_original": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 15,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": true
+    },
+    {
+      "fold_id": "outside_Himalaya",
+      "n_train_original": 668,
+      "n_train_corrected": 667,
+      "training_keys_identical": false,
+      "hgb_original": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": false
+    },
+    {
+      "fold_id": "outside_Rockies",
+      "n_train_original": 691,
+      "n_train_corrected": 690,
+      "training_keys_identical": false,
+      "hgb_original": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": false
+    },
+    {
+      "fold_id": "outside_Taiwan",
+      "n_train_original": 619,
+      "n_train_corrected": 618,
+      "training_keys_identical": false,
+      "hgb_original": {
+        "max_leaf_nodes": 15,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": true
+    },
+    {
+      "fold_id": "outside_Tenerife",
+      "n_train_original": 612,
+      "n_train_corrected": 611,
+      "training_keys_identical": false,
+      "hgb_original": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 15,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": true
+    },
+    {
+      "fold_id": "all_development_regions",
+      "n_train_original": 691,
+      "n_train_corrected": 690,
+      "training_keys_identical": false,
+      "hgb_original": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_corrected": {
+        "max_leaf_nodes": 7,
+        "l2_regularization": 10.0
+      },
+      "hgb_choice_changed": false
+    }
+  ],
+  "candidate_models": 5,
+  "hgb_hyperparameter_candidates": 4,
+  "outer_fits": 8,
+  "inner_candidate_region_evaluations": 168,
+  "inner_evaluation_counts": [
+    {
+      "fold_id": "all_development_regions",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 6,
+      "candidate_region_evaluations": 24
+    },
+    {
+      "fold_id": "outside_Alps",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 5,
+      "candidate_region_evaluations": 20
+    },
+    {
+      "fold_id": "outside_Andes",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 5,
+      "candidate_region_evaluations": 20
+    },
+    {
+      "fold_id": "outside_Appalachians",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 5,
+      "candidate_region_evaluations": 20
+    },
+    {
+      "fold_id": "outside_Himalaya",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 5,
+      "candidate_region_evaluations": 20
+    },
+    {
+      "fold_id": "outside_Rockies",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 6,
+      "candidate_region_evaluations": 24
+    },
+    {
+      "fold_id": "outside_Taiwan",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 5,
+      "candidate_region_evaluations": 20
+    },
+    {
+      "fold_id": "outside_Tenerife",
+      "hgb_candidate_settings": 4,
+      "inner_regions_per_setting": 5,
+      "candidate_region_evaluations": 20
+    }
+  ],
+  "all_five_prediction_masks_identical": true,
+  "independent_score_verification": {
+    "region_model_scores": 220,
+    "paired_region_scores": 440,
+    "region_mean_model_scores": 45,
+    "region_bootstrap_contrasts": 90
+  },
+  "interpretation": [
+    "The repair changes one sampled 1995 Alps negative to unknown; no held-out-year labels or evaluation rows change.",
+    "All deployment predictors and the frozen tuning grid remain identical. Automatic nested training is rerun under the same protocol.",
+    "Compare these CI-to-CI results to isolate the parser correction. The exploratory local run used different NumPy/scikit-learn versions and is not the final result.",
+    "Five candidate models share evaluation support; there are four HGB hyperparameter settings, not five."
+  ]
+}

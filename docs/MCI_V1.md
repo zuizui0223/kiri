@@ -1,6 +1,8 @@
 # KIRI-MCI v1 — mountain cloud-immersion product under development
 
-**実行完了後の結果： [MCI_PHASE_C_RESULTS.md](MCI_PHASE_C_RESULTS.md)**
+**最新の検証結果： [熱力学補正の地域・年代移転検証](MCI_THERMODYNAMIC_TRANSFER_RESULTS.md)**
+
+前段の結果： [MCI_PHASE_C_RESULTS.md](MCI_PHASE_C_RESULTS.md)
 
 
 Product branch: `product/mountain-immersion-v1`. The intended release is a global mountain climatology on a 3 arcsec grid for 1991–2020. **A validated MCI product has not yet been released.** The completed map pilot covers eight tiles for 2011–2020 and contains uncalibrated ERA5 cloud-fraction proxies. Phase C now tests station observations and regional transfer; see [MCI_PHASE_C.md](MCI_PHASE_C.md).
@@ -29,7 +31,7 @@ Calibration must be applied to contemporaneous features first, followed by tempo
 | CHELSA-BIOCLIM+ cloud and humidity | Downscaled cloud and near-surface humidity information; its method already uses vertical ERA5 cloud information, terrain/wind exposure and cloud-base-related adjustments | A specific variable, release and time period must be identified; novel use of ERA5 plus terrain cannot be claimed on its own |
 | MCI development target | Local surface contact, monthly day/night frequencies and support diagnostics | Requires direct/defensible labels and successful geographic transfer; superiority over the above products is not yet demonstrated |
 
-The Phase C pilot currently compares lowest-level ERA5 CF, height-interpolated raw CF and prespecified logistic calibrators on identical supported station reports. It does **not** yet include an EarthEnv or CHELSA benchmark, a MODIS predictor, or a direct canopy-immersion validation series.
+The Phase C pilot compares lowest-level ERA5 CF, height-interpolated raw CF and prespecified logistic calibrators on identical supported station reports. The completed thermodynamic extension adds temperature, humidity, condensate and pressure vertical velocity, and tests frozen candidates against withheld regions and years on common ground/feature support. It does **not** yet include an EarthEnv or CHELSA benchmark, a MODIS predictor, or a direct canopy-immersion validation series.
 
 ## Planned layers and precise meanings
 
@@ -58,6 +60,14 @@ model-level thermodynamics and a training-only prevalence baseline, and uses
 nested geographic selection for shallow boosting. The independent
 [station-history audit](MCI_OBSERVATION_SOURCE_AUDIT.md) preserves unresolved
 coordinate/height discrepancies; current coordinates do not overwrite history.
+
+The [completed transfer results](MCI_THERMODYNAMIC_TRANSFER_RESULTS.md) show
+additional probability skill from thermodynamic logistic calibration on five
+supported regions, with different behavior in the two withheld years. The
+majority of known input labels cannot be used under the strict model-ground
+rule, and full-calendar label availability remains low. This does not pass the
+global-product gates below; no final model refit or calibrated map release was
+performed.
 
 Before any validated global MCI claim:
 

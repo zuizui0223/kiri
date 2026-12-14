@@ -1,0 +1,1233 @@
+{
+  "status": "complete",
+  "release_ready": false,
+  "scope": "outcome-free physical/source support probe at two reported station positions",
+  "locations": [
+    {
+      "station_id": "60010099999",
+      "name": "Izana_reported",
+      "latitude": 28.316667,
+      "longitude": -16.5,
+      "elevation_m": 2368.0
+    },
+    {
+      "station_id": "06730099999",
+      "name": "Jungfraujoch_reported",
+      "latitude": 46.55,
+      "longitude": 7.983333,
+      "elevation_m": 3576.0
+    }
+  ],
+  "years": [
+    1995,
+    2005,
+    2015,
+    2018
+  ],
+  "checkpoints": [
+    {
+      "slot": "1995-01-01T00:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.0,
+          "u_at_height": -3.223043142137,
+          "v_at_height": -4.589695917028,
+          "precip_mm_h_model": 1.862645e-06,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 5.608325570691,
+          "profile_supported": true,
+          "temperature_k": 281.169520070946,
+          "specific_humidity_kg_kg": 0.003439555868,
+          "pressure_pa": 77168.46115195866,
+          "cloud_liquid_kg_kg": 0.0,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.173007031817,
+          "relative_humidity_water": 0.396777878689,
+          "saturation_deficit_water_pa": 647.422780425713,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.866521993975,
+          "lowest_level_cf": 0.230044052798,
+          "u_at_height": 14.899082069663,
+          "v_at_height": 2.046621075706,
+          "precip_mm_h_model": 0.943796090139,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 15.038992796928,
+          "profile_supported": true,
+          "temperature_k": 257.869457435852,
+          "specific_humidity_kg_kg": 0.001620254504,
+          "pressure_pa": 63575.59880209589,
+          "cloud_liquid_kg_kg": 9.3549939e-05,
+          "cloud_ice_kg_kg": 7.5150208e-05,
+          "omega_pa_s": -1.382716247024,
+          "relative_humidity_water": 0.886081132035,
+          "saturation_deficit_water_pa": 21.271165924061,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 231.38531494140625,
+          "max": 291.8096923828125
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.00019003388297278434,
+          "max": 0.009650997817516327
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 0.00014295970322564244
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 0.00012228359992150217
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 263,
+          "min": -2.331655502319336,
+          "max": 0.6006333827972412
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 32572.058789168368,
+          "max": 100758.84794745967
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 75633.234375,
+          "max": 100878.3828125
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      },
+      "seconds": 5.664667014999999
+    },
+    {
+      "slot": "1995-12-31T21:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.0,
+          "u_at_height": 12.692571654999,
+          "v_at_height": 4.476555713425,
+          "precip_mm_h_model": 0.004198423158,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 13.458860511673,
+          "profile_supported": true,
+          "temperature_k": 285.925659552352,
+          "specific_humidity_kg_kg": 0.001302306269,
+          "pressure_pa": 76842.18786522948,
+          "cloud_liquid_kg_kg": 0.0,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.161255735227,
+          "relative_humidity_water": 0.109040469362,
+          "saturation_deficit_water_pa": 1313.597741283114,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.946974432982,
+          "lowest_level_cf": 0.784669946224,
+          "u_at_height": 9.277445621632,
+          "v_at_height": -6.239429386939,
+          "precip_mm_h_model": 0.678766972803,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 11.180405911099,
+          "profile_supported": true,
+          "temperature_k": 261.810013490251,
+          "specific_humidity_kg_kg": 0.002254212502,
+          "pressure_pa": 63806.17466228838,
+          "cloud_liquid_kg_kg": 8.1365635e-05,
+          "cloud_ice_kg_kg": 3.6870857e-05,
+          "omega_pa_s": -0.567198104689,
+          "relative_humidity_water": 0.897448616096,
+          "saturation_deficit_water_pa": 26.388687270979,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 224.499267578125,
+          "max": 292.5898132324219
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 8.839608926791698e-05,
+          "max": 0.01297980546951294
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 0.00012917333515360951
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 5.381973460316658e-05
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 171,
+          "min": -1.4247536659240723,
+          "max": 0.7705740928649902
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 32587.59825742565,
+          "max": 100044.45327927917
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 75729.7421875,
+          "max": 100163.140625
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      },
+      "seconds": 6.444028240999998
+    },
+    {
+      "slot": "2005-01-01T00:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.0,
+          "u_at_height": -2.880659656155,
+          "v_at_height": 5.968461802876,
+          "precip_mm_h_model": 0.0,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 6.627272164849,
+          "profile_supported": true,
+          "temperature_k": 278.402344878316,
+          "specific_humidity_kg_kg": 0.001696799449,
+          "pressure_pa": 77033.21054561317,
+          "cloud_liquid_kg_kg": 0.0,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.32050794663,
+          "relative_humidity_water": 0.236620627959,
+          "saturation_deficit_water_pa": 677.285181957583,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.192218397671,
+          "lowest_level_cf": 0.0,
+          "u_at_height": 4.151311331561,
+          "v_at_height": -8.130665953288,
+          "precip_mm_h_model": 0.038720314242,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 9.129135480182,
+          "profile_supported": true,
+          "temperature_k": 264.197267893021,
+          "specific_humidity_kg_kg": 0.001198697112,
+          "pressure_pa": 65819.2746818616,
+          "cloud_liquid_kg_kg": 0.000151528671,
+          "cloud_ice_kg_kg": 3.26324e-06,
+          "omega_pa_s": 0.188281604898,
+          "relative_humidity_water": 0.407770428253,
+          "saturation_deficit_water_pa": 184.095644807902,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 230.81809997558594,
+          "max": 290.07562255859375
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 5.267158121569082e-05,
+          "max": 0.007725292816758156
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 0.00033591798273846507
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 2.4182081688195467e-05
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 138,
+          "min": -0.49202632904052734,
+          "max": 0.8285305500030518
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 32960.110244566866,
+          "max": 100913.8593627736
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 78043.2265625,
+          "max": 101033.578125
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      },
+      "seconds": 6.102924008000002
+    },
+    {
+      "slot": "2005-12-31T21:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.000256087332,
+          "lowest_level_cf": 0.0,
+          "u_at_height": -1.173195123414,
+          "v_at_height": -0.281616021615,
+          "precip_mm_h_model": 0.001011416316,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 1.20652160413,
+          "profile_supported": true,
+          "temperature_k": 280.313298810033,
+          "specific_humidity_kg_kg": 0.002420864488,
+          "pressure_pa": 76980.7668515236,
+          "cloud_liquid_kg_kg": 1.005732e-06,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.179087204632,
+          "relative_humidity_water": 0.295537162894,
+          "saturation_deficit_water_pa": 713.153578640879,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.029285119417,
+          "lowest_level_cf": 0.22862627104,
+          "u_at_height": 13.400909824814,
+          "v_at_height": 7.236586832147,
+          "precip_mm_h_model": 0.298656844101,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 15.229989268282,
+          "profile_supported": true,
+          "temperature_k": 259.202569223292,
+          "specific_humidity_kg_kg": 0.001633457887,
+          "pressure_pa": 64162.128865254,
+          "cloud_liquid_kg_kg": 3.1165e-08,
+          "cloud_ice_kg_kg": 1.61381e-06,
+          "omega_pa_s": 0.068241935741,
+          "relative_humidity_water": 0.807834519678,
+          "saturation_deficit_water_pa": 40.043462316189,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 223.4350128173828,
+          "max": 290.2839660644531
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 7.622315752087161e-05,
+          "max": 0.009365526959300041
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 9.212834993377328e-05
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 4.75717824883759e-05
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 164,
+          "min": -0.6306853294372559,
+          "max": 1.1066532135009766
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 32679.16450808925,
+          "max": 100786.31536160037
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 76298.4140625,
+          "max": 100905.8828125
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      },
+      "seconds": 6.378066998999998
+    },
+    {
+      "slot": "2015-01-01T00:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.0,
+          "u_at_height": -6.451888130739,
+          "v_at_height": 5.882881666374,
+          "precip_mm_h_model": 0.0,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 8.731274657926,
+          "profile_supported": true,
+          "temperature_k": 275.879423351932,
+          "specific_humidity_kg_kg": 0.002788802625,
+          "pressure_pa": 76978.30820061942,
+          "cloud_liquid_kg_kg": 0.0,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.465193925068,
+          "relative_humidity_water": 0.46372486493,
+          "saturation_deficit_water_pa": 398.474762076432,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.897721328811,
+          "u_at_height": -10.181666377178,
+          "v_at_height": -5.599444548875,
+          "precip_mm_h_model": 0.0,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 11.619815380292,
+          "profile_supported": true,
+          "temperature_k": 267.822438795623,
+          "specific_humidity_kg_kg": 0.001895627747,
+          "pressure_pa": 65981.9429506985,
+          "cloud_liquid_kg_kg": 2.86e-10,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.768235759326,
+          "relative_humidity_water": 0.488527894778,
+          "saturation_deficit_water_pa": 210.297235178972,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 230.386474609375,
+          "max": 290.9418029785156
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 5.580823926720768e-05,
+          "max": 0.007118654903024435
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 0.00042000843677669764
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 5.2765593864023685e-05
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 131,
+          "min": -1.2966465950012207,
+          "max": 0.973914623260498
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 32972.53125238459,
+          "max": 100891.84641524777
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 78120.3671875,
+          "max": 101011.5390625
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      },
+      "seconds": 5.705949141999994
+    },
+    {
+      "slot": "2015-12-31T21:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.0,
+          "u_at_height": -0.948753044697,
+          "v_at_height": 2.365563263568,
+          "precip_mm_h_model": 0.0,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 2.548729466571,
+          "profile_supported": true,
+          "temperature_k": 282.575410021074,
+          "specific_humidity_kg_kg": 0.001972172096,
+          "pressure_pa": 77259.18193547823,
+          "cloud_liquid_kg_kg": 1.78e-09,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.202226985742,
+          "relative_humidity_water": 0.207291163502,
+          "saturation_deficit_water_pa": 935.686718293647,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.692650556077,
+          "lowest_level_cf": 0.353502727852,
+          "u_at_height": 5.659638673244,
+          "v_at_height": 0.489505280417,
+          "precip_mm_h_model": 0.05029563778,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 5.680768023009,
+          "profile_supported": true,
+          "temperature_k": 263.190714568532,
+          "specific_humidity_kg_kg": 0.002413038808,
+          "pressure_pa": 65639.37564719893,
+          "cloud_liquid_kg_kg": 1.0830338e-05,
+          "cloud_ice_kg_kg": 1.1832674e-05,
+          "omega_pa_s": 0.06995584169,
+          "relative_humidity_water": 0.885445069672,
+          "saturation_deficit_water_pa": 32.89783647094,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 228.6503448486328,
+          "max": 290.58880615234375
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.00010778404248412699,
+          "max": 0.010379918850958347
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 8.597387932240963e-05
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 5.9574434999376535e-05
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 146,
+          "min": -0.2912425994873047,
+          "max": 0.49567270278930664
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 32927.821159225015,
+          "max": 100869.01412724331
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 77842.6953125,
+          "max": 100988.6796875
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      },
+      "seconds": 6.170918193999995
+    },
+    {
+      "slot": "2018-01-01T00:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.0,
+          "u_at_height": -11.667885426632,
+          "v_at_height": -2.832939148968,
+          "precip_mm_h_model": 0.002180292599,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 12.006876969086,
+          "profile_supported": true,
+          "temperature_k": 281.377535271907,
+          "specific_humidity_kg_kg": 0.002453178407,
+          "pressure_pa": 77504.82030222734,
+          "cloud_liquid_kg_kg": 0.0,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.430462467266,
+          "relative_humidity_water": 0.280402553787,
+          "saturation_deficit_water_pa": 783.323840637563,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.050952228882,
+          "lowest_level_cf": 0.234230619164,
+          "u_at_height": 6.492094768811,
+          "v_at_height": 6.628037565224,
+          "precip_mm_h_model": 0.026007695279,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 9.27783252992,
+          "profile_supported": true,
+          "temperature_k": 263.575229578239,
+          "specific_humidity_kg_kg": 0.001696719427,
+          "pressure_pa": 64830.23311452402,
+          "cloud_liquid_kg_kg": 2.259189e-05,
+          "cloud_ice_kg_kg": 2.333012e-06,
+          "omega_pa_s": 0.010453233838,
+          "relative_humidity_water": 0.596805547014,
+          "saturation_deficit_water_pa": 119.356088446863,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 231.78001403808594,
+          "max": 291.1467590332031
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 9.02433748706244e-05,
+          "max": 0.010386746376752853
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 0.00015286786947399378
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 2.0217194105498493e-05
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 203,
+          "min": -1.3270072937011719,
+          "max": 1.178907871246338
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 32776.20158749493,
+          "max": 101301.05626324564
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 76901.0625,
+          "max": 101421.234375
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0013075768947601318
+      },
+      "seconds": 6.408745069000005
+    },
+    {
+      "slot": "2018-12-31T21:00:00",
+      "status": "ok",
+      "source_columns": 8,
+      "core_valid_columns": 8,
+      "pressure_valid_columns": 8,
+      "finite_thermal_columns": 8,
+      "thermal_supported_points": 2,
+      "points": [
+        {
+          "station_id": "60010099999",
+          "name": "Izana_reported",
+          "latitude": 28.316667,
+          "longitude": -16.5,
+          "elevation_m": 2368.0,
+          "raw_cf": 0.0,
+          "lowest_level_cf": 0.0,
+          "u_at_height": 0.704750162161,
+          "v_at_height": 5.214551827997,
+          "precip_mm_h_model": 0.0,
+          "model_surface_m": 659.41336912855,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1708.58663087145,
+          "below_model_surface": false,
+          "wind_speed": 5.261960049063,
+          "profile_supported": true,
+          "temperature_k": 279.240616692595,
+          "specific_humidity_kg_kg": 0.000663695005,
+          "pressure_pa": 76818.49796731962,
+          "cloud_liquid_kg_kg": 0.0,
+          "cloud_ice_kg_kg": 0.0,
+          "omega_pa_s": 0.195140833813,
+          "relative_humidity_water": 0.087138268071,
+          "saturation_deficit_water_pa": 858.377198401757,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        },
+        {
+          "station_id": "06730099999",
+          "name": "Jungfraujoch_reported",
+          "latitude": 46.55,
+          "longitude": 7.983333,
+          "elevation_m": 3576.0,
+          "raw_cf": 0.001314019207,
+          "lowest_level_cf": 0.722668589882,
+          "u_at_height": -4.787837483378,
+          "v_at_height": -10.29306173324,
+          "precip_mm_h_model": 0.010573860027,
+          "model_surface_m": 2096.720109140692,
+          "below_lowest_weight": 0.0,
+          "height_above_model_m": 1479.279890859308,
+          "below_model_surface": false,
+          "wind_speed": 11.352114675756,
+          "profile_supported": true,
+          "temperature_k": 269.267427259715,
+          "specific_humidity_kg_kg": 0.001537347874,
+          "pressure_pa": 66241.96810246374,
+          "cloud_liquid_kg_kg": 2.843405e-06,
+          "cloud_ice_kg_kg": 4.182e-09,
+          "omega_pa_s": 0.868653804243,
+          "relative_humidity_water": 0.356724836926,
+          "saturation_deficit_water_pa": 294.975606938664,
+          "thermodynamic_below_ground_weight": 0.0,
+          "thermodynamic_below_lowest_weight": 0.0,
+          "thermodynamic_above_profile_weight": 0.0,
+          "thermodynamic_invalid_source_weight": 0.0,
+          "thermodynamic_supported": true
+        }
+      ],
+      "source_qc": {
+        "temperature_k": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 231.32568359375,
+          "max": 291.2804260253906
+        },
+        "specific_humidity_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 9.803142165765166e-05,
+          "max": 0.008885919116437435
+        },
+        "cloud_liquid_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 0.0003345791483297944
+        },
+        "cloud_ice_kg_kg": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 0.0,
+          "max": 7.754715625196695e-07
+        },
+        "omega_pa_s": {
+          "nonfinite_values": 0,
+          "negative_values": 123,
+          "min": -0.38049840927124023,
+          "max": 1.1403803825378418
+        },
+        "pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 33016.90295673488,
+          "max": 100528.32455298677
+        },
+        "surface_pressure_pa": {
+          "nonfinite_values": 0,
+          "negative_values": 0,
+          "min": 78395.9375,
+          "max": 100647.5859375
+        }
+      },
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 4,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -1.862645149230957e-06
+      },
+      "seconds": 6.306584580999996
+    }
+  ],
+  "source_open_seconds": 1.914728672999999,
+  "source": {
+    "version": "era5_model_level_water_phase_v1",
+    "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+    "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+    "variables": {
+      "temperature_k": {
+        "name": "temperature",
+        "units": "K",
+        "dims": [
+          "time",
+          "hybrid",
+          "latitude",
+          "longitude"
+        ],
+        "chunks": [
+          1,
+          18,
+          721,
+          1440
+        ],
+        "param_id": 130
+      },
+      "specific_humidity_kg_kg": {
+        "name": "specific_humidity",
+        "units": "kg kg**-1",
+        "dims": [
+          "time",
+          "hybrid",
+          "latitude",
+          "longitude"
+        ],
+        "chunks": [
+          1,
+          18,
+          721,
+          1440
+        ],
+        "param_id": 133
+      },
+      "cloud_liquid_kg_kg": {
+        "name": "specific_cloud_liquid_water_content",
+        "units": "kg kg**-1",
+        "dims": [
+          "time",
+          "hybrid",
+          "latitude",
+          "longitude"
+        ],
+        "chunks": [
+          1,
+          18,
+          721,
+          1440
+        ],
+        "param_id": 246
+      },
+      "cloud_ice_kg_kg": {
+        "name": "specific_cloud_ice_water_content",
+        "units": "kg kg**-1",
+        "dims": [
+          "time",
+          "hybrid",
+          "latitude",
+          "longitude"
+        ],
+        "chunks": [
+          1,
+          18,
+          721,
+          1440
+        ],
+        "param_id": 247
+      },
+      "omega_pa_s": {
+        "name": "vertical_velocity",
+        "units": "Pa s**-1",
+        "dims": [
+          "time",
+          "hybrid",
+          "latitude",
+          "longitude"
+        ],
+        "chunks": [
+          1,
+          18,
+          721,
+          1440
+        ],
+        "param_id": 135
+      },
+      "surface_pressure_pa": {
+        "name": "surface_pressure",
+        "units": "Pa",
+        "dims": [
+          "time",
+          "latitude",
+          "longitude"
+        ],
+        "chunks": [
+          1,
+          721,
+          1440
+        ]
+      }
+    },
+    "full_levels": [
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137
+    ],
+    "hybrid_coefficient_origin": "GRIB_pv on each actual model-level variable; exact equality checked",
+    "hybrid_coefficients_sha256": "0d51f96436ff9872d6e9ea168543e9da1e569bacf0b41c2a2823d33851b3d3a8",
+    "pressure_formula": "p_half=a+b*sp; p_full=(p_half_above+p_half_below)/2",
+    "pressure_units": "Pa",
+    "pressure_height_interpolation": "log-linear",
+    "humidity_phase": "liquid water, also below freezing; not mixed phase",
+    "humidity_definition": "e/es; e=p*q/(0.621981+(1-0.621981)*q)",
+    "saturation_pressure_pa": "611.21*exp(17.502*(T-273.16)/(T-32.19))",
+    "saturation_deficit_units": "Pa; signed es-e, supersaturation retained",
+    "omega_definition": "pressure tendency Pa/s; positive downward, not geometric m/s",
+    "ground_policy": "no extrapolation below any positive-weight corner's actual model ground",
+    "below_lowest_policy": "nearest level only above actual model ground; weight reported",
+    "condensate_policy": "negative values remain invalid; no numerical clipping",
+    "references": {
+      "hybrid_pressure": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=158636068",
+      "hybrid_level_table": "https://confluence.ecmwf.int/spaces/UDOC/pages/108117123/L137%2Bmodel%2Blevel%2Bdefinitions",
+      "water_humidity": "https://confluence.ecmwf.int/pages/viewpage.action?pageId=228881853"
+    },
+    "declared_valid_time": {
+      "model": {
+        "valid_time_start": "1940-01-01",
+        "valid_time_stop": "2026-08-31"
+      },
+      "surface": {
+        "valid_time_start": "1940-01-01",
+        "valid_time_stop": "2026-08-31"
+      }
+    }
+  },
+  "hybrid_reference_check": {
+    "levels": [
+      136,
+      137
+    ],
+    "computed_pa": [
+      100953.62939655781,
+      101204.9359202385
+    ],
+    "published_rounded_pa": [
+      100953.63,
+      101204.94
+    ],
+    "tolerance_pa": 0.02,
+    "ok": true
+  },
+  "elapsed_seconds": 51.109675753000005
+}

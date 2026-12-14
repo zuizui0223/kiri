@@ -1,0 +1,354 @@
+{
+  "status": "observation_support_audit_not_calibrated_product",
+  "years": [
+    1995,
+    2005,
+    2015,
+    2018
+  ],
+  "label_scope": "visibility_and_present_weather_fog_proxy_not_canopy_truth",
+  "positive_definition": "QC-accepted current local MW42-49 or AW30/32-35 with visibility <1000 m; rain does not exclude a fog-positive",
+  "negative_definition": "QC-accepted explicit non-ambiguous weather with visibility >=1000 m; not proof of droplet absence",
+  "missing_weather_is_unknown": true,
+  "frequency_note": "Fractions among labelled records are conditional. Missing observations and unknown labels remain in coverage denominators and worst-case bounds.",
+  "coverage_time_basis": "All 3-hour UTC targets in each requested year, solar elevation at each nominal target",
+  "thresholds_frozen_before_weather_read": true,
+  "selected_stations": 20,
+  "downloaded_station_years": 60,
+  "failed_station_years": 7,
+  "routine_target_rows": 115386,
+  "emitted_rows": 115386,
+  "requested_output_slots": null,
+  "labelled_rows": 30422,
+  "positive_rows": 2952,
+  "negative_rows": 27470,
+  "unknown_rows": 84964,
+  "regions": [
+    {
+      "region": "Tenerife",
+      "role": "pilot",
+      "bbox": [
+        -16.95,
+        27.95,
+        -16.05,
+        28.65
+      ],
+      "min_elevation_m": 300,
+      "metadata_candidates": 2,
+      "physical_station_groups": 2,
+      "selected_stations": 2,
+      "selected_ids": [
+        "60010099999",
+        "60015099999"
+      ],
+      "status": "fog_proxy_support_available_unvalidated",
+      "observed_stations": 2,
+      "routine_target_rows": 15207,
+      "labelled_rows": 3071,
+      "positive_rows": 224,
+      "negative_rows": 2847,
+      "unknown_rows": 12136
+    },
+    {
+      "region": "Maui",
+      "role": "pilot",
+      "bbox": [
+        -156.8,
+        20.5,
+        -155.9,
+        21.1
+      ],
+      "min_elevation_m": 300,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate",
+      "observed_stations": 0,
+      "routine_target_rows": 0,
+      "labelled_rows": 0,
+      "positive_rows": 0,
+      "negative_rows": 0,
+      "unknown_rows": 0
+    },
+    {
+      "region": "Monteverde",
+      "role": "pilot",
+      "bbox": [
+        -85.2,
+        10.05,
+        -84.4,
+        10.65
+      ],
+      "min_elevation_m": 500,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate",
+      "observed_stations": 0,
+      "routine_target_rows": 0,
+      "labelled_rows": 0,
+      "positive_rows": 0,
+      "negative_rows": 0,
+      "unknown_rows": 0
+    },
+    {
+      "region": "Alps",
+      "role": "pilot",
+      "bbox": [
+        5.0,
+        44.0,
+        16.5,
+        48.5
+      ],
+      "min_elevation_m": 1000,
+      "metadata_candidates": 146,
+      "physical_station_groups": 137,
+      "selected_stations": 3,
+      "selected_ids": [
+        "06680099999",
+        "06730099999",
+        "07593099999"
+      ],
+      "status": "fog_proxy_support_available_unvalidated",
+      "observed_stations": 2,
+      "routine_target_rows": 22954,
+      "labelled_rows": 3763,
+      "positive_rows": 1816,
+      "negative_rows": 1947,
+      "unknown_rows": 19191
+    },
+    {
+      "region": "Taiwan",
+      "role": "pilot",
+      "bbox": [
+        120.0,
+        21.8,
+        122.1,
+        25.4
+      ],
+      "min_elevation_m": 500,
+      "metadata_candidates": 4,
+      "physical_station_groups": 3,
+      "selected_stations": 3,
+      "selected_ids": [
+        "59353099999",
+        "46755099999",
+        "46765099999"
+      ],
+      "status": "fog_proxy_support_available_unvalidated",
+      "observed_stations": 2,
+      "routine_target_rows": 3605,
+      "labelled_rows": 1610,
+      "positive_rows": 475,
+      "negative_rows": 1135,
+      "unknown_rows": 1995
+    },
+    {
+      "region": "Kilimanjaro",
+      "role": "pilot",
+      "bbox": [
+        36.9,
+        -3.8,
+        37.7,
+        -2.7
+      ],
+      "min_elevation_m": 1000,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate",
+      "observed_stations": 0,
+      "routine_target_rows": 0,
+      "labelled_rows": 0,
+      "positive_rows": 0,
+      "negative_rows": 0,
+      "unknown_rows": 0
+    },
+    {
+      "region": "Yakushima",
+      "role": "pilot",
+      "bbox": [
+        130.35,
+        30.1,
+        130.75,
+        30.55
+      ],
+      "min_elevation_m": 200,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate",
+      "observed_stations": 0,
+      "routine_target_rows": 0,
+      "labelled_rows": 0,
+      "positive_rows": 0,
+      "negative_rows": 0,
+      "unknown_rows": 0
+    },
+    {
+      "region": "Sado",
+      "role": "pilot",
+      "bbox": [
+        138.1,
+        37.75,
+        138.6,
+        38.4
+      ],
+      "min_elevation_m": 200,
+      "metadata_candidates": 0,
+      "physical_station_groups": 0,
+      "selected_stations": 0,
+      "selected_ids": [],
+      "status": "unsupported_no_metadata_candidate",
+      "observed_stations": 0,
+      "routine_target_rows": 0,
+      "labelled_rows": 0,
+      "positive_rows": 0,
+      "negative_rows": 0,
+      "unknown_rows": 0
+    },
+    {
+      "region": "Rockies",
+      "role": "calibration_extension",
+      "bbox": [
+        -115.0,
+        36.0,
+        -104.0,
+        45.0
+      ],
+      "min_elevation_m": 1500,
+      "metadata_candidates": 150,
+      "physical_station_groups": 116,
+      "selected_stations": 3,
+      "selected_ids": [
+        "72569024089",
+        "72466093037",
+        "72469523036"
+      ],
+      "status": "fog_proxy_support_available_unvalidated",
+      "observed_stations": 3,
+      "routine_target_rows": 26171,
+      "labelled_rows": 5289,
+      "positive_rows": 129,
+      "negative_rows": 5160,
+      "unknown_rows": 20882
+    },
+    {
+      "region": "Andes",
+      "role": "calibration_extension",
+      "bbox": [
+        -80.0,
+        -18.0,
+        -65.0,
+        -8.0
+      ],
+      "min_elevation_m": 1500,
+      "metadata_candidates": 14,
+      "physical_station_groups": 14,
+      "selected_stations": 3,
+      "selected_ids": [
+        "85201099999",
+        "85242099999",
+        "84752099999"
+      ],
+      "status": "fog_proxy_support_available_unvalidated",
+      "observed_stations": 3,
+      "routine_target_rows": 15794,
+      "labelled_rows": 9070,
+      "positive_rows": 56,
+      "negative_rows": 9014,
+      "unknown_rows": 6724
+    },
+    {
+      "region": "Himalaya",
+      "role": "calibration_extension",
+      "bbox": [
+        80.0,
+        25.0,
+        92.0,
+        32.0
+      ],
+      "min_elevation_m": 1500,
+      "metadata_candidates": 21,
+      "physical_station_groups": 21,
+      "selected_stations": 3,
+      "selected_ids": [
+        "42516099999",
+        "42295099999",
+        "55591099999"
+      ],
+      "status": "fog_proxy_support_available_unvalidated",
+      "observed_stations": 3,
+      "routine_target_rows": 14176,
+      "labelled_rows": 3822,
+      "positive_rows": 21,
+      "negative_rows": 3801,
+      "unknown_rows": 10354
+    },
+    {
+      "region": "Appalachians",
+      "role": "calibration_extension",
+      "bbox": [
+        -84.0,
+        36.0,
+        -68.0,
+        45.0
+      ],
+      "min_elevation_m": 700,
+      "metadata_candidates": 20,
+      "physical_station_groups": 13,
+      "selected_stations": 3,
+      "selected_ids": [
+        "72412003872",
+        "72412503859",
+        "72411599999"
+      ],
+      "status": "fog_proxy_support_available_unvalidated",
+      "observed_stations": 2,
+      "routine_target_rows": 17479,
+      "labelled_rows": 3797,
+      "positive_rows": 231,
+      "negative_rows": 3566,
+      "unknown_rows": 13682
+    }
+  ],
+  "original_pilot_regions_with_both_classes": [
+    "Tenerife",
+    "Alps",
+    "Taiwan"
+  ],
+  "extension_regions_with_both_classes": [
+    "Rockies",
+    "Andes",
+    "Himalaya",
+    "Appalachians"
+  ],
+  "files": [
+    "observations.csv",
+    "coverage.csv",
+    "candidate_stations.csv",
+    "selected_stations.csv",
+    "download_ledger.csv",
+    "label_reason_counts.csv",
+    "plan.json"
+  ],
+  "source_history": {
+    "url": "https://noaa-isd-pds.s3.amazonaws.com/isd-history.csv",
+    "sha256": "1994747ab4af1b97e63adb434b4d0d022f2daee76f0c144ea9ab46be2d906604",
+    "bytes": 2914601,
+    "retrieved_utc": "2026-12-14T10:14:53.259762+00:00",
+    "from_cache": false,
+    "etag": "\"b086d8ee9fdbfa8cf545847827031e0b\"",
+    "last_modified": "Sat, 30 Aug 2025 01:27:57 GMT",
+    "frozen_plan_path": "docs/mci_phase_c/observation_plan.json",
+    "frozen_plan_sha256": "8be583915f7aa35fca3f2205996d8d1ed5b881f11a18db00f07ae50566b82a33",
+    "frozen_selection_years": [
+      1995,
+      2015
+    ]
+  }
+}

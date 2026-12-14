@@ -1,0 +1,18 @@
+{
+  "status": "actual_station_terrain_inventory",
+  "stations": 17,
+  "station_metadata_versions": 17,
+  "terrain_supported": 17,
+  "real_neighbor_halo": true,
+  "smoothing_sigma_m": 500,
+  "slope_units": "degrees",
+  "gradient_units": "metres/metre",
+  "height_reference": "reported station metadata for atmospheric query; fixed GLO-90 DSM for terrain only",
+  "metadata_versions_note": "Report coordinates and heights retained separately; no DEM-peak or current-history relocation",
+  "large_height_discrepancy_threshold_m": 250,
+  "large_height_discrepancy_stations": [
+    "06680099999",
+    "46755099999"
+  ],
+  "unsupported_tiles": 0
+}

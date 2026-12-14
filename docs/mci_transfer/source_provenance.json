@@ -1,0 +1,16 @@
+{
+  "source_run_id": 49274262057,
+  "source_commit": "174248303f313f18b304958c1d060bf244a900a1",
+  "expected_source_results_artifact_id": 16745995214,
+  "expected_source_results_archive_sha256": "9d57af55675702276f33f558d4a32421a83cc703759208289c17699fd1000245",
+  "expected_source_observations_artifact_id": 16743228883,
+  "expected_source_observations_archive_sha256": "e29c12669669f510e50402f1aa1bb4ea85ac8716af94c1981d00c54df7f85d34",
+  "expected_source_environment_artifact_id": 16744068383,
+  "expected_source_environment_archive_sha256": "0ac728ef95e3e4be411265ce992d7f1080be47925ac16e7995a209466c5a2e76",
+  "dependencies_installed_from_source_environment": true,
+  "corrected_run_id": "49279061416",
+  "corrected_commit": "90bf7b936c0f9c5bc29e1e5d96ffe408a336f4e1",
+  "physical_features_reextracted": false,
+  "protocol_changed": false,
+  "release_ready": false
+}

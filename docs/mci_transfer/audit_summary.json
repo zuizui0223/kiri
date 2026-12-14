@@ -1,0 +1,135 @@
+{
+  "status": "verified_saved_transfer_artifacts",
+  "release_ready": false,
+  "read_only_analysis": true,
+  "model_refits": 0,
+  "protocol_sha256": "c702053640a1f2ae97b7474c485621fbbe63d47bf8446528746e76004fb59171",
+  "audit_script_sha256": "f23a155efcd21418b602050623bf40c7065d6131eb3b21eaa5c8ee4967652f61",
+  "verified_artifact_sha256": {
+    "summary.json": "66454dc0ecb557de0b7ec7b11d15bbf222c3609d704e691e2f83f031be93a9a3",
+    "protocol.json": "c702053640a1f2ae97b7474c485621fbbe63d47bf8446528746e76004fb59171",
+    "predictions.csv.gz": "3a0189192046d3799bd8c6895caf59faa825dc184fbe555d602ecad4e23ff7a5",
+    "fits.csv": "d702e1f615125b4f1445c6ea23cec742eb633d1b11b6dcd7b380648d28f151f9",
+    "inner_tuning.csv": "d5a9654661a5463067f3b4feb5eebcda22484c73d1d6970c1d6c219850adc808",
+    "region_metrics.csv": "62c36e344abb0399036837ee82bcb52c1a0353e2fecf51c41ea04e8821a59be0",
+    "region_balanced_metrics.csv": "925e8c977d1f47107c75543c0a8760a3c6114cf6c2a8b0c7b2ebc4677c4268f5",
+    "pairwise_region_metrics.csv": "054d4c6f8a4ae276e48fbcc787c9dc7a88da87d6ae9a35f8265f00f232bf1ee8",
+    "pairwise_region_balanced_metrics.csv": "681011838eef0a964f95c9be9032c8e04493b254341493654707685d82e49a5c"
+  },
+  "input_sha256": "b398e6789cc09a76288a8bebdb8115098999b0c1b9a6e1fc85f7f17fbe5aa263",
+  "development_years": [
+    1995,
+    2015
+  ],
+  "validation_years": [
+    2005,
+    2018
+  ],
+  "n_panel_rows": 15206,
+  "n_input_known": 4113,
+  "n_common_known": 1915,
+  "n_verified_outer_fits": 8,
+  "n_verified_inner_candidate_folds": 168,
+  "prediction_key_duplicates": 0,
+  "n_primary_regions_with_input": 6,
+  "n_primary_regions_with_thermal_scores": 5,
+  "primary_regions_with_input": [
+    "Alps",
+    "Andes",
+    "Appalachians",
+    "Himalaya",
+    "Rockies",
+    "Tenerife"
+  ],
+  "primary_regions_with_thermal_scores": [
+    "Alps",
+    "Andes",
+    "Appalachians",
+    "Himalaya",
+    "Tenerife"
+  ],
+  "taiwan_heldout_input_rows": 0,
+  "all_five_prediction_masks_identical": true,
+  "independent_saved_score_reconstruction": {
+    "region_model_scores": 220,
+    "paired_region_scores": 440,
+    "region_mean_model_scores": 45,
+    "region_bootstrap_contrasts": 90
+  },
+  "full_calendar": {
+    "status": "verified_full_calendar_counts",
+    "n_frozen_stations": 20,
+    "years": [
+      1995,
+      2005,
+      2015,
+      2018
+    ],
+    "n_station_years": 80,
+    "expected_slots": 233600,
+    "observed_slots": 115386,
+    "labelled_slots": 30422,
+    "positive_slots": 2952,
+    "negative_slots": 27470,
+    "unknown_slots": 84964,
+    "no_observation_slots": 118214,
+    "bounds_scope": "Fog-label proxy worst-case bounds across the full fixed 3-hour calendar, not confidence intervals or estimated cloud immersion.",
+    "observation_rows_reconstructed": true,
+    "diel_coordinate_basis_audit": {
+      "coverage_basis": "Frozen station-history coordinates for numerator and expected calendar denominator",
+      "model_feature_basis": "Reported station coordinates at the nominal slot",
+      "same_basis_for_all_diel_annual_counts": true,
+      "nominal_reported_daylight_rule_verified": true,
+      "history_basis_calendar_numerators_verified": true,
+      "observed_rows_with_different_daylight": 16,
+      "known_rows_with_different_daylight": 0,
+      "positive_rows_with_different_daylight": 0,
+      "station_years_with_differences": [
+        {
+          "region": "Himalaya",
+          "station_id": "55591099999",
+          "year": 1995,
+          "observed_rows": 2710,
+          "mismatched_rows": 4,
+          "mismatched_known": 0,
+          "mismatched_positive": 0
+        },
+        {
+          "region": "Himalaya",
+          "station_id": "55591099999",
+          "year": 2005,
+          "observed_rows": 2901,
+          "mismatched_rows": 4,
+          "mismatched_known": 0,
+          "mismatched_positive": 0
+        },
+        {
+          "region": "Himalaya",
+          "station_id": "55591099999",
+          "year": 2015,
+          "observed_rows": 2915,
+          "mismatched_rows": 4,
+          "mismatched_known": 0,
+          "mismatched_positive": 0
+        },
+        {
+          "region": "Himalaya",
+          "station_id": "55591099999",
+          "year": 2018,
+          "observed_rows": 2902,
+          "mismatched_rows": 4,
+          "mismatched_known": 0,
+          "mismatched_positive": 0
+        }
+      ],
+      "interpretation": "Coordinate differences can reassign a small number of boundary reports between day and night; all-diel annual counts are unchanged. No labels or model predictions are changed."
+    },
+    "coverage_sha256": "7948ddf26e60de7a775ce3b2d16775ca9a8454657ff04432eeae1b1b9a8faf4c"
+  },
+  "limitations": [
+    "Saved artifacts cannot alone verify raw ERA5 interpolation; use the independent physical probe and source tests.",
+    "Training-key reconstruction verifies membership, not a replay of each fitted estimator.",
+    "Calendar bounds describe the visibility/weather fog proxy and do not establish cloud immersion truth.",
+    "No result-driven exclusions, model selection, or changes to the frozen protocol occur here."
+  ]
+}
