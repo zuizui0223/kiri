@@ -1,0 +1,269 @@
+name: Matched three-hour temporal mountain transfer V038
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_three_hour_*.py','tests/test_physics_ml_three_hour_*.py','.github/workflows/physics-ml-three-hour-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p 'test_physics_ml_three_hour_*.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-plan-v027
+          path: inputs/plan
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-frozen-v027
+          path: inputs/frozen
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-plan-v037
+          path: inputs/target_plan
+          run-id: 49182455640
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PYCODE'
+          import hashlib, json, os
+          from pathlib import Path
+          from scripts.physics_ml_ghcnh_temporal_reference import read_plan, metadata_inputs
+          root = Path('inputs')
+          protocol_path = Path('docs/evidence/ML_V0_38_protocol.json')
+          protocol = json.loads(protocol_path.read_text())
+          digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+          hashes = {name: digest(root / name) for name in protocol['source_input_sha256']}
+          assert hashes == protocol['source_input_sha256'], 'source input identity'
+          target = root / 'target_plan'
+          assert digest(target / 'plan.json') == protocol['target_plan_sha256'], 'target plan identity'
+          plan, sites = read_plan(target)
+          metadata_inputs(target)
+          summary = json.loads((target / 'summary.json').read_text())
+          assert (summary['planned'], summary['high1500'], summary['high_zones'], summary['night_queries']) == (501, 180, 23, 43680)
+          manifest = dict(git_commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'],
+              protocol_sha256=digest(protocol_path), source_input_sha256=hashes,
+              target_plan_sha256=digest(target / 'plan.json'), target_summary=summary,
+              new_source_observations_acquired=False, new_models_fitted=False, target_predictions_generated=False)
+          (root / 'preflight_manifest.json').write_text(json.dumps(manifest, indent=2))
+          print(json.dumps(manifest))
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-hour-inputs-v038
+          path: inputs/
+          if-no-files-found: warn
+  source:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-inputs-v038
+          path: inputs
+      - run: python -m scripts.physics_ml_three_hour_reference acquire --source inputs/plan --frozen inputs/frozen --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-hour-source-v038-${{ matrix.shard }}
+          path: results/reference/
+          if-no-files-found: warn
+  target:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-inputs-v038
+          path: inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-reference-v037
+          path: data/original_reference
+          run-id: 49182455640
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ghcnh-temporal-labels-v037-*
+          path: data/target_shards
+          run-id: 49182455640
+          github-token: ${{ github.token }}
+      - id: gate
+        run: python -m scripts.physics_ml_three_hour_reference target --root inputs/target_plan --refs data/original_reference --shards data/target_shards --out results/target
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-hour-target-reference-v038
+          path: results/target/
+          if-no-files-found: warn
+  freeze:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    outputs:
+      proceed: ${{ steps.fit.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-inputs-v038
+          path: inputs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: three-hour-source-v038-*
+          path: data/source_shards
+      - id: fit
+        run: python -m scripts.physics_ml_three_hour_transfer freeze --source inputs/plan --frozen inputs/frozen --refs data/source_shards --out results/frozen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-hour-frozen-v038
+          path: results/frozen/
+          if-no-files-found: warn
+  profiles:
+    needs: [preflight,freeze,target]
+    if: needs.freeze.outputs.proceed == 'true' && needs.target.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-inputs-v038
+          path: inputs
+      - run: python -m scripts.era5_station_profiles inputs/target_plan/queries.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-hour-profiles-v038-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: three-hour-profiles-v038-*
+          path: data/profiles
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2025,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-hour-surface-v038
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: [freeze,target,surface]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-inputs-v038
+          path: inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-exposure-controls-v014
+          path: data/control
+          run-id: 49067451347
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          path: data/old
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-static-context-v019
+          path: data/context
+          run-id: 49070583715
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-frozen-v038
+          path: data/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-target-reference-v038
+          path: data/reference
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-surface-v038
+          path: data/surface
+      - run: python -m scripts.physics_ml_three_hour_transfer evaluate --parent data/parent --control data/control --old data/old --context data/context --frozen data/frozen --root inputs/target_plan --refs data/reference --surface data/surface/surface_route_pairs.csv.gz --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-three-hour-v038
+          path: results/evaluation/
+          if-no-files-found: warn
