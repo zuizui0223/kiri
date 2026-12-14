@@ -19,7 +19,7 @@ KEYS = ["STATION", "slot"]
 GEO = ["LONGITUDE", "LATITUDE", "ELEVATION"]
 META = ["STATION", "GHCN_ID"] + GEO + ["zone", "block", "band"]
 EVENT = ["surface", "cal_signed_offset", "geometry_static", "full"]
-PLAN_SHA256 = "855edd0acf44ff789160db626d4a3eed8060a6f25b69d745cae09d97357c4e90"
+PLAN_SHA256 = "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e"
 VERSIONS = dict(numpy="2.4.6", pandas="3.1.2", scipy="1.17.1",
                 sklearn="1.9.1", xgboost="3.2.0", joblib="1.6.0")
 PRIMARY_GROUP = "all_source:high1500"

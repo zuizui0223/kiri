@@ -8,7 +8,7 @@ The primary cohort is stations at elevation **at least 1,500 m**, an operational
 
 ## Frozen selection
 
-- Plan SHA-256: `855edd0acf44ff789160db626d4a3eed8060a6f25b69d745cae09d97357c4e90`.
+- Plan SHA-256: `a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e`.
 - The frame uses the frozen V0.36 one-to-one, geometry-verified legacy/GHCNh crosswalk and 2025 file inventory, restricted to the 2,048 previously exposed blocks recorded by V0.30, outside the original regional domain.
 - Exclude all 14 station IDs, 14 GHCNh IDs, and 13 blocks from the previously examined 2025 pilot. Exclusion covers both frozen pilot and official successor metadata geometry.
 - Rank by SHA-256 of `kiri-ml-v037-2025-temporal:` plus the station ID, prioritize elevation bands, retain one station per two-degree block, and cap each 30-degree latitude by 60-degree longitude zone at 24 high, 8 middle, and 6 low stations.
@@ -61,3 +61,11 @@ V0.35 demonstrated that stricter, documented successor QC changes the number and
 ## Execution status
 
 This document and the protocol hash were prepared before any new panel observations were downloaded. The initial commit freezes the design. Execution results will be recorded separately without rewriting the declared primary comparison or gates.
+
+### Pre-acquisition provenance correction
+
+The first workflow attempt, [49181955749](https://github.com/zuizui0223/kiri/actions/runs/49181955749), stopped at the mandatory plan hash check. All observation and weather jobs were skipped. The locally prepared V0.36 parent and the archived official V0.36 parent had different inventory/parent-plan fingerprints. Independent comparison found that **only those two provenance fields** differed in the V0.37 JSON: every selected site, calendar, exclusion, gate, rank and metadata annotation was identical. The plan CSV, query CSV and all three copied metadata files were byte-identical.
+
+Before any target observations were opened, the plan fingerprint was aligned to the official V0.36 Actions artifact used by the workflow. The initial local fingerprint was `855edd0acf44ff789160db626d4a3eed8060a6f25b69d745cae09d97357c4e90`; the authoritative reproducible fingerprint is now `a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e`. Strict hash enforcement remains active; no selection or scientific criterion changed. The exact field-level comparison is retained in [ML_V0_37_provenance_correction.json](evidence/ML_V0_37_provenance_correction.json).
+
+The source of the fingerprint difference is S3 pagination: the two metadata-only crawls received different opaque continuation tokens in the 14 raw listing pages. All 13,158 station-year inventory entries (object key, size, ETag and Last-Modified) match. The raw snapshots retain their own true hashes; the workflow now consistently uses the official archived snapshot.

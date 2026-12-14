@@ -40,7 +40,7 @@ GATES = dict(reference_known_fraction=.7, months_at_half_known=10,
              primary_high_retrieval_fraction=.8)
 META_FIELDS = ["STATION", "GHCN_ID", "LONGITUDE", "LATITUDE", "ELEVATION", "zone", "block", "band"]
 FROZEN_INPUT_SHA256 = {
-    "plan": "855edd0acf44ff789160db626d4a3eed8060a6f25b69d745cae09d97357c4e90",
+    "plan": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
     "metadata": "812ea50bd5efd1b9cc09d5800c55825b3d43b3c5aa75ab17b2848f43b1bfaaef",
     "history": "1994747ab4af1b97e63adb434b4d0d022f2daee76f0c144ea9ab46be2d906604",
 }
