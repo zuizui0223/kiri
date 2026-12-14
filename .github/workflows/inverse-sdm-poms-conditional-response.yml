@@ -1,0 +1,45 @@
+name: Inverse SDM V0.46 PoMS conditional temporal response
+on:
+  push:
+    branches: ['analysis/inverse-sdm-v0-1']
+    paths: ['kiri/poms*.py','scripts/uk_poms*.py','scripts/global_visibility.py','scripts/uk_pair_capacity_ceiling.py','scripts/uk_monitoring_fog.py','tests/test*poms*.py','docs/INVERSE_SDM_V0_46_PLAN.md','results/evidence/poms_count_support_v044.json','results/evidence/poms_temporal_support_v045.json','results/evidence/poms_temporal_weather_ledger_v045.csv','requirements.txt','.github/workflows/inverse-sdm-poms-conditional-response.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  response:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-expanded-station-support-v019
+          run-id: 49048072597
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: uk-surveys-longitudinal-v022
+          run-id: 49060310758
+          github-token: ${{ github.token }}
+          path: data/historical
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-fog-weather-v010-british_isles
+          run-id: 49015422983
+          github-token: ${{ github.token }}
+          path: data/original
+      - run: pip install -r requirements.txt rasterio
+      - run: python -m unittest discover -s tests -p 'test*poms*.py' -v
+      - run: python -m scripts.uk_poms_conditional_response --weather data/weather --historical data/historical --original data/original --out results/poms_conditional_response
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uk-poms-conditional-response-v046
+          path: results/poms_conditional_response/
+          if-no-files-found: error
