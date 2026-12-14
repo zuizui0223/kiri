@@ -1,0 +1,8 @@
+-r requirements.txt
+xarray==2024.11.0
+zarr==2.18.7
+gcsfs>=2025,<2027
+rasterio>=1.4,<2
+pyproj>=3.6,<4
+matplotlib>=3.8,<4
+affine>=2.4,<4

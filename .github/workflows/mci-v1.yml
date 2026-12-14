@@ -18,9 +18,9 @@ concurrency:
   group: mci-v1-pilot
   cancel-in-progress: true
 env:
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
   YEARS: ${{ github.event.inputs.years || '2011 2020' }}
   BUDGET: ${{ github.event.inputs.budget_min || '45' }}
-  PIP: numpy scipy pandas xarray zarr gcsfs rasterio pyproj requests matplotlib affine
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -29,9 +29,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install $PIP
+      - run: pip install -r requirements-mci.txt
       - run: python -m unittest tests.test_mci -v
   probe:
+    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -39,12 +40,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install $PIP
+      - run: pip install -r requirements-mci.txt
       - run: python -m scripts.mci_era5 --out results/probe
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: mci-probe, path: results/probe/}
   columns:
+    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -52,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install $PIP
+      - run: pip install -r requirements-mci.txt
       - run: python -m scripts.mci_pilot columns --tiles config/mci_pilot_tiles.json --out results/columns
       - uses: actions/upload-artifact@v4
         with: {name: mci-columns, path: results/columns/}
@@ -68,7 +70,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install $PIP
+      - run: pip install -r requirements-mci.txt
       - uses: actions/download-artifact@v4
         with: {name: mci-columns, path: data/columns}
       - run: python -m scripts.mci_pilot accumulate --columns data/columns/columns.npz --month ${{ matrix.month }} --years $YEARS --budget-min $BUDGET --out results/acc
@@ -87,7 +89,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install $PIP
+      - run: pip install -r requirements-mci.txt
       - uses: actions/download-artifact@v4
         with: {pattern: 'mci-acc-*', merge-multiple: true, path: data/acc}
       - run: python -m scripts.mci_pilot render --acc data/acc --tile ${{ matrix.tile }} --out results/tiles

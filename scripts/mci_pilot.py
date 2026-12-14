@@ -16,7 +16,7 @@ import pandas as pd
 from kiri import mci
 from kiri.grid import tile_spec
 
-BAND_SCALE_NOTE = "float32 fraction of hours; NaN = unresolved or not land"
+BAND_SCALE_NOTE = "float32 raw mean cloud-fraction proxy, not calibrated local time frequency; NaN = unresolved or not land"
 
 
 # ------------------------------------------------------------------ terrain helpers
@@ -86,7 +86,7 @@ def ordered_slots(years, month):
     return s[np.lexsort((s.hour, s.year, k))]
 
 
-def accumulate(columns_path, month, years, budget_min, out):
+def accumulate(columns_path, month, years, budget_min, out, allow_partial=False):
     from scripts.mci_era5 import Source
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     cols = load_columns(columns_path); acc = mci.Accumulator(cols)
@@ -119,18 +119,24 @@ def accumulate(columns_path, month, years, budget_min, out):
             print(json.dumps({k: v for k, v in rec.items() if k != "tb"}), flush=True)
         if nxt is None:
             break
-    acc.save(out / f"month_{month:02d}.npz", month=month, years=list(years))
     ok = sum(r["status"] == "ok" for r in ledger)
+    complete = bool(ok == len(plan) and len(plan) > 0 and np.all(acc.n_all.sum(0) == len(plan))
+                    and not acc.n_missing.any())
     rep = dict(status="pilot_accumulation", month=month, years=list(years), planned=len(plan), attempted=len(ledger),
-               successful=ok, elapsed_s=time.perf_counter() - start,
+               successful=ok, complete=complete, partial_allowed=bool(allow_partial),
+               minimum_column_coverage=float(acc.n_all.sum(0).min() / len(plan)) if len(plan) else 0.,
+               elapsed_s=time.perf_counter() - start,
                mean_s_per_slot=float(np.mean([r["seconds"] for r in ledger])) if ledger else None,
                hours_day=int(acc.n_all[0].max()), hours_night=int(acc.n_all[1].max()),
                years_covered=sorted({pd.Timestamp(r["slot"]).year for r in ledger if r["status"] == "ok"}))
     (out / f"summary_{month:02d}.json").write_text(json.dumps(rep, indent=2))
     (out / f"ledger_{month:02d}.json").write_text(json.dumps(ledger))
+    acc.save(out / f"month_{month:02d}.npz", month=month, years=list(years), planned=len(plan),
+             attempted=len(ledger), successful=ok, complete=complete, partial_allowed=bool(allow_partial))
     print(json.dumps(rep))
-    if ok < max(8, len(ledger) // 2):
-        raise RuntimeError("too few successful slots")
+    if ok == 0 or (not complete and not allow_partial):
+        raise RuntimeError("incomplete accumulation; inspect summary/ledger or explicitly use --allow-partial for a pilot")
+    return rep
 
 
 # ------------------------------------------------------------------ rendering
@@ -156,35 +162,83 @@ def kapos_inputs(z, lat_c):
     return up(slope), up(rng), up(aspect)
 
 
-def load_climatology(acc_dir):
-    accs = {}
+def load_climatology(acc_dir, allow_partial=False):
+    """Load complete monthly artifacts; old files are checked from their year metadata.
+
+    Successful workflow status alone is not a completeness criterion. The stored
+    column counts must cover the intended schedule, including valid precipitation.
+    """
+    accs = {}; coverage = []; reference_years = None
     for m in range(1, 13):
         p = pathlib.Path(acc_dir) / f"month_{m:02d}.npz"
-        accs[m] = mci.Accumulator.load(p)
-    return mci.Climatology.from_months(accs)
+        a = mci.Accumulator.load(p)
+        meta = a.meta
+        summary = pathlib.Path(acc_dir) / f"summary_{m:02d}.json"
+        if summary.exists():
+            # Legacy artifacts have no explicit complete flag; their counts
+            # and saved period still permit independent completeness checks.
+            meta = {**json.loads(summary.read_text()), **meta}
+        if meta.get("month", m) != m:
+            raise ValueError(f"artifact month differs from filename: {p.name}")
+        years = meta.get("years")
+        valid_years = (isinstance(years, (list, tuple)) and len(years) == 2
+                       and all(isinstance(y, int) for y in years) and 1 <= years[0] <= years[1] <= 9999)
+        if valid_years:
+            years = tuple(years)
+            if reference_years is not None and years != reference_years:
+                raise ValueError("monthly artifacts use different year periods")
+            reference_years = years
+        expected = len(mci.slots(range(years[0], years[1] + 1), [m])) if valid_years else 0
+        complete = bool(expected > 0 and np.all(a.n_all.sum(0) == expected) and not a.n_missing.any())
+        for field in ("planned", "attempted", "successful"):
+            if field in meta and meta[field] != expected:
+                complete = False
+        if meta.get("complete") is False:
+            complete = False
+        coverage.append(dict(month=m, planned=expected, complete=complete,
+                             minimum_valid_hours=int(a.n_all.sum(0).min())))
+        if not complete and not allow_partial:
+            raise ValueError(f"incomplete or unverified month {m:02d}; --allow-partial is required for a partial pilot")
+        accs[m] = a
+    clim = mci.Climatology.from_months(accs)
+    clim.coverage_complete = all(row["complete"] for row in coverage)
+    clim.coverage = coverage
+    clim.year_bounds = reference_years
+    return clim
 
 
-def render(acc_dir, w, s, out):
+def point_layers(clim, lon, lat, z):
+    """Raw predictor layers with explicit monthly diel and dry-joint denominators."""
+    h_all = clim.query(lon, lat, z, "all"); h_dry = clim.query(lon, lat, z, "dry")
+    diel = clim.query(lon, lat, z, "diel"); below = clim.query(lon, lat, z, "below")
+    annual_diel = mci.annual_diel(diel, clim.query_diel_share(lon, lat))
+    layers = {"cif_annual": mci.annual(h_all)}
+    for month in range(12):
+        layers[f"cif_{month + 1:02d}"] = h_all[month]
+        layers[f"cif_day_{month + 1:02d}"] = diel[month, 0]
+        layers[f"cif_night_{month + 1:02d}"] = diel[month, 1]
+    layers.update(cif_day=annual_diel[0], cif_night=annual_diel[1], cif_dry=mci.annual(h_dry),
+                  below_lowest_level_share=mci.annual(below))
+    # Compatibility alias for existing pilot summaries; not model-ground height.
+    layers["below_model_share"] = layers["below_lowest_level_share"]
+    return layers
+
+
+def render(acc_dir, w, s, out, allow_partial=False):
     import rasterio as rio
     from affine import Affine
     from rasterio.shutil import copy as rio_copy
     from scripts.global_tile_pilot import terrain
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
-    clim = load_climatology(acc_dir)
+    clim = load_climatology(acc_dir, allow_partial=allow_partial)
     spec = tile_spec(w, s, 3); n = spec["width"]
     z, lc, land, valid, meta = terrain(w, s, spec)
     lon, lat = pixel_coords(w, s, n)
     P = valid
     zq, xq, yq = z[P].astype(float), lon[P], lat[P]
-    h_all = clim.query(xq, yq, zq, "all"); h_dry = clim.query(xq, yq, zq, "dry")
-    diel = clim.query(xq, yq, zq, "diel"); below = clim.query(xq, yq, zq, "below")
     slope, rng, aspect = kapos_inputs(z, s + .5)
     kap = mci.kapos_classes(z, slope, rng)
-    layers = {"cif_annual": mci.annual(h_all)}
-    for m in range(12):
-        layers[f"cif_{m + 1:02d}"] = h_all[m]
-    layers.update(cif_day=mci.annual(diel[:, 0]), cif_night=mci.annual(diel[:, 1]), cif_dry=mci.annual(h_dry),
-                  below_model_share=mci.annual(below))
+    layers = point_layers(clim, xq, yq, zq)
     bands = {}
     for k, v in layers.items():
         a = np.full((n, n), np.nan, np.float32); a[P] = v; bands[k] = a
@@ -202,10 +256,17 @@ def render(acc_dir, w, s, out):
                           note=BAND_SCALE_NOTE, terrain="Copernicus GLO-90 DSM; ESA WorldCover 2021 land mask",
                           attribution="Contains modified Copernicus DEM GLO-90, ESA WorldCover 2021 and Copernicus Climate Change Service ERA5 information",
                           kapos="Kapos et al. 2000 K1-K6, 30 arcsec slope/7 km range, tile-only range near edges",
-                          calibration="none (raw physical frequency, pilot)")
+                          calibration="none (raw cloud-fraction proxy, pilot)",
+                          dry_quantity="mean CF times I(precipitation < 0.1 mm/h), divided by all supported hours",
+                          below_quantity="target at/below lowest atmospheric full level; not actual model-ground orography",
+                          annual_diel_weights="month days times sampled day/night share at ERA5 column centres",
+                          coverage="complete" if clim.coverage_complete else "partial pilot",
+                          years=str(clim.year_bounds))
         rio_copy(p, dest, driver="COG", compress="DEFLATE", blocksize=256, overview_resampling="AVERAGE")
     rep = dict(tile=spec["id"], land_pixels=int(land.sum()), valid_pixels=int(P.sum()),
-               resolved_share=float(np.isfinite(layers["cif_annual"]).mean()), bytes=dest.stat().st_size)
+               resolved_share=float(np.isfinite(layers["cif_annual"]).mean()), bytes=dest.stat().st_size,
+               coverage_complete=clim.coverage_complete, partial_allowed=bool(allow_partial),
+               coverage_by_month=clim.coverage)
     rep.update(summarize(bands, aspect, valid))
     (out / f"{spec['id']}_summary.json").write_text(json.dumps(rep, indent=2, allow_nan=False, default=float))
     quicklook(bands, out / f"{spec['id']}_quicklook.png", spec["id"])
@@ -255,16 +316,16 @@ def quicklook(b, path, name):
     fig, ax = plt.subplots(1, 3, figsize=(16, 5.6))
     ax[0].imshow(shade, cmap="gray"); ax[0].contour(z, levels=np.arange(250, 6000, 250), colors="k", linewidths=.2)
     im = ax[0].imshow(f, cmap="Blues", vmin=0, vmax=np.nanquantile(f, .99) if np.isfinite(f).any() else 1, alpha=.85)
-    fig.colorbar(im, ax=ax[0], fraction=.046, label="annual cloud-immersion frequency")
-    ax[0].set_title(f"{name} CIF annual")
+    fig.colorbar(im, ax=ax[0], fraction=.046, label="annual mean model CF at terrain height (uncalibrated)")
+    ax[0].set_title(f"{name} raw CF proxy")
     d = b["cif_night"][::2, ::2] - b["cif_day"][::2, ::2]
     v = np.nanquantile(np.abs(d), .98) if np.isfinite(d).any() else .1
     im = ax[1].imshow(d, cmap="RdBu_r", vmin=-v, vmax=v); fig.colorbar(im, ax=ax[1], fraction=.046, label="night - day")
     ax[1].set_title("night minus day")
     zz = b["dsm_m"].ravel(); ff = b["cif_annual"].ravel(); ok = np.isfinite(zz) & np.isfinite(ff)
     sel = np.flatnonzero(ok)[::37]
-    ax[2].scatter(ff[sel], zz[sel], s=1, alpha=.3); ax[2].set_xlabel("CIF annual"); ax[2].set_ylabel("DSM m")
-    ax[2].set_title("CIF vs elevation")
+    ax[2].scatter(ff[sel], zz[sel], s=1, alpha=.3); ax[2].set_xlabel("raw annual CF proxy"); ax[2].set_ylabel("DSM m")
+    ax[2].set_title("raw CF proxy vs elevation")
     for a in ax[:2]:
         a.set_xticks([]); a.set_yticks([])
     fig.tight_layout(); fig.savefig(path, dpi=110); plt.close(fig)
@@ -276,12 +337,14 @@ if __name__ == "__main__":
     a = sub.add_parser("accumulate"); a.add_argument("--columns", required=True); a.add_argument("--month", type=int, required=True)
     a.add_argument("--years", type=int, nargs=2, required=True); a.add_argument("--budget-min", type=float, default=50)
     a.add_argument("--out", required=True)
+    a.add_argument("--allow-partial", action="store_true", help="explicitly allow and label incomplete pilot accumulation")
     a = sub.add_parser("render"); a.add_argument("--acc", required=True); a.add_argument("--tile", type=int, nargs=2, required=True)
     a.add_argument("--out", required=True)
+    a.add_argument("--allow-partial", action="store_true", help="explicitly allow and label incomplete pilot artifacts")
     x = ap.parse_args()
     if x.cmd == "columns":
         columns(x.tiles, x.out)
     elif x.cmd == "accumulate":
-        accumulate(x.columns, x.month, x.years, x.budget_min, x.out)
+        accumulate(x.columns, x.month, x.years, x.budget_min, x.out, allow_partial=x.allow_partial)
     else:
-        render(x.acc, x.tile[0], x.tile[1], x.out)
+        render(x.acc, x.tile[0], x.tile[1], x.out, allow_partial=x.allow_partial)

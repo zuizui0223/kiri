@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 import numpy as np
 import pandas as pd
 from kiri import mci
@@ -116,6 +117,81 @@ class TestAccumulation(unittest.TestCase):
         acc.add(pd.Timestamp("2020-01-01T00:00"), H, C, np.zeros(2))
         self.assertEqual(acc.n_missing.tolist(), [0, 1])
         self.assertEqual(acc.n_all[:, 1].sum(), 0)
+
+    def test_polar_day_keeps_pooled_frequency(self):
+        cols = mci.Columns([int(mci.col_id(640, 0))], [2], [2])  # 70 N, z=0 m
+        acc = mci.Accumulator(cols)
+        for hour in range(0, 24, 3):
+            acc.add(pd.Timestamp(2020, 6, 21, hour), np.array([[1000.], [-10.]]),
+                    np.array([[.4], [.4]]), np.array([0.]))
+        clim = mci.Climatology.from_months({6: acc})
+        self.assertEqual(acc.n_all[:, 0].tolist(), [8, 0])
+        self.assertAlmostEqual(float(clim.h_all[5, 0]), .4, places=6)
+        self.assertTrue(np.isnan(clim.f_all[5, 1, 0]))
+
+    def test_polar_night_keeps_pooled_frequency(self):
+        cols = mci.Columns([int(mci.col_id(640, 0))], [2], [2])
+        acc = mci.Accumulator(cols)
+        for hour in range(0, 24, 3):
+            acc.add(pd.Timestamp(2020, 12, 21, hour), np.array([[1000.], [-10.]]),
+                    np.array([[.4], [.4]]), np.array([0.]))
+        clim = mci.Climatology.from_months({12: acc})
+        self.assertEqual(acc.n_all[:, 0].tolist(), [0, 8])
+        self.assertAlmostEqual(float(clim.h_all[11, 0]), .4, places=6)
+
+    def test_profile_gathers_respect_requested_chunk_bound(self):
+        try:
+            acc = mci.Accumulator(self.cols, chunk_entries=7)
+        except TypeError as exc:
+            self.fail(f"bounded gather is unavailable: {exc}")
+        original = mci.profile_at
+
+        def bounded_profile(h, c, z, **kwargs):
+            # Guard the expensive gathered input, while exercising real interpolation.
+            self.assertLessEqual(h.shape[1], 7)
+            return original(h, c, z, **kwargs)
+
+        H = np.repeat(self.levels[:, None], 2, 1)
+        with patch.object(mci, "profile_at", side_effect=bounded_profile):
+            acc.add(pd.Timestamp("2020-06-21T12:00"), H, np.full_like(H, .4), np.zeros(2))
+        self.assertTrue(np.allclose(acc.s_all.sum(0), .4))
+
+
+class TestAnnualDiel(unittest.TestCase):
+    def calculate(self, values, shares):
+        if not hasattr(mci, "annual_diel"):
+            self.fail("annual daytime/nighttime weighting is not implemented")
+        return mci.annual_diel(values, shares)
+
+    def test_monthly_diel_fraction_is_weighted_by_diel_hours(self):
+        # January and July both have 31 days. Only these months have daytime
+        # in this deliberately simplified fixture: 16 h/day vs 8 h/day.
+        f = np.full((12, 2, 1), np.nan)
+        share = np.zeros_like(f)
+        f[0, 0, 0], f[6, 0, 0] = 1., 0.
+        share[0, 0, 0], share[6, 0, 0] = 2 / 3, 1 / 3
+        f[:, 1, 0] = .2
+        share[:, 1, 0] = 1 - share[:, 0, 0]
+        result = self.calculate(f, share)
+        self.assertAlmostEqual(float(result[0, 0]), 2 / 3)
+        self.assertAlmostEqual(float(result[1, 0]), .2)
+
+    def test_missing_supported_month_does_not_become_zero(self):
+        f = np.full((12, 2, 1), .4)
+        share = np.full_like(f, .5)
+        f[0, 0, 0] = np.nan
+        result = self.calculate(f, share)
+        self.assertTrue(np.isnan(result[0, 0]))
+        self.assertAlmostEqual(float(result[1, 0]), .4)
+
+    def test_entire_year_without_a_stratum_stays_undefined(self):
+        f = np.full((12, 2, 1), np.nan)
+        share = np.zeros_like(f)
+        f[:, 1, 0] = .3
+        share[:, 1, 0] = 1
+        result = self.calculate(f, share)
+        self.assertTrue(np.isnan(result[0, 0]))
+        self.assertAlmostEqual(float(result[1, 0]), .3)
 
 
 class TestPilotOrder(unittest.TestCase):

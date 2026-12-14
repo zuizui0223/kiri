@@ -8,6 +8,7 @@ Conventions
 - Profiles arrive top->bottom (model level order 88..137), as in ERA5.
 """
 from __future__ import annotations
+import ast
 import calendar
 import numpy as np
 import pandas as pd
@@ -111,7 +112,7 @@ class Columns:
 
 # ---------------------------------------------------------------- physics on a slot
 def solar_elevation(t: pd.Timestamp, lon, lat):
-    g = 2 * np.pi / 365 * (t.dayofyear - 1 + (t.hour + t.minute / 60 - 12) / 24)
+    g = 2 * np.pi / 365 * (t.day_of_year - 1 + (t.hour + t.minute / 60 - 12) / 24)
     eq = 229.18 * (.000075 + .001868 * np.cos(g) - .032077 * np.sin(g) - .014615 * np.cos(2 * g) - .040849 * np.sin(2 * g))
     dec = (.006918 - .399912 * np.cos(g) + .070257 * np.sin(g) - .006758 * np.cos(2 * g) + .000907 * np.sin(2 * g)
            - .002697 * np.cos(3 * g) + .00148 * np.sin(3 * g))
@@ -153,8 +154,12 @@ class Accumulator:
     """Sums of cloud fraction at column heights, by diel stratum, all hours and dry hours."""
     FIELDS = ("s_all", "s_dry", "n_below", "n_above", "n_all", "n_dry", "n_missing")
 
-    def __init__(self, cols: Columns):
+    def __init__(self, cols: Columns, chunk_entries=100_000):
+        if int(chunk_entries) != chunk_entries or chunk_entries <= 0:
+            raise ValueError("chunk_entries must be a positive integer")
         self.cols = cols
+        self.chunk_entries = int(chunk_entries)
+        self.meta = {}
         M, K = cols.offset[-1], len(cols)
         self.s_all = np.zeros((2, M), np.float64)
         self.s_dry = np.zeros((2, M), np.float64)
@@ -174,17 +179,21 @@ class Accumulator:
             raise ValueError("slot arrays do not match columns")
         ok = np.isfinite(h).all(0) & np.isfinite(c).all(0) & (np.diff(h, axis=0) < 0).all(0) & np.isfinite(p)
         c = np.clip(c, 0, 1)
-        r = self.cols.row
-        v, below, above = profile_at(h[:, r], c[:, r], self.cols.z)
-        good = ok[r] & ~above & np.isfinite(v)
         d = (solar_elevation(t, self.lon, self.lat) <= 0).astype(np.int64)       # 0 day, 1 night
         dry = p < WET_MM_H
-        de, ar = d[r], self._ar                                                   # each entry once per slot
-        vv = np.where(good, v, 0.0)
-        self.s_all[de, ar] += vv
-        self.s_dry[de, ar] += np.where(dry[r], vv, 0.0)
-        self.n_below[de, ar] += (good & below)
-        self.n_above[de, ar] += (ok[r] & above)
+        # Chunk before gathering repeated column profiles. Chunking inside
+        # profile_at alone would already have allocated two (L, all_entries) arrays.
+        for start in range(0, len(self.cols.row), self.chunk_entries):
+            end = min(len(self.cols.row), start + self.chunk_entries)
+            r = self.cols.row[start:end]
+            v, below, above = profile_at(h[:, r], c[:, r], self.cols.z[start:end])
+            good = ok[r] & ~above & np.isfinite(v)
+            de, ar = d[r], self._ar[start:end]
+            vv = np.where(good, v, 0.0)
+            self.s_all[de, ar] += vv
+            self.s_dry[de, ar] += np.where(dry[r], vv, 0.0)
+            self.n_below[de, ar] += (good & below)
+            self.n_above[de, ar] += (ok[r] & above)
         k = np.flatnonzero(ok)
         self.n_all[d[k], k] += 1
         k = np.flatnonzero(ok & dry)
@@ -199,17 +208,23 @@ class Accumulator:
             setattr(self, k, getattr(self, k) + getattr(other, k))
 
     def save(self, path, **meta):
+        self.meta.update(meta)
         np.savez_compressed(path, **self.cols.to_dict(), **{k: getattr(self, k) for k in self.FIELDS},
-                            meta=np.array(repr(meta)))
+                            meta=np.array(repr(self.meta)))
 
     @classmethod
     def load(cls, path):
-        f = np.load(path, allow_pickle=False)
-        a = cls(Columns(f["ids"], f["lo"], f["hi"]))
-        for k in cls.FIELDS:
-            if f[k].shape != getattr(a, k).shape:
-                raise ValueError("stored shape " + k)
-            setattr(a, k, f[k].astype(getattr(a, k).dtype))
+        with np.load(path, allow_pickle=False) as f:
+            a = cls(Columns(f["ids"], f["lo"], f["hi"]))
+            for k in cls.FIELDS:
+                if f[k].shape != getattr(a, k).shape:
+                    raise ValueError("stored shape " + k)
+                setattr(a, k, f[k].astype(getattr(a, k).dtype))
+            if "meta" in f:
+                meta = ast.literal_eval(str(f["meta"].item()))
+                if not isinstance(meta, dict):
+                    raise ValueError("stored metadata must be a dictionary")
+                a.meta = meta
         return a
 
 
@@ -219,7 +234,8 @@ class Climatology:
     f_all[m, d, e], f_dry[m, d, e]: month 0..11, diel 0..1 (day, night), entry e.
     h_all[m, e], h_dry[m, e]: all hours of the month (day and night pooled).
     'dry' = immersed-and-dry hours over ALL hours.  below = share of resolved hours whose
-    value was substituted from the lowest model level (terrain below model ground)."""
+    value was substituted from the lowest atmospheric model level. This is not
+    a test against the actual model-ground orography."""
 
     def __init__(self, cols: Columns, f_all, f_dry, h_all, h_dry, below, n_all):
         self.cols, self.f_all, self.f_dry, self.h_all, self.h_dry, self.below, self.n_all = (
@@ -241,7 +257,10 @@ class Climatology:
             with np.errstate(invalid="ignore", divide="ignore"):
                 f_all[m - 1] = np.where(bad, np.nan, a.s_all / n_col)
                 f_dry[m - 1] = np.where(bad, np.nan, a.s_dry / n_col)
-                N = n_col.sum(0); B = bad.any(0) | (N == 0)
+                # Polar day/night can legitimately have zero hours in one
+                # stratum. Only unavailable profiles or zero TOTAL support
+                # invalidate the pooled quantity.
+                N = n_col.sum(0); B = (a.n_above > 0).any(0) | (N == 0)
                 h_all[m - 1] = np.where(B, np.nan, a.s_all.sum(0) / N)
                 h_dry[m - 1] = np.where(B, np.nan, a.s_dry.sum(0) / N)
                 below[m - 1] = np.where(B, np.nan, a.n_below.sum(0) / N)
@@ -280,11 +299,58 @@ class Climatology:
         with np.errstate(invalid="ignore", divide="ignore"):
             return np.where(wsum > .5, acc / wsum, np.nan).astype(np.float32)
 
+    def query_diel_share(self, lon, lat):
+        """Monthly sampled day/night shares, on the same column-centre solar rule.
+
+        Complete accumulations have the intended schedule counts. Partial pilots
+        describe only the accepted sample and must retain their incomplete flag.
+        The shares depend on location and sampling, not the target height.
+        """
+        ids, w = bilinear_corners(lon, lat)
+        totals = self.n_all.sum(axis=1)
+        acc = 0.0; wsum = 0.0
+        for k in range(4):
+            j = self.cols.lookup(ids[k])
+            jj = np.maximum(j, 0)
+            den = totals[:, None, jj]
+            with np.errstate(invalid="ignore", divide="ignore"):
+                share = self.n_all[:, :, jj] / den
+            good = (j >= 0) & (den > 0)
+            acc = acc + np.where(good, share, 0.0) * w[k]
+            wsum = wsum + np.where(good, w[k], 0.0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(wsum > .5, acc / wsum, np.nan)
+
 
 def annual(f12):
     """Day-weighted annual mean of a (12, ...) monthly array; NaN if any month missing."""
     w = month_weights().reshape((12,) + (1,) * (f12.ndim - 1))
     return np.sum(f12 * w, axis=0)
+
+
+def annual_diel(f12, diel_share, weights=None):
+    """Annual conditional day/night means, weighted by represented diel hours.
+
+    f12 and diel_share have shape (12, 2, ...). Each share is the fraction of
+    that month's sampled hours in the corresponding stratum. Month-day weights
+    account for the design's equal sample count per month. A zero-hour stratum
+    contributes no weight; missing values in a positive-weight month propagate.
+    """
+    f = np.asarray(f12, float)
+    share = np.broadcast_to(np.asarray(diel_share, float), f.shape)
+    if f.shape[:2] != (12, 2):
+        raise ValueError("expected 12 months and two diel strata")
+    if np.any((share < 0) | (share > 1)):
+        raise ValueError("diel shares must be in [0, 1]")
+    mw = month_weights() if weights is None else np.asarray(weights, float)
+    if mw.shape != (12,) or not np.isfinite(mw).all() or np.any(mw < 0) or mw.sum() <= 0:
+        raise ValueError("expected 12 finite non-negative month weights")
+    w = share * mw.reshape((12,) + (1,) * (f.ndim - 1))
+    missing = ((w > 0) & ~np.isfinite(f)).any(0) | ~np.isfinite(share).all(0)
+    numerator = np.sum(np.where(w > 0, f, 0.0) * w, axis=0)
+    denominator = np.sum(w, axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(missing | (denominator == 0), np.nan, numerator / denominator)
 
 
 def diel_mean(f, day_share):

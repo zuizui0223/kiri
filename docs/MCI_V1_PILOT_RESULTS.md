@@ -1,36 +1,49 @@
-# MCI v1 pilot — results (uncalibrated raw ERA5 frequency)
+# MCI v1 map pilot — uncalibrated ERA5 CF proxy
+
+This records the original 2011–2020 eight-tile pilot. It establishes an executable retrieval-to-map path, not accuracy of absolute local cloud-immersion frequencies. The interpretation and resource estimates below were corrected during Phase C review; the original numerical summaries are preserved as historical pilot outputs.
 
 Runs:
-- 49179663232: probe, columns and accumulation for 2011–2020, 12 months × 320 sampled hours each, all succeeded.
-- 49181374204: re-render and quicklooks, published to branch `results/mci-pilot`.
 
-## ERA5 access (probe)
-- ARCO model-level geopotential and `fraction_of_cloud_cover` are chunked (1 time, 18 levels, full globe), Blosc lz4. Surface `total_precipitation` is chunked (1, full globe).
-- 1991–2020 coverage is present.
-- Reading levels 88–137 (z ≈ 8.3 km down to ~10 m above model ground) plus precipitation takes **1.5–1.9 s per hour**. One month × 10 years (320 h) takes 8.5–10 min per job.
-- Full 1991–2020 at 4 days × 8 h per month is 11,520 h, about 5–6 h of reading in total. Daily 3-hourly sampling (87,660 h) is also affordable.
+- [49179663232](https://github.com/zuizui0223/kiri/actions/runs/49179663232): probe, columns and accumulation, 12 months × 320 sampled times, workflow jobs succeeded.
+- [49181374204](https://github.com/zuizui0223/kiri/actions/runs/49181374204): re-render and quicklooks on branch `results/mci-pilot`.
 
-## Pilot tiles: annual CIF by 250 m elevation band (mean over land pixels)
-| Tile | Peak band | Peak CIF | Notes |
+## Access measurements and scope
+
+The original model-level geopotential and cloud-fraction read, plus surface precipitation, took **1.5–1.9 seconds per sampled time** in that runner. The arrays use global horizontal chunks, so this is not a per-station retrieval estimate. The addition of both wind components changes the workload and requires a separate measurement.
+
+| Requested time sample, 1991–2020 | Number of times | Sequential read-only extrapolation at 1.5–1.9 s |
+|---|---:|---:|
+| Four days/month, eight times/day | 11,520 | 4.8–6.1 h |
+| Every day, eight times/day | 87,664 | 36.5–46.3 h |
+| Every hour | 262,992 | 109.6–138.8 h |
+
+These are arithmetic extrapolations, excluding global DEM indexing, vertical interpolation at all supported columns/heights, winds, retries, tile rendering, storage and transfer. They do not establish a globally complete product in a few hours.
+
+The original time-axis check was insufficient to prove valid content throughout 1991–2020. Phase C adds actual finite profile/precipitation reads at the start and end of every year. Even that remains a sampled probe at selected columns; full requested coverage must be checked during accumulation.
+
+## Original annual raw-CF summaries by 250 m elevation band
+
+| Tile | Peak band | Peak raw CF | Original diagnostic observation |
 |---|---|---|---|
-| Tenerife N28W017 | 1000–1250 m | .062 (NE .08 vs SW .04) | Ring at the laurel-belt elevation; strongest on Anaga and the north ridge; decline above 1500 m |
-| Maui N20W157 | 1500–1750 m | .109 | Inversion: falls to .041 at 2500 m. Daytime maximum in the belt. **Weak windward/leeward contrast** |
-| Monteverde N10W085 | 750–1250 m | .185 | Night > day below 1500 m |
-| Säntis/Alps N47E009 | 2500 m | .183 | Increasing with elevation |
-| Taiwan N23E120 | 2000–2250 m | .171 | Day > night on high ridges, night > day mid-slope |
-| Kilimanjaro S04E037 | 3000–3750 m | .143 | Day maximum at 3500 m (.197), decline above 4000 m |
+| Tenerife N28W017 | 1000–1250 m | .062 (NE .08; SW .04) | Band near the expected laurel-forest elevation; strongest on Anaga/north ridge |
+| Maui N20W157 | 1500–1750 m | .109 | Declines to .041 at 2500 m; windward/leeward contrast is weak |
+| Monteverde N10W085 | 750–1250 m | .185 | Original diagnostic: night exceeds day below 1500 m |
+| Säntis/Alps N47E009 | 2500 m | .183 | Increasing within the available terrain elevation range |
+| Taiwan N23E120 | 2000–2250 m | .171 | Original diagnostic: day exceeds night on high ridges, reverse at mid-slope |
+| Kilimanjaro S04E037 | 3000–3750 m | .143 | Original daytime maximum near 3500 m; decrease above 4000 m |
 | Yakushima N30E130 | 1500 m | .147 | DJF .282 |
 | Sado N38E138 | 500–750 m | .034 | Low ridge |
 
-## Assessment
-1. Vertical structure is physically plausible everywhere: a belt peaks then declines above the inversion, and day versus night differs by elevation.
-2. **Absolute frequencies are too low for cloud forests.** Raw grid-mean cloud fraction gives .15–.19 where in-situ studies report far higher immersion. For example, Luquillo above 900 m: about 80% of night hours and 49% of day hours (time-lapse, 2014–2016). Calibration is mandatory.
-3. **Sub-grid windward/leeward contrast is weak.** At 0.25° only between-column differences appear; Haleakalā is nearly symmetric.
+The day/night aggregation has since been corrected to weight each month's day/night duration. The original day/night diagnostics above should not be treated as final numbers until regenerated with that correction. Phase C includes a real Alps-tile regression render using the saved accumulators and exposes all 24 monthly day/night layers.
 
-## Next
-- **Phase C calibration.**
-  - Targets: hourly mountain-station in-cloud labels, 1991–2020 ISD; published immersion series (Luquillo etc.) as independent checks.
-  - Sub-grid exposure term: ERA5 wind at cloud level × slope normal, plus height above model ground.
-  - MODIS daytime cloud frequency as a candidate fine-scale constraint, kept out of the validation folds.
-- **Global terrain index:** per-column DSM range from all GLO-90 tiles.
-- **Full 1991–2020 accumulation**, then uint8 global COG release.
+## What the pilot does and does not show
+
+The elevation patterns motivate further testing, and the weak Maui aspect contrast identifies a limitation in the current coarse-atmosphere interpolation. Visual resemblance to expected vegetation belts does not quantify independent predictive accuracy.
+
+The [Luquillo time-lapse study](https://www.usgs.gov/publications/a-method-quantifying-cloud-immersion-a-tropical-mountain-forest-using-time-lapse) reported about 80% night-time and 49% daytime immersion above 900 m for its particular sites and 2014–2016 observations. Those values are not paired with the eight pilot tiles, sampling dates or local heights. They show why a point-level target matters; they do **not** establish a universal multiplicative underestimate or a global correction factor. Grid-box CF and point immersion have different support, and the discrepancy may also depend on model physics, height reference, observation definition and temporal sampling.
+
+No EarthEnv/CHELSA superiority, 90 m effective resolution, fog-water volume, or cloud-base-height trend has been established.
+
+## Phase C
+
+The implemented observation audit and fixed regional-transfer protocol are in [MCI_PHASE_C.md](MCI_PHASE_C.md). The global accumulation/release decision remains conditional on real validation, adequate label support and a measured resource plan. A successful workflow is evidence of computation, not a substitute for those conditions.

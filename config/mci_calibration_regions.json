@@ -1,0 +1,19 @@
+{
+  "version": "mci-observation-inventory-v1",
+  "note": "Metadata-only candidate regions frozen before reading weather labels. Elevation and bounding boxes identify candidates, not a validated mountain mask. No lowland airport is substituted when a pilot mountain region has no candidate. Four calibration extensions are distinct from the original eight map-pilot regions.",
+  "selection": "Requested-year metadata overlap count descending, full metadata record span descending, then station ID ascending; one ID per conservative co-located station group; no selection on observed fog or label completeness.",
+  "regions": [
+    {"name": "Tenerife", "role": "pilot", "bbox": [-16.95, 27.95, -16.05, 28.65], "min_elevation_m": 300},
+    {"name": "Maui", "role": "pilot", "bbox": [-156.8, 20.5, -155.9, 21.1], "min_elevation_m": 300},
+    {"name": "Monteverde", "role": "pilot", "bbox": [-85.2, 10.05, -84.4, 10.65], "min_elevation_m": 500},
+    {"name": "Alps", "role": "pilot", "bbox": [5.0, 44.0, 16.5, 48.5], "min_elevation_m": 1000},
+    {"name": "Taiwan", "role": "pilot", "bbox": [120.0, 21.8, 122.1, 25.4], "min_elevation_m": 500},
+    {"name": "Kilimanjaro", "role": "pilot", "bbox": [36.9, -3.8, 37.7, -2.7], "min_elevation_m": 1000},
+    {"name": "Yakushima", "role": "pilot", "bbox": [130.35, 30.1, 130.75, 30.55], "min_elevation_m": 200},
+    {"name": "Sado", "role": "pilot", "bbox": [138.1, 37.75, 138.6, 38.4], "min_elevation_m": 200},
+    {"name": "Rockies", "role": "calibration_extension", "bbox": [-115.0, 36.0, -104.0, 45.0], "min_elevation_m": 1500},
+    {"name": "Andes", "role": "calibration_extension", "bbox": [-80.0, -18.0, -65.0, -8.0], "min_elevation_m": 1500},
+    {"name": "Himalaya", "role": "calibration_extension", "bbox": [80.0, 25.0, 92.0, 32.0], "min_elevation_m": 1500},
+    {"name": "Appalachians", "role": "calibration_extension", "bbox": [-84.0, 36.0, -68.0, 45.0], "min_elevation_m": 700}
+  ]
+}

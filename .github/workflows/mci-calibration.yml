@@ -1,0 +1,121 @@
+name: MCI Phase C observation and regional calibration pilot
+on:
+  push:
+    branches: ['product/mountain-immersion-v1']
+    paths: ['kiri/mci*.py', 'scripts/mci*.py', 'tests/test_mci*.py', 'config/mci_calibration_regions.json', 'requirements-mci.txt', '.github/workflows/mci-calibration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mci-phase-c
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: '1'
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m unittest discover -s tests -v
+      - run: pip freeze > mci-environment.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: mci-c-environment, path: mci-environment.txt}
+  observations:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m scripts.mci_station_inventory --years 1995 2015 --max-stations-per-region 3 --out results/observations
+      - run: python -m scripts.mci_station_features terrain --observations results/observations/observations.csv --out results/terrain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-c-observations, path: 'results/'}
+  coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m scripts.mci_era5 --out results/coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-c-coverage, path: results/coverage/}
+  features:
+    needs: observations
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-c-observations, path: data/pilot}
+      - run: >-
+          python -m scripts.mci_station_features extract
+          --observations data/pilot/observations/observations.csv
+          --terrain data/pilot/terrain/terrain.csv
+          --years 1995 2015 --shard ${{ matrix.shard }} --nshards 8
+          --out results/features
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-c-features-${{ matrix.shard }}', path: results/features/}
+  calibrate:
+    needs: [features, coverage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-c-features-*', merge-multiple: true, path: data/features}
+      - run: python -m scripts.mci_station_features combine --root data/features --nshards 8 --out results/panel
+      - run: python -m scripts.mci_calibrate --input results/panel/panel.csv.gz --out results/calibration
+      - run: >-
+          python -m scripts.mci_calibrate --input results/panel/panel.csv.gz
+          --max-station-dsm-difference 250 --no-final-fit
+          --out results/calibration_height_sensitivity
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-c-calibration, path: 'results/'}
+  render-regression:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'mci-acc-*'
+          merge-multiple: true
+          path: data/acc
+          run-id: '49179663232'
+          github-token: '${{ github.token }}'
+      - run: python -m scripts.mci_pilot render --acc data/acc --tile 9 47 --out results/render
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-c-render-regression, path: results/render/}

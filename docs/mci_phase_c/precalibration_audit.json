@@ -1,0 +1,20 @@
+{
+  "stage": "local_observation_and_terrain_audit_before_ERA5_CV",
+  "years": [
+    1995,
+    2015
+  ],
+  "scheduled_slots": 768,
+  "rows": 6601,
+  "known": 1589,
+  "positive": 193,
+  "negative": 1396,
+  "unknown": 5012,
+  "terrain_source": "GLO-90; 500 m Gaussian sigma; 3-sigma support plus gradient pixel",
+  "large_height_discrepancy_threshold_m": 250,
+  "large_height_discrepancy_stations": [
+    "06680099999",
+    "46755099999"
+  ],
+  "status": "not_a_calibrated_MCI_product"
+}
