@@ -1,0 +1,188 @@
+name: Dense disjoint reference site transfer
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_dense_reference_transfer.py','tests/test_physics_ml_dense_reference_transfer.py','.github/workflows/physics-ml-dense-reference.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_dense_reference_transfer.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-exposure-static-v020
+          path: data/source
+          run-id: 49074545509
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-exposure-plan-v012
+          path: data/plan2019
+          run-id: 49065979858
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-plan
+          path: data/plan2018
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-plan-v016
+          path: data/plan2016
+          run-id: 49068375987
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-global-exposure-transfer-v012
+          path: data/labels2019
+          run-id: 49065979858
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-validation
+          path: data/labels2018
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-validation-v016
+          path: data/labels2016
+          run-id: 49068375987
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_dense_reference_transfer plan --source data/source --plan2019 data/plan2019 --plan2018 data/plan2018 --plan2016 data/plan2016 --labels2019 data/labels2019/source_calendar_predictions.csv.gz --labels2018 data/labels2018/predictions.csv.gz --labels2016 data/labels2016/calendar_predictions.csv.gz --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-reference-plan-v027
+          path: results/plan/
+          if-no-files-found: warn
+  source:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-plan-v027
+          path: data/plan
+      - run: python -m scripts.physics_ml_dense_reference_transfer acquire --root data/plan --year 2019 --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-reference-source-v027-${{ matrix.shard }}
+          path: results/reference/
+          if-no-files-found: warn
+  freeze:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      proceed: ${{ steps.fit.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-plan-v027
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dense-reference-source-v027-*
+          path: data/reference
+      - id: fit
+        run: python -m scripts.physics_ml_dense_reference_transfer freeze --root data/plan --refs data/reference --out results/frozen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-reference-frozen-v027
+          path: results/frozen/
+          if-no-files-found: warn
+  target:
+    needs: freeze
+    if: needs.freeze.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        year: [2016,2018]
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-plan-v027
+          path: data/plan
+      - run: python -m scripts.physics_ml_dense_reference_transfer acquire --root data/plan --year ${{ matrix.year }} --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-reference-target-v027-${{ matrix.year }}-${{ matrix.shard }}
+          path: results/reference/
+          if-no-files-found: warn
+  evaluate:
+    needs: [freeze,target]
+    if: needs.freeze.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2016,2018]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-plan-v027
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-frozen-v027
+          path: data/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dense-reference-target-v027-${{ matrix.year }}-*
+          path: data/reference
+      - run: python -m scripts.physics_ml_dense_reference_transfer evaluate --root data/plan --refs data/reference --frozen data/frozen --year ${{ matrix.year }} --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-dense-reference-v027-${{ matrix.year }}
+          path: results/evaluation/
+          if-no-files-found: warn

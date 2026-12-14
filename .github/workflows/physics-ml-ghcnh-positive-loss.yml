@@ -1,0 +1,40 @@
+name: GHCNh lost positive and codebook audit
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_ghcnh_positive_loss.py','tests/test_physics_ml_ghcnh_positive_loss.py','.github/workflows/physics-ml-ghcnh-positive-loss.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: python -m unittest discover -s tests -p test_physics_ml_ghcnh_positive_loss.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-audit-v031
+          path: data/pilot
+          run-id: 49091078522
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-bridge-v032
+          path: data/bridge
+          run-id: 49091408144
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_ghcnh_positive_loss --pilot data/pilot --bridge data/bridge --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-ghcnh-positive-loss-v033
+          path: results/audit/
+          if-no-files-found: warn

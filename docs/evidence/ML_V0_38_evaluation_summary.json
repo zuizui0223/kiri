@@ -1,0 +1,3476 @@
+{
+  "status": "retrospective_three_hour_2025_reference_transfer",
+  "year": 2025,
+  "source_year": 2019,
+  "cadence_hours": 3,
+  "plan_sha256": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.2.0",
+    "joblib": "1.6.0"
+  },
+  "python": "3.11",
+  "input_sha256": {
+    "plan": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+    "surface": "8014fcbf9186bb08695a9969082d0657e961bebd8f63f4e1a996a58dace3765d",
+    "parent_models": "e2c2ea558345ae8ff48ddc28be77b1f1a9510b5412ef17323bc311c104197308",
+    "parent_summary": "54d78848c14d96b9d72fa0b3ce902e0123cc13927d8f8c50842b5e4cad2d7b8f",
+    "control_models": "856f5e340ab4865670e116d2464d07955f682f0ddc2fbf4abb81374e15a3e879",
+    "geometry_models": "bc80f7004ff45ce6d65d27c91928733b6042e1868e417c24859c4e60f1d34eed",
+    "context_calibrators": "ddba4254311dc839aac1409f9d5af18ad57e4ad4e3d4302d8450e553d4837c45",
+    "site_models": "635c7ba63af6336da9aed4efd29b10fbf1b3a4c3a8aea65019d526d7edc3d714",
+    "source_reference": "84339182907ed9d7e57577c12bbfe8ea111c494c4c02daf402f800bfd0f94d9f",
+    "source_summary": "ca2989da849038d1979effe7f11834ca12ee1c281a6e4ea192b5d5ba172dd288",
+    "source_manifest": "86243674cb38f19041d164bd5f12f792db229fc1579aad77b367f85ed23429e6",
+    "reference_sites": "44d16d944ded2ad4c79c5f735a96fabadb99113f96722aa74235d333d096b199",
+    "reference_summary": "40bc5654acec23092fe5a72652144226d754db0f99e20da76a2fefedd9a43593",
+    "reference_manifest": "6babb333bae32fed9cab89762732ece0446675bbf9861d18037955bd7bdf9aa7"
+  },
+  "retrospective": true,
+  "target_labels_previously_seen": true,
+  "original_hourly_gate": false,
+  "planned": 501,
+  "night_queries": 43680,
+  "weather_rows": 43680,
+  "common_weather_rows": 43680,
+  "weather_supported": 501,
+  "label_design": {
+    "cadence_hours": 3,
+    "utc_hour_remainder": 0,
+    "night_solar_elevation_max": -5,
+    "sampled_utc_dates": "months 1..12; days 1,8,15,22",
+    "sparse": "all three-hour night slots ON the 48 sampled UTC dates",
+    "reference": "all three-hour night slots OFF the 48 sampled UTC dates",
+    "predictor_calendar": "unchanged six-hour 192-slot weather calendar"
+  },
+  "model_policy": {
+    "standard_scaler": true,
+    "ridge_alpha": 10.0,
+    "response_transform": "sqrt",
+    "prediction_transform": "square(clip(prediction, 0, 1))",
+    "weights": "equal_site",
+    "features": "unchanged V0.27",
+    "paired_fit_cohort": true
+  },
+  "mode_availability": {
+    "all_source": {
+      "available": true,
+      "blocked_source_zones": []
+    },
+    "exclude_target_zone": {
+      "available": true,
+      "blocked_source_zones": []
+    }
+  },
+  "exposure": {
+    "prior_metadata_station_ids": 268,
+    "prior_blocks": 501,
+    "source_2019_planned_station_ids": 65,
+    "source_2019_planned_blocks": 159,
+    "source_2019_fit_station_ids": 17,
+    "source_2019_fit_blocks": 46,
+    "source_fit_station_ids": [
+      "23179099999",
+      "25808099999",
+      "40851099999",
+      "41198099999",
+      "47784099999",
+      "48600099999",
+      "54186099999",
+      "57193099999",
+      "60265099999",
+      "76775099999",
+      "76848099999",
+      "83827099999",
+      "87007099999",
+      "87641099999",
+      "89055099999",
+      "91929099999",
+      "91954099999"
+    ],
+    "source_fit_block_ids": [
+      "102:28",
+      "102:68",
+      "110:55",
+      "117:59",
+      "118:57",
+      "130:48",
+      "133:79",
+      "139:48",
+      "142:55",
+      "147:61",
+      "14:36",
+      "153:76",
+      "154:66",
+      "155:62",
+      "156:76",
+      "159:63",
+      "15:33",
+      "166:75",
+      "29:64",
+      "29:66",
+      "29:68",
+      "31:61",
+      "34:65",
+      "36:62",
+      "39:55",
+      "40:54",
+      "41:53",
+      "43:53",
+      "49:51",
+      "50:40",
+      "50:43",
+      "54:28",
+      "55:29",
+      "57:29",
+      "57:33",
+      "60:26",
+      "61:12",
+      "62:32",
+      "86:60",
+      "87:61",
+      "87:65",
+      "89:70",
+      "96:76",
+      "98:76",
+      "99:66",
+      "9:75"
+    ],
+    "pilot_station_overlap": 0,
+    "pilot_ghcn_overlap": 0,
+    "pilot_block_overlap": 0
+  },
+  "secondary_contrast": "dense_offset_half_geometry_static__dense_offset_half_full",
+  "gates": {
+    "sites": 30,
+    "zones": 5,
+    "positive_sites": 5,
+    "weather_coverage": 0.8
+  },
+  "metric_interpretation": {
+    "rmse_mae_bias": "Fog-report-rate fraction; performance levels.",
+    "equal_site_gain": "Mean squared-error reduction, first named model minus second.",
+    "equal_zone_gain": "Equal-zone mean of within-zone mean squared-error reductions.",
+    "intervals": "95% paired target-zone bootstrap for MSE reduction; unchanged V0.28 seeds and 2,000 draws. Conditional on fitted source models, not joint source-fit uncertainty.",
+    "zone_deletion": "Delete each target zone from fixed predictions; no refit."
+  },
+  "prediction_order": "Fixed event and site predictions computed before opening target reference files in this evaluation; target labels had already been inspected before protocol selection.",
+  "mode_interpretation": {
+    "all_source": "All 157 newly fitted paired 2019 site-calibration stations.",
+    "exclude_target_zone": "Exclude the target zone from the 2019 site calibrator only; upstream 2024 event models remain fixed and may have seen the region. A blocked required zone blocks this entire secondary mode."
+  },
+  "decoder_policies": {
+    "source": "legacy_isd_v027",
+    "target": "ghcnh_documented_v035"
+  },
+  "warning": "Posthoc three-hour report-frequency candidate after the V0.37 cadence audit, not an untouched temporal holdout. Original hourly V0.37 and spatial V0.36 gate failures remain unchanged. Source legacy ISD and target documented GHCNh measurement policies differ. Predictors retain the original six-hour schedule; no target fitting or tuning. Missing-label bounds concern the new three-hour nominal denominators and frozen predictions, not physical annual fog, ecological response, or global-raster performance.",
+  "source_support_file": "ML_V0_38_source_summary.json",
+  "reference_support_file": "ML_V0_38_reference_summary.json",
+  "primary": {
+    "group": "all_source:high1500",
+    "contrast": "sparse_offset_half_geometry_static__dense_offset_half_geometry_static",
+    "metric": "equal_site_MSE_reduction",
+    "units": "squared fog-report-rate fraction",
+    "positive_direction": "Lower squared error for dense-trained calibration.",
+    "gate": true,
+    "models": {
+      "sparse_offset_half_geometry_static": {
+        "rmse": 0.06878516246614362,
+        "mae": 0.02067618524654686,
+        "bias": -0.0160946324410712,
+        "rho": 0.44055352794462527
+      },
+      "dense_offset_half_geometry_static": {
+        "rmse": 0.07020853508175298,
+        "mae": 0.02085586333564234,
+        "bias": -0.01676073543530079,
+        "rho": 0.48817820356131536
+      }
+    }
+  },
+  "groups": {
+    "all_source:all": {
+      "sites": 163,
+      "zones": 28,
+      "positive": 103,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 501,
+      "weather_supported": 501,
+      "reference_supported": 163,
+      "blocked_source_zones": [],
+      "elevation_median": 651.0,
+      "high1500": 54,
+      "high500": 92,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9582018927444795,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.0465354963522812,
+          "mae": 0.013269815881615962,
+          "bias": -0.010072647029922874,
+          "rho": 0.44739246887160383
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.04482019340076769,
+          "mae": 0.01291693289470954,
+          "bias": -0.009665265229738894,
+          "rho": 0.49389245967273554
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.044518900818596864,
+          "mae": 0.012730170473298183,
+          "bias": -0.009779896111788767,
+          "rho": 0.5025832306151515
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.042716080650815426,
+          "mae": 0.012515549799581475,
+          "bias": -0.009268659331911249,
+          "rho": 0.504739454487304
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.042230211472343786,
+          "mae": 0.012479426608494406,
+          "bias": -0.00849537340175888,
+          "rho": 0.4972527604577154
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.04015324050336146,
+          "mae": 0.012147606687469855,
+          "bias": -0.00830593576099342,
+          "rho": 0.5076245462000215
+        },
+        "dense_rich": {
+          "rmse": 0.046639329805857783,
+          "mae": 0.01342724099071368,
+          "bias": -0.008852729122774825,
+          "rho": 0.4980142593350952
+        },
+        "dense_rich_offset": {
+          "rmse": 0.04461882576504886,
+          "mae": 0.013003359035896788,
+          "bias": -0.008377304393163611,
+          "rho": 0.5485092008999726
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.044436258256571555,
+          "mae": 0.012865064518626415,
+          "bias": -0.008479180433239527,
+          "rho": 0.5549428922549473
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.043133643193924334,
+          "mae": 0.012691219678090247,
+          "bias": -0.008122866887535739,
+          "rho": 0.5591788587398449
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.04293982322864363,
+          "mae": 0.01273085493105758,
+          "bias": -0.0076037036693418466,
+          "rho": 0.5655590541532979
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.04246419407065082,
+          "mae": 0.012613796666064249,
+          "bias": -0.007729891195835386,
+          "rho": 0.5637925475194973
+        }
+      },
+      "observed_sample_support": {
+        "sites": 163,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.014711109072731023,
+        "mae": 0.00682377838300554,
+        "bias": 0.0008728593524822464,
+        "rho": 0.7469230787909229
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": -9.674663986396679e-06,
+          "equal_zone_gain": 2.181242106931756e-05,
+          "paired_zone_interval": [
+            -5.5945640086211316e-05,
+            2.7608050651056168e-05
+          ],
+          "zones_positive": 14,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.40994598702528495,
+          "leave_zone_out_fixed_prediction_gain_min": -1.7785910684787875e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 1.1355149981190125e-05,
+          "leave_zone_out_nonpositive": 27,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.7571428571428571,
+            "concordance_b": 0.7298136645962733
+          },
+          "positive_sites": 78,
+          "equal_zone_interval": [
+            -2.5891142477406223e-05,
+            9.155297952563588e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -6.074728309665353e-05,
+            "upper": 0.00017778246351726138
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -2.051542986233751e-05,
+            "upper": 0.0002663700857513995
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 1.8010123830431554e-05,
+          "equal_zone_gain": 3.313256288900512e-05,
+          "paired_zone_interval": [
+            -4.938716349101197e-06,
+            4.81126667754661e-05
+          ],
+          "zones_positive": 16,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4617054308779749,
+          "leave_zone_out_fixed_prediction_gain_min": 6.4808443100797954e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 2.2427732617102245e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8263975155279503,
+            "concordance_b": 0.8559006211180125
+          },
+          "positive_sites": 79,
+          "equal_zone_interval": [
+            -9.06537451765466e-06,
+            9.907339390008126e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.094963512727725e-05,
+            "upper": 0.0002290950151437484
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -9.24861175618316e-06,
+            "upper": 0.00029845263735332967
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": 7.351482251339941e-06,
+          "equal_zone_gain": 2.7862987404600166e-05,
+          "paired_zone_interval": [
+            -2.390513363528892e-05,
+            4.6740480951615674e-05
+          ],
+          "zones_positive": 12,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.5501879436734489,
+          "leave_zone_out_fixed_prediction_gain_min": -6.386926032201071e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.808115132766799e-05,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8341614906832299,
+            "concordance_b": 0.8571428571428571
+          },
+          "positive_sites": 77,
+          "equal_zone_interval": [
+            -1.733487506619079e-05,
+            9.605778544667458e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.544879161390349e-05,
+            "upper": 0.00022607120337640594
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -1.842637722145678e-05,
+            "upper": 0.00033775331906613944
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": -3.584762901380732e-05,
+          "equal_zone_gain": 1.1018592333889235e-05,
+          "paired_zone_interval": [
+            -0.0001506444177041722,
+            4.1698947103851034e-05
+          ],
+          "zones_positive": 13,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.5267088824830426,
+          "leave_zone_out_fixed_prediction_gain_min": -5.105208791649247e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 1.8095048786141433e-05,
+          "leave_zone_out_nonpositive": 27,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8397515527950311,
+            "concordance_b": 0.8645962732919255
+          },
+          "positive_sites": 80,
+          "equal_zone_interval": [
+            -6.423374851213324e-05,
+            9.098338649291224e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.0001034511101947505,
+            "upper": 0.00016992764292666785
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -3.9708466310493406e-05,
+            "upper": 0.0002851952516892063
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": -6.0437657908286035e-05,
+          "equal_zone_gain": 6.3415559651297e-07,
+          "paired_zone_interval": [
+            -0.0002049012395482707,
+            2.10100741051757e-05
+          ],
+          "zones_positive": 14,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.31490043748699637,
+          "leave_zone_out_fixed_prediction_gain_min": -7.18947300577552e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 8.81551331602344e-06,
+          "leave_zone_out_nonpositive": 27,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8596273291925466,
+            "concordance_b": 0.8795031055900621
+          },
+          "positive_sites": 78,
+          "equal_zone_interval": [
+            -9.030387585593413e-05,
+            8.139972233315763e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00016487312681287328,
+            "upper": 0.00012578218327804181
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -9.803567078989746e-05,
+            "upper": 0.00022811833117459336
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": -0.00019092505514910934,
+          "equal_zone_gain": -5.257296424707635e-05,
+          "paired_zone_interval": [
+            -0.0006333313685130959,
+            4.2324276940411315e-05
+          ],
+          "zones_positive": 16,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.40926990015286374,
+          "leave_zone_out_fixed_prediction_gain_min": -0.0002251869503865529,
+          "leave_zone_out_fixed_prediction_gain_max": 1.9490657558436142e-05,
+          "leave_zone_out_nonpositive": 27,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8633540372670807,
+            "concordance_b": 0.8770186335403727
+          },
+          "positive_sites": 79,
+          "equal_zone_interval": [
+            -0.00027924518571546884,
+            8.997617014733397e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00036384182938351423,
+            "upper": 2.3332046349713214e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00018551300110949859,
+            "upper": 0.00018577304264633823
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.00014701119374462522,
+          "equal_zone_gain": 6.365730639289221e-05,
+          "paired_zone_interval": [
+            -2.2925143251283e-05,
+            0.0004188481634253589
+          ],
+          "zones_positive": 16,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.8129204956160723,
+          "leave_zone_out_fixed_prediction_gain_min": 1.707145404378533e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00017326358388765456,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8559006211180125,
+            "concordance_b": 0.8795031055900621
+          },
+          "positive_sites": 80,
+          "equal_zone_interval": [
+            -3.2323216087125016e-05,
+            0.00020176544047568727
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 9.684008954989894e-05,
+            "upper": 0.0003596628929200318
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.567526594601904e-05,
+            "upper": 0.0003144119804305233
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.0001307526289375606,
+          "equal_zone_gain": 5.120593720544013e-05,
+          "paired_zone_interval": [
+            -2.3341389457677627e-05,
+            0.0003678150762058018
+          ],
+          "zones_positive": 12,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.7716984919309984,
+          "leave_zone_out_fixed_prediction_gain_min": 1.9447949682633303e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00015395755644402666,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8571428571428571,
+            "concordance_b": 0.8795031055900621
+          },
+          "positive_sites": 69,
+          "equal_zone_interval": [
+            -3.832486599292513e-05,
+            0.0001737919873487376
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 8.55388448711867e-05,
+            "upper": 0.0003592315223699168
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.4747916191378233e-05,
+            "upper": 0.0003714422221258077
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": 4.0620640837266716e-05,
+          "equal_zone_gain": 1.7692715495738106e-05,
+          "paired_zone_interval": [
+            -4.7736391988985764e-05,
+            0.00016453995158963205
+          ],
+          "zones_positive": 18,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.9266419047798962,
+          "leave_zone_out_fixed_prediction_gain_min": -1.562676223907068e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 6.141371464680411e-05,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8795031055900621,
+            "concordance_b": 0.8770186335403727
+          },
+          "positive_sites": 83,
+          "equal_zone_interval": [
+            -2.306807822755771e-05,
+            7.559166158415576e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -5.260179291397106e-05,
+            "upper": 8.622952395729169e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -9.63003304585824e-05,
+            "upper": 5.335468633423011e-05
+          }
+        }
+      }
+    },
+    "all_source:high1500": {
+      "sites": 54,
+      "zones": 12,
+      "positive": 28,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 180,
+      "weather_supported": 180,
+      "reference_supported": 54,
+      "blocked_source_zones": [],
+      "elevation_median": 1787.75,
+      "high1500": 54,
+      "high500": 54,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9675926494048349,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.07583993622406177,
+          "mae": 0.022407952299213742,
+          "bias": -0.02013320917167252,
+          "rho": 0.38190257315677734
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.07290691731538228,
+          "mae": 0.021616718036349628,
+          "bias": -0.018794772039099853,
+          "rho": 0.43653153719392884
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.07226912571011805,
+          "mae": 0.021329718373654688,
+          "bias": -0.01880603613623287,
+          "rho": 0.44440154806695176
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.06903022774018486,
+          "mae": 0.020735371145803146,
+          "bias": -0.01728248940896318,
+          "rho": 0.435479751449601
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.06878516246614362,
+          "mae": 0.02067618524654686,
+          "bias": -0.0160946324410712,
+          "rho": 0.44055352794462527
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.06455415753502725,
+          "mae": 0.01969554921090901,
+          "bias": -0.015149918860096423,
+          "rho": 0.43475159208814323
+        },
+        "dense_rich": {
+          "rmse": 0.07623847687608425,
+          "mae": 0.022416912696786088,
+          "bias": -0.020127700652264005,
+          "rho": 0.47288051408057896
+        },
+        "dense_rich_offset": {
+          "rmse": 0.0728485387952915,
+          "mae": 0.02139563929697594,
+          "bias": -0.01849353970574021,
+          "rho": 0.48956581068676935
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.07247210858732818,
+          "mae": 0.02125220826506277,
+          "bias": -0.018524734686292014,
+          "rho": 0.5041289979159246
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.07014573164673096,
+          "mae": 0.02080565242478422,
+          "bias": -0.017428509537665143,
+          "rho": 0.5014186269593873
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.07020853508175298,
+          "mae": 0.02085586333564234,
+          "bias": -0.01676073543530079,
+          "rho": 0.48817820356131536
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.06904315051300343,
+          "mae": 0.020461996523052237,
+          "bias": -0.016815968259463326,
+          "rho": 0.4989509757900027
+        }
+      },
+      "observed_sample_support": {
+        "sites": 54,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.01943496316720795,
+        "mae": 0.006804454960974603,
+        "bias": -0.0003743743798665977,
+        "rho": 0.7643998806566614
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": -6.060942991547779e-05,
+          "equal_zone_gain": 5.812524719855617e-06,
+          "paired_zone_interval": [
+            -0.00021756575770612443,
+            3.6951418591893e-05
+          ],
+          "zones_positive": 5,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.7199577717621675,
+          "leave_zone_out_fixed_prediction_gain_min": -8.54278701832005e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 1.4276127747230358e-05,
+          "leave_zone_out_nonpositive": 11,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9307359307359307,
+            "concordance_b": 0.9523809523809523
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -0.00011749404544436054,
+            0.0001289860085809167
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00014799121967543023,
+            "upper": 3.283173671741802e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -8.443292647180561e-05,
+            "upper": 0.00010819748248211448
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 8.508987822900144e-06,
+          "equal_zone_gain": 3.705116352258439e-05,
+          "paired_zone_interval": [
+            -1.7965730897537387e-05,
+            5.314690524535076e-05
+          ],
+          "zones_positive": 5,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.7522322450496335,
+          "leave_zone_out_fixed_prediction_gain_min": -4.505377882692324e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.508190336390355e-05,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.948051948051948,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -7.273026143478066e-05,
+            0.00018151851368953547
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -6.960770140790501e-05,
+            "upper": 0.00016980242479043843
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -5.559890310470094e-05,
+            "upper": 0.00038562323258359456
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": -2.9379992188637603e-05,
+          "equal_zone_gain": 1.5035965635360512e-05,
+          "paired_zone_interval": [
+            -0.00011628264243405797,
+            4.321074418418852e-05
+          ],
+          "zones_positive": 5,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.7715863339878929,
+          "leave_zone_out_fixed_prediction_gain_min": -4.3243454811705806e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 1.1651173059797867e-05,
+          "leave_zone_out_nonpositive": 11,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9567099567099567,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 28,
+          "equal_zone_interval": [
+            -0.00010271090380443674,
+            0.0001622460294338453
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00010631012320600415,
+            "upper": 0.0001303882656849948
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -6.865161819240047e-05,
+            "upper": 0.00035387094583866216
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": -0.00015525132639340584,
+          "equal_zone_gain": -3.7398739164225646e-05,
+          "paired_zone_interval": [
+            -0.0005196590133836655,
+            4.756045714495493e-05
+          ],
+          "zones_positive": 5,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.7912427841006641,
+          "leave_zone_out_fixed_prediction_gain_min": -0.00021656254210563401,
+          "leave_zone_out_fixed_prediction_gain_max": 1.7194050543627408e-05,
+          "leave_zone_out_nonpositive": 11,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.948051948051948,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -0.00028690004987779697,
+            0.00017123733101728474
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00028263400959710597,
+            "upper": -1.8267680843700994e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00015223791855521716,
+            "upper": 0.00014295859993033108
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": -0.00019783982283196554,
+          "equal_zone_gain": -3.773298398719987e-05,
+          "paired_zone_interval": [
+            -0.0006625447896150961,
+            6.051661041132955e-05
+          ],
+          "zones_positive": 6,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.5108926485039075,
+          "leave_zone_out_fixed_prediction_gain_min": -0.0002743847750776743,
+          "leave_zone_out_fixed_prediction_gain_max": 2.4111864532489234e-05,
+          "leave_zone_out_nonpositive": 11,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.974025974025974,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 28,
+          "equal_zone_interval": [
+            -0.000333282968006801,
+            0.00017393659561067525
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00042351789929855234,
+            "upper": -8.732618901097415e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.0003667251345302365,
+            "upper": 4.216792379565809e-05
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": -0.0005997173777041301,
+          "equal_zone_gain": -0.00019149701704315923,
+          "paired_zone_interval": [
+            -0.001963343401527078,
+            0.00012354743542801954
+          ],
+          "zones_positive": 6,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.7668154864272053,
+          "leave_zone_out_fixed_prediction_gain_min": -0.0008313958350076783,
+          "leave_zone_out_fixed_prediction_gain_max": 4.563463418712523e-05,
+          "leave_zone_out_nonpositive": 11,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9696969696969697,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -0.0010488455820611303,
+            0.00040650935031669074
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.0010477301272425197,
+            "upper": -0.00040347435112529894
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.0009379055448223756,
+            "upper": -6.917850810946246e-05
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.00037767120628335037,
+          "equal_zone_gain": 0.00014572029236151277,
+          "paired_zone_interval": [
+            -0.0001094049220316491,
+            0.0012352292581950248
+          ],
+          "zones_positive": 6,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.9513884552265348,
+          "leave_zone_out_fixed_prediction_gain_min": -2.078996660775006e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.0005236252531147338,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9653679653679653,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -0.0003344789130529497,
+            0.0007571355785479108
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 0.0002843313466826177,
+            "upper": 0.0008595168815913748
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 7.500824552796856e-05,
+            "upper": 0.001303719966411385
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.0003229681247677477,
+          "equal_zone_gain": 0.00011607315172496904,
+          "paired_zone_interval": [
+            -0.00011040594342530008,
+            0.001063692037086598
+          ],
+          "zones_positive": 6,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.9427337532569776,
+          "leave_zone_out_fixed_prediction_gain_min": -2.0665697267588878e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00044805348498570954,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9653679653679653,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 27,
+          "equal_zone_interval": [
+            -0.00033583321706024354,
+            0.0006637026708817599
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 0.0002495679554422743,
+            "upper": 0.0007942212750819591
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 5.739104300207768e-05,
+            "upper": 0.0012588077259204882
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": 0.00016228176556449408,
+          "equal_zone_gain": 8.509624784701357e-05,
+          "paired_zone_interval": [
+            -2.3442081798452743e-05,
+            0.0005143902045120805
+          ],
+          "zones_positive": 8,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.9509274366527006,
+          "leave_zone_out_fixed_prediction_gain_min": -7.853487693389444e-07,
+          "leave_zone_out_fixed_prediction_gain_max": 0.0002236205016902417,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9653679653679653,
+            "concordance_b": 0.9653679653679653
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -8.728237477583987e-05,
+            0.0003094503523154946
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.2270790327346037e-05,
+            "upper": 0.00025213181579634015
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00019225350095886034,
+            "upper": 0.0001444597966718881
+          }
+        }
+      }
+    },
+    "all_source:mid500": {
+      "sites": 38,
+      "zones": 13,
+      "positive": 30,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 140,
+      "weather_supported": 140,
+      "reference_supported": 38,
+      "blocked_source_zones": [],
+      "elevation_median": 871.2,
+      "high1500": 0,
+      "high500": 38,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9665400707822271,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.029516970624830167,
+          "mae": 0.013245786875325455,
+          "bias": -0.008685906943254933,
+          "rho": 0.05552861702035855
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.028655980504624822,
+          "mae": 0.012971629665866891,
+          "bias": -0.00857650501021384,
+          "rho": 0.13414834210858895
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.029063913031071975,
+          "mae": 0.013261642418367773,
+          "bias": -0.00833859752179935,
+          "rho": 0.10817888868203156
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.028632671084899627,
+          "mae": 0.013171679150522732,
+          "bias": -0.00830276680943593,
+          "rho": 0.13414834210858895
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.02627818749031817,
+          "mae": 0.012337763639876057,
+          "bias": -0.008259625270231165,
+          "rho": 0.2056208194615257
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.0276869798539761,
+          "mae": 0.012549119908406164,
+          "bias": -0.008500153747882834,
+          "rho": 0.18461890688550892
+        },
+        "dense_rich": {
+          "rmse": 0.029190975737819907,
+          "mae": 0.013341236686070332,
+          "bias": -0.006907626898169007,
+          "rho": 0.03221054229283506
+        },
+        "dense_rich_offset": {
+          "rmse": 0.027990254978188096,
+          "mae": 0.0130635752394042,
+          "bias": -0.0068300764237880255,
+          "rho": 0.10025943539612822
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.028270430363314347,
+          "mae": 0.01322654185649974,
+          "bias": -0.0067079235556957275,
+          "rho": 0.09174460159706026
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.027968120130634808,
+          "mae": 0.013203844786790772,
+          "bias": -0.00662869293355812,
+          "rho": 0.10097952854032337
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.02632364914285562,
+          "mae": 0.012633647918916557,
+          "bias": -0.0066438401167937195,
+          "rho": 0.15951364118397154
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.02745839931770423,
+          "mae": 0.012830648753921784,
+          "bias": -0.006803948061818115,
+          "rho": 0.13686732134668822
+        }
+      },
+      "observed_sample_support": {
+        "sites": 38,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.010289305400631379,
+        "mae": 0.006644573050439169,
+        "bias": -0.00017990940849718675,
+        "rho": 0.6811478287732203
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": 1.913849034109667e-05,
+          "equal_zone_gain": 1.8137635100578762e-05,
+          "paired_zone_interval": [
+            -1.6141440744733455e-05,
+            5.038088129844034e-05
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.4505366120892617,
+          "leave_zone_out_fixed_prediction_gain_min": 6.219921870740693e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 3.418150576581728e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5,
+            "concordance_b": 0.43636363636363634
+          },
+          "positive_sites": 18,
+          "equal_zone_interval": [
+            -6.410238871655026e-06,
+            4.2324755019567764e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.242825376214336e-05,
+            "upper": 0.00016623376496181194
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00015275380441652888,
+            "upper": 0.00012579571728969774
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 3.7710844937454736e-05,
+          "equal_zone_gain": 2.8772718602445952e-05,
+          "paired_zone_interval": [
+            -1.218460372663225e-05,
+            9.476318042621363e-05
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.6354127052368111,
+          "leave_zone_out_fixed_prediction_gain_min": 8.612237399385636e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 5.41131361170755e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6181818181818182,
+            "concordance_b": 0.5818181818181818
+          },
+          "positive_sites": 19,
+          "equal_zone_interval": [
+            -5.938461262281334e-07,
+            6.359299110962041e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -2.756192598595757e-05,
+            "upper": 0.00018855136504829898
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.0001473506111314044,
+            "upper": 0.00013903679912355
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": 4.549380775070947e-05,
+          "equal_zone_gain": 3.456119476336261e-05,
+          "paired_zone_interval": [
+            -5.176560434152808e-06,
+            0.0001099654164837643
+          ],
+          "zones_positive": 8,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.6693441303713736,
+          "leave_zone_out_fixed_prediction_gain_min": 1.186176932568737e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 5.971960298817086e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5636363636363636,
+            "concordance_b": 0.5636363636363636
+          },
+          "positive_sites": 19,
+          "equal_zone_interval": [
+            2.542044401939765e-06,
+            7.571937286861885e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.171327605229521e-05,
+            "upper": 0.00019551933115322283
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00016705539320501585,
+            "upper": 0.00014320051419605296
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": 3.7614109814427153e-05,
+          "equal_zone_gain": 3.0160199034253488e-05,
+          "paired_zone_interval": [
+            -8.065393677481422e-06,
+            9.181410847361343e-05
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.632136779261983,
+          "leave_zone_out_fixed_prediction_gain_min": 1.0054125775468832e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 5.185082989373499e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5909090909090909,
+            "concordance_b": 0.5909090909090909
+          },
+          "positive_sites": 20,
+          "equal_zone_interval": [
+            1.0397269449094352e-06,
+            6.557050659123924e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.418559600397558e-05,
+            "upper": 0.00018552725022729562
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00016159870343553906,
+            "upper": 0.00013779181302501576
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": -2.3913664198490992e-06,
+          "equal_zone_gain": 1.6961088228801805e-06,
+          "paired_zone_interval": [
+            -2.781534366995269e-05,
+            2.4424609680593776e-05
+          ],
+          "zones_positive": 5,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.30409719331548735,
+          "leave_zone_out_fixed_prediction_gain_min": -8.843243245613491e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 7.631623031111938e-06,
+          "leave_zone_out_nonpositive": 10,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6909090909090909,
+            "concordance_b": 0.6454545454545455
+          },
+          "positive_sites": 17,
+          "equal_zone_interval": [
+            -2.5967128552250812e-05,
+            2.9539599814683548e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -8.233966796171751e-05,
+            "upper": 0.00013128884600348707
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00020658974372916218,
+            "upper": 0.00010178056517657022
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": 1.2605160343978072e-05,
+          "equal_zone_gain": 8.088304052438166e-06,
+          "paired_zone_interval": [
+            -1.850345715976526e-05,
+            3.820134294519389e-05
+          ],
+          "zones_positive": 6,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.3852538856574067,
+          "leave_zone_out_fixed_prediction_gain_min": 3.058460088810295e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 2.568345244225395e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6909090909090909,
+            "concordance_b": 0.6090909090909091
+          },
+          "positive_sites": 18,
+          "equal_zone_interval": [
+            -2.1005676994061704e-05,
+            3.344330431997664e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -5.661622813817699e-05,
+            "upper": 0.00014621049163252795
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00018737768821699911,
+            "upper": 0.00010640116714285038
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 9.051986954782005e-05,
+          "equal_zone_gain": 5.875094766287678e-05,
+          "paired_zone_interval": [
+            2.906247670498463e-07,
+            0.000238981976139213
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.8869739732367482,
+          "leave_zone_out_fixed_prediction_gain_min": 9.961969253936167e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00010888578684984372,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5818181818181818,
+            "concordance_b": 0.6454545454545455
+          },
+          "positive_sites": 19,
+          "equal_zone_interval": [
+            6.915595976762978e-07,
+            0.00015327856839517475
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 5.825010899484357e-05,
+            "upper": 0.00018218341257018427
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 3.371751345285718e-05,
+            "upper": 0.00015133653148496743
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.00010628272873084247,
+          "equal_zone_gain": 6.760022131493889e-05,
+          "paired_zone_interval": [
+            3.386169806063419e-06,
+            0.00027445926969120904
+          ],
+          "zones_positive": 9,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.8727940755859761,
+          "leave_zone_out_fixed_prediction_gain_min": 1.571028280144884e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00012549162089334226,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5636363636363636,
+            "concordance_b": 0.6454545454545455
+          },
+          "positive_sites": 22,
+          "equal_zone_interval": [
+            3.6684427641930384e-06,
+            0.00017156917271286557
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 5.483394307534641e-05,
+            "upper": 0.00020596568803584966
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.1623349073056019e-05,
+            "upper": 0.00016499227545240802
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": -6.102918889433687e-05,
+          "equal_zone_gain": -3.629133490826014e-05,
+          "paired_zone_interval": [
+            -0.00016809492198771982,
+            1.2187070824281613e-06
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.4404994052030837,
+          "leave_zone_out_fixed_prediction_gain_min": -7.289417258738984e-05,
+          "leave_zone_out_fixed_prediction_gain_max": -3.072228888765404e-06,
+          "leave_zone_out_nonpositive": 13,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6454545454545455,
+            "concordance_b": 0.6090909090909091
+          },
+          "positive_sites": 20,
+          "equal_zone_interval": [
+            -0.00010151865611327325,
+            1.3917187165468992e-06
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00012527703272831003,
+            "upper": -3.3769000143591656e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -9.898909968245624e-05,
+            "upper": -1.2823389419155531e-05
+          }
+        }
+      }
+    },
+    "all_source:low500": {
+      "sites": 71,
+      "zones": 28,
+      "positive": 45,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 181,
+      "weather_supported": 181,
+      "reference_supported": 71,
+      "blocked_source_zones": [],
+      "elevation_median": 30.0,
+      "high1500": 0,
+      "high500": 0,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9494128274616079,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.011436231939065854,
+          "mae": 0.006332544553288631,
+          "bias": -0.003163150799484857,
+          "rho": 0.5634914198283784
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.011386689007549307,
+          "mae": 0.006270920571434269,
+          "bias": -0.0033044134077172055,
+          "rho": 0.5776678762375489
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.011210753257754094,
+          "mae": 0.005905219479891206,
+          "bias": -0.0036863437892481507,
+          "rho": 0.5992412278920407
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.011225798464872538,
+          "mae": 0.0059126868695569875,
+          "bias": -0.0036905902008303724,
+          "rho": 0.6030998542480879
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.011231577548793071,
+          "mae": 0.0063210917683910964,
+          "bias": -0.002841830315493924,
+          "rho": 0.5550547883504601
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.011032313378699386,
+          "mae": 0.006192023607733324,
+          "bias": -0.002996705185593984,
+          "rho": 0.5920252155327748
+        },
+        "dense_rich": {
+          "rmse": 0.0108233115104834,
+          "mae": 0.006636056363228286,
+          "bias": -0.0013184392909805368,
+          "rho": 0.6188694988050617
+        },
+        "dense_rich_offset": {
+          "rmse": 0.010722145052285173,
+          "mae": 0.00658826960164952,
+          "bias": -0.0015113601108697485,
+          "rho": 0.6336059297600736
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.01052649487588573,
+          "mae": 0.006292643375714454,
+          "bias": -0.0017868963724202286,
+          "rho": 0.6507090226935277
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.010505696114458856,
+          "mae": 0.0062453165449621595,
+          "bias": -0.0018450345937915337,
+          "rho": 0.6540986698845644
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.010637197298997285,
+          "mae": 0.006603297362237609,
+          "bias": -0.001152930424765026,
+          "rho": 0.6322638359483942
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.010519324483510919,
+          "mae": 0.006528681572882037,
+          "bias": -0.001314928909310708,
+          "rho": 0.6423639521978283
+        }
+      },
+      "observed_sample_support": {
+        "sites": 71,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.01236539558253486,
+        "mae": 0.006934387783388536,
+        "bias": 0.002384913359018248,
+        "rho": 0.7833996215555866
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": 1.3643328911147436e-05,
+          "equal_zone_gain": 2.852494662625215e-05,
+          "paired_zone_interval": [
+            -9.291762327319874e-06,
+            4.7785135164883386e-05
+          ],
+          "zones_positive": 12,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4818252012776486,
+          "leave_zone_out_fixed_prediction_gain_min": 2.0086512227120496e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.7252248554593245e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7254901960784313,
+            "concordance_b": 0.7973856209150327
+          },
+          "positive_sites": 31,
+          "equal_zone_interval": [
+            -1.860950372233849e-05,
+            9.788980459834467e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.197290694645728e-06,
+            "upper": 0.00029420767185949544
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.0712461495420792e-05,
+            "upper": 0.00033838563902935273
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 1.4692292032400787e-05,
+          "equal_zone_gain": 2.9275572734174767e-05,
+          "paired_zone_interval": [
+            -7.888938466080076e-06,
+            4.822840059507403e-05
+          ],
+          "zones_positive": 12,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.468612384177101,
+          "leave_zone_out_fixed_prediction_gain_min": 3.2776359001273696e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.8227645522642203e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7189542483660131,
+            "concordance_b": 0.8169934640522876
+          },
+          "positive_sites": 31,
+          "equal_zone_interval": [
+            -1.7249581984304543e-05,
+            9.741712437800981e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.3608656655342836e-06,
+            "upper": 0.0002958902064494642
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.142660785535223e-05,
+            "upper": 0.00033698935736018647
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": 1.4873894234195527e-05,
+          "equal_zone_gain": 2.888588406990176e-05,
+          "paired_zone_interval": [
+            -7.81589642279225e-06,
+            4.839405094127427e-05
+          ],
+          "zones_positive": 12,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4615971433585645,
+          "leave_zone_out_fixed_prediction_gain_min": 3.3888920247982504e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.8221743744105477e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7843137254901961,
+            "concordance_b": 0.8366013071895425
+          },
+          "positive_sites": 30,
+          "equal_zone_interval": [
+            -1.7609819017865833e-05,
+            9.773158583849648e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -6.511294224715864e-06,
+            "upper": 0.0003151958481625631
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 5.841363966538743e-06,
+            "upper": 0.0003822179519351105
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": 1.5648900324578755e-05,
+          "equal_zone_gain": 3.0452215720188053e-05,
+          "paired_zone_interval": [
+            -6.776873068001536e-06,
+            4.9511745669118e-05
+          ],
+          "zones_positive": 13,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.45985427229703374,
+          "leave_zone_out_fixed_prediction_gain_min": 4.185921926452494e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.8828963204091353e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7843137254901961,
+            "concordance_b": 0.8366013071895425
+          },
+          "positive_sites": 31,
+          "equal_zone_interval": [
+            -1.5556274783838893e-05,
+            9.898620058301505e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.242842188021613e-06,
+            "upper": 0.0003047130289291477
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.0492186076564553e-05,
+            "upper": 0.0003615340704191929
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": 1.2998367856757472e-05,
+          "equal_zone_gain": 2.6816889301382506e-05,
+          "paired_zone_interval": [
+            -8.698331842480771e-06,
+            4.4711743878013054e-05
+          ],
+          "zones_positive": 13,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.44980789498054924,
+          "leave_zone_out_fixed_prediction_gain_min": 2.701949702765187e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.641451655824737e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7058823529411765,
+            "concordance_b": 0.7973856209150327
+          },
+          "positive_sites": 33,
+          "equal_zone_interval": [
+            -1.7149242921128493e-05,
+            8.902766647550833e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.233022149058098e-05,
+            "upper": 0.0002849173793349424
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -1.1021684983463874e-05,
+            "upper": 0.0003197801372108851
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": 1.1055750896437165e-05,
+          "equal_zone_gain": 2.2913043057098162e-05,
+          "paired_zone_interval": [
+            -8.9149885560879e-06,
+            3.9699230563816636e-05
+          ],
+          "zones_positive": 13,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.48757707760523117,
+          "leave_zone_out_fixed_prediction_gain_min": 9.799422764478068e-07,
+          "leave_zone_out_fixed_prediction_gain_max": 1.4573042899211463e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7450980392156863,
+            "concordance_b": 0.8235294117647058
+          },
+          "positive_sites": 32,
+          "equal_zone_interval": [
+            -1.885158767027529e-05,
+            8.441535368483408e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -8.132037312197588e-06,
+            "upper": 0.00028217943427793433
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.6185166689661613e-06,
+            "upper": 0.000313998194340953
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 1.814428144448343e-06,
+          "equal_zone_gain": 7.036224949831629e-06,
+          "paired_zone_interval": [
+            -3.993798381116126e-06,
+            1.091818383445316e-05
+          ],
+          "zones_positive": 14,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.5505428170642027,
+          "leave_zone_out_fixed_prediction_gain_min": -1.3746366807625916e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 2.912017759715426e-06,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.8169934640522876,
+            "concordance_b": 0.7973856209150327
+          },
+          "positive_sites": 32,
+          "equal_zone_interval": [
+            -5.589594400898692e-06,
+            2.5831613720193566e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -2.5105102338477334e-05,
+            "upper": 7.448127130090056e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -3.168893171194259e-05,
+            "upper": 0.0001314831335749293
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": -2.342872005746614e-06,
+          "equal_zone_gain": -9.539916573383228e-07,
+          "paired_zone_interval": [
+            -9.964411774927225e-06,
+            6.939991886169536e-06
+          ],
+          "zones_positive": 7,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.6715531206226139,
+          "leave_zone_out_fixed_prediction_gain_min": -5.757894925221987e-06,
+          "leave_zone_out_fixed_prediction_gain_max": -9.106587245464743e-07,
+          "leave_zone_out_nonpositive": 28,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.8366013071895425,
+            "concordance_b": 0.7973856209150327
+          },
+          "positive_sites": 20,
+          "equal_zone_interval": [
+            -1.665621910731111e-05,
+            2.018464249275914e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -2.2782080517500585e-05,
+            "upper": 0.00011042384713392048
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -2.7476240906829932e-05,
+            "upper": 0.0001960194155370624
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": 2.493778788402791e-06,
+          "equal_zone_gain": 7.635421864108762e-07,
+          "paired_zone_interval": [
+            -3.4464041045892247e-06,
+            8.792754862304317e-06
+          ],
+          "zones_positive": 15,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.42550647362617694,
+          "leave_zone_out_fixed_prediction_gain_min": 1.5620148539283016e-07,
+          "leave_zone_out_fixed_prediction_gain_max": 3.933651090023828e-06,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7973856209150327,
+            "concordance_b": 0.8235294117647058
+          },
+          "positive_sites": 34,
+          "equal_zone_interval": [
+            -9.793287117912403e-06,
+            1.0584978812104735e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.43794693468284e-05,
+            "upper": 2.4274878274544544e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -7.951496311293245e-05,
+            "upper": 2.8586984442611258e-05
+          }
+        }
+      }
+    },
+    "exclude_target_zone:all": {
+      "sites": 163,
+      "zones": 28,
+      "positive": 103,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 501,
+      "weather_supported": 501,
+      "reference_supported": 163,
+      "blocked_source_zones": [],
+      "elevation_median": 651.0,
+      "high1500": 54,
+      "high500": 92,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9582018927444795,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.047276142336006056,
+          "mae": 0.013819310454496567,
+          "bias": -0.010146021886857547,
+          "rho": 0.38001729086162195
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.04569225464302703,
+          "mae": 0.013517153704789186,
+          "bias": -0.009760697245915662,
+          "rho": 0.449299328605977
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.04555723780837054,
+          "mae": 0.013398774692849403,
+          "bias": -0.009899267654658041,
+          "rho": 0.44792881885939917
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.04450256720969332,
+          "mae": 0.013294746974566528,
+          "bias": -0.009518026846257473,
+          "rho": 0.45610676764344693
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.04405949118357243,
+          "mae": 0.013195489666553326,
+          "bias": -0.008810515057684983,
+          "rho": 0.45357592732166646
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.0434775035568444,
+          "mae": 0.013159623624062637,
+          "bias": -0.008852949458703168,
+          "rho": 0.4638077079486594
+        },
+        "dense_rich": {
+          "rmse": 0.047081722318060744,
+          "mae": 0.013843009997696418,
+          "bias": -0.008994551225889465,
+          "rho": 0.46392363369679257
+        },
+        "dense_rich_offset": {
+          "rmse": 0.044584683149603614,
+          "mae": 0.01335620210708988,
+          "bias": -0.008425333390927383,
+          "rho": 0.5173339370488185
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.04452449646638537,
+          "mae": 0.013302378407193137,
+          "bias": -0.00851797274521676,
+          "rho": 0.5199830157871079
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.04364747244883342,
+          "mae": 0.013188128364811503,
+          "bias": -0.008234194724537926,
+          "rho": 0.5235378718502982
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.04351421842151211,
+          "mae": 0.013148771746471747,
+          "bias": -0.007777409377686078,
+          "rho": 0.5294139230826117
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.044683839817363034,
+          "mae": 0.013340690934654066,
+          "bias": -0.008165534705011713,
+          "rho": 0.5259661811620511
+        }
+      },
+      "observed_sample_support": {
+        "sites": 163,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.014711109072731023,
+        "mae": 0.00682377838300554,
+        "bias": 0.0008728593524822464,
+        "rho": 0.7469230787909229
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": 1.8345057739325404e-05,
+          "equal_zone_gain": 3.741994432576675e-05,
+          "paired_zone_interval": [
+            -4.429320731172313e-06,
+            4.262859481578647e-05
+          ],
+          "zones_positive": 16,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.23538411828158048,
+          "leave_zone_out_fixed_prediction_gain_min": 1.274348383635274e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 2.5079129438965905e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.6944099378881987,
+            "concordance_b": 0.698136645962733
+          },
+          "positive_sites": 83,
+          "equal_zone_interval": [
+            -1.045736882888823e-05,
+            0.00011196853451983524
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.1063240871082754e-05,
+            "upper": 0.0001951333676683243
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -3.934137550116758e-05,
+            "upper": 0.00028084671583475715
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 9.998816281267707e-05,
+          "equal_zone_gain": 7.483806149667428e-05,
+          "paired_zone_interval": [
+            -1.646164617594099e-07,
+            0.00025982847132552855
+          ],
+          "zones_positive": 16,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.6983992790378472,
+          "leave_zone_out_fixed_prediction_gain_min": 2.5638753014231215e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00011516663419505245,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8167701863354038,
+            "concordance_b": 0.8496894409937888
+          },
+          "positive_sites": 81,
+          "equal_zone_interval": [
+            -2.7045870844252784e-06,
+            0.00018161802761428904
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 3.816614240949263e-05,
+            "upper": 0.0003346135659130856
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -8.624807920314941e-06,
+            "upper": 0.0003593840105944584
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": 9.303113114326262e-05,
+          "equal_zone_gain": 7.313194438636757e-05,
+          "paired_zone_interval": [
+            -6.256460495052918e-07,
+            0.0002364197356871726
+          ],
+          "zones_positive": 15,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.6559193210256722,
+          "leave_zone_out_fixed_prediction_gain_min": 2.7725673793925754e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00010693883522056198,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8149068322981367,
+            "concordance_b": 0.8546583850931677
+          },
+          "positive_sites": 78,
+          "equal_zone_interval": [
+            -1.3774433404624821e-06,
+            0.00017235424455171934
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 3.376854417755285e-05,
+            "upper": 0.00032720080732144254
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 4.194073314388934e-06,
+            "upper": 0.0003639787436202422
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": 7.537663708159889e-05,
+          "equal_zone_gain": 6.774086561933492e-05,
+          "paired_zone_interval": [
+            2.2164327851646097e-06,
+            0.00018273729755732934
+          ],
+          "zones_positive": 17,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.591306070353845,
+          "leave_zone_out_fixed_prediction_gain_min": 2.7703645782715415e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 8.632353300246986e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8295031055900621,
+            "concordance_b": 0.8621118012422361
+          },
+          "positive_sites": 83,
+          "equal_zone_interval": [
+            3.1466430846881568e-06,
+            0.00015629572082300486
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 1.3074294413820186e-05,
+            "upper": 0.00029050158355892246
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -1.366862538912921e-05,
+            "upper": 0.00033634351032358674
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": 4.77515585202321e-05,
+          "equal_zone_gain": 5.4342786649049024e-05,
+          "paired_zone_interval": [
+            3.9931836059462085e-06,
+            0.00011240581469837353
+          ],
+          "zones_positive": 13,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.49771992864410514,
+          "leave_zone_out_fixed_prediction_gain_min": 2.1152847972733074e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 5.4742134566766664e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8490683229813665,
+            "concordance_b": 0.8770186335403727
+          },
+          "positive_sites": 78,
+          "equal_zone_interval": [
+            4.972530817159061e-07,
+            0.0001272569591708267
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.4305237475801784e-05,
+            "upper": 0.000242859936712904
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -8.885200468426081e-05,
+            "upper": 0.0003124303678577516
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": -0.0001063522252883409,
+          "equal_zone_gain": -8.792077038128813e-06,
+          "paired_zone_interval": [
+            -0.00039931488149501945,
+            6.336706269291665e-05
+          ],
+          "zones_positive": 13,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.32070476897978134,
+          "leave_zone_out_fixed_prediction_gain_min": -0.00012667236661540742,
+          "leave_zone_out_fixed_prediction_gain_max": 3.1403668692373315e-05,
+          "leave_zone_out_nonpositive": 27,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8599378881987577,
+            "concordance_b": 0.8658385093167702
+          },
+          "positive_sites": 71,
+          "equal_zone_interval": [
+            -0.0001733830323139221,
+            0.00010985876315647901
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00024912806441196,
+            "upper": 0.00010146427884014679
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00018182305782293596,
+            "upper": 0.0002531663056271111
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 9.430676671548364e-05,
+          "equal_zone_gain": 4.3247303741698935e-05,
+          "paired_zone_interval": [
+            -1.8359991442309427e-05,
+            0.0002600262980820973
+          ],
+          "zones_positive": 16,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.727626966850087,
+          "leave_zone_out_fixed_prediction_gain_min": 1.7279421567557377e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00011103760406655428,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8496894409937888,
+            "concordance_b": 0.8770186335403727
+          },
+          "positive_sites": 81,
+          "equal_zone_interval": [
+            -2.614476334219568e-05,
+            0.00013021618087691157
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 5.142818505960938e-05,
+            "upper": 0.00028503385399198
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -9.859774595103628e-06,
+            "upper": 0.00023340250533639603
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": 8.894358075009914e-05,
+          "equal_zone_gain": 4.1711479811837466e-05,
+          "paired_zone_interval": [
+            -1.6942640306582795e-05,
+            0.00023739422121303317
+          ],
+          "zones_positive": 13,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.6529154761734971,
+          "leave_zone_out_fixed_prediction_gain_min": 2.3330963906830332e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00010449664926042224,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8546583850931677,
+            "concordance_b": 0.8770186335403727
+          },
+          "positive_sites": 70,
+          "equal_zone_interval": [
+            -2.616811746820444e-05,
+            0.00012191259220386449
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 5.260989760739856e-05,
+            "upper": 0.00029521511334810324
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 7.207332071073478e-06,
+            "upper": 0.00028462698739368744
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": -0.00010315833598869378,
+          "equal_zone_gain": -4.762145623006417e-05,
+          "paired_zone_interval": [
+            -0.00029096058828670856,
+            3.768989800675061e-06
+          ],
+          "zones_positive": 14,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.41346087823968,
+          "leave_zone_out_fixed_prediction_gain_min": -0.0001212758088134206,
+          "leave_zone_out_fixed_prediction_gain_max": -1.309713659478455e-05,
+          "leave_zone_out_nonpositive": 28,
+          "orders": {
+            "all_pairs": 13203,
+            "identified_pairs": 1610,
+            "identified_fraction": 0.12194198288267818,
+            "concordance_a": 0.8770186335403727,
+            "concordance_b": 0.8658385093167702
+          },
+          "positive_sites": 76,
+          "equal_zone_interval": [
+            -0.00013728220227728104,
+            4.842790652401879e-06
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00021529400584183796,
+            "upper": -6.354851423961329e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00013104749665807038,
+            "upper": -9.272379732916947e-06
+          }
+        }
+      }
+    },
+    "exclude_target_zone:high1500": {
+      "sites": 54,
+      "zones": 12,
+      "positive": 28,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 180,
+      "weather_supported": 180,
+      "reference_supported": 54,
+      "blocked_source_zones": [],
+      "elevation_median": 1787.75,
+      "high1500": 54,
+      "high500": 54,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9675926494048349,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.07698843635030767,
+          "mae": 0.023106229365232087,
+          "bias": -0.020252020998789977,
+          "rho": 0.24272663245287776
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.07435116868856632,
+          "mae": 0.022538903663073487,
+          "bias": -0.0189403483522868,
+          "rho": 0.3440084127776422
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.07394412437718795,
+          "mae": 0.02227619909156687,
+          "bias": -0.019043758533904925,
+          "rho": 0.3381146214420336
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.07214708739591744,
+          "mae": 0.022090941560128922,
+          "bias": -0.017918787768204516,
+          "rho": 0.34407102092219405
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.07195953167798058,
+          "mae": 0.022105153808398798,
+          "bias": -0.016799762937512147,
+          "rho": 0.3217766966898145
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.07057051911792382,
+          "mae": 0.021880144165501547,
+          "bias": -0.01661307033104605,
+          "rho": 0.3241641243941279
+        },
+        "dense_rich": {
+          "rmse": 0.07682848792454404,
+          "mae": 0.022733603703491454,
+          "bias": -0.02038675326220334,
+          "rho": 0.40009233849095677
+        },
+        "dense_rich_offset": {
+          "rmse": 0.0727122639882116,
+          "mae": 0.02158623131756175,
+          "bias": -0.01845476951086827,
+          "rho": 0.42929039687721005
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.07248733457340129,
+          "mae": 0.02148164259961143,
+          "bias": -0.01852963173991681,
+          "rho": 0.4294117567707863
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.07097089626183943,
+          "mae": 0.021240468485447805,
+          "bias": -0.017684253955140544,
+          "rho": 0.43119170187657196
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.07118953414160777,
+          "mae": 0.021401496064569484,
+          "bias": -0.017042992928398518,
+          "rho": 0.4172164257528375
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.07308639228064727,
+          "mae": 0.021831580454547958,
+          "bias": -0.01793304388267478,
+          "rho": 0.4110686969258847
+        }
+      },
+      "observed_sample_support": {
+        "sites": 54,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.01943496316720795,
+        "mae": 0.006804454960974603,
+        "bias": -0.0003743743798665977,
+        "rho": 0.7643998806566614
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": 2.4602774893565722e-05,
+          "equal_zone_gain": 6.0539392788221224e-05,
+          "paired_zone_interval": [
+            3.482781047402288e-06,
+            6.662302784588634e-05
+          ],
+          "zones_positive": 8,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.37463470973126356,
+          "leave_zone_out_fixed_prediction_gain_min": 1.5754578170826708e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 3.1894917401280475e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.8484848484848485,
+            "concordance_b": 0.9004329004329005
+          },
+          "positive_sites": 33,
+          "equal_zone_interval": [
+            3.686450840237731e-06,
+            0.000140606911228304
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.78891426945914e-05,
+            "upper": 9.791114671774916e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -2.736786474930522e-05,
+            "upper": 0.0001458103860083328
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 0.0002410229510642709,
+          "equal_zone_gain": 0.00019757323895332627,
+          "paired_zone_interval": [
+            3.913720796835048e-07,
+            0.000713237054462707
+          ],
+          "zones_positive": 8,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.8888451057846912,
+          "leave_zone_out_fixed_prediction_gain_min": 2.710717039546463e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.0003315785363511607,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9307359307359307,
+            "concordance_b": 0.9567099567099567
+          },
+          "positive_sites": 33,
+          "equal_zone_interval": [
+            -8.897168725600885e-06,
+            0.0004912250116557291
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 0.000142167330002257,
+            "upper": 0.0004720548205577921
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 8.04387231772677e-05,
+            "upper": 0.0006040868044474017
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": 0.00021331985635282343,
+          "equal_zone_gain": 0.0001793050959012062,
+          "paired_zone_interval": [
+            -5.538434194259004e-07,
+            0.0006303656933669602
+          ],
+          "zones_positive": 8,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.8815571743701414,
+          "leave_zone_out_fixed_prediction_gain_min": 2.5241705227322992e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.0002929552556380964,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9264069264069265,
+            "concordance_b": 0.9567099567099567
+          },
+          "positive_sites": 32,
+          "equal_zone_interval": [
+            -1.4562818912150367e-05,
+            0.00044373840132290427
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 0.0001272726795614763,
+            "upper": 0.00043533200345192107
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 7.688888364039599e-05,
+            "upper": 0.0005737370283382304
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": 0.00016833410350537638,
+          "equal_zone_gain": 0.00018645655709638385,
+          "paired_zone_interval": [
+            1.0370450834582906e-05,
+            0.000470899961151825
+          ],
+          "zones_positive": 9,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.8174844519269484,
+          "leave_zone_out_fixed_prediction_gain_min": 3.522272509712314e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.0002307719136113389,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.935064935064935,
+            "concordance_b": 0.9567099567099567
+          },
+          "positive_sites": 34,
+          "equal_zone_interval": [
+            2.8572906299242912e-05,
+            0.00039166933474045555
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 7.06059286247396e-05,
+            "upper": 0.00034214855481120877
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.447668879143528e-05,
+            "upper": 0.0004449142333662214
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.00011022442801515214,
+          "equal_zone_gain": 0.00018069465950264568,
+          "paired_zone_interval": [
+            1.0336071780875e-05,
+            0.0002773386464096785
+          ],
+          "zones_positive": 8,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.6542542807214565,
+          "leave_zone_out_fixed_prediction_gain_min": 4.337167564634404e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00015091291530354594,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9437229437229437,
+            "concordance_b": 0.961038961038961
+          },
+          "positive_sites": 30,
+          "equal_zone_interval": [
+            2.9998266143618272e-05,
+            0.0003744551261894251
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -2.5248971993817613e-05,
+            "upper": 0.00023942037947465827
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00012238670142232958,
+            "upper": 0.00032978016454176927
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": -0.00036142256802740985,
+          "equal_zone_gain": -1.6114940102542252e-05,
+          "paired_zone_interval": [
+            -0.001240828667054439,
+            0.0001641186998204604
+          ],
+          "zones_positive": 8,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.6717573397078687,
+          "leave_zone_out_fixed_prediction_gain_min": -0.0005023911051520259,
+          "leave_zone_out_fixed_prediction_gain_max": 6.402770921022182e-05,
+          "leave_zone_out_nonpositive": 11,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.961038961038961,
+            "concordance_b": 0.9523809523809523
+          },
+          "positive_sites": 27,
+          "equal_zone_interval": [
+            -0.0006519054934819843,
+            0.0005035479699310445
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.000682612275317183,
+            "upper": -0.00020344576002086296
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.0006587017744241196,
+            "upper": 9.827803193460726e-05
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.00021912356299223426,
+          "equal_zone_gain": 6.23842042390875e-05,
+          "paired_zone_interval": [
+            -9.796735056904804e-05,
+            0.0007394538222852423
+          ],
+          "zones_positive": 7,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.9282195342231123,
+          "leave_zone_out_fixed_prediction_gain_min": -1.9553355618609644e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.0003032027380860594,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9567099567099567,
+            "concordance_b": 0.961038961038961
+          },
+          "positive_sites": 28,
+          "equal_zone_interval": [
+            -0.0003179766422019075,
+            0.0004790981092576779
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 0.00016138171646524034,
+            "upper": 0.0006489547397863719
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.2444115571041723e-05,
+            "upper": 0.001172653790066457
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.0001864639022570785,
+          "equal_zone_gain": 4.387940650520461e-05,
+          "paired_zone_interval": [
+            -0.00010113084804965574,
+            0.0006361309729697251
+          ],
+          "zones_positive": 7,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.9146544211776937,
+          "leave_zone_out_fixed_prediction_gain_min": -1.998605831127247e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00025788750504221144,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.9567099567099567,
+            "concordance_b": 0.961038961038961
+          },
+          "positive_sites": 26,
+          "equal_zone_interval": [
+            -0.0003430676627029308,
+            0.0004288077455191508
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 0.00013969225765527143,
+            "upper": 0.0006194436403454594
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 1.5439975069303235e-07,
+            "upper": 0.0011527771296543678
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": -0.00027367096530151933,
+          "equal_zone_gain": -0.00015789331335979153,
+          "paired_zone_interval": [
+            -0.0008642097364568101,
+            1.4846889615873765e-05
+          ],
+          "zones_positive": 6,
+          "zones_total": 12,
+          "max_zone_share_positive_gain": 0.7787233750463581,
+          "leave_zone_out_fixed_prediction_gain_min": -0.00037913497064619324,
+          "leave_zone_out_fixed_prediction_gain_max": 1.4377039064062572e-07,
+          "leave_zone_out_nonpositive": 11,
+          "orders": {
+            "all_pairs": 1431,
+            "identified_pairs": 231,
+            "identified_fraction": 0.16142557651991615,
+            "concordance_a": 0.961038961038961,
+            "concordance_b": 0.9523809523809523
+          },
+          "positive_sites": 21,
+          "equal_zone_interval": [
+            -0.0004964556499627048,
+            4.977480315291083e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.0005236938835757763,
+            "upper": -0.00021213758214897802
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.0004956496303420902,
+            "upper": -0.00011406557174277793
+          }
+        }
+      }
+    },
+    "exclude_target_zone:mid500": {
+      "sites": 38,
+      "zones": 13,
+      "positive": 30,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 140,
+      "weather_supported": 140,
+      "reference_supported": 38,
+      "blocked_source_zones": [],
+      "elevation_median": 871.2,
+      "high1500": 0,
+      "high500": 38,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9665400707822271,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.029988484428694617,
+          "mae": 0.014024620698746645,
+          "bias": -0.008548898901799154,
+          "rho": 0.04035446029004275
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.02894078210504011,
+          "mae": 0.013634519044405841,
+          "bias": -0.008484128950112713,
+          "rho": 0.11191867741125278
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.029536049835719204,
+          "mae": 0.013959654836321193,
+          "bias": -0.008257814559422724,
+          "rho": 0.049634390013340905
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.028944763809337807,
+          "mae": 0.013757282109076978,
+          "bias": -0.008232272866227562,
+          "rho": 0.060529743918708426
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.02679837987950618,
+          "mae": 0.012983853950152136,
+          "bias": -0.008261128615641537,
+          "rho": 0.13771222026426386
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.028021582556933655,
+          "mae": 0.013252362754414122,
+          "bias": -0.008472662088118912,
+          "rho": 0.12535159695165254
+        },
+        "dense_rich": {
+          "rmse": 0.02971048428989364,
+          "mae": 0.01404504074065173,
+          "bias": -0.006909080346564818,
+          "rho": -0.006815882669473629
+        },
+        "dense_rich_offset": {
+          "rmse": 0.027961454275862874,
+          "mae": 0.01364702706238771,
+          "bias": -0.006841090203273271,
+          "rho": 0.08185003701499263
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.028451896940410074,
+          "mae": 0.013989262792990693,
+          "bias": -0.00663074612039334,
+          "rho": 0.07096601597471827
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.028065698988619398,
+          "mae": 0.013946341474719593,
+          "bias": -0.006524737363053504,
+          "rho": 0.06392988116080352
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.026419176515733105,
+          "mae": 0.013198991595538048,
+          "bias": -0.006714355630636198,
+          "rho": 0.12939183712855584
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.02742807393139251,
+          "mae": 0.013396934215789243,
+          "bias": -0.006873069490327646,
+          "rho": 0.11510047024094983
+        }
+      },
+      "observed_sample_support": {
+        "sites": 38,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.010289305400631379,
+        "mae": 0.006644573050439169,
+        "bias": -0.00017990940849718675,
+        "rho": 0.6811478287732203
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": 1.6596321590042544e-05,
+          "equal_zone_gain": 1.9223591337719038e-05,
+          "paired_zone_interval": [
+            -2.9760280264073508e-05,
+            5.4069761746058355e-05
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.4253609491945291,
+          "leave_zone_out_fixed_prediction_gain_min": 2.5723757967819766e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 3.8003998091578816e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.4818181818181818,
+            "concordance_b": 0.43636363636363634
+          },
+          "positive_sites": 20,
+          "equal_zone_interval": [
+            -1.3716994293476551e-05,
+            4.8487695160858e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.471097903353371e-05,
+            "upper": 0.00014028109842700263
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.0001532292419075327,
+            "upper": 0.00010331590154645955
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 5.5725943630239695e-05,
+          "equal_zone_gain": 3.9085122176747854e-05,
+          "paired_zone_interval": [
+            -2.2134854745111446e-05,
+            0.0001502393093253775
+          ],
+          "zones_positive": 9,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.7172233559047997,
+          "leave_zone_out_fixed_prediction_gain_min": 6.066174781226946e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 8.036655842562769e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6,
+            "concordance_b": 0.6
+          },
+          "positive_sites": 19,
+          "equal_zone_interval": [
+            -5.031834117194652e-06,
+            9.515390923169581e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -5.828964607456742e-06,
+            "upper": 0.00019718764561250354
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00012037891263065396,
+            "upper": 0.00013480390384934933
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": 6.286780039037214e-05,
+          "equal_zone_gain": 4.4938437161752005e-05,
+          "paired_zone_interval": [
+            -2.50735471878163e-05,
+            0.00017330039143821042
+          ],
+          "zones_positive": 9,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.7434822224566768,
+          "leave_zone_out_fixed_prediction_gain_min": 4.715519404814038e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 9.0243215302225e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5272727272727272,
+            "concordance_b": 0.5818181818181818
+          },
+          "positive_sites": 20,
+          "equal_zone_interval": [
+            -5.869956554872816e-06,
+            0.00011148995387661241
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -9.863609278638435e-06,
+            "upper": 0.00020726716181341712
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00014378876748777965,
+            "upper": 0.00014135682826213122
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": 5.011589225855965e-05,
+          "equal_zone_gain": 3.759326153411321e-05,
+          "paired_zone_interval": [
+            -3.2873299118210597e-05,
+            0.000146751750268357
+          ],
+          "zones_positive": 9,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.7162109225443744,
+          "leave_zone_out_fixed_prediction_gain_min": 7.955874461562353e-07,
+          "leave_zone_out_fixed_prediction_gain_max": 7.862305516070917e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5363636363636364,
+            "concordance_b": 0.5727272727272728
+          },
+          "positive_sites": 20,
+          "equal_zone_interval": [
+            -1.0873953235606652e-05,
+            9.432454957420593e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.7479403624997696e-05,
+            "upper": 0.00019389856644547895
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.0001391867311476368,
+            "upper": 0.00013404238502402505
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": 2.0180276396857845e-05,
+          "equal_zone_gain": 1.5191551667505091e-05,
+          "paired_zone_interval": [
+            -2.4702834088674673e-05,
+            6.12793015250973e-05
+          ],
+          "zones_positive": 8,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.4848157071131379,
+          "leave_zone_out_fixed_prediction_gain_min": 2.5758362799158255e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 3.894320928592989e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6636363636363637,
+            "concordance_b": 0.6454545454545455
+          },
+          "positive_sites": 19,
+          "equal_zone_interval": [
+            -2.08334753212549e-05,
+            4.8066780105613445e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.9575593638570964e-05,
+            "upper": 0.00013984536661819055
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00017964776196582936,
+            "upper": 9.726576890499519e-05
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": 3.290984940911516e-05,
+          "equal_zone_gain": 2.0362007786672866e-05,
+          "paired_zone_interval": [
+            -2.8810791471087e-05,
+            0.00010024089658322646
+          ],
+          "zones_positive": 6,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.6449144175638399,
+          "leave_zone_out_fixed_prediction_gain_min": -2.4694137452810436e-07,
+          "leave_zone_out_fixed_prediction_gain_max": 5.501664614935756e-05,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6727272727272727,
+            "concordance_b": 0.6363636363636364
+          },
+          "positive_sites": 17,
+          "equal_zone_interval": [
+            -2.105016447980903e-05,
+            6.308679528328427e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -4.4001534360392524e-05,
+            "upper": 0.00016315834552468842
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00018172681227660413,
+            "upper": 0.00010699781646494328
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 8.387003745170647e-05,
+          "equal_zone_gain": 5.578576219706797e-05,
+          "paired_zone_interval": [
+            -1.7077144870149134e-06,
+            0.00022086902455228637
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.85529482015861,
+          "leave_zone_out_fixed_prediction_gain_min": 1.06848958929123e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.00010186170466033474,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6,
+            "concordance_b": 0.6454545454545455
+          },
+          "positive_sites": 19,
+          "equal_zone_interval": [
+            -3.612647769843621e-06,
+            0.00014791533228100253
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 4.978629062592944e-05,
+            "upper": 0.00018399667906818037
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 3.0291933795522926e-05,
+            "upper": 0.0001890340932153005
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": 0.00011153755173825243,
+          "equal_zone_gain": 7.174389872514078e-05,
+          "paired_zone_interval": [
+            4.898575657173148e-07,
+            0.00027788914131638705
+          ],
+          "zones_positive": 7,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.8232487638547038,
+          "leave_zone_out_fixed_prediction_gain_min": 2.2404721508966394e-05,
+          "leave_zone_out_fixed_prediction_gain_max": 0.0001329366104704209,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.5818181818181818,
+            "concordance_b": 0.6454545454545455
+          },
+          "positive_sites": 21,
+          "equal_zone_interval": [
+            1.7043126050792274e-07,
+            0.00017789246427316556
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": 6.085354693312177e-05,
+            "upper": 0.00021398874551161883
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": 3.601758933534693e-05,
+            "upper": 0.0001794727333015358
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": -5.432635181646956e-05,
+          "equal_zone_gain": -3.336907431519356e-05,
+          "paired_zone_interval": [
+            -0.00014368694498468842,
+            -3.1592068918391764e-09
+          ],
+          "zones_positive": 6,
+          "zones_total": 13,
+          "max_zone_share_positive_gain": 0.5249532444641687,
+          "leave_zone_out_fixed_prediction_gain_min": -6.488400221186297e-05,
+          "leave_zone_out_fixed_prediction_gain_max": -5.700513452800401e-06,
+          "leave_zone_out_nonpositive": 13,
+          "orders": {
+            "all_pairs": 703,
+            "identified_pairs": 110,
+            "identified_fraction": 0.15647226173541964,
+            "concordance_a": 0.6454545454545455,
+            "concordance_b": 0.6363636363636364
+          },
+          "positive_sites": 20,
+          "equal_zone_interval": [
+            -9.132561950812984e-05,
+            3.3027493083864887e-06
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -0.00012385554031732766,
+            "upper": -2.7539668624235824e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -0.00012352439544649566,
+            "upper": -9.97351107625477e-06
+          }
+        }
+      }
+    },
+    "exclude_target_zone:low500": {
+      "sites": 71,
+      "zones": 28,
+      "positive": 45,
+      "gate": true,
+      "support_gate": true,
+      "model_available": true,
+      "reference_gate": true,
+      "planned_sites": 181,
+      "weather_supported": 181,
+      "reference_supported": 71,
+      "blocked_source_zones": [],
+      "elevation_median": 30.0,
+      "high1500": 0,
+      "high500": 0,
+      "weather_coverage_median": 1.0,
+      "median_reference_coverage": 0.9494128274616079,
+      "models": {
+        "sparse_rich": {
+          "rmse": 0.011907441704363088,
+          "mae": 0.006646135659268099,
+          "bias": -0.003314567258517654,
+          "rho": 0.5403796933715789
+        },
+        "sparse_rich_offset": {
+          "rmse": 0.011846239954747461,
+          "mae": 0.006592725808271083,
+          "bias": -0.0034622245064293276,
+          "rho": 0.5483516476174978
+        },
+        "sparse_offset_half_surface": {
+          "rmse": 0.011803740571791947,
+          "mae": 0.006346741411403335,
+          "bias": -0.003822826952399032,
+          "rho": 0.5647892068559042
+        },
+        "sparse_offset_half_cal_signed_offset": {
+          "rmse": 0.011808744877039645,
+          "mae": 0.006357129471302222,
+          "bias": -0.003816865740003901,
+          "rho": 0.5688373193276502
+        },
+        "sparse_offset_half_geometry_static": {
+          "rmse": 0.011573823929923266,
+          "mae": 0.006532395209702471,
+          "bias": -0.003028223498346733,
+          "rho": 0.5588202182039312
+        },
+        "sparse_offset_half_full": {
+          "rmse": 0.011475119409305824,
+          "mae": 0.006477480015737875,
+          "bias": -0.0031544197823043826,
+          "rho": 0.5825836757210686
+        },
+        "dense_rich": {
+          "rmse": 0.011281203722297998,
+          "mae": 0.006973020866073409,
+          "bias": -0.0014462270491766096,
+          "rho": 0.6123498318035295
+        },
+        "dense_rich_offset": {
+          "rmse": 0.011132003193812513,
+          "mae": 0.0069410904779800475,
+          "bias": -0.0016452163578858075,
+          "rho": 0.6249339389769138
+        },
+        "dense_offset_half_surface": {
+          "rmse": 0.011029079984776657,
+          "mae": 0.006713901321969263,
+          "bias": -0.0019135364921109448,
+          "rho": 0.6236606704889102
+        },
+        "dense_offset_half_cal_signed_offset": {
+          "rmse": 0.011011359049531528,
+          "mae": 0.0066580091438133635,
+          "bias": -0.001961746573606472,
+          "rho": 0.6273084126437314
+        },
+        "dense_offset_half_geometry_static": {
+          "rmse": 0.010906876628293816,
+          "mae": 0.006845173613488687,
+          "bias": -0.0012993041755652867,
+          "rho": 0.6173803597034869
+        },
+        "dense_offset_half_full": {
+          "rmse": 0.010888896187913107,
+          "mae": 0.006852729262014535,
+          "bias": -0.0014284668538031,
+          "rho": 0.6297517116342248
+        }
+      },
+      "observed_sample_support": {
+        "sites": 71,
+        "minimum_known_three_hour_slots": 30
+      },
+      "observed_sample": {
+        "rmse": 0.01236539558253486,
+        "mae": 0.006934387783388536,
+        "bias": 0.002384913359018248,
+        "rho": 0.7833996215555866
+      },
+      "contrasts": {
+        "sparse_rich__dense_rich": {
+          "equal_site_gain": 1.4521610518815131e-05,
+          "equal_zone_gain": 2.8944203876031467e-05,
+          "paired_zone_interval": [
+            -1.396067595779647e-05,
+            5.390324732601683e-05
+          ],
+          "zones_positive": 11,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4444665615272997,
+          "leave_zone_out_fixed_prediction_gain_min": 1.5033473830711198e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.9353450580614245e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7254901960784313,
+            "concordance_b": 0.7908496732026143
+          },
+          "positive_sites": 30,
+          "equal_zone_interval": [
+            -2.624964911105985e-05,
+            0.00010790463886192444
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.8567286664848896e-05,
+            "upper": 0.0002984345812246804
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -2.5444754500966146e-05,
+            "upper": 0.0003256475936508619
+          }
+        },
+        "sparse_rich_offset__dense_rich_offset": {
+          "equal_site_gain": 1.641190595840317e-05,
+          "equal_zone_gain": 3.0546398449632265e-05,
+          "paired_zone_interval": [
+            -1.0972888584955055e-05,
+            5.531030051944115e-05
+          ],
+          "zones_positive": 11,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4272382907616386,
+          "leave_zone_out_fixed_prediction_gain_min": 3.6853957942378486e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 2.1001486346591886e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7254901960784313,
+            "concordance_b": 0.8104575163398693
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -2.3037514583288e-05,
+            0.00010800513926030207
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.7386675384383425e-05,
+            "upper": 0.00030363268169629644
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -2.4274852670048644e-05,
+            "upper": 0.00032931528973019985
+          }
+        },
+        "sparse_offset_half_surface__dense_offset_half_surface": {
+          "equal_site_gain": 1.7687686175566232e-05,
+          "equal_zone_gain": 3.2441759909149796e-05,
+          "paired_zone_interval": [
+            -1.0292309875577906e-05,
+            5.6795381549468e-05
+          ],
+          "zones_positive": 10,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4153062012470289,
+          "leave_zone_out_fixed_prediction_gain_min": 4.811461187948048e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 2.223431444980966e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7516339869281046,
+            "concordance_b": 0.8300653594771242
+          },
+          "positive_sites": 26,
+          "equal_zone_interval": [
+            -2.223130048430393e-05,
+            0.00011054783680818715
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.3994856940709059e-05,
+            "upper": 0.0003091500177194584
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -1.2569390877252059e-05,
+            "upper": 0.00033940652017752876
+          }
+        },
+        "sparse_offset_half_cal_signed_offset__dense_offset_half_cal_signed_offset": {
+          "equal_site_gain": 1.819642745331025e-05,
+          "equal_zone_gain": 3.30297601134572e-05,
+          "paired_zone_interval": [
+            -9.389562686784607e-06,
+            5.7271255767550146e-05
+          ],
+          "zones_positive": 11,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.41304291427263834,
+          "leave_zone_out_fixed_prediction_gain_min": 5.403349408609683e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 2.2575677411360262e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7516339869281046,
+            "concordance_b": 0.8366013071895425
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -2.0715511623450597e-05,
+            0.00011024410582588256
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.432947631737096e-05,
+            "upper": 0.00030292381176578705
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -1.6428740786211266e-05,
+            "upper": 0.0003303222175227444
+          }
+        },
+        "sparse_offset_half_geometry_static__dense_offset_half_geometry_static": {
+          "equal_site_gain": 1.4993442576042555e-05,
+          "equal_zone_gain": 2.680320845978246e-05,
+          "paired_zone_interval": [
+            -1.2294781054172332e-05,
+            5.1981477893968975e-05
+          ],
+          "zones_positive": 11,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.40325374729277075,
+          "leave_zone_out_fixed_prediction_gain_min": 3.161414415003513e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.938957296754951e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7254901960784313,
+            "concordance_b": 0.7908496732026143
+          },
+          "positive_sites": 29,
+          "equal_zone_interval": [
+            -2.5874018006983298e-05,
+            9.916127942583296e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.302023468484285e-05,
+            "upper": 0.0003006104966349376
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -6.567623532513865e-05,
+            "upper": 0.00032561928641638315
+          }
+        },
+        "sparse_offset_half_full__dense_offset_half_full": {
+          "equal_site_gain": 1.3110305266678668e-05,
+          "equal_zone_gain": 2.3357568325165493e-05,
+          "paired_zone_interval": [
+            -1.3021242752555209e-05,
+            4.745647382210921e-05
+          ],
+          "zones_positive": 10,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.42537533097909697,
+          "leave_zone_out_fixed_prediction_gain_min": 1.6651443818288665e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.7650029492583365e-05,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7516339869281046,
+            "concordance_b": 0.8169934640522876
+          },
+          "positive_sites": 27,
+          "equal_zone_interval": [
+            -2.6823669080051373e-05,
+            9.302746524310264e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -2.92218778355871e-05,
+            "upper": 0.00030034832904411794
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -5.378687541695255e-05,
+            "upper": 0.00032155002617933093
+          }
+        },
+        "dense_rich_offset__dense_offset_half_geometry_static": {
+          "equal_site_gain": 4.961537322230111e-06,
+          "equal_zone_gain": 1.0753252802019215e-05,
+          "paired_zone_interval": [
+            -1.3053992645099559e-06,
+            1.4457626181959384e-05
+          ],
+          "zones_positive": 15,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.38827266196076315,
+          "leave_zone_out_fixed_prediction_gain_min": 1.9693981579297543e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 5.949398257017326e-06,
+          "leave_zone_out_nonpositive": 0,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.8104575163398693,
+            "concordance_b": 0.7908496732026143
+          },
+          "positive_sites": 34,
+          "equal_zone_interval": [
+            -7.894358972990726e-07,
+            2.7812248854271148e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -3.1319684059041836e-05,
+            "upper": 6.232518940334927e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -4.028695593260945e-05,
+            "upper": 7.87419150040684e-05
+          }
+        },
+        "dense_offset_half_surface__dense_offset_half_geometry_static": {
+          "equal_site_gain": 2.6806475257792167e-06,
+          "equal_zone_gain": 9.64256263839734e-06,
+          "paired_zone_interval": [
+            -5.324219826240261e-06,
+            1.363829508218192e-05
+          ],
+          "zones_positive": 10,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4281898715451175,
+          "leave_zone_out_fixed_prediction_gain_min": -8.336497042592768e-07,
+          "leave_zone_out_fixed_prediction_gain_max": 4.760089306013351e-06,
+          "leave_zone_out_nonpositive": 1,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.8300653594771242,
+            "concordance_b": 0.7908496732026143
+          },
+          "positive_sites": 23,
+          "equal_zone_interval": [
+            -6.904202290927895e-06,
+            3.022748175442796e-05
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -1.803385051883547e-05,
+            "upper": 9.209203616400698e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -1.812583748945621e-05,
+            "upper": 0.00013096390943206576
+          }
+        },
+        "dense_offset_half_geometry_static__dense_offset_half_full": {
+          "equal_site_gain": 3.9189759367326664e-07,
+          "equal_zone_gain": -3.3434945636321895e-06,
+          "paired_zone_interval": [
+            -4.7006505226667865e-06,
+            5.2381123472016666e-06
+          ],
+          "zones_positive": 11,
+          "zones_total": 28,
+          "max_zone_share_positive_gain": 0.4390161333609358,
+          "leave_zone_out_fixed_prediction_gain_min": -1.3007279271083388e-06,
+          "leave_zone_out_fixed_prediction_gain_max": 1.8043496904568788e-06,
+          "leave_zone_out_nonpositive": 2,
+          "orders": {
+            "all_pairs": 2485,
+            "identified_pairs": 153,
+            "identified_fraction": 0.061569416498993966,
+            "concordance_a": 0.7908496732026143,
+            "concordance_b": 0.8169934640522876
+          },
+          "positive_sites": 35,
+          "equal_zone_interval": [
+            -1.260204423822687e-05,
+            4.4834212550323734e-06
+          ],
+          "unrestricted_missing_gain_equal_site": {
+            "lower": -2.9675249395341062e-05,
+            "upper": 3.0190549615616982e-05
+          },
+          "unrestricted_missing_gain_equal_zone": {
+            "lower": -3.898458970915896e-05,
+            "upper": 2.9499406833776435e-05
+          }
+        }
+      }
+    }
+  }
+}

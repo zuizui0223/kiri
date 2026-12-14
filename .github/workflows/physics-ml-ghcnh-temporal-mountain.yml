@@ -1,0 +1,229 @@
+name: GHCNh 2025 temporal mountain transfer V037
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_ghcnh_temporal_*.py','tests/test_physics_ml_ghcnh_temporal_*.py','.github/workflows/physics-ml-ghcnh-temporal-mountain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      proceed: ${{ steps.select.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p 'test_physics_ml_ghcnh_temporal_*.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-mountain-plan-v036
+          path: data/spatial
+          run-id: 49179744598
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-audit-v031
+          path: data/pilot
+          run-id: 49091078522
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-mountain-plan-v030
+          path: data/previous
+          run-id: 49088477602
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_ghcnh_temporal_plan --spatial data/spatial --pilot data/pilot --previous data/previous --out results/plan
+      - id: select
+        run: |
+          python - <<'PYCODE'
+          import hashlib, json, os
+          from pathlib import Path
+          from scripts.physics_ml_ghcnh_temporal_reference import read_plan, metadata_inputs
+          root = Path('results/plan')
+          protocol = json.loads(Path('docs/evidence/ML_V0_37_protocol.json').read_text())
+          assert hashlib.sha256((root / 'plan.json').read_bytes()).hexdigest() == protocol['plan_sha256'], 'prespecified plan hash'
+          plan, sites = read_plan(root)
+          metadata_inputs(root)
+          assert plan['subsequent_gate'] == protocol['gates'], 'prespecified gates'
+          summary = json.loads((root / 'summary.json').read_text())
+          assert (summary['planned'], summary['high1500'], summary['high_zones'], summary['night_queries']) == (501, 180, 23, 43680)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('proceed=' + str(summary['metadata_gate']).lower() + '\n')
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-temporal-plan-v037
+          path: results/plan/
+          if-no-files-found: warn
+  acquire:
+    needs: plan
+    if: needs.plan.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-plan-v037
+          path: data/plan
+      - run: python -m scripts.physics_ml_ghcnh_temporal_reference acquire --root data/plan --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-temporal-labels-v037-${{ matrix.shard }}
+          path: results/reference/
+          if-no-files-found: warn
+  reference:
+    needs: [plan,acquire]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-plan-v037
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ghcnh-temporal-labels-v037-*
+          path: data/shards
+      - id: gate
+        run: python -m scripts.physics_ml_ghcnh_temporal_reference reference_gate --root data/plan --refs data/shards --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-temporal-reference-v037
+          path: results/reference/
+          if-no-files-found: warn
+  profiles:
+    needs: [plan,reference]
+    if: needs.reference.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-plan-v037
+          path: data/plan
+      - run: python -m scripts.era5_station_profiles data/plan/queries.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-temporal-profiles-v037-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+  surface:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ghcnh-temporal-profiles-v037-*
+          path: data/profiles
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2025,labelled_only=False)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-temporal-surface-v037
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: [reference,surface]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          path: data/parent
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-exposure-controls-v014
+          path: data/control
+          run-id: 49067451347
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          path: data/old
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-static-context-v019
+          path: data/context
+          run-id: 49070583715
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-reference-frozen-v027
+          path: data/frozen
+          run-id: 49086785560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-plan-v037
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-reference-v037
+          path: data/reference
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-surface-v037
+          path: data/surface
+      - run: python -m scripts.physics_ml_ghcnh_temporal_evaluate evaluate --parent data/parent --control data/control --old data/old --context data/context --frozen data/frozen --root data/plan --refs data/reference --surface data/surface/surface_route_pairs.csv.gz --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-ghcnh-temporal-v037
+          path: results/evaluation/
+          if-no-files-found: warn

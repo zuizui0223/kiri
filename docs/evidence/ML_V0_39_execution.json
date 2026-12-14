@@ -1,0 +1,279 @@
+{
+  "version": "V0.39",
+  "protocol_code_commit": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+  "protocol_tree": "4944d1d065a89a167260a057956fe0d2a132f160",
+  "run": {
+    "id": 49293778128,
+    "url": "https://github.com/zuizui0223/kiri/actions/runs/49293778128",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+    "started_at_utc": "2026-12-14T13:09:51Z",
+    "finished_at_utc": "2026-12-14T13:15:17Z",
+    "started_at_jst": "2026-12-14T22:09:51+09:00",
+    "finished_at_jst": "2026-12-14T22:15:17+09:00",
+    "duration_seconds": 326.0
+  },
+  "jobs": [
+    {
+      "id": 151667714212,
+      "name": "preflight",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151668228154,
+      "name": "acquire (3)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151668228215,
+      "name": "acquire (0)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151668228271,
+      "name": "acquire (1)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151668228336,
+      "name": "acquire (2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151670098820,
+      "name": "assemble",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151670488255,
+      "name": "freeze",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151670818561,
+      "name": "evaluate",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16755285565,
+      "name": "ghcnh-source-labels-v039-3",
+      "bytes": 23710606,
+      "digest": "sha256:575aaed7d85ffcceab37bd4afcbdc4cfeb02e8aa495eee261011b98d3407228d",
+      "expired": false,
+      "created_at": "2026-12-14T13:13:25Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16754980213,
+      "name": "ghcnh-source-labels-v039-1",
+      "bytes": 19818600,
+      "digest": "sha256:690bfe47e3814dfb96808d72910f9fa0a5873bcac8f1302077e51097438656a4",
+      "expired": false,
+      "created_at": "2026-12-14T13:11:55Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16754700812,
+      "name": "ghcnh-source-frozen-v039",
+      "bytes": 313969,
+      "digest": "sha256:5b0c7aa11f52f88f4972bdb6f649f313a0eba795284c2fef2bd430579af2d2ab",
+      "expired": false,
+      "created_at": "2026-12-14T13:14:31Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16754176776,
+      "name": "ghcnh-source-legacy-v039",
+      "bytes": 235705,
+      "digest": "sha256:90e5766ed277b06780dbed2f2fad0da819dc87c927435ddf5bc7e0797c05ffaf",
+      "expired": false,
+      "created_at": "2026-12-14T13:10:33Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16754146834,
+      "name": "ghcnh-source-preflight-v039",
+      "bytes": 32929,
+      "digest": "sha256:6eed7605d9308b1edf88ac08aac86a988d6f7adb981bbd40319b266dad544efb",
+      "expired": false,
+      "created_at": "2026-12-14T13:10:32Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16754122869,
+      "name": "physics-ml-ghcnh-source-v039",
+      "bytes": 901951,
+      "digest": "sha256:310497da4b9dbf6f9d503b5f541d41b8e8b01548ba7f09cbe12d812720b03439",
+      "expired": false,
+      "created_at": "2026-12-14T13:15:14Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16754107312,
+      "name": "ghcnh-source-labels-v039-0",
+      "bytes": 20619537,
+      "digest": "sha256:e69c75d03f2837f929d4cc6baf4b3da4a54f849083143e7cd17cab95557aa1ea",
+      "expired": false,
+      "created_at": "2026-12-14T13:12:01Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16753992302,
+      "name": "ghcnh-source-target-v039",
+      "bytes": 2813695,
+      "digest": "sha256:1074b47570e57a9eea2ce50711a209c064b37e163b85d238b03c634753edc1e2",
+      "expired": false,
+      "created_at": "2026-12-14T13:10:35Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16753939440,
+      "name": "ghcnh-source-reference-v039",
+      "bytes": 59049,
+      "digest": "sha256:10396002b34bad0eb16486a2a1df03f7ced41dfedccdda3782dc213a07647c5b",
+      "expired": false,
+      "created_at": "2026-12-14T13:14:01Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    },
+    {
+      "id": 16753329954,
+      "name": "ghcnh-source-labels-v039-2",
+      "bytes": 22437188,
+      "digest": "sha256:449b1587573906e45f87de8f3a9cc799f5b67de7d74206cec395d0fd6409b66f",
+      "expired": false,
+      "created_at": "2026-12-14T13:11:58Z",
+      "expires_at": "2027-03-14T13:09:51Z"
+    }
+  ],
+  "focused_tests_passed": 27,
+  "retrospective": true,
+  "target_labels_and_v038_performance_previously_seen": true,
+  "target_training_or_tuning": false,
+  "new_target_weather": false,
+  "upstream_event_inference": false,
+  "original_hourly_gate": false,
+  "original_v038_primary_improvement_demonstrated": false,
+  "high_source_expansion": false,
+  "future_high_candidates_metadata_only": 48,
+  "source_planned": 520,
+  "source_requested": 292,
+  "source_retrieved": 292,
+  "source_legacy_replayed": 520,
+  "source_decoded_hourly_rows": 4555200,
+  "source_common_fit": 74,
+  "source_fit_zones": 22,
+  "source_high_fit": 7,
+  "source_high_positive_dense": 3,
+  "target_planned": 501,
+  "target_weather_supported": 501,
+  "target_reference_supported": 163,
+  "primary_sites": 54,
+  "primary_zones": 12,
+  "primary_positive_sites": 28,
+  "weather_queries_reused": 43680,
+  "fixed_analysis_groups": 8,
+  "groups_passing_support": 8,
+  "primary_point_gain": 7.624803984810259e-05,
+  "primary_broad_improvement_demonstrated": false,
+  "preflight": {
+    "git_commit": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+    "run_id": "49293778128",
+    "protocol_sha256": "06bfc19e99c79f809236258ebeb0aa79c4c89fae6793e13296c999dba116b43b",
+    "source_plan_sha256": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+    "metadata_snapshot_sha256": "0350a77517176002b3ca2d233f6615bc6f25d625cfe8d3af93fda327d6ebdb53",
+    "future_high_list_sha256": "703f30fb27f1bbeba141b8b944ac34dce4094432620c1a1a02cd9a24b15aa40a",
+    "input_sha256": {
+      "legacy/source_reference.csv.gz": "84339182907ed9d7e57577c12bbfe8ea111c494c4c02daf402f800bfd0f94d9f",
+      "legacy/summary.json": "ca2989da849038d1979effe7f11834ca12ee1c281a6e4ea192b5d5ba172dd288",
+      "legacy/input_manifest.json": "86243674cb38f19041d164bd5f12f792db229fc1579aad77b367f85ed23429e6",
+      "target/evaluation/weather_predictors.csv.gz": "533f188a6c87b5eea4a4fa0b0275c9073ac7c6d0ca39166b936aa64d6c92bac4",
+      "target/evaluation/summary.json": "9fdd2fc7820efde86f88d6179f8a7e9c8f643c1a2c2388632067cab107ea8d1e",
+      "target/evaluation/input_manifest.json": "9912f993f5b4b160354f396b96d429d8e059e455927b431114f5db118e048b02",
+      "target/reference/reference_sites.csv.gz": "44d16d944ded2ad4c79c5f735a96fabadb99113f96722aa74235d333d096b199",
+      "target/reference/summary.json": "40bc5654acec23092fe5a72652144226d754db0f99e20da76a2fefedd9a43593",
+      "target/reference/input_manifest.json": "6babb333bae32fed9cab89762732ece0446675bbf9861d18037955bd7bdf9aa7",
+      "target/plan/plan.json": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e"
+    },
+    "source_ledger": 520,
+    "source_requests": 292,
+    "structural_exclusions": 228,
+    "new_source_observations_acquired": false,
+    "new_models_fitted": false,
+    "new_target_predictions_generated": false
+  },
+  "locally_verified_downloads": [
+    {
+      "artifact_id": 16754146834,
+      "bytes": 32929,
+      "sha256": "6eed7605d9308b1edf88ac08aac86a988d6f7adb981bbd40319b266dad544efb"
+    },
+    {
+      "artifact_id": 16753939440,
+      "bytes": 59049,
+      "sha256": "10396002b34bad0eb16486a2a1df03f7ced41dfedccdda3782dc213a07647c5b"
+    },
+    {
+      "artifact_id": 16754700812,
+      "bytes": 313969,
+      "sha256": "5b0c7aa11f52f88f4972bdb6f649f313a0eba795284c2fef2bd430579af2d2ab"
+    },
+    {
+      "artifact_id": 16754122869,
+      "bytes": 901951,
+      "sha256": "310497da4b9dbf6f9d503b5f541d41b8e8b01548ba7f09cbe12d812720b03439"
+    },
+    {
+      "artifact_id": 16754107312,
+      "bytes": 20619537,
+      "sha256": "e69c75d03f2837f929d4cc6baf4b3da4a54f849083143e7cd17cab95557aa1ea"
+    },
+    {
+      "artifact_id": 16754980213,
+      "bytes": 19818600,
+      "sha256": "690bfe47e3814dfb96808d72910f9fa0a5873bcac8f1302077e51097438656a4"
+    },
+    {
+      "artifact_id": 16753329954,
+      "bytes": 22437188,
+      "sha256": "449b1587573906e45f87de8f3a9cc799f5b67de7d74206cec395d0fd6409b66f"
+    },
+    {
+      "artifact_id": 16755285565,
+      "bytes": 23710606,
+      "sha256": "575aaed7d85ffcceab37bd4afcbdc4cfeb02e8aa495eee261011b98d3407228d"
+    }
+  ],
+  "source_outputs": {
+    "source_plan.json": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+    "source_reference.csv.gz": "6f2b63ac386ed35277d7afd46841c4b80ea157cf0fe93532150c3a3738c1762c",
+    "summary.json": "55f1142a39dcebe3d80fdd319405a06d31bfcdd2ab0f3fd4bdd206d9cec79435",
+    "site_models.joblib": "96f48ec64303fc19247bcd4f5c36bb6c42c7f48f0b55c10b9fc88d51b532088b"
+  },
+  "reference_outputs": {
+    "reference_sites.csv.gz": "c552e74900fe76c323c43853c606c393465d4c6ecad3456dd80787ad451b1d02",
+    "paired_slot_counts.csv": "5e09894d899983bcb77e23119f754a2b87b05a08c9e046a100b63a6d77e004d8",
+    "summary.json": "57e1f1f5266df5bbcf7ee36196efc2b63e9481b38fad31cc2c3bc73da60cb8ae"
+  },
+  "evaluation_outputs": {
+    "summary.json": "cb206c39e2b5f2b67fc5c3005e60b1abf4a57d47e52d5b594d5d74264edea77c",
+    "weather_predictors.csv.gz": "3248f4da9796736d333fe8b7eeef1f5c6bcd966da4e3294ffc8356f6314f6995",
+    "fixed_predictions.csv.gz": "fa9b12377b063744b424acacdfce31cd528145d1f31661ebaed437f6e3598e33"
+  },
+  "source_audit_file": "ML_V0_39_source_artifact_audit.json",
+  "source_audit_sha256": "5ebc7ed851ba738c3562bfc25d32289899fbc47fd5d4e876d3b5759c41a00e1b",
+  "independent_verification_file": "ML_V0_39_independent_verification.json",
+  "independent_verification_sha256": "94d33829e32e731ccabe1c41e0412fc585b897ef0be9dd749faf4b702576199b",
+  "independent_verifier_sha256": "286b9a614d18df8be1af4c8457b34d26f0743c899e989d4485f2913780d29aa7"
+}

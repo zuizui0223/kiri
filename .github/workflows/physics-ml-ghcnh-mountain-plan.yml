@@ -1,0 +1,51 @@
+name: Physics ML GHCNh mountain metadata V0.36
+on:
+  workflow_dispatch:
+  push:
+    branches: [analysis/physics-ml-residual-v0-1]
+    paths:
+      - scripts/physics_ml_ghcnh_mountain_plan.py
+      - tests/test_physics_ml_ghcnh_mountain_plan.py
+      - .github/workflows/physics-ml-ghcnh-mountain-plan.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_physics_ml_ghcnh_mountain_plan.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49088477602
+          name: fresh-mountain-plan-v030
+          path: data/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49091408144
+          name: physics-ml-ghcnh-bridge-v032
+          path: data/bridge
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49091078522
+          name: physics-ml-ghcnh-audit-v031
+          path: data/pilot
+      - run: >-
+          python -m scripts.physics_ml_ghcnh_mountain_plan
+          --frozen data/frozen --history data/bridge/legacy_history.csv
+          --metadata data/pilot/station_list.csv --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-mountain-plan-v036
+          path: results/plan
+          if-no-files-found: error

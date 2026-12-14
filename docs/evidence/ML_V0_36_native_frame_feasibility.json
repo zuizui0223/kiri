@@ -1,0 +1,48 @@
+{
+  "status": "metadata_only_native_frame_feasibility_not_a_replacement_plan",
+  "checked_date_jst": "2026-12-14",
+  "source_artifacts": {
+    "frozen_ghcnh_metadata_v031": 16666950394,
+    "frozen_v030_exclusions": 16665117393,
+    "ghcnh_2025_inventory_and_exclusions_v036": 16704115688
+  },
+  "filters": {
+    "excluded_2degree_blocks": 2048,
+    "excluded_prior_ghcn_aliases": 2805,
+    "same_outside_original_region_rule": true,
+    "valid_coordinates_required": true,
+    "elevation_bounds_m": [-100, 5000],
+    "ghcnh_2025_file_presence_required": true,
+    "high_elevation_m": 1500,
+    "one_per_2degree_block": true,
+    "altitude_priority": true,
+    "regional_caps_high_mid_low": [24, 8, 6],
+    "identity_support": "Globally unique WMO_ID matching five digits or ICAO matching [A-Z][A-Z0-9]{3}; metadata only, not actual source validation"
+  },
+  "all_native_metadata_after_exclusions": {
+    "rows": 3065,
+    "high1500_rows": 31,
+    "high1500_distinct_blocks": 21,
+    "high1500_zones": 6
+  },
+  "unique_wmo_or_icao_metadata_support": {
+    "rows": 2484,
+    "high1500_rows": 29,
+    "high1500_distinct_blocks": 21,
+    "high1500_zones": 6,
+    "capped_high1500_ceiling": 21,
+    "capped_all_altitudes_feasibility_count": 213
+  },
+  "high_rows_without_unique_legacy_current_history_crosswalk": {
+    "total": 11,
+    "no_linked_legacy_wmo_or_icao": 9,
+    "outside_geometry_tolerances": 1,
+    "ambiguous_successor_geometry": 1
+  },
+  "minimum_high_sites": 30,
+  "minimum_high_zones": 5,
+  "can_meet_frozen_metadata_gate": false,
+  "replacement_plan_selected": false,
+  "station_observations_or_outcomes_read": false,
+  "warning": "File and identifier presence are not temporal coverage or per-variable source validity. All geographical exclusions remain fixed. No alternative study design or test-year substitution."
+}

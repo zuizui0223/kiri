@@ -1,0 +1,3016 @@
+{
+  "verification": "passed",
+  "scope": "Independent source-only support ceiling; no weather or fit claim.",
+  "protocol_commit": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+  "protocol_sha256": "f71858b04109df21b6dcf8c36ae982659bd393f0017ba42e1dfe8f18a53d4acb",
+  "verifier_sha256": "32f7987a592fed69f0737edc9da2be76ed8e2f81f197bc221ac6b73122982190",
+  "model_deserialization": false,
+  "model_fitting": false,
+  "production_analysis_imports": false,
+  "raw_decoder_reapplied": false,
+  "baseline_input_verification": {
+    "byte_hashes_verified": [
+      "source_plan.json",
+      "source_reference.csv.gz",
+      "summary.json",
+      "input_manifest.json",
+      "site_models.joblib"
+    ],
+    "optional_input_bytes_unavailable": [],
+    "omitted_hashes_checked_only_as_manifest_declarations": false
+  },
+  "preflight_receipt_verified": true,
+  "acquisition": {
+    "planned": 48,
+    "requested": 48,
+    "downloaded": 48,
+    "retrieved": 48,
+    "dense": 21,
+    "dense_zones": 3,
+    "eligible": 21,
+    "eligible_zones": 3,
+    "eligible_dense_positive": 16,
+    "eligible_dense_positive_zones": 3,
+    "eligible_sparse_positive": 9,
+    "eligible_sparse_positive_zones": 3
+  },
+  "source_screen": {
+    "planned": 568,
+    "new_planned": 48,
+    "retrieved": 48,
+    "retrieval_denominator": 48,
+    "retrieval_fraction": 1.0,
+    "baseline_sites": 74,
+    "additions_label_eligible": 21,
+    "additions_eligible": 21,
+    "eligible": 95,
+    "baseline_support": {
+      "dense": {
+        "sites": 74,
+        "zones": 22,
+        "positive_sites": 46,
+        "high_sites": 7,
+        "high_zones": 4,
+        "high_positive_sites": 3,
+        "high_positive_zones": 2,
+        "gate": true,
+        "checks": {
+          "sites": true,
+          "zones": true,
+          "positive_sites": true
+        }
+      },
+      "sparse": {
+        "sites": 74,
+        "zones": 22,
+        "positive_sites": 30,
+        "high_sites": 7,
+        "high_zones": 4,
+        "high_positive_sites": 2,
+        "high_positive_zones": 2,
+        "gate": true,
+        "checks": {
+          "sites": true,
+          "zones": true,
+          "positive_sites": true
+        }
+      }
+    },
+    "augmented_support": {
+      "dense": {
+        "sites": 95,
+        "zones": 22,
+        "positive_sites": 62,
+        "high_sites": 28,
+        "high_zones": 6,
+        "high_positive_sites": 19,
+        "high_positive_zones": 4,
+        "gate": false,
+        "checks": {
+          "sites": true,
+          "zones": true,
+          "positive_sites": true,
+          "high_sites": false,
+          "high_zones": true,
+          "high_positive_sites": true,
+          "high_positive_zones": true
+        }
+      },
+      "sparse": {
+        "sites": 95,
+        "zones": 22,
+        "positive_sites": 39,
+        "high_sites": 28,
+        "high_zones": 6,
+        "high_positive_sites": 11,
+        "high_positive_zones": 4,
+        "gate": false,
+        "checks": {
+          "sites": true,
+          "zones": true,
+          "positive_sites": true,
+          "high_sites": false,
+          "high_zones": true,
+          "high_positive_sites": true,
+          "high_positive_zones": true
+        }
+      }
+    },
+    "altitude": {
+      "band_counts": {
+        "high1500": 28,
+        "mid500": 17,
+        "low500": 50
+      },
+      "minimum_m": 1.2,
+      "maximum_m": 4273.0
+    },
+    "new_altitude": {
+      "band_counts": {
+        "high1500": 21,
+        "mid500": 0,
+        "low500": 0
+      },
+      "minimum_m": 1503.0,
+      "maximum_m": 4273.0
+    },
+    "fit_ids": [
+      "02013099999",
+      "02207099999",
+      "02366099999",
+      "02759099999",
+      "02849099999",
+      "03006499999",
+      "03761099999",
+      "03924099999",
+      "08002099999",
+      "08141099999",
+      "13378099999",
+      "14542099999",
+      "15085099999",
+      "15307099999",
+      "15338099999",
+      "17095099999",
+      "17271099999",
+      "22602099999",
+      "23179099999",
+      "32098099999",
+      "35796099999",
+      "40785099999",
+      "40809099999",
+      "40821099999",
+      "40851099999",
+      "40859099999",
+      "40883099999",
+      "41036099999",
+      "41061099999",
+      "41198099999",
+      "43436099999",
+      "45011099999",
+      "47163099999",
+      "47610099999",
+      "47784099999",
+      "47912099999",
+      "47945099999",
+      "48600099999",
+      "48825099999",
+      "50434099999",
+      "51288099999",
+      "51747099999",
+      "52737099999",
+      "56033099999",
+      "56106099999",
+      "56137099999",
+      "56182099999",
+      "60265099999",
+      "60318099999",
+      "61612099999",
+      "61666099999",
+      "63862099999",
+      "64450099999",
+      "64950099999",
+      "65563099999",
+      "67095099999",
+      "70219026615",
+      "70274626497",
+      "70305500109",
+      "72068199999",
+      "72272193063",
+      "72362093040",
+      "72375493027",
+      "72469903065",
+      "72486023154",
+      "72568694057",
+      "72569024089",
+      "72574424027",
+      "72577504111",
+      "72582524121",
+      "72597694285",
+      "72665494054",
+      "72676494163",
+      "72681724154",
+      "72782594239",
+      "76577399999",
+      "76679399999",
+      "76775099999",
+      "76848099999",
+      "78388099999",
+      "78551011624",
+      "80001099999",
+      "83827099999",
+      "84203099999",
+      "87007099999",
+      "87311099999",
+      "87344099999",
+      "87641099999",
+      "87934099999",
+      "89055099999",
+      "91218041414",
+      "91366040604",
+      "91843099999",
+      "91929099999",
+      "99999900481"
+    ],
+    "new_fit_ids": [
+      "13378099999",
+      "17095099999",
+      "40809099999",
+      "51288099999",
+      "52737099999",
+      "56033099999",
+      "56106099999",
+      "56137099999",
+      "56182099999",
+      "72272193063",
+      "72375493027",
+      "72469903065",
+      "72486023154",
+      "72568694057",
+      "72569024089",
+      "72574424027",
+      "72582524121",
+      "72665494054",
+      "72676494163",
+      "72681724154",
+      "99999900481"
+    ],
+    "baseline_fit_ids": [
+      "02013099999",
+      "02207099999",
+      "02366099999",
+      "02759099999",
+      "02849099999",
+      "03006499999",
+      "03761099999",
+      "03924099999",
+      "08002099999",
+      "08141099999",
+      "14542099999",
+      "15085099999",
+      "15307099999",
+      "15338099999",
+      "17271099999",
+      "22602099999",
+      "23179099999",
+      "32098099999",
+      "35796099999",
+      "40785099999",
+      "40821099999",
+      "40851099999",
+      "40859099999",
+      "40883099999",
+      "41036099999",
+      "41061099999",
+      "41198099999",
+      "43436099999",
+      "45011099999",
+      "47163099999",
+      "47610099999",
+      "47784099999",
+      "47912099999",
+      "47945099999",
+      "48600099999",
+      "48825099999",
+      "50434099999",
+      "51747099999",
+      "60265099999",
+      "60318099999",
+      "61612099999",
+      "61666099999",
+      "63862099999",
+      "64450099999",
+      "64950099999",
+      "65563099999",
+      "67095099999",
+      "70219026615",
+      "70274626497",
+      "70305500109",
+      "72068199999",
+      "72362093040",
+      "72577504111",
+      "72597694285",
+      "72782594239",
+      "76577399999",
+      "76679399999",
+      "76775099999",
+      "76848099999",
+      "78388099999",
+      "78551011624",
+      "80001099999",
+      "83827099999",
+      "84203099999",
+      "87007099999",
+      "87311099999",
+      "87344099999",
+      "87641099999",
+      "87934099999",
+      "89055099999",
+      "91218041414",
+      "91366040604",
+      "91843099999",
+      "91929099999"
+    ],
+    "fit_blocks": [
+      "100:66",
+      "100:67",
+      "102:68",
+      "102:75",
+      "103:67",
+      "104:78",
+      "105:76",
+      "107:41",
+      "109:63",
+      "10:34",
+      "10:74",
+      "110:55",
+      "110:64",
+      "112:55",
+      "114:35",
+      "115:61",
+      "116:59",
+      "117:58",
+      "117:59",
+      "117:60",
+      "118:57",
+      "119:61",
+      "127:68",
+      "130:48",
+      "131:64",
+      "133:79",
+      "135:67",
+      "136:60",
+      "138:60",
+      "138:63",
+      "139:48",
+      "139:62",
+      "141:61",
+      "142:55",
+      "146:56",
+      "14:36",
+      "150:70",
+      "151:57",
+      "153:62",
+      "155:57",
+      "155:62",
+      "159:63",
+      "15:75",
+      "161:69",
+      "162:51",
+      "173:49",
+      "29:64",
+      "29:66",
+      "29:68",
+      "32:64",
+      "32:65",
+      "32:68",
+      "33:64",
+      "34:65",
+      "34:67",
+      "35:61",
+      "35:62",
+      "35:65",
+      "36:62",
+      "36:66",
+      "36:67",
+      "37:64",
+      "37:66",
+      "39:55",
+      "40:54",
+      "41:53",
+      "43:53",
+      "49:51",
+      "50:43",
+      "51:54",
+      "55:29",
+      "56:18",
+      "57:29",
+      "57:33",
+      "57:53",
+      "60:26",
+      "61:12",
+      "62:32",
+      "81:52",
+      "82:53",
+      "85:66",
+      "86:60",
+      "87:48",
+      "87:62",
+      "87:65",
+      "87:72",
+      "89:70",
+      "89:75",
+      "95:46",
+      "96:76",
+      "97:42",
+      "98:67",
+      "98:76",
+      "98:78",
+      "9:75"
+    ],
+    "sparse_available": false,
+    "gate": false,
+    "checks": {
+      "ledger": true,
+      "additions": true,
+      "baseline": true,
+      "retrieval": true,
+      "dense_fit": false
+    }
+  },
+  "potential_after_zone_exclusion": {
+    "0:2": {
+      "baseline": {
+        "dense": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 46,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 30,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 93,
+          "zones": 21,
+          "positive_sites": 62,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 93,
+          "zones": 21,
+          "positive_sites": 39,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "0:4": {
+      "baseline": {
+        "dense": {
+          "sites": 70,
+          "zones": 21,
+          "positive_sites": 42,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 70,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 91,
+          "zones": 21,
+          "positive_sites": 58,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 91,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "0:5": {
+      "baseline": {
+        "dense": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 44,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 93,
+          "zones": 21,
+          "positive_sites": 60,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 93,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "1:1": {
+      "baseline": {
+        "dense": {
+          "sites": 71,
+          "zones": 21,
+          "positive_sites": 43,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 71,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 92,
+          "zones": 21,
+          "positive_sites": 59,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 92,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "1:2": {
+      "baseline": {
+        "dense": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 46,
+          "high_sites": 6,
+          "high_zones": 3,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 30,
+          "high_sites": 6,
+          "high_zones": 3,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 93,
+          "zones": 21,
+          "positive_sites": 62,
+          "high_sites": 27,
+          "high_zones": 5,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 93,
+          "zones": 21,
+          "positive_sites": 39,
+          "high_sites": 27,
+          "high_zones": 5,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "1:3": {
+      "baseline": {
+        "dense": {
+          "sites": 67,
+          "zones": 21,
+          "positive_sites": 44,
+          "high_sites": 3,
+          "high_zones": 3,
+          "high_positive_sites": 1,
+          "high_positive_zones": 1,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 67,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 3,
+          "high_zones": 3,
+          "high_positive_sites": 1,
+          "high_positive_zones": 1,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 88,
+          "zones": 21,
+          "positive_sites": 60,
+          "high_sites": 24,
+          "high_zones": 5,
+          "high_positive_sites": 17,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 88,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 24,
+          "high_zones": 5,
+          "high_positive_sites": 10,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "1:4": {
+      "baseline": {
+        "dense": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 44,
+          "high_sites": 6,
+          "high_zones": 3,
+          "high_positive_sites": 2,
+          "high_positive_zones": 1,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 28,
+          "high_sites": 6,
+          "high_zones": 3,
+          "high_positive_sites": 1,
+          "high_positive_zones": 1,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 81,
+          "zones": 21,
+          "positive_sites": 48,
+          "high_sites": 15,
+          "high_zones": 5,
+          "high_positive_sites": 6,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": false,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 81,
+          "zones": 21,
+          "positive_sites": 31,
+          "high_sites": 15,
+          "high_zones": 5,
+          "high_positive_sites": 4,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": false,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "2:0": {
+      "baseline": {
+        "dense": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "2:1": {
+      "baseline": {
+        "dense": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "2:2": {
+      "baseline": {
+        "dense": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "2:3": {
+      "baseline": {
+        "dense": {
+          "sites": 71,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 71,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 92,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 92,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "2:4": {
+      "baseline": {
+        "dense": {
+          "sites": 68,
+          "zones": 21,
+          "positive_sites": 41,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 68,
+          "zones": 21,
+          "positive_sites": 26,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 89,
+          "zones": 21,
+          "positive_sites": 57,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 89,
+          "zones": 21,
+          "positive_sites": 35,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "2:5": {
+      "baseline": {
+        "dense": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 30,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 39,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "3:2": {
+      "baseline": {
+        "dense": {
+          "sites": 71,
+          "zones": 21,
+          "positive_sites": 46,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 71,
+          "zones": 21,
+          "positive_sites": 30,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 92,
+          "zones": 21,
+          "positive_sites": 62,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 92,
+          "zones": 21,
+          "positive_sites": 39,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "3:3": {
+      "baseline": {
+        "dense": {
+          "sites": 67,
+          "zones": 21,
+          "positive_sites": 44,
+          "high_sites": 6,
+          "high_zones": 3,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 67,
+          "zones": 21,
+          "positive_sites": 28,
+          "high_sites": 6,
+          "high_zones": 3,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 88,
+          "zones": 21,
+          "positive_sites": 60,
+          "high_sites": 27,
+          "high_zones": 5,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 88,
+          "zones": 21,
+          "positive_sites": 37,
+          "high_sites": 27,
+          "high_zones": 5,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "3:4": {
+      "baseline": {
+        "dense": {
+          "sites": 67,
+          "zones": 21,
+          "positive_sites": 39,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 67,
+          "zones": 21,
+          "positive_sites": 24,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 85,
+          "zones": 21,
+          "positive_sites": 53,
+          "high_sites": 25,
+          "high_zones": 5,
+          "high_positive_sites": 17,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 85,
+          "zones": 21,
+          "positive_sites": 31,
+          "high_sites": 25,
+          "high_zones": 5,
+          "high_positive_sites": 9,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "3:5": {
+      "baseline": {
+        "dense": {
+          "sites": 68,
+          "zones": 21,
+          "positive_sites": 42,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 68,
+          "zones": 21,
+          "positive_sites": 27,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 89,
+          "zones": 21,
+          "positive_sites": 58,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 89,
+          "zones": 21,
+          "positive_sites": 36,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "4:3": {
+      "baseline": {
+        "dense": {
+          "sites": 70,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 70,
+          "zones": 21,
+          "positive_sites": 30,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 91,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 91,
+          "zones": 21,
+          "positive_sites": 39,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "4:4": {
+      "baseline": {
+        "dense": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 44,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 72,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 87,
+          "zones": 21,
+          "positive_sites": 58,
+          "high_sites": 22,
+          "high_zones": 5,
+          "high_positive_sites": 17,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 87,
+          "zones": 21,
+          "positive_sites": 37,
+          "high_sites": 22,
+          "high_zones": 5,
+          "high_positive_sites": 10,
+          "high_positive_zones": 3,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "4:5": {
+      "baseline": {
+        "dense": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 73,
+          "zones": 21,
+          "positive_sites": 30,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 94,
+          "zones": 21,
+          "positive_sites": 39,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "5:3": {
+      "baseline": {
+        "dense": {
+          "sites": 70,
+          "zones": 21,
+          "positive_sites": 45,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 70,
+          "zones": 21,
+          "positive_sites": 29,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 91,
+          "zones": 21,
+          "positive_sites": 61,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 91,
+          "zones": 21,
+          "positive_sites": 38,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    },
+    "5:4": {
+      "baseline": {
+        "dense": {
+          "sites": 69,
+          "zones": 21,
+          "positive_sites": 41,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 3,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        },
+        "sparse": {
+          "sites": 69,
+          "zones": 21,
+          "positive_sites": 27,
+          "high_sites": 7,
+          "high_zones": 4,
+          "high_positive_sites": 2,
+          "high_positive_zones": 2,
+          "gate": true,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true
+          }
+        }
+      },
+      "augmented_potential": {
+        "dense": {
+          "sites": 90,
+          "zones": 21,
+          "positive_sites": 57,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 19,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        },
+        "sparse": {
+          "sites": 90,
+          "zones": 21,
+          "positive_sites": 36,
+          "high_sites": 28,
+          "high_zones": 6,
+          "high_positive_sites": 11,
+          "high_positive_zones": 4,
+          "gate": false,
+          "checks": {
+            "sites": true,
+            "zones": true,
+            "positive_sites": true,
+            "high_sites": false,
+            "high_zones": true,
+            "high_positive_sites": true,
+            "high_positive_zones": true
+          }
+        }
+      }
+    }
+  },
+  "new_source_by_zone": {
+    "1:2": {
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "nominal_dense_slots": 1268,
+      "known_dense_slots": 0,
+      "fog_dense_reports": 0,
+      "pooled_dense_known_fraction": 0.0,
+      "median_station_dense_coverage": 0.0
+    },
+    "1:4": {
+      "planned": 16,
+      "requested": 16,
+      "downloaded": 16,
+      "retrieved": 16,
+      "dense": 12,
+      "dense_zones": 1,
+      "eligible": 12,
+      "eligible_zones": 1,
+      "eligible_dense_positive": 12,
+      "eligible_dense_positive_zones": 1,
+      "eligible_sparse_positive": 6,
+      "eligible_sparse_positive_zones": 1,
+      "nominal_dense_slots": 18029,
+      "known_dense_slots": 13146,
+      "fog_dense_reports": 182,
+      "pooled_dense_known_fraction": 0.7291585778468024,
+      "median_station_dense_coverage": 0.9582277234145298
+    },
+    "3:2": {
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "nominal_dense_slots": 1268,
+      "known_dense_slots": 0,
+      "fog_dense_reports": 0,
+      "pooled_dense_known_fraction": 0.0,
+      "median_station_dense_coverage": 0.0
+    },
+    "3:4": {
+      "planned": 10,
+      "requested": 10,
+      "downloaded": 10,
+      "retrieved": 10,
+      "dense": 3,
+      "dense_zones": 1,
+      "eligible": 3,
+      "eligible_zones": 1,
+      "eligible_dense_positive": 2,
+      "eligible_dense_positive_zones": 1,
+      "eligible_sparse_positive": 2,
+      "eligible_sparse_positive_zones": 1,
+      "nominal_dense_slots": 11448,
+      "known_dense_slots": 5699,
+      "fog_dense_reports": 719,
+      "pooled_dense_known_fraction": 0.49781621243885393,
+      "median_station_dense_coverage": 0.5919962046752274
+    },
+    "4:3": {
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "nominal_dense_slots": 1268,
+      "known_dense_slots": 0,
+      "fog_dense_reports": 0,
+      "pooled_dense_known_fraction": 0.0,
+      "median_station_dense_coverage": 0.0
+    },
+    "4:4": {
+      "planned": 19,
+      "requested": 19,
+      "downloaded": 19,
+      "retrieved": 19,
+      "dense": 6,
+      "dense_zones": 1,
+      "eligible": 6,
+      "eligible_zones": 1,
+      "eligible_dense_positive": 2,
+      "eligible_dense_positive_zones": 1,
+      "eligible_sparse_positive": 1,
+      "eligible_sparse_positive_zones": 1,
+      "nominal_dense_slots": 22420,
+      "known_dense_slots": 7997,
+      "fog_dense_reports": 10,
+      "pooled_dense_known_fraction": 0.35669045495093665,
+      "median_station_dense_coverage": 0.0723905723905724
+    }
+  },
+  "nominal_year_hours": 8760,
+  "planned_new_night_queries": 4131,
+  "hourly_replay": {
+    "provided": true,
+    "stations": 48,
+    "hourly_rows": 420480,
+    "full_year_masks_replayed": true,
+    "endpoint_months_and_counts_replayed": true,
+    "decoded_hashes_verified": 48,
+    "raw_decoder_reapplied": false
+  },
+  "weather_decision": "not_requested_source_gate_failed",
+  "station_eligibility": [
+    {
+      "STATION": "11180099999",
+      "GHCN_ID": "AUM00011180",
+      "zone": "3:4",
+      "ELEVATION": 1554.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1117,
+      "ref_known": 169,
+      "ref_fog": 9,
+      "ref_coverage": 0.1512981199641898,
+      "ref_months": 0,
+      "sparse_n": 169,
+      "sparse_known": 24,
+      "sparse_fog": 5
+    },
+    {
+      "STATION": "11930099999",
+      "GHCN_ID": "LOM00011930",
+      "zone": "3:4",
+      "ELEVATION": 2635.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1079,
+      "ref_known": 144,
+      "ref_fog": 23,
+      "ref_coverage": 0.1334569045412419,
+      "ref_months": 0,
+      "sparse_n": 164,
+      "sparse_known": 28,
+      "sparse_fog": 5
+    },
+    {
+      "STATION": "13378099999",
+      "GHCN_ID": "RIM00013378",
+      "zone": "3:4",
+      "ELEVATION": 1713.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1095,
+      "ref_known": 974,
+      "ref_fog": 160,
+      "ref_coverage": 0.8894977168949771,
+      "ref_months": 12,
+      "sparse_n": 165,
+      "sparse_known": 148,
+      "sparse_fog": 28
+    },
+    {
+      "STATION": "15726099999",
+      "GHCN_ID": "BUM00015726",
+      "zone": "3:4",
+      "ELEVATION": 1750.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1104,
+      "ref_known": 2,
+      "ref_fog": 0,
+      "ref_coverage": 0.0018115942028985507,
+      "ref_months": 0,
+      "sparse_n": 168,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "16134099999",
+      "GHCN_ID": "ITMU0016134",
+      "zone": "3:4",
+      "ELEVATION": 2173.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1187,
+      "ref_known": 692,
+      "ref_fog": 174,
+      "ref_coverage": 0.5829823083403538,
+      "ref_months": 8,
+      "sparse_n": 180,
+      "sparse_known": 107,
+      "sparse_fog": 18
+    },
+    {
+      "STATION": "16344599999",
+      "GHCN_ID": "ITI0000LIBQ",
+      "zone": "3:4",
+      "ELEVATION": 1720.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1159,
+      "ref_known": 708,
+      "ref_fog": 328,
+      "ref_coverage": 0.6108714408973253,
+      "ref_months": 7,
+      "sparse_n": 175,
+      "sparse_known": 96,
+      "sparse_fog": 39
+    },
+    {
+      "STATION": "17095099999",
+      "GHCN_ID": "TUM00017095",
+      "zone": "3:4",
+      "ELEVATION": 1869.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1185,
+      "ref_known": 1155,
+      "ref_fog": 7,
+      "ref_coverage": 0.9746835443037974,
+      "ref_months": 12,
+      "sparse_n": 180,
+      "sparse_known": 175,
+      "sparse_fog": 1
+    },
+    {
+      "STATION": "36897099999",
+      "GHCN_ID": "KZM00036897",
+      "zone": "4:4",
+      "ELEVATION": 2216.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1190,
+      "ref_known": 58,
+      "ref_fog": 1,
+      "ref_coverage": 0.04873949579831933,
+      "ref_months": 0,
+      "sparse_n": 180,
+      "sparse_known": 9,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "36953099999",
+      "GHCN_ID": "KZM00036953",
+      "zone": "4:4",
+      "ELEVATION": 1807.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1188,
+      "ref_known": 86,
+      "ref_fog": 1,
+      "ref_coverage": 0.0723905723905724,
+      "ref_months": 0,
+      "sparse_n": 181,
+      "sparse_known": 13,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "36982099999",
+      "GHCN_ID": "KGM00036982",
+      "zone": "4:4",
+      "ELEVATION": 3639.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1187,
+      "ref_known": 20,
+      "ref_fog": 0,
+      "ref_coverage": 0.016849199663016005,
+      "ref_months": 0,
+      "sparse_n": 180,
+      "sparse_known": 4,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "37609099999",
+      "GHCN_ID": "AMM00037609",
+      "zone": "3:4",
+      "ELEVATION": 2015.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1188,
+      "ref_known": 714,
+      "ref_fog": 18,
+      "ref_coverage": 0.601010101010101,
+      "ref_months": 12,
+      "sparse_n": 179,
+      "sparse_known": 111,
+      "sparse_fog": 1
+    },
+    {
+      "STATION": "38966099999",
+      "GHCN_ID": "TIM00038966",
+      "zone": "4:4",
+      "ELEVATION": 3840.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1160,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 175,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "40809099999",
+      "GHCN_ID": "IRI0000OIMB",
+      "zone": "3:4",
+      "ELEVATION": 1509.4,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1162,
+      "ref_known": 1105,
+      "ref_fog": 0,
+      "ref_coverage": 0.9509466437177281,
+      "ref_months": 12,
+      "sparse_n": 176,
+      "sparse_known": 172,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "40835299999",
+      "GHCN_ID": "IRI0000OIHM",
+      "zone": "3:4",
+      "ELEVATION": 1725.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1172,
+      "ref_known": 36,
+      "ref_fog": 0,
+      "ref_coverage": 0.030716723549488054,
+      "ref_months": 0,
+      "sparse_n": 177,
+      "sparse_known": 3,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "40942099999",
+      "GHCN_ID": "AFM00040942",
+      "zone": "4:4",
+      "ELEVATION": 2183.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1205,
+      "ref_known": 427,
+      "ref_fog": 0,
+      "ref_coverage": 0.35435684647302906,
+      "ref_months": 5,
+      "sparse_n": 183,
+      "sparse_known": 61,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "40943099999",
+      "GHCN_ID": "AFM00040943",
+      "zone": "4:4",
+      "ELEVATION": 2325.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1195,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 181,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "40948099999",
+      "GHCN_ID": "AFI0000OAKB",
+      "zone": "4:4",
+      "ELEVATION": 1791.3,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1184,
+      "ref_known": 649,
+      "ref_fog": 1,
+      "ref_coverage": 0.5481418918918919,
+      "ref_months": 6,
+      "sparse_n": 178,
+      "sparse_known": 108,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "40968099999",
+      "GHCN_ID": "AFI0000OAGN",
+      "zone": "4:4",
+      "ELEVATION": 2183.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1199,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 180,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "40980099999",
+      "GHCN_ID": "AFM00040980",
+      "zone": "4:4",
+      "ELEVATION": 2000.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1211,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 183,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "41504099999",
+      "GHCN_ID": "PKI0000OPXB",
+      "zone": "4:4",
+      "ELEVATION": 2156.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1172,
+      "ref_known": 24,
+      "ref_fog": 0,
+      "ref_coverage": 0.020477815699658702,
+      "ref_months": 0,
+      "sparse_n": 178,
+      "sparse_known": 6,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "42110099999",
+      "GHCN_ID": "INM00042110",
+      "zone": "4:4",
+      "ELEVATION": 1845.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1149,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 174,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "44277099999",
+      "GHCN_ID": "MGM00044277",
+      "zone": "4:4",
+      "ELEVATION": 2181.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1194,
+      "ref_known": 5,
+      "ref_fog": 0,
+      "ref_coverage": 0.0041876046901172526,
+      "ref_months": 0,
+      "sparse_n": 181,
+      "sparse_known": 1,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "44287099999",
+      "GHCN_ID": "MGM00044287",
+      "zone": "4:4",
+      "ELEVATION": 1859.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1164,
+      "ref_known": 770,
+      "ref_fog": 0,
+      "ref_coverage": 0.6615120274914089,
+      "ref_months": 10,
+      "sparse_n": 175,
+      "sparse_known": 95,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "48632099999",
+      "GHCN_ID": "MYM00048632",
+      "zone": "4:3",
+      "ELEVATION": 1545.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1268,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 192,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "51288099999",
+      "GHCN_ID": "CHM00051288",
+      "zone": "4:4",
+      "ELEVATION": 1651.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1193,
+      "ref_known": 1151,
+      "ref_fog": 4,
+      "ref_coverage": 0.9647946353730092,
+      "ref_months": 12,
+      "sparse_n": 181,
+      "sparse_known": 173,
+      "sparse_fog": 3
+    },
+    {
+      "STATION": "52737099999",
+      "GHCN_ID": "CHM00052737",
+      "zone": "4:4",
+      "ELEVATION": 2982.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1178,
+      "ref_known": 851,
+      "ref_fog": 0,
+      "ref_coverage": 0.7224108658743633,
+      "ref_months": 12,
+      "sparse_n": 178,
+      "sparse_known": 129,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "56033099999",
+      "GHCN_ID": "CHM00056033",
+      "zone": "4:4",
+      "ELEVATION": 4273.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1170,
+      "ref_known": 1147,
+      "ref_fog": 3,
+      "ref_coverage": 0.9803418803418803,
+      "ref_months": 12,
+      "sparse_n": 176,
+      "sparse_known": 175,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "56106099999",
+      "GHCN_ID": "CHM00056106",
+      "zone": "4:4",
+      "ELEVATION": 4024.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1165,
+      "ref_known": 836,
+      "ref_fog": 0,
+      "ref_coverage": 0.7175965665236052,
+      "ref_months": 12,
+      "sparse_n": 176,
+      "sparse_known": 127,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "56137099999",
+      "GHCN_ID": "CHM00056137",
+      "zone": "4:4",
+      "ELEVATION": 3307.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1158,
+      "ref_known": 1138,
+      "ref_fog": 0,
+      "ref_coverage": 0.9827288428324698,
+      "ref_months": 12,
+      "sparse_n": 176,
+      "sparse_known": 174,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "56182099999",
+      "GHCN_ID": "CHM00056182",
+      "zone": "4:4",
+      "ELEVATION": 2882.5,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1158,
+      "ref_known": 835,
+      "ref_fog": 0,
+      "ref_coverage": 0.7210708117443869,
+      "ref_months": 12,
+      "sparse_n": 176,
+      "sparse_known": 127,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "64328099999",
+      "GHCN_ID": "CGI0000FZQM",
+      "zone": "3:2",
+      "ELEVATION": 1526.1,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1268,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 192,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "72272193063",
+      "GHCN_ID": "USW00093063",
+      "zone": "1:4",
+      "ELEVATION": 1637.7,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1199,
+      "ref_known": 1183,
+      "ref_fog": 3,
+      "ref_coverage": 0.9866555462885738,
+      "ref_months": 12,
+      "sparse_n": 181,
+      "sparse_known": 176,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "72375493027",
+      "GHCN_ID": "USW00093027",
+      "zone": "1:4",
+      "ELEVATION": 1745.6,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1200,
+      "ref_known": 1195,
+      "ref_fog": 1,
+      "ref_coverage": 0.9958333333333333,
+      "ref_months": 12,
+      "sparse_n": 181,
+      "sparse_known": 181,
+      "sparse_fog": 1
+    },
+    {
+      "STATION": "72469903065",
+      "GHCN_ID": "USW00003065",
+      "zone": "1:4",
+      "ELEVATION": 1705.4,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1153,
+      "ref_known": 1095,
+      "ref_fog": 3,
+      "ref_coverage": 0.9496964440589766,
+      "ref_months": 12,
+      "sparse_n": 175,
+      "sparse_known": 165,
+      "sparse_fog": 3
+    },
+    {
+      "STATION": "72486023154",
+      "GHCN_ID": "USW00023154",
+      "zone": "1:4",
+      "ELEVATION": 1904.9,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1129,
+      "ref_known": 1054,
+      "ref_fog": 2,
+      "ref_coverage": 0.933569530558016,
+      "ref_months": 12,
+      "sparse_n": 170,
+      "sparse_known": 158,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "72568694057",
+      "GHCN_ID": "USW00094057",
+      "zone": "1:4",
+      "ELEVATION": 1503.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1136,
+      "ref_known": 1117,
+      "ref_fog": 12,
+      "ref_coverage": 0.983274647887324,
+      "ref_months": 12,
+      "sparse_n": 172,
+      "sparse_known": 168,
+      "sparse_fog": 2
+    },
+    {
+      "STATION": "72569024089",
+      "GHCN_ID": "USW00024089",
+      "zone": "1:4",
+      "ELEVATION": 1621.1,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1119,
+      "ref_known": 1105,
+      "ref_fog": 4,
+      "ref_coverage": 0.9874888293118856,
+      "ref_months": 12,
+      "sparse_n": 170,
+      "sparse_known": 168,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "72574424027",
+      "GHCN_ID": "USW00024027",
+      "zone": "1:4",
+      "ELEVATION": 2060.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1107,
+      "ref_known": 1102,
+      "ref_fog": 20,
+      "ref_coverage": 0.995483288166215,
+      "ref_months": 12,
+      "sparse_n": 168,
+      "sparse_known": 168,
+      "sparse_fog": 6
+    },
+    {
+      "STATION": "72582524121",
+      "GHCN_ID": "USW00024121",
+      "zone": "1:4",
+      "ELEVATION": 1540.5,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1116,
+      "ref_known": 1113,
+      "ref_fog": 3,
+      "ref_coverage": 0.9973118279569892,
+      "ref_months": 12,
+      "sparse_n": 169,
+      "sparse_known": 168,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "72665494054",
+      "GHCN_ID": "USW00094054",
+      "zone": "1:4",
+      "ELEVATION": 1503.8,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1117,
+      "ref_known": 1108,
+      "ref_fog": 14,
+      "ref_coverage": 0.9919427036705462,
+      "ref_months": 12,
+      "sparse_n": 169,
+      "sparse_known": 169,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "72676494163",
+      "GHCN_ID": "USW00094163",
+      "zone": "1:4",
+      "ELEVATION": 2026.6,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1083,
+      "ref_known": 1047,
+      "ref_fog": 8,
+      "ref_coverage": 0.9667590027700831,
+      "ref_months": 12,
+      "sparse_n": 165,
+      "sparse_known": 162,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "72681724154",
+      "GHCN_ID": "USW00024154",
+      "zone": "1:4",
+      "ELEVATION": 1834.6,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1080,
+      "ref_known": 999,
+      "ref_fog": 107,
+      "ref_coverage": 0.925,
+      "ref_months": 12,
+      "sparse_n": 164,
+      "sparse_known": 155,
+      "sparse_fog": 12
+    },
+    {
+      "STATION": "84600099999",
+      "GHCN_ID": "PEM00084617",
+      "zone": "1:2",
+      "ELEVATION": 2417.0,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1268,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 192,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "99999900481",
+      "GHCN_ID": "USW00000481",
+      "zone": "1:4",
+      "ELEVATION": 1519.4,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": true,
+      "ref_n": 1127,
+      "ref_known": 1028,
+      "ref_fog": 5,
+      "ref_coverage": 0.9121561668145519,
+      "ref_months": 12,
+      "sparse_n": 172,
+      "sparse_known": 165,
+      "sparse_fog": 2
+    },
+    {
+      "STATION": "99999904138",
+      "GHCN_ID": "USW00004138",
+      "zone": "1:4",
+      "ELEVATION": 1509.1,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1106,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 168,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "99999904139",
+      "GHCN_ID": "USW00004139",
+      "zone": "1:4",
+      "ELEVATION": 1981.2,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1130,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 171,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "99999904140",
+      "GHCN_ID": "USW00004140",
+      "zone": "1:4",
+      "ELEVATION": 1545.3,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1071,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 162,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    },
+    {
+      "STATION": "99999953150",
+      "GHCN_ID": "USW00053150",
+      "zone": "1:4",
+      "ELEVATION": 2017.8,
+      "status": "ok",
+      "acquisition_state": "ok",
+      "label_eligible": false,
+      "ref_n": 1156,
+      "ref_known": 0,
+      "ref_fog": 0,
+      "ref_coverage": 0.0,
+      "ref_months": 0,
+      "sparse_n": 175,
+      "sparse_known": 0,
+      "sparse_fog": 0
+    }
+  ]
+}

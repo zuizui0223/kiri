@@ -1,0 +1,55 @@
+{
+  "status": "retrospective_observation_support_diagnosis",
+  "run_id": 49182455640,
+  "reference_artifact_id": 16705036701,
+  "planned": 501,
+  "four_shards_verified": true,
+  "frozen_gate": false,
+  "gate_checks": {
+    "overall_retrieval": true,
+    "high_retrieval": true,
+    "high_sites": false,
+    "high_zones": true,
+    "high_positive_sites": true
+  },
+  "inputs": {
+    "frozen_inputs": {
+      "plan": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+      "metadata": "812ea50bd5efd1b9cc09d5800c55825b3d43b3c5aa75ab17b2848f43b1bfaaef",
+      "history": "1994747ab4af1b97e63adb434b4d0d022f2daee76f0c144ea9ab46be2d906604"
+    },
+    "artifact_inputs": {
+      "reference_sites": "4fae403e5689feef1c564b3dbea02fc95bd26708fe7b07d560eec5a7f335d3c3",
+      "reference_summary": "91236b585c293e6ad667bb66fe3966f307715ff14015181a4f4dfa0446d30ff2",
+      "shard_0": {
+        "input_manifest.json": "27b95808bfe6adfbb42830915d1774994ace21559386739843abb121035f9752",
+        "reference_sites.csv.gz": "2f9d804d9b48d2e27e397aeaeb202bf4c4fd3aee0e530ec64632fa54bf9225c2",
+        "unknown_reason_counts.csv": "6b0156c56abe511517a455975778344cb3713e89e99b2f376dc83d843bd16a32",
+        "source_quality_inventory.csv": "66db9201fa3a961e3bfcb990d94c276ca6a1bb34cc9382ae2c59bad413792b73",
+        "provenance.json": "7261eeabc56e23d7e23ffa8bca64ac79128de3130d3cc3936b043c3ec7c737b5"
+      },
+      "shard_1": {
+        "input_manifest.json": "f3dc9c23a202a424dcf5b8621acd2a9108ee7df38d520fe2d39d3dfdfdb1b5d6",
+        "reference_sites.csv.gz": "37ee75be63fe42f6bec0165ed1f459175ca759c63e3919070f982e6246b68c0e",
+        "unknown_reason_counts.csv": "10d3c8b2bde7b4c05c0a4edcaaf25c30264bfa717c9b0d972ebf90eb88f60998",
+        "source_quality_inventory.csv": "6d831ebc01751706664251ec44cb39ff88829996fa7d606f04e29e074cfacfba",
+        "provenance.json": "298f5f16520ca1e132735f24298e959964b89f86dc274627f75ddaf0b2a2f0e7"
+      },
+      "shard_2": {
+        "input_manifest.json": "6e42550a2f0112d25bbb000df91cf07f133828a08aaffbeb4bd3d56b12449c94",
+        "reference_sites.csv.gz": "7b6892b08c1b461e06c1b0b5acff6f77bbf26e5dcfcda5f9296097562771ecf0",
+        "unknown_reason_counts.csv": "2976b5e94de6ca83b16f9c4711a3440381ba2fc27c30d470edf32ed7e0ad2d50",
+        "source_quality_inventory.csv": "7921e81070e12ff8c579baf210d7dce212b2f6672d20e346d8dfec042e1f91cc",
+        "provenance.json": "7d2d9540b21d099b448289d2f89a3f5c375f24adf24f80a3bbb81c263dfeb7d2"
+      },
+      "shard_3": {
+        "input_manifest.json": "f29521fb5305b738b54a58e37ebd62b8e679e48617ae5cd2fbe277e7e75791b0",
+        "reference_sites.csv.gz": "f7bf79f4a37ba5effa72becbab969bc15ef3be0a01d9142865e530531bc70607",
+        "unknown_reason_counts.csv": "0af7208eb4fb883f90638104247fda11c496316d81fa50b4f199c5ea4a8f05dc",
+        "source_quality_inventory.csv": "ae5173e20dc900885ea3b78769bba60f7cd6a9b4d9600d347bdae7e9735b9cb3",
+        "provenance.json": "f373a1e17214ca06c9c1ec9d164bc34149351ca43b799fb9068f28668ee2dc2b"
+      }
+    }
+  },
+  "note": "Source inventory and raw first-block reasons count records. Missing-hour decomposition counts nominal reference hours only, in a mutually exclusive first-failure sequence. No +/-20 minute record does not prove absence of reports at other times. No selection, decoder, gate or model was changed."
+}

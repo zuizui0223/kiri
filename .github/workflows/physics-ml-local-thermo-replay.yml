@@ -1,0 +1,45 @@
+name: Replay local thermodynamic evaluation from archived V0.10 weather
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['.github/workflows/physics-ml-local-thermo-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_local_thermo.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-antecedent-local-v09
+          run-id: 49058870933
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-thermo-plan-v010
+          run-id: 49059370982
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: local-thermo-weather-v010-*
+          run-id: 49059370982
+          github-token: ${{ github.token }}
+          path: data/weather
+      - run: python -m scripts.physics_ml_local_thermo evaluate --parent data/parent --planroot data/plan --weatherroot data/weather --out results/eval
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-local-thermo-replay-v010
+          path: results/eval/
+          if-no-files-found: warn

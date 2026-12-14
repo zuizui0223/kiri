@@ -1,0 +1,102 @@
+name: Frozen surface HGB static context calibration
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_static_context_calibration.py','tests/test_physics_ml_static_context_calibration.py','.github/workflows/physics-ml-static-context.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_static_context_calibration.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-exposure-controls-v014
+          run-id: 49067451347
+          github-token: ${{ github.token }}
+          path: data/control
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+          path: data/old
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-global-exposure-transfer-v012
+          run-id: 49065979858
+          github-token: ${{ github.token }}
+          path: data/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-exposure-surface-v012
+          run-id: 49065979858
+          github-token: ${{ github.token }}
+          path: data/sourceweather
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-validation
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+          path: data/target
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-surface
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+          path: data/targetweather
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-validation-v016
+          run-id: 49068375987
+          github-token: ${{ github.token }}
+          path: data/fresh
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-vertical-surface-v016
+          run-id: 49068375987
+          github-token: ${{ github.token }}
+          path: data/freshweather
+      - run: python -m scripts.physics_ml_static_context_calibration --parent data/parent --control data/control --old data/old --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/globaltrain/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --source data/source --sourceweather data/sourceweather --target data/target --targetweather data/targetweather --fresh data/fresh --freshweather data/freshweather --out results/context
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-static-context-v019
+          path: results/context/
+          if-no-files-found: warn

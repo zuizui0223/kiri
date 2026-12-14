@@ -1,0 +1,34 @@
+{
+  "status": "retrospective_three_hour_2025_reference_transfer",
+  "input_sha256": {
+    "plan": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+    "surface": "8014fcbf9186bb08695a9969082d0657e961bebd8f63f4e1a996a58dace3765d",
+    "parent_models": "e2c2ea558345ae8ff48ddc28be77b1f1a9510b5412ef17323bc311c104197308",
+    "parent_summary": "54d78848c14d96b9d72fa0b3ce902e0123cc13927d8f8c50842b5e4cad2d7b8f",
+    "control_models": "856f5e340ab4865670e116d2464d07955f682f0ddc2fbf4abb81374e15a3e879",
+    "geometry_models": "bc80f7004ff45ce6d65d27c91928733b6042e1868e417c24859c4e60f1d34eed",
+    "context_calibrators": "ddba4254311dc839aac1409f9d5af18ad57e4ad4e3d4302d8450e553d4837c45",
+    "site_models": "635c7ba63af6336da9aed4efd29b10fbf1b3a4c3a8aea65019d526d7edc3d714",
+    "source_reference": "84339182907ed9d7e57577c12bbfe8ea111c494c4c02daf402f800bfd0f94d9f",
+    "source_summary": "ca2989da849038d1979effe7f11834ca12ee1c281a6e4ea192b5d5ba172dd288",
+    "source_manifest": "86243674cb38f19041d164bd5f12f792db229fc1579aad77b367f85ed23429e6",
+    "reference_sites": "44d16d944ded2ad4c79c5f735a96fabadb99113f96722aa74235d333d096b199",
+    "reference_summary": "40bc5654acec23092fe5a72652144226d754db0f99e20da76a2fefedd9a43593",
+    "reference_manifest": "6babb333bae32fed9cab89762732ece0446675bbf9861d18037955bd7bdf9aa7"
+  },
+  "code_sha256": "ce524240aa3d117061896ca6fbe00745053112b6d778b0e4ae71b3a70065206b",
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.2.0",
+    "joblib": "1.6.0"
+  },
+  "python": "3.11",
+  "outputs": {
+    "summary.json": "9fdd2fc7820efde86f88d6179f8a7e9c8f643c1a2c2388632067cab107ea8d1e",
+    "weather_predictors.csv.gz": "533f188a6c87b5eea4a4fa0b0275c9073ac7c6d0ca39166b936aa64d6c92bac4",
+    "fixed_predictions.csv.gz": "63aa52e25dae241883aa752ed1ffc524c1014fe4725f072ca4ee53202ee06bdf"
+  }
+}

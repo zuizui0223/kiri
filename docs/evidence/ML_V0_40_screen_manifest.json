@@ -1,0 +1,18 @@
+{
+  "status": "high_source_2019_preweather_support",
+  "source_plan_sha256": "eb0bf6d52e26dff201cd7e5291c064e82da248f14ce97ad06df8094cb93e4c94",
+  "baseline_sha256": {
+    "source_plan.json": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+    "source_reference.csv.gz": "6f2b63ac386ed35277d7afd46841c4b80ea157cf0fe93532150c3a3738c1762c",
+    "summary.json": "55f1142a39dcebe3d80fdd319405a06d31bfcdd2ab0f3fd4bdd206d9cec79435",
+    "site_models.joblib": "96f48ec64303fc19247bcd4f5c36bb6c42c7f48f0b55c10b9fc88d51b532088b",
+    "input_manifest.json": "de57931833728b4595ff8347912b679fa50e08e0c08cd26b4b4ccaeb0415b746"
+  },
+  "reference_manifest_sha256": "53b24b41ab31e51e4384e5ed51d5bb59eff47ec7e2d64b2473e0a42afe70a130",
+  "code_sha256": "01ec667edcdfc45c23bd01c6b6ad4a2881653ffcd26770615c812f2c455a81d1",
+  "outputs": {
+    "source_plan.json": "eb0bf6d52e26dff201cd7e5291c064e82da248f14ce97ad06df8094cb93e4c94",
+    "source_label_ledger.csv.gz": "cea239ea5e0a14930138caf56aaf0d5c5cd137dd509439b2c7943441d822a8f0",
+    "summary.json": "17bedab8db1e54bbca5a79bbad302326ca7f66fc44e902b57dcdf3b32bf16e10"
+  }
+}

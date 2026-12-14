@@ -1,0 +1,66 @@
+name: Fixed-model static versus dynamic height offset
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_height_offset_intervention.py','tests/test_physics_ml_height_offset_intervention.py','.github/workflows/physics-ml-height-offset.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_height_offset_intervention.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-vertical-geometry-controls-v015
+          run-id: 49068002288
+          github-token: ${{ github.token }}
+          path: data/old
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-global-exposure-transfer-v012
+          run-id: 49065979858
+          github-token: ${{ github.token }}
+          path: data/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-exposure-surface-v012
+          run-id: 49065979858
+          github-token: ${{ github.token }}
+          path: data/sourceweather
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-validation
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+          path: data/target
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-surface
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+          path: data/targetweather
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: python -m scripts.physics_ml_height_offset_intervention --old data/old --source data/source --sourceweather data/sourceweather --target data/target --targetweather data/targetweather --parent data/parent --out results/intervention
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-height-offset-v017
+          path: results/intervention/
+          if-no-files-found: warn

@@ -1,0 +1,33 @@
+name: Spatial exposure gain missingness and geographic influence
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_exposure_bounds_audit.py','tests/test_physics_ml_exposure_bounds_audit.py','.github/workflows/physics-ml-exposure-bounds.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1
+      - run: python -m unittest discover -s tests -p test_physics_ml_exposure_bounds_audit.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-exposure-increment-v011
+          run-id: 49064881154
+          github-token: ${{ github.token }}
+          path: data/source
+      - run: python -m scripts.physics_ml_exposure_bounds_audit --root data/source --out results/bounds
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-exposure-bounds-v013
+          path: results/bounds/
+          if-no-files-found: warn

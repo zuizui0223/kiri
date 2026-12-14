@@ -1,0 +1,7 @@
+zone,planned,retrieved,eligible,eligible_dense_positive,eligible_sparse_positive,dense_positive_any,dense_all_unknown_sites,dense_nominal,dense_known,dense_negative,dense_positive_reports,dense_unknown
+1:2,1,1,0,0,0,0,1,1268,0,0,0,1268
+1:4,16,16,12,12,6,12,4,18029,13146,12964,182,4883
+3:2,1,1,0,0,0,0,1,1268,0,0,0,1268
+3:4,10,10,3,2,2,7,0,11448,5699,4980,719,5749
+4:3,1,1,0,0,0,0,1,1268,0,0,0,1268
+4:4,19,19,6,2,1,5,5,22420,7997,7987,10,14423

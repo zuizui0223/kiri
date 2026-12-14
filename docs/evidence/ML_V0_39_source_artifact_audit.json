@@ -1,0 +1,696 @@
+{
+  "status": "read_only_v039_source_artifact_audit",
+  "run_id": 49293778128,
+  "commit": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+  "no_external_observation_requests": true,
+  "no_fits_or_predictions": true,
+  "planned": 520,
+  "requested": 292,
+  "structural_exclusions": 228,
+  "retrieved": 292,
+  "source_reference_gate": true,
+  "source_sha256": "450215e19d4143ace660d733eba5c7d0c4dc0ab7b68a4117fdc7b0a792d8cd43",
+  "shards": [
+    {
+      "shard": 0,
+      "ledger": 130,
+      "requested": 77,
+      "retrieved": 77,
+      "documented_dense": 20,
+      "requested_high": 11,
+      "documented_high_dense": 2,
+      "raw_bodies_rehashed": 77,
+      "all_hashes_valid": true
+    },
+    {
+      "shard": 1,
+      "ledger": 130,
+      "requested": 72,
+      "retrieved": 72,
+      "documented_dense": 17,
+      "requested_high": 5,
+      "documented_high_dense": 2,
+      "raw_bodies_rehashed": 72,
+      "all_hashes_valid": true
+    },
+    {
+      "shard": 2,
+      "ledger": 130,
+      "requested": 68,
+      "retrieved": 68,
+      "documented_dense": 26,
+      "requested_high": 3,
+      "documented_high_dense": 1,
+      "raw_bodies_rehashed": 68,
+      "all_hashes_valid": true
+    },
+    {
+      "shard": 3,
+      "ledger": 130,
+      "requested": 75,
+      "retrieved": 75,
+      "documented_dense": 19,
+      "requested_high": 8,
+      "documented_high_dense": 3,
+      "raw_bodies_rehashed": 75,
+      "all_hashes_valid": true
+    }
+  ],
+  "artifacts": [
+    {
+      "shard": 0,
+      "id": 16754107312,
+      "name": "ghcnh-source-labels-v039-0",
+      "bytes": 20619537,
+      "digest": "sha256:e69c75d03f2837f929d4cc6baf4b3da4a54f849083143e7cd17cab95557aa1ea",
+      "head_sha": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+      "zip_sha256": "e69c75d03f2837f929d4cc6baf4b3da4a54f849083143e7cd17cab95557aa1ea",
+      "directory": "/workspace/scratch/429b646d69c7/v039/new_shards/shard_0",
+      "file_count": 293
+    },
+    {
+      "shard": 1,
+      "id": 16754980213,
+      "name": "ghcnh-source-labels-v039-1",
+      "bytes": 19818600,
+      "digest": "sha256:690bfe47e3814dfb96808d72910f9fa0a5873bcac8f1302077e51097438656a4",
+      "head_sha": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+      "zip_sha256": "690bfe47e3814dfb96808d72910f9fa0a5873bcac8f1302077e51097438656a4",
+      "directory": "/workspace/scratch/429b646d69c7/v039/new_shards/shard_1",
+      "file_count": 283
+    },
+    {
+      "shard": 2,
+      "id": 16753329954,
+      "name": "ghcnh-source-labels-v039-2",
+      "bytes": 22437188,
+      "digest": "sha256:449b1587573906e45f87de8f3a9cc799f5b67de7d74206cec395d0fd6409b66f",
+      "head_sha": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+      "zip_sha256": "449b1587573906e45f87de8f3a9cc799f5b67de7d74206cec395d0fd6409b66f",
+      "directory": "/workspace/scratch/429b646d69c7/v039/new_shards/shard_2",
+      "file_count": 275
+    },
+    {
+      "shard": 3,
+      "id": 16755285565,
+      "name": "ghcnh-source-labels-v039-3",
+      "bytes": 23710606,
+      "digest": "sha256:575aaed7d85ffcceab37bd4afcbdc4cfeb02e8aa495eee261011b98d3407228d",
+      "head_sha": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+      "zip_sha256": "575aaed7d85ffcceab37bd4afcbdc4cfeb02e8aa495eee261011b98d3407228d",
+      "directory": "/workspace/scratch/429b646d69c7/v039/new_shards/shard_3",
+      "file_count": 289
+    }
+  ],
+  "scopes": {
+    "all_planned": {
+      "sites": 520,
+      "zones": 35,
+      "high_sites": 44,
+      "documented_dense": 82,
+      "old_sparse_positive_sites": 70,
+      "documented_sparse_positive_sites": 47,
+      "old_dense_positive_sites": 138,
+      "documented_dense_positive_sites": 84,
+      "paired": {
+        "sparse": {
+          "n": 89466,
+          "old_known": 31658,
+          "new_known": 17516,
+          "old_fog": 313,
+          "new_fog": 226,
+          "both_known": 16125,
+          "agree": 16125,
+          "disagree": 0,
+          "old_negative_new_negative": 15907,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 15438,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 218,
+          "old_positive_new_unknown": 95,
+          "old_unknown_new_negative": 1383,
+          "old_unknown_new_positive": 8,
+          "old_unknown_new_unknown": 56417,
+          "sites": 520,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 0.6964856230031949
+        },
+        "ref": {
+          "n": 590888,
+          "old_known": 208607,
+          "new_known": 115529,
+          "old_fog": 2209,
+          "new_fog": 1643,
+          "both_known": 106383,
+          "agree": 106382,
+          "disagree": 1,
+          "old_negative_new_negative": 104797,
+          "old_negative_new_positive": 1,
+          "old_negative_new_unknown": 101600,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 1585,
+          "old_positive_new_unknown": 624,
+          "old_unknown_new_negative": 9089,
+          "old_unknown_new_positive": 57,
+          "old_unknown_new_unknown": 373135,
+          "sites": 520,
+          "joint_known_agreement": 0.99999060000188,
+          "old_positive_recovered_fraction": 0.7175192394748755
+        }
+      }
+    },
+    "requested": {
+      "sites": 292,
+      "zones": 34,
+      "high_sites": 27,
+      "documented_dense": 82,
+      "old_sparse_positive_sites": 45,
+      "documented_sparse_positive_sites": 47,
+      "old_dense_positive_sites": 81,
+      "documented_dense_positive_sites": 84,
+      "paired": {
+        "sparse": {
+          "n": 50484,
+          "old_known": 18068,
+          "new_known": 17516,
+          "old_fog": 220,
+          "new_fog": 226,
+          "both_known": 16125,
+          "agree": 16125,
+          "disagree": 0,
+          "old_negative_new_negative": 15907,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 1941,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 218,
+          "old_positive_new_unknown": 2,
+          "old_unknown_new_negative": 1383,
+          "old_unknown_new_positive": 8,
+          "old_unknown_new_unknown": 31025,
+          "sites": 292,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 0.990909090909091
+        },
+        "ref": {
+          "n": 333621,
+          "old_known": 119255,
+          "new_known": 115529,
+          "old_fog": 1606,
+          "new_fog": 1643,
+          "both_known": 106383,
+          "agree": 106382,
+          "disagree": 1,
+          "old_negative_new_negative": 104797,
+          "old_negative_new_positive": 1,
+          "old_negative_new_unknown": 12851,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 1585,
+          "old_positive_new_unknown": 21,
+          "old_unknown_new_negative": 9089,
+          "old_unknown_new_positive": 57,
+          "old_unknown_new_unknown": 205220,
+          "sites": 292,
+          "joint_known_agreement": 0.99999060000188,
+          "old_positive_recovered_fraction": 0.9869240348692403
+        }
+      }
+    },
+    "retrieved": {
+      "sites": 292,
+      "zones": 34,
+      "high_sites": 27,
+      "documented_dense": 82,
+      "old_sparse_positive_sites": 45,
+      "documented_sparse_positive_sites": 47,
+      "old_dense_positive_sites": 81,
+      "documented_dense_positive_sites": 84,
+      "paired": {
+        "sparse": {
+          "n": 50484,
+          "old_known": 18068,
+          "new_known": 17516,
+          "old_fog": 220,
+          "new_fog": 226,
+          "both_known": 16125,
+          "agree": 16125,
+          "disagree": 0,
+          "old_negative_new_negative": 15907,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 1941,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 218,
+          "old_positive_new_unknown": 2,
+          "old_unknown_new_negative": 1383,
+          "old_unknown_new_positive": 8,
+          "old_unknown_new_unknown": 31025,
+          "sites": 292,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 0.990909090909091
+        },
+        "ref": {
+          "n": 333621,
+          "old_known": 119255,
+          "new_known": 115529,
+          "old_fog": 1606,
+          "new_fog": 1643,
+          "both_known": 106383,
+          "agree": 106382,
+          "disagree": 1,
+          "old_negative_new_negative": 104797,
+          "old_negative_new_positive": 1,
+          "old_negative_new_unknown": 12851,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 1585,
+          "old_positive_new_unknown": 21,
+          "old_unknown_new_negative": 9089,
+          "old_unknown_new_positive": 57,
+          "old_unknown_new_unknown": 205220,
+          "sites": 292,
+          "joint_known_agreement": 0.99999060000188,
+          "old_positive_recovered_fraction": 0.9869240348692403
+        }
+      }
+    },
+    "requested_high1500": {
+      "sites": 27,
+      "zones": 13,
+      "high_sites": 27,
+      "documented_dense": 8,
+      "old_sparse_positive_sites": 3,
+      "documented_sparse_positive_sites": 3,
+      "old_dense_positive_sites": 6,
+      "documented_dense_positive_sites": 7,
+      "paired": {
+        "sparse": {
+          "n": 4696,
+          "old_known": 1284,
+          "new_known": 1448,
+          "old_fog": 12,
+          "new_fog": 12,
+          "both_known": 1276,
+          "agree": 1276,
+          "disagree": 0,
+          "old_negative_new_negative": 1264,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 8,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 12,
+          "old_positive_new_unknown": 0,
+          "old_unknown_new_negative": 172,
+          "old_unknown_new_positive": 0,
+          "old_unknown_new_unknown": 3240,
+          "sites": 27,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 1.0
+        },
+        "ref": {
+          "n": 31056,
+          "old_known": 8409,
+          "new_known": 9490,
+          "old_fog": 95,
+          "new_fog": 101,
+          "both_known": 8346,
+          "agree": 8346,
+          "disagree": 0,
+          "old_negative_new_negative": 8251,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 63,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 95,
+          "old_positive_new_unknown": 0,
+          "old_unknown_new_negative": 1138,
+          "old_unknown_new_positive": 6,
+          "old_unknown_new_unknown": 21503,
+          "sites": 27,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 1.0
+        }
+      }
+    },
+    "mapped_old_fit": {
+      "sites": 89,
+      "zones": 23,
+      "high_sites": 7,
+      "documented_dense": 74,
+      "old_sparse_positive_sites": 36,
+      "documented_sparse_positive_sites": 35,
+      "old_dense_positive_sites": 56,
+      "documented_dense_positive_sites": 55,
+      "paired": {
+        "sparse": {
+          "n": 15608,
+          "old_known": 14797,
+          "new_known": 13020,
+          "old_fog": 154,
+          "new_fog": 157,
+          "both_known": 13005,
+          "agree": 13005,
+          "disagree": 0,
+          "old_negative_new_negative": 12853,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 1790,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 152,
+          "old_positive_new_unknown": 2,
+          "old_unknown_new_negative": 10,
+          "old_unknown_new_positive": 5,
+          "old_unknown_new_unknown": 796,
+          "sites": 89,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 0.987012987012987
+        },
+        "ref": {
+          "n": 103023,
+          "old_known": 97421,
+          "new_known": 85628,
+          "old_fog": 1061,
+          "new_fog": 1067,
+          "both_known": 85544,
+          "agree": 85543,
+          "disagree": 1,
+          "old_negative_new_negative": 84500,
+          "old_negative_new_positive": 1,
+          "old_negative_new_unknown": 11859,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 1043,
+          "old_positive_new_unknown": 18,
+          "old_unknown_new_negative": 61,
+          "old_unknown_new_positive": 23,
+          "old_unknown_new_unknown": 5518,
+          "sites": 89,
+          "joint_known_agreement": 0.9999883101094174,
+          "old_positive_recovered_fraction": 0.9830348727615457
+        }
+      }
+    },
+    "common_fit_support": {
+      "sites": 74,
+      "zones": 22,
+      "high_sites": 7,
+      "documented_dense": 74,
+      "old_sparse_positive_sites": 31,
+      "documented_sparse_positive_sites": 30,
+      "old_dense_positive_sites": 47,
+      "documented_dense_positive_sites": 46,
+      "paired": {
+        "sparse": {
+          "n": 12944,
+          "old_known": 12346,
+          "new_known": 11926,
+          "old_fog": 129,
+          "new_fog": 132,
+          "both_known": 11911,
+          "agree": 11911,
+          "disagree": 0,
+          "old_negative_new_negative": 11784,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 433,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 127,
+          "old_positive_new_unknown": 2,
+          "old_unknown_new_negative": 10,
+          "old_unknown_new_positive": 5,
+          "old_unknown_new_unknown": 583,
+          "sites": 74,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 0.9844961240310077
+        },
+        "ref": {
+          "n": 85419,
+          "old_known": 81213,
+          "new_known": 78482,
+          "old_fog": 827,
+          "new_fog": 833,
+          "both_known": 78398,
+          "agree": 78397,
+          "disagree": 1,
+          "old_negative_new_negative": 77588,
+          "old_negative_new_positive": 1,
+          "old_negative_new_unknown": 2797,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 809,
+          "old_positive_new_unknown": 18,
+          "old_unknown_new_negative": 61,
+          "old_unknown_new_positive": 23,
+          "old_unknown_new_unknown": 4122,
+          "sites": 74,
+          "joint_known_agreement": 0.9999872445725656,
+          "old_positive_recovered_fraction": 0.9782345828295043
+        }
+      }
+    },
+    "common_fit_high1500": {
+      "sites": 7,
+      "zones": 4,
+      "high_sites": 7,
+      "documented_dense": 7,
+      "old_sparse_positive_sites": 2,
+      "documented_sparse_positive_sites": 2,
+      "old_dense_positive_sites": 3,
+      "documented_dense_positive_sites": 3,
+      "paired": {
+        "sparse": {
+          "n": 1224,
+          "old_known": 1087,
+          "new_known": 1084,
+          "old_fog": 4,
+          "new_fog": 4,
+          "both_known": 1084,
+          "agree": 1084,
+          "disagree": 0,
+          "old_negative_new_negative": 1080,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 3,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 4,
+          "old_positive_new_unknown": 0,
+          "old_unknown_new_negative": 0,
+          "old_unknown_new_positive": 0,
+          "old_unknown_new_unknown": 137,
+          "sites": 7,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 1.0
+        },
+        "ref": {
+          "n": 8067,
+          "old_known": 7100,
+          "new_known": 7089,
+          "old_fog": 30,
+          "new_fog": 31,
+          "both_known": 7086,
+          "agree": 7086,
+          "disagree": 0,
+          "old_negative_new_negative": 7056,
+          "old_negative_new_positive": 0,
+          "old_negative_new_unknown": 14,
+          "old_positive_new_negative": 0,
+          "old_positive_new_positive": 30,
+          "old_positive_new_unknown": 0,
+          "old_unknown_new_negative": 2,
+          "old_unknown_new_positive": 1,
+          "old_unknown_new_unknown": 964,
+          "sites": 7,
+          "joint_known_agreement": 1.0,
+          "old_positive_recovered_fraction": 1.0
+        }
+      }
+    }
+  },
+  "binary_discordant_sites": [
+    {
+      "STATION": "08141099999",
+      "GHCN_ID": "SPM00008141",
+      "band": 1,
+      "zone": "2:4",
+      "paired_sparse_disagree": 0,
+      "paired_ref_disagree": 1,
+      "paired_ref_old_negative_new_positive": 1,
+      "paired_ref_old_positive_new_negative": 0
+    }
+  ],
+  "unknown_reason_counts": {
+    "requested": {
+      "raw_records": {
+        "fog_definition_unknown": 8023,
+        "geometry_mismatch": 3016,
+        "known": 905354,
+        "legacy_weather_code99": 6,
+        "nonroutine_report": 918798,
+        "off_hour_lattice": 102002,
+        "undocumented_weather_token": 26665,
+        "unverified_visibility_station": 6238,
+        "visibility_quality": 63719,
+        "weather_provenance_conflict": 8337,
+        "weather_quality": 1191
+      },
+      "reference3h": {
+        "fog_definition_unknown": 1615,
+        "known": 115529,
+        "no_supported_routine_report": 206871,
+        "undocumented_weather_token": 5967,
+        "visibility_quality": 2609,
+        "weather_provenance_conflict": 992,
+        "weather_quality": 38
+      },
+      "sparse3h": {
+        "fog_definition_unknown": 252,
+        "known": 17516,
+        "no_supported_routine_report": 31270,
+        "undocumented_weather_token": 897,
+        "visibility_quality": 384,
+        "weather_provenance_conflict": 164,
+        "weather_quality": 1
+      }
+    },
+    "requested_high1500": {
+      "raw_records": {
+        "fog_definition_unknown": 1365,
+        "known": 67345,
+        "legacy_weather_code99": 2,
+        "nonroutine_report": 67600,
+        "off_hour_lattice": 19,
+        "undocumented_weather_token": 178,
+        "visibility_quality": 702,
+        "weather_provenance_conflict": 152,
+        "weather_quality": 74
+      },
+      "reference3h": {
+        "fog_definition_unknown": 57,
+        "known": 9490,
+        "no_supported_routine_report": 21441,
+        "undocumented_weather_token": 53,
+        "visibility_quality": 4,
+        "weather_provenance_conflict": 4,
+        "weather_quality": 7
+      },
+      "sparse3h": {
+        "fog_definition_unknown": 4,
+        "known": 1448,
+        "no_supported_routine_report": 3234,
+        "undocumented_weather_token": 7,
+        "visibility_quality": 1,
+        "weather_provenance_conflict": 2
+      }
+    }
+  },
+  "visibility_source_qc_raw_counts": {
+    "requested": [
+      {
+        "source": "220",
+        "quality": "1",
+        "raw_rows": 237296
+      },
+      {
+        "source": "220",
+        "quality": "4",
+        "raw_rows": 4534
+      },
+      {
+        "source": "223",
+        "quality": "1",
+        "raw_rows": 631186
+      },
+      {
+        "source": "223",
+        "quality": "4",
+        "raw_rows": 67155
+      },
+      {
+        "source": "341",
+        "quality": "",
+        "raw_rows": 38
+      },
+      {
+        "source": "343",
+        "quality": "5",
+        "raw_rows": 219245
+      },
+      {
+        "source": "343",
+        "quality": "6",
+        "raw_rows": 152
+      },
+      {
+        "source": "343",
+        "quality": "7",
+        "raw_rows": 150
+      },
+      {
+        "source": "343",
+        "quality": "A",
+        "raw_rows": 88
+      },
+      {
+        "source": "343",
+        "quality": "P",
+        "raw_rows": 58
+      },
+      {
+        "source": "393",
+        "quality": "",
+        "raw_rows": 19675
+      }
+    ],
+    "requested_high1500": [
+      {
+        "source": "220",
+        "quality": "1",
+        "raw_rows": 18964
+      },
+      {
+        "source": "223",
+        "quality": "1",
+        "raw_rows": 35594
+      },
+      {
+        "source": "223",
+        "quality": "4",
+        "raw_rows": 684
+      },
+      {
+        "source": "343",
+        "quality": "5",
+        "raw_rows": 22691
+      },
+      {
+        "source": "343",
+        "quality": "6",
+        "raw_rows": 29
+      },
+      {
+        "source": "343",
+        "quality": "P",
+        "raw_rows": 8
+      }
+    ]
+  },
+  "requested_failures": [],
+  "future_high_acquired": false,
+  "independent_decoded_replay": {
+    "sites": 520,
+    "hourly_rows": 4555200,
+    "identity_masks_counts_months_all_valid": true,
+    "legacy_vs_successor_pair_transition_replay_sites": 130,
+    "legacy_pair_replay_shard": 0
+  },
+  "single_binary_disagreement_detail": {
+    "STATION": "08141099999",
+    "GHCN_ID": "SPM00008141",
+    "slot_utc": "2019-01-09T06:00:00Z",
+    "legacy_report_time_utc": "2019-01-09T06:00:00Z",
+    "documented_report_time_utc": "2019-01-09T06:00:00Z",
+    "report_family": "FM12",
+    "legacy_visibility_m": 1200,
+    "legacy_MW_codes": [
+      10
+    ],
+    "legacy_fog": 0,
+    "documented_source_kind": "WMO",
+    "documented_visibility_m": 400,
+    "documented_MW_codes": [
+      47
+    ],
+    "documented_fog": 1,
+    "interpretation": "The two archived observation values differ at the same timestamp and report family."
+  }
+}

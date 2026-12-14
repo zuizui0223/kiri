@@ -1,0 +1,39 @@
+{
+  "status": "provenance_only_correction_before_observation_acquisition",
+  "initial_commit": "c02adc31293bcd7fac4d4358b35c7b94c8d2c742",
+  "initial_run": 49181955749,
+  "initial_plan_artifact": 16704870481,
+  "initial_outcome": "preflight_failed_all_observation_and_predictor_jobs_skipped",
+  "initial_local_plan_sha256": "855edd0acf44ff789160db626d4a3eed8060a6f25b69d745cae09d97357c4e90",
+  "official_parent_plan_sha256": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+  "changed_fields": {
+    "spatial_plan_sha256": {
+      "local_parent": "0e85050a8252cc0cfe460436c623527bb58620b0eeef2f5d60797c684007be62",
+      "official_V036_artifact_parent": "d11067982bb5175b472068ba942a8a7367114b502759d75b694d47ef2f9b0231"
+    },
+    "inventory_sha256": {
+      "local_parent": "0ab9354690dd76280c53e5fae858edf71ed30555346bc70c59965c56c1dead29",
+      "official_V036_artifact_parent": "39076700f99a666edb7e806dfe697fd1681e3fe58fb9fe396a84b75de8e9b64f"
+    }
+  },
+  "unchanged_files": {
+    "plan.csv": "ba0a5de7dbec5d36852a0156629ba92b01c361f1ac7ceeeeab46e30b370c0b15",
+    "queries.csv.gz": "2cf60ca9b5fcea05f4636b9a7d315ac53bde96af198967be2e6c0cb99270b4c8",
+    "metadata/station_list.csv": "812ea50bd5efd1b9cc09d5800c55825b3d43b3c5aa75ab17b2848f43b1bfaaef",
+    "metadata/legacy_history.csv": "1994747ab4af1b97e63adb434b4d0d022f2daee76f0c144ea9ab46be2d906604",
+    "metadata/excluded_pilot_plan.csv": "bf884b98c09493b2d7a4a3c6079d642bf15a89b2cc304927185c957a163ef07d"
+  },
+  "all_other_plan_fields_equal": true,
+  "selection_or_gate_changed": false,
+  "reference_observations_opened": false,
+  "official_parent_run": 49179744598,
+  "official_parent_artifact": 16704115688,
+  "cause": "Opaque S3 pagination continuation tokens differ between the local and official V036 inventory snapshots, changing raw-page and manifest hashes while preserving the station-year object inventory.",
+  "same_inventory_entries": 13158,
+  "pagination_comparison": {
+    "raw_pages": 14,
+    "different_raw_page_hashes": 14,
+    "different_continuation_token_urls": 13,
+    "pages_equal_after_excluding_pagination_tokens": true
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "status": "retrospective_three_hour_2025_reference_support",
+  "year": 2025,
+  "planned": 501,
+  "retrieved": 501,
+  "downloaded": 501,
+  "retrieval_fraction": 1.0,
+  "planned_high1500": 180,
+  "retrieved_high1500": 180,
+  "high_retrieval_fraction": 1.0,
+  "dense": 163,
+  "dense_zones": 28,
+  "dense_high1500": 54,
+  "high_zones": 12,
+  "high_positive": 28,
+  "gate": true,
+  "checks": {
+    "overall_retrieval": true,
+    "high_retrieval": true,
+    "high_sites": true,
+    "high_zones": true,
+    "high_positive_sites": true
+  },
+  "gates": {
+    "reference_known_fraction": 0.7,
+    "months_at_half_known": 10,
+    "high_elevation_m": 1500,
+    "high_sites": 30,
+    "high_zones": 5,
+    "high_positive_sites": 5,
+    "retrieval_fraction": 0.8,
+    "primary_high_retrieval_fraction": 0.8
+  },
+  "band_counts": {
+    "0": 71,
+    "2": 54,
+    "1": 38
+  },
+  "warning": "Specified after V0.37 target labels and cadence diagnostics were opened. Three-hour report-frequency estimand; original hourly support gate stays false. 2019 legacy ISD and 2025 documented GHCNh decoder policies differ. Previously exposed geography; no independent geographic validation. No target fitting or event-model inference here. Bounds concern unknown report labels, not physical fog.",
+  "cadence_hours": 3,
+  "decoder": "ghcnh_documented_v035",
+  "original_hourly_gate": false,
+  "target_labels_previously_seen": true,
+  "retrospective": true,
+  "label_design": {
+    "cadence_hours": 3,
+    "utc_hour_remainder": 0,
+    "night_solar_elevation_max": -5,
+    "sampled_utc_dates": "months 1..12; days 1,8,15,22",
+    "sparse": "all three-hour night slots ON the 48 sampled UTC dates",
+    "reference": "all three-hour night slots OFF the 48 sampled UTC dates",
+    "predictor_calendar": "unchanged six-hour 192-slot weather calendar"
+  },
+  "original_hourly_report": {
+    "status": "temporal_2025_ghcnh_reference_support",
+    "year": 2025,
+    "planned": 501,
+    "retrieved": 501,
+    "downloaded": 501,
+    "retrieval_fraction": 1.0,
+    "planned_high1500": 180,
+    "retrieved_high1500": 180,
+    "high_retrieval_fraction": 1.0,
+    "dense": 107,
+    "dense_zones": 24,
+    "dense_high1500": 29,
+    "high_zones": 7,
+    "high_positive": 24,
+    "gate": false,
+    "checks": {
+      "overall_retrieval": true,
+      "high_retrieval": true,
+      "high_sites": false,
+      "high_zones": true,
+      "high_positive_sites": true
+    },
+    "gates": {
+      "reference_known_fraction": 0.7,
+      "months_at_half_known": 10,
+      "high_elevation_m": 1500,
+      "high_sites": 30,
+      "high_zones": 5,
+      "high_positive_sites": 5,
+      "retrieval_fraction": 0.8,
+      "primary_high_retrieval_fraction": 0.8
+    },
+    "band_counts": {
+      "0": 53,
+      "2": 29,
+      "1": 25
+    },
+    "warning": "Temporally new 2025 observations in previously exposed spatial blocks, excluding the earlier 2025 pilot. Not independent geographic validation. No weather predictors or model fitting. Bounds allow unrestricted binary labels at unknown hours; not physical-fog confidence intervals."
+  }
+}

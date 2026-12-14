@@ -1,0 +1,356 @@
+{
+  "status": "diagnostic_only_existing_2025_reference",
+  "reference_csv_sha256": "4fae403e5689feef1c564b3dbea02fc95bd26708fe7b07d560eec5a7f335d3c3",
+  "decoded_files": 501,
+  "decoded_rows": 4388760,
+  "all_site_month_counts_replay_reference_csv": true,
+  "gates_unchanged": true,
+  "model_predictions_run": false,
+  "reference_scope": "Frozen night reference hours outside the 48 sampled dates. Known means a binary fog endpoint was decoded under the frozen documented source/QC rules; it does not mean any report exists or physical fog truth is known.",
+  "coverage_definition": "Coverage is sum(known reference hours)/sum(reference hours); site quantiles omit months with zero reference-hour denominator. Such zero denominators remain zero in totals.",
+  "period_change_caution": "Descriptive period comparisons do not identify causes such as archive absence, source changes, QC rejection or weather-code ambiguity. Night-hour denominators vary seasonally. Eligible/ineligible groups are defined by full-year coverage, so their contrast is descriptive, not an independent test. The 10-percentage-point change counts are descriptive summaries, not new eligibility gates.",
+  "groups": {
+    "all": {
+      "sites": 501,
+      "zones": 34,
+      "ref_eligible": 107,
+      "reference_hours": 1729392,
+      "known_hours": 515200,
+      "positive_hours": 9197,
+      "weighted_known_fraction": 0.2979081665695227,
+      "median_site_known_fraction": 0.072333239515902,
+      "positive_sites": 177,
+      "no_known_reference_hours": 178,
+      "monthly_half_known_count_distribution": {
+        "0": 344,
+        "1": 7,
+        "2": 2,
+        "3": 2,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 3,
+        "8": 3,
+        "9": 7,
+        "10": 8,
+        "11": 20,
+        "12": 90
+      },
+      "gate_cross_counts": {
+        "pass_both": 107,
+        "annual_only": 2,
+        "month_count_only": 11,
+        "fail_both": 381
+      },
+      "q4_minus_q1": {
+        "paired_sites": 498,
+        "median_percentage_points": 0.0,
+        "q25_percentage_points": -0.18410674101851376,
+        "q75_percentage_points": 1.3794409814885111,
+        "decreased_at_least_10pp": 30,
+        "increased_at_least_10pp": 23,
+        "q1_ge_half_q4_lt_half": 16,
+        "q1_lt_half_q4_ge_half": 10
+      },
+      "first_known_month_counts": {
+        "1": 285,
+        "2": 17,
+        "3": 8,
+        "4": 1,
+        "5": 3,
+        "6": 1,
+        "8": 2,
+        "10": 3,
+        "11": 2,
+        "12": 1
+      },
+      "last_known_month_counts": {
+        "1": 4,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 2,
+        "7": 1,
+        "8": 6,
+        "9": 2,
+        "10": 11,
+        "11": 27,
+        "12": 267
+      }
+    },
+    "low500": {
+      "sites": 181,
+      "zones": 33,
+      "ref_eligible": 53,
+      "reference_hours": 614870,
+      "known_hours": 233442,
+      "positive_hours": 2535,
+      "weighted_known_fraction": 0.37966074129490784,
+      "median_site_known_fraction": 0.2363532437839382,
+      "positive_sites": 71,
+      "no_known_reference_hours": 58,
+      "monthly_half_known_count_distribution": {
+        "0": 105,
+        "1": 5,
+        "2": 2,
+        "3": 1,
+        "4": 1,
+        "5": 2,
+        "6": 3,
+        "7": 1,
+        "8": 1,
+        "9": 5,
+        "10": 3,
+        "11": 9,
+        "12": 43
+      },
+      "gate_cross_counts": {
+        "pass_both": 53,
+        "annual_only": 1,
+        "month_count_only": 2,
+        "fail_both": 125
+      },
+      "q4_minus_q1": {
+        "paired_sites": 180,
+        "median_percentage_points": 0.0,
+        "q25_percentage_points": 0.0,
+        "q75_percentage_points": 2.1789023784137203,
+        "decreased_at_least_10pp": 12,
+        "increased_at_least_10pp": 7,
+        "q1_ge_half_q4_lt_half": 6,
+        "q1_lt_half_q4_ge_half": 5
+      },
+      "first_known_month_counts": {
+        "1": 110,
+        "2": 5,
+        "3": 4,
+        "5": 1,
+        "8": 1,
+        "10": 1,
+        "12": 1
+      },
+      "last_known_month_counts": {
+        "1": 2,
+        "5": 1,
+        "7": 1,
+        "8": 1,
+        "10": 4,
+        "11": 10,
+        "12": 104
+      }
+    },
+    "mid500": {
+      "sites": 140,
+      "zones": 25,
+      "ref_eligible": 25,
+      "reference_hours": 481612,
+      "known_hours": 119689,
+      "positive_hours": 1665,
+      "weighted_known_fraction": 0.24851747880036212,
+      "median_site_known_fraction": 0.0104322877523426,
+      "positive_sites": 47,
+      "no_known_reference_hours": 63,
+      "monthly_half_known_count_distribution": {
+        "0": 104,
+        "1": 2,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "8": 1,
+        "9": 2,
+        "10": 3,
+        "11": 1,
+        "12": 23
+      },
+      "gate_cross_counts": {
+        "pass_both": 25,
+        "annual_only": 1,
+        "month_count_only": 2,
+        "fail_both": 112
+      },
+      "q4_minus_q1": {
+        "paired_sites": 140,
+        "median_percentage_points": 0.0,
+        "q25_percentage_points": 0.0,
+        "q75_percentage_points": 1.5234929856371908,
+        "decreased_at_least_10pp": 6,
+        "increased_at_least_10pp": 5,
+        "q1_ge_half_q4_lt_half": 3,
+        "q1_lt_half_q4_ge_half": 0
+      },
+      "first_known_month_counts": {
+        "1": 68,
+        "2": 3,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "8": 1,
+        "10": 1
+      },
+      "last_known_month_counts": {
+        "3": 1,
+        "5": 1,
+        "8": 2,
+        "9": 1,
+        "10": 1,
+        "11": 4,
+        "12": 67
+      }
+    },
+    "high1500": {
+      "sites": 180,
+      "zones": 23,
+      "ref_eligible": 29,
+      "reference_hours": 632910,
+      "known_hours": 162069,
+      "positive_hours": 4997,
+      "weighted_known_fraction": 0.2560695833530834,
+      "median_site_known_fraction": 0.0571433055049902,
+      "positive_sites": 59,
+      "no_known_reference_hours": 57,
+      "monthly_half_known_count_distribution": {
+        "0": 135,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "10": 2,
+        "11": 10,
+        "12": 24
+      },
+      "gate_cross_counts": {
+        "pass_both": 29,
+        "annual_only": 0,
+        "month_count_only": 7,
+        "fail_both": 144
+      },
+      "q4_minus_q1": {
+        "paired_sites": 178,
+        "median_percentage_points": 0.0,
+        "q25_percentage_points": -1.3029935760819096,
+        "q75_percentage_points": 0.18107854552330133,
+        "decreased_at_least_10pp": 12,
+        "increased_at_least_10pp": 11,
+        "q1_ge_half_q4_lt_half": 7,
+        "q1_lt_half_q4_ge_half": 5
+      },
+      "first_known_month_counts": {
+        "1": 107,
+        "2": 9,
+        "3": 3,
+        "5": 1,
+        "10": 1,
+        "11": 2
+      },
+      "last_known_month_counts": {
+        "1": 2,
+        "2": 1,
+        "4": 1,
+        "8": 3,
+        "9": 1,
+        "10": 6,
+        "11": 13,
+        "12": 96
+      }
+    },
+    "high1500_ref_eligible": {
+      "sites": 29,
+      "zones": 7,
+      "ref_eligible": 29,
+      "reference_hours": 101519,
+      "known_hours": 92848,
+      "positive_hours": 3436,
+      "weighted_known_fraction": 0.9145874171337385,
+      "median_site_known_fraction": 0.9694895922440832,
+      "positive_sites": 24,
+      "no_known_reference_hours": 0,
+      "monthly_half_known_count_distribution": {
+        "10": 1,
+        "11": 4,
+        "12": 24
+      },
+      "gate_cross_counts": {
+        "pass_both": 29,
+        "annual_only": 0,
+        "month_count_only": 0,
+        "fail_both": 0
+      },
+      "q4_minus_q1": {
+        "paired_sites": 29,
+        "median_percentage_points": 0.22114816021625572,
+        "q25_percentage_points": -6.003565961343115,
+        "q75_percentage_points": 1.2055610724925558,
+        "decreased_at_least_10pp": 4,
+        "increased_at_least_10pp": 1,
+        "q1_ge_half_q4_lt_half": 1,
+        "q1_lt_half_q4_ge_half": 0
+      },
+      "first_known_month_counts": {
+        "1": 29
+      },
+      "last_known_month_counts": {
+        "11": 3,
+        "12": 26
+      }
+    },
+    "high1500_ref_ineligible": {
+      "sites": 151,
+      "zones": 21,
+      "ref_eligible": 0,
+      "reference_hours": 531391,
+      "known_hours": 69221,
+      "positive_hours": 1561,
+      "weighted_known_fraction": 0.13026377940160824,
+      "median_site_known_fraction": 0.0209731543624161,
+      "positive_sites": 35,
+      "no_known_reference_hours": 57,
+      "monthly_half_known_count_distribution": {
+        "0": 135,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "10": 1,
+        "11": 6
+      },
+      "gate_cross_counts": {
+        "pass_both": 0,
+        "annual_only": 0,
+        "month_count_only": 7,
+        "fail_both": 144
+      },
+      "q4_minus_q1": {
+        "paired_sites": 149,
+        "median_percentage_points": 0.0,
+        "q25_percentage_points": -1.1752136752136753,
+        "q75_percentage_points": 0.0,
+        "decreased_at_least_10pp": 8,
+        "increased_at_least_10pp": 10,
+        "q1_ge_half_q4_lt_half": 6,
+        "q1_lt_half_q4_ge_half": 5
+      },
+      "first_known_month_counts": {
+        "1": 78,
+        "2": 9,
+        "3": 3,
+        "5": 1,
+        "10": 1,
+        "11": 2
+      },
+      "last_known_month_counts": {
+        "1": 2,
+        "2": 1,
+        "4": 1,
+        "8": 3,
+        "9": 1,
+        "10": 6,
+        "11": 10,
+        "12": 70
+      }
+    }
+  }
+}

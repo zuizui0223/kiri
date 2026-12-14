@@ -1,0 +1,51 @@
+{
+  "status": "documented_2019_high_source_reference_support",
+  "year": 2019,
+  "cadence_hours": 3,
+  "decoder": "ghcnh_documented_v035",
+  "planned": 48,
+  "requested": 48,
+  "downloaded": 48,
+  "retrieved": 48,
+  "dense": 21,
+  "dense_zones": 3,
+  "eligible": 21,
+  "eligible_zones": 3,
+  "eligible_sparse_positive": 9,
+  "eligible_sparse_positive_zones": 3,
+  "eligible_dense_positive": 16,
+  "eligible_dense_positive_zones": 3,
+  "retrieval_denominator": 48,
+  "retrieval_fraction": 1.0,
+  "gate": true,
+  "checks": {
+    "all48_retained": true,
+    "requested_retrieval": true
+  },
+  "gates": {
+    "planned_sites": 48,
+    "prelocked_requested_sites": 48,
+    "retrieval_fraction": 0.8,
+    "minimum_retrieved_sites": 39,
+    "retrieval_denominator": "all 48 frozen V0.39 high candidates",
+    "reference_known_fraction": 0.7,
+    "months_at_half_known": 10,
+    "month_known_fraction": 0.5,
+    "sparse_known_minimum": 30,
+    "high_elevation_m": 1500,
+    "acquisition_gate_uses_positive_labels": false
+  },
+  "label_design": {
+    "cadence_hours": 3,
+    "utc_hour_remainder": 0,
+    "night_solar_elevation_max": -5,
+    "sampled_utc_dates": "months 1..12; days 1,8,15,22",
+    "sparse": "all three-hour night slots ON the 48 sampled UTC dates",
+    "reference": "all three-hour night slots OFF the 48 sampled UTC dates",
+    "predictor_calendar": "unchanged six-hour 192-slot weather calendar"
+  },
+  "eligibility_rule": "status ok AND ref_ok AND sparse_known >= 30",
+  "no_model_fitting": true,
+  "no_weather_acquisition": true,
+  "warning": "Acquisition success alone does not authorize weather or fitting. All 48 sites remain; positive labels do not control this gate. The downstream screen must combine label-eligible additions with the frozen V0.39 common cohort and pass its predeclared source-support gate. This is retrospective source enrichment after the target was inspected."
+}

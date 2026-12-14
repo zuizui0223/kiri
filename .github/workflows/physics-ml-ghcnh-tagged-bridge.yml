@@ -1,0 +1,135 @@
+name: Tagged GHCNh code bridge and held-out station overlap
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_ghcnh_tagged_bridge.py','tests/test_physics_ml_ghcnh_tagged_bridge.py','.github/workflows/physics-ml-ghcnh-tagged-bridge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  documents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: python -m scripts.physics_ml_ghcnh_tagged_bridge documents --out results/docs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-documentation-v034
+          path: results/docs/
+          if-no-files-found: warn
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_physics_ml_ghcnh_tagged_bridge.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-audit-v031
+          path: data/pilot
+          run-id: 49091078522
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-bridge-v032
+          path: data/bridge
+          run-id: 49091408144
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-positive-loss-v033
+          path: data/loss
+          run-id: 49092703305
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_ghcnh_tagged_bridge plan --parent data/pilot --bridge data/bridge --loss data/loss --out results/plan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-tagged-plan-v034
+          path: results/plan/
+          if-no-files-found: warn
+  audit:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-audit-v031
+          path: data/pilot
+          run-id: 49091078522
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-bridge-v032
+          path: data/bridge
+          run-id: 49091408144
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-local-plan-v025
+          path: data/source
+          run-id: 49084964158
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-tagged-plan-v034
+          path: data/plan
+      - run: python -m scripts.physics_ml_ghcnh_tagged_bridge audit --parent data/pilot --bridge data/bridge --source data/source --root data/plan --shard ${{ matrix.shard }} --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-tagged-shard-v034-${{ matrix.shard }}
+          path: results/audit/
+          if-no-files-found: warn
+  merge:
+    needs: [documents,plan,audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-tagged-plan-v034
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ghcnh-tagged-shard-v034-*
+          path: data/shards
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-documentation-v034
+          path: data/docs
+      - run: python -m scripts.physics_ml_ghcnh_tagged_bridge merge --root data/plan --shards data/shards --doc data/docs --out results/bridge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-ghcnh-tagged-v034
+          path: results/bridge/
+          if-no-files-found: warn

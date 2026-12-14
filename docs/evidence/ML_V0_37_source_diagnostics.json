@@ -1,0 +1,328 @@
+{
+  "0": {
+    "all": {
+      "raw_records": {
+        "known": 720963,
+        "nonroutine_report": 494376,
+        "off_hour_lattice": 88308,
+        "visibility_quality": 46772,
+        "undocumented_weather_token": 16775,
+        "geometry_mismatch": 8715,
+        "unverified_visibility_station": 8657,
+        "fog_definition_unknown": 7017,
+        "weather_provenance_conflict": 4352,
+        "unsupported_visibility_source": 2380,
+        "weather_quality": 43,
+        "legacy_weather_code99": 3
+      },
+      "reference_hours": {
+        "no_supported_routine_report": 351779,
+        "known": 233442,
+        "visibility_quality": 18741,
+        "undocumented_weather_token": 7131,
+        "fog_definition_unknown": 2419,
+        "weather_provenance_conflict": 1339,
+        "weather_quality": 19
+      }
+    },
+    "ineligible": {
+      "raw_records": {
+        "nonroutine_report": 441093,
+        "known": 227242,
+        "visibility_quality": 39078,
+        "off_hour_lattice": 36037,
+        "undocumented_weather_token": 12219,
+        "geometry_mismatch": 8715,
+        "unverified_visibility_station": 8657,
+        "fog_definition_unknown": 3486,
+        "weather_provenance_conflict": 1545,
+        "unsupported_visibility_source": 295,
+        "weather_quality": 40,
+        "legacy_weather_code99": 2
+      },
+      "reference_hours": {
+        "no_supported_routine_report": 344478,
+        "known": 62780,
+        "visibility_quality": 16637,
+        "undocumented_weather_token": 5404,
+        "fog_definition_unknown": 1206,
+        "weather_provenance_conflict": 590,
+        "weather_quality": 18
+      }
+    },
+    "visibility_sources": {
+      "223": 597472,
+      "220": 245337,
+      "343": 109188,
+      "999": 3687
+    },
+    "visibility_source_qc": [
+      {
+        "source": "223",
+        "quality": "1",
+        "rows": 536145
+      },
+      {
+        "source": "220",
+        "quality": "1",
+        "rows": 245324
+      },
+      {
+        "source": "343",
+        "quality": "5",
+        "rows": 108915
+      },
+      {
+        "source": "223",
+        "quality": "4",
+        "rows": 61327
+      },
+      {
+        "source": "999",
+        "quality": "",
+        "rows": 3687
+      },
+      {
+        "source": "343",
+        "quality": "6",
+        "rows": 271
+      },
+      {
+        "source": "220",
+        "quality": "4",
+        "rows": 13
+      },
+      {
+        "source": "343",
+        "quality": "7",
+        "rows": 2
+      }
+    ],
+    "unsupported_visibility_source_raw_by_month": {
+      "8": 1412,
+      "9": 968
+    }
+  },
+  "1": {
+    "all": {
+      "raw_records": {
+        "nonroutine_report": 650529,
+        "known": 388711,
+        "off_hour_lattice": 44665,
+        "visibility_quality": 38089,
+        "geometry_mismatch": 8450,
+        "undocumented_weather_token": 5544,
+        "unverified_visibility_station": 5231,
+        "fog_definition_unknown": 4845,
+        "weather_provenance_conflict": 4259,
+        "unsupported_visibility_source": 1667,
+        "weather_quality": 161
+      },
+      "reference_hours": {
+        "no_supported_routine_report": 343275,
+        "known": 119689,
+        "visibility_quality": 14201,
+        "fog_definition_unknown": 1501,
+        "undocumented_weather_token": 1472,
+        "weather_provenance_conflict": 1442,
+        "weather_quality": 32
+      }
+    },
+    "ineligible": {
+      "raw_records": {
+        "nonroutine_report": 629859,
+        "known": 155405,
+        "visibility_quality": 37685,
+        "off_hour_lattice": 9568,
+        "geometry_mismatch": 8450,
+        "unverified_visibility_station": 5231,
+        "fog_definition_unknown": 3965,
+        "undocumented_weather_token": 3755,
+        "weather_provenance_conflict": 2935,
+        "unsupported_visibility_source": 194,
+        "weather_quality": 12
+      },
+      "reference_hours": {
+        "no_supported_routine_report": 339956,
+        "known": 38260,
+        "visibility_quality": 14068,
+        "fog_definition_unknown": 1136,
+        "weather_provenance_conflict": 1125,
+        "undocumented_weather_token": 789,
+        "weather_quality": 1
+      }
+    },
+    "visibility_sources": {
+      "223": 299126,
+      "220": 126228,
+      "343": 90348,
+      "341": 12923,
+      "999": 2885
+    },
+    "visibility_source_qc": [
+      {
+        "source": "223",
+        "quality": "1",
+        "rows": 266207
+      },
+      {
+        "source": "220",
+        "quality": "1",
+        "rows": 120523
+      },
+      {
+        "source": "343",
+        "quality": "5",
+        "rows": 89538
+      },
+      {
+        "source": "223",
+        "quality": "4",
+        "rows": 32918
+      },
+      {
+        "source": "341",
+        "quality": "",
+        "rows": 12923
+      },
+      {
+        "source": "220",
+        "quality": "4",
+        "rows": 5705
+      },
+      {
+        "source": "999",
+        "quality": "",
+        "rows": 2885
+      },
+      {
+        "source": "343",
+        "quality": "6",
+        "rows": 600
+      },
+      {
+        "source": "343",
+        "quality": "7",
+        "rows": 209
+      },
+      {
+        "source": "223",
+        "quality": "2",
+        "rows": 1
+      },
+      {
+        "source": "343",
+        "quality": "A",
+        "rows": 1
+      }
+    ],
+    "unsupported_visibility_source_raw_by_month": {
+      "8": 1074,
+      "9": 593
+    }
+  },
+  "2": {
+    "all": {
+      "raw_records": {
+        "nonroutine_report": 631218,
+        "known": 573596,
+        "off_hour_lattice": 87033,
+        "unverified_visibility_station": 38938,
+        "visibility_quality": 20718,
+        "fog_definition_unknown": 16104,
+        "undocumented_weather_token": 7303,
+        "unsupported_visibility_source": 2398,
+        "weather_provenance_conflict": 2282,
+        "weather_quality": 222,
+        "legacy_weather_code99": 7
+      },
+      "reference_hours": {
+        "no_supported_routine_report": 455367,
+        "known": 162069,
+        "visibility_quality": 8000,
+        "fog_definition_unknown": 5037,
+        "undocumented_weather_token": 2161,
+        "weather_provenance_conflict": 261,
+        "weather_quality": 14,
+        "legacy_weather_code99": 1
+      }
+    },
+    "ineligible": {
+      "raw_records": {
+        "nonroutine_report": 611056,
+        "known": 264813,
+        "unverified_visibility_station": 38938,
+        "off_hour_lattice": 27833,
+        "visibility_quality": 19040,
+        "fog_definition_unknown": 9489,
+        "undocumented_weather_token": 6076,
+        "weather_provenance_conflict": 830,
+        "unsupported_visibility_source": 355,
+        "weather_quality": 154,
+        "legacy_weather_code99": 5
+      },
+      "reference_hours": {
+        "no_supported_routine_report": 450254,
+        "known": 69221,
+        "visibility_quality": 7550,
+        "fog_definition_unknown": 2521,
+        "undocumented_weather_token": 1759,
+        "weather_provenance_conflict": 78,
+        "weather_quality": 7,
+        "legacy_weather_code99": 1
+      }
+    },
+    "visibility_sources": {
+      "223": 356698,
+      "220": 205415,
+      "343": 201274,
+      "999": 5136
+    },
+    "visibility_source_qc": [
+      {
+        "source": "223",
+        "quality": "1",
+        "rows": 335244
+      },
+      {
+        "source": "220",
+        "quality": "1",
+        "rows": 205415
+      },
+      {
+        "source": "343",
+        "quality": "5",
+        "rows": 200025
+      },
+      {
+        "source": "223",
+        "quality": "4",
+        "rows": 21453
+      },
+      {
+        "source": "999",
+        "quality": "",
+        "rows": 5136
+      },
+      {
+        "source": "343",
+        "quality": "7",
+        "rows": 765
+      },
+      {
+        "source": "343",
+        "quality": "6",
+        "rows": 484
+      },
+      {
+        "source": "223",
+        "quality": "2",
+        "rows": 1
+      }
+    ],
+    "unsupported_visibility_source_raw_by_month": {
+      "8": 1471,
+      "9": 927
+    }
+  }
+}

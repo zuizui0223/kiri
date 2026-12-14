@@ -1,0 +1,211 @@
+name: GHCNh source endpoint harmonization V039
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_ghcnh_source_*.py','tests/test_physics_ml_ghcnh_source_*.py','.github/workflows/physics-ml-ghcnh-source-harmonization.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p 'test_physics_ml_ghcnh_source_*.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-frozen-v038
+          path: inputs/legacy
+          run-id: 49258079147
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-three-hour-v038
+          path: inputs/target/evaluation
+          run-id: 49258079147
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-target-reference-v038
+          path: inputs/target/reference
+          run-id: 49258079147
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-temporal-plan-v037
+          path: inputs/target/plan
+          run-id: 49182455640
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<'PYCODE'
+          import hashlib, json, zipfile
+          from pathlib import Path
+          protocol = json.loads(Path('docs/evidence/ML_V0_39_protocol.json').read_text())
+          archive = Path('docs/evidence/ML_V0_39_metadata_snapshot.zip')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == protocol['metadata_snapshot_sha256']
+          root = Path('data/metadata_snapshot').resolve()
+          root.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive) as z:
+              assert all((root / name).resolve().is_relative_to(root) for name in z.namelist())
+              z.extractall(root)
+          PYCODE
+      - run: python -m scripts.physics_ml_ghcnh_source_reference plan --snapshot data/metadata_snapshot --out results/preflight/replayed_plan.json --high-out results/preflight/replayed_high_candidates.csv
+      - run: |
+          python - <<'PYCODE'
+          import hashlib, json, os
+          from pathlib import Path
+          ppath = Path('docs/evidence/ML_V0_39_protocol.json')
+          protocol = json.loads(ppath.read_text())
+          digest = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          assert digest('docs/evidence/ML_V0_39_source_plan.json') == protocol['source_plan_sha256']
+          assert digest('results/preflight/replayed_plan.json') == protocol['source_plan_sha256']
+          assert digest('docs/evidence/ML_V0_39_high_candidates.csv') == protocol['future_high_list_sha256']
+          assert digest('results/preflight/replayed_high_candidates.csv') == protocol['future_high_list_sha256']
+          hashes = {name: digest(Path('inputs') / name) for name in protocol['input_sha256']}
+          assert hashes == protocol['input_sha256'], 'frozen source/target input identity'
+          receipt = dict(git_commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'],
+              protocol_sha256=digest(ppath), source_plan_sha256=protocol['source_plan_sha256'],
+              metadata_snapshot_sha256=protocol['metadata_snapshot_sha256'],
+              future_high_list_sha256=protocol['future_high_list_sha256'], input_sha256=hashes,
+              source_ledger=520, source_requests=292, structural_exclusions=228,
+              new_source_observations_acquired=False, new_models_fitted=False, new_target_predictions_generated=False)
+          Path('results/preflight/input_manifest.json').write_text(json.dumps(receipt, indent=2))
+          print(json.dumps(receipt))
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-source-preflight-v039
+          path: results/preflight/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghcnh-source-legacy-v039
+          path: inputs/legacy/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghcnh-source-target-v039
+          path: inputs/target/
+  acquire:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-source-legacy-v039
+          path: inputs/legacy
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-hour-source-v038-${{ matrix.shard }}
+          path: inputs/legacy_shard
+          run-id: 49258079147
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_ghcnh_source_reference acquire --plan docs/evidence/ML_V0_39_source_plan.json --frozen inputs/legacy --legacy-shard inputs/legacy_shard --shard ${{ matrix.shard }} --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-source-labels-v039-${{ matrix.shard }}
+          path: results/reference/
+          if-no-files-found: warn
+  assemble:
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-source-legacy-v039
+          path: inputs/legacy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ghcnh-source-labels-v039-*
+          path: data/shards
+      - run: python -m scripts.physics_ml_ghcnh_source_reference assemble --plan docs/evidence/ML_V0_39_source_plan.json --frozen inputs/legacy --refs data/shards --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-source-reference-v039
+          path: results/reference/
+          if-no-files-found: warn
+  freeze:
+    needs: assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    outputs:
+      proceed: ${{ steps.fit.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-source-legacy-v039
+          path: inputs/legacy
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-source-reference-v039
+          path: data/reference
+      - id: fit
+        run: python -m scripts.physics_ml_ghcnh_source_transfer freeze --legacy inputs/legacy --refs data/reference --plan docs/evidence/ML_V0_39_source_plan.json --out results/frozen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghcnh-source-frozen-v039
+          path: results/frozen/
+          if-no-files-found: warn
+  evaluate:
+    needs: freeze
+    if: needs.freeze.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-source-target-v039
+          path: inputs/target
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghcnh-source-frozen-v039
+          path: data/frozen
+      - run: python -m scripts.physics_ml_ghcnh_source_transfer evaluate --frozen data/frozen --target inputs/target/evaluation --refs inputs/target/reference --root inputs/target/plan --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-ghcnh-source-v039
+          path: results/evaluation/
+          if-no-files-found: warn

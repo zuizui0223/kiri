@@ -1,0 +1,203 @@
+{
+  "schema": "kiri.v040.execution-receipt.v1",
+  "repository": "zuizui0223/kiri",
+  "branch": "analysis/physics-ml-residual-v0-1",
+  "protocol_commit": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+  "run_id": 49303581044,
+  "run_url": "https://github.com/zuizui0223/kiri/actions/runs/49303581044",
+  "workflow_status": "completed",
+  "workflow_conclusion": "success",
+  "started_at_utc": "2026-12-14T14:00:49Z",
+  "completed_at_utc": "2026-12-14T14:04:40Z",
+  "started_at_jst": "2026-12-14T23:00:49+09:00",
+  "completed_at_jst": "2026-12-14T23:04:40+09:00",
+  "jobs": [
+    {
+      "id": 151702008017,
+      "name": "preflight",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151702882513,
+      "name": "acquire (3)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151702882552,
+      "name": "acquire (1)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151702882581,
+      "name": "acquire (0)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151702882670,
+      "name": "acquire (2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151703870568,
+      "name": "assemble",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151704289906,
+      "name": "screen",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151704705110,
+      "name": "surface",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 151704705543,
+      "name": "features",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 151704706057,
+      "name": "freeze",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 151704706467,
+      "name": "profiles",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 151704707878,
+      "name": "evaluate",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16761135069,
+      "name": "high-source-plan-v040",
+      "size_in_bytes": 25999,
+      "digest": "sha256:18d1733abec6bc480817fb89bbe652267dad40b9348e422848483d1de5e81635",
+      "downloaded_zip_hash_and_size_verified": true
+    },
+    {
+      "id": 16761045295,
+      "name": "high-source-labels-v040-2",
+      "size_in_bytes": 4232391,
+      "digest": "sha256:a0edb52836e661bc6dd3246fd8e26c47b5bf6e44f7ef50c2dec07a30ac544ccd",
+      "downloaded_zip_hash_and_size_verified": true
+    },
+    {
+      "id": 16760855488,
+      "name": "high-source-reference-v040",
+      "size_in_bytes": 9424,
+      "digest": "sha256:22ff2abbd60adfc2a11d75307fcc6b23dfc797865783d865fca4918eedd45a29",
+      "downloaded_zip_hash_and_size_verified": true
+    },
+    {
+      "id": 16760557324,
+      "name": "high-source-screen-v040",
+      "size_in_bytes": 176830,
+      "digest": "sha256:9993065180ff659dcd41fad25335a3d15b3c20289a47d0807c44a9c59899ed1c",
+      "downloaded_zip_hash_and_size_verified": true
+    },
+    {
+      "id": 16760556929,
+      "name": "high-source-labels-v040-0",
+      "size_in_bytes": 6457205,
+      "digest": "sha256:d31cc435e760c87c211941844dd7b6d4d4c4304b0603c676bbca45ae040e2504",
+      "downloaded_zip_hash_and_size_verified": true
+    },
+    {
+      "id": 16760475591,
+      "name": "high-source-labels-v040-3",
+      "size_in_bytes": 4932861,
+      "digest": "sha256:643a4351321d6d426b0c2b6bdf6036b17255079b6f1f13805ae9977c67010541",
+      "downloaded_zip_hash_and_size_verified": true
+    },
+    {
+      "id": 16760380848,
+      "name": "high-source-labels-v040-1",
+      "size_in_bytes": 5612213,
+      "digest": "sha256:a83b932c9f890eeea72068e93db406b154813b8c063718658462d2bce61dc93f",
+      "downloaded_zip_hash_and_size_verified": true
+    },
+    {
+      "id": 16760019699,
+      "name": "high-source-target-v040",
+      "size_in_bytes": 2813695,
+      "digest": "sha256:7a8e7cd68381e719c83c2e19478ac3e8c87289ca4abcfc3bb75c3adce5749eea",
+      "downloaded_zip_hash_and_size_verified": false
+    },
+    {
+      "id": 16759934812,
+      "name": "high-source-baseline-v040",
+      "size_in_bytes": 313969,
+      "digest": "sha256:5e61e7435385d9ae6543b52e61d59d15adbe43afcc90167aeb3c442854f1fe5f",
+      "downloaded_zip_hash_and_size_verified": false
+    },
+    {
+      "id": 16759069293,
+      "name": "high-source-baseline-evaluation-v040",
+      "size_in_bytes": 901951,
+      "digest": "sha256:faa81edf0ffa45d05411cc29a6696b5cb0d8f1861df449e3e306af697b906f8a",
+      "downloaded_zip_hash_and_size_verified": false
+    }
+  ],
+  "preflight": {
+    "focused_tests": 31,
+    "test_status": "passed",
+    "test_seconds": 19.789,
+    "test_job_id": 151702008017,
+    "manifest": "ML_V0_40_preflight_manifest.json"
+  },
+  "scientific_outcome": {
+    "acquisition": "passed",
+    "preweather_support": "failed_prespecified_high_site_count",
+    "high_sites_ceiling": 28,
+    "minimum_high_sites": 30,
+    "all_other_dense_support_checks_passed": true,
+    "new_weather": "not_requested_because_source_gate_failed",
+    "new_models_fitted": 0,
+    "new_target_predictions_generated": 0,
+    "prior_target_predictions_reused_for_new_evaluation": false,
+    "target_evaluation": "skipped",
+    "retrospective_benchmark": true
+  },
+  "verification": {
+    "raw_artifact_audit": "ML_V0_40_source_artifact_audit.json",
+    "independent_decoded_replay": "ML_V0_40_independent_verification.json",
+    "decoded_archive_replay_matches_full_inputs": true,
+    "no_model_deserialization_in_independent_verifier": true,
+    "raw_auditor_script": "scripts/audit_v040_source_artifacts.py",
+    "raw_auditor_sha256": "6492d38a50481385c6282dc58321be359211fa1e08fc37b6e5e6ac264ac27e14",
+    "raw_auditor_saved_output_check": "passed; all48 sites and9 audit outputs; raw_replayed=false"
+  },
+  "replay_archive": {
+    "path": "docs/evidence/ML_V0_40_source_replay.zip",
+    "bytes": 1975898,
+    "sha256": "a6c7c2dc32ae434d9264d09734fce89897a9159a8a7cd16e4127478c533ed5d7",
+    "entries": 163,
+    "decoded_grids": 48,
+    "raw_response_bodies_included": false
+  },
+  "limitations": [
+    "No V0.40 prediction accuracy estimate exists.",
+    "Potential95-station/28-high-site support assumes complete weather for every label-eligible addition.",
+    "Raw PSV bodies are retained in the original acquisition artifacts, not the compact decoded archive.",
+    "Three preflight transfer-artifact ZIPs were not downloaded during reporting; the actual baseline and target input hashes were verified in preflight."
+  ]
+}

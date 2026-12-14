@@ -1,0 +1,48 @@
+name: Physical information vs matched shrinkage on 2018 calendar
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_shrinkage_audit.py','tests/test_physics_ml_shrinkage_audit.py','.github/workflows/physics-ml-shrinkage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_physics_ml_shrinkage_audit.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-residual-v048
+          run-id: 49044492743
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-context-v04
+          run-id: 49047380313
+          github-token: ${{ github.token }}
+          path: data/context
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-fresh-2018-validation
+          run-id: 49047884070
+          github-token: ${{ github.token }}
+          path: data/fresh
+      - run: python -m scripts.physics_ml_shrinkage_audit --parent data/parent --context data/context --fresh data/fresh --out results/shrinkage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-shrinkage-v06
+          path: results/shrinkage/
+          if-no-files-found: warn

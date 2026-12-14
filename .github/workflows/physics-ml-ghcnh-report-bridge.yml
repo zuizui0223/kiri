@@ -1,0 +1,39 @@
+name: GHCNh provisional full-year report bridge
+on:
+  push:
+    branches: ['analysis/physics-ml-residual-v0-1']
+    paths: ['scripts/physics_ml_ghcnh_report_bridge.py','tests/test_physics_ml_ghcnh_report_bridge.py','.github/workflows/physics-ml-ghcnh-report-bridge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_physics_ml_ghcnh_report_bridge.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: physics-ml-ghcnh-audit-v031
+          path: data/parent
+          run-id: 49091078522
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-local-plan-v025
+          path: data/source
+          run-id: 49084964158
+          github-token: ${{ github.token }}
+      - run: python -m scripts.physics_ml_ghcnh_report_bridge --parent data/parent --source data/source --out results/bridge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-ml-ghcnh-bridge-v032
+          path: results/bridge/
+          if-no-files-found: warn
