@@ -1,0 +1,136 @@
+name: MCI Brocken observation ascertainment transfer
+on:
+  push:
+    branches: ['product/mountain-immersion-v1']
+    paths:
+      - 'scripts/mci_dwd_*.py'
+      - 'tests/test_mci_dwd_*.py'
+      - 'config/mci_dwd_transfer_protocol.json'
+      - 'docs/mci_dwd_visibility/protocol.json'
+      - 'docs/mci_dwd_visibility/qn3_diagnostic_addendum.json'
+      - 'docs/mci_dwd_visibility/source_manifest.json'
+      - '.github/workflows/mci-dwd-transfer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mci-dwd-ascertainment
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: '1'
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - run: python -m unittest discover -s tests -v
+  prepare:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - run: >-
+          python -m scripts.mci_dwd_visibility --download
+          --source-dir results/source/archives --out results/source/normalized
+      - run: >-
+          python -m scripts.mci_dwd_transfer sample
+          --source results/source/normalized/hourly_observations.csv.gz
+          --source-summary results/source/normalized/summary.json
+          --protocol config/mci_dwd_transfer_protocol.json --out results/sample
+      - run: >-
+          python -m scripts.mci_dwd_transfer probe
+          --protocol config/mci_dwd_transfer_protocol.json --out results/probe
+      - run: >-
+          python -m scripts.mci_station_features terrain
+          --observations results/sample/observations.csv --halo --out results/terrain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-dwd-inputs, path: results/}
+  features:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-dwd-inputs, path: data/pilot}
+      - run: >-
+          python -m scripts.mci_station_features extract
+          --observations data/pilot/sample/observations.csv
+          --terrain data/pilot/terrain/terrain.csv --years 2020 --thermodynamics
+          --shard ${{ matrix.shard }} --nshards 16 --out results/features
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-dwd-features-${{ matrix.shard }}', path: results/features/}
+  evaluate:
+    needs: features
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-dwd-features-*', merge-multiple: true, path: data/features}
+      - uses: actions/download-artifact@v4
+        with: {name: mci-dwd-inputs, path: results/source_inputs}
+      - run: python -m scripts.mci_station_features combine --root data/features --nshards 16 --out results/panel
+      - name: Verify the frozen development archive and model helpers
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, zipfile
+          expected = {
+              'docs/mci_transfer/mci_transfer_corrected_results.zip': 'e2332cd7c3294167bd23e781fd8973034047de6fae3552717ae4958a1c6a0372',
+              'kiri/mci_transfer.py': '7dae7bd7454fa2f50938f3e67d236c35e7e83a63812b4e13f53d361392dcc857',
+              'kiri/mci_calibration.py': 'aa4330afa3b39bc7dab718632c8f682f0c62e1a4da461921ba5b0e8b234f4f8f',
+              'scripts/mci_transfer.py': 'e81f786f06e467f554347a6275a1d870d0ea42aa70debc0a5d133bb61d2edb54',
+          }
+          for name, digest in expected.items():
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() == digest, name
+          with zipfile.ZipFile('docs/mci_transfer/mci_transfer_corrected_results.zip') as archive:
+              archive.extractall('data/reference')
+          PY
+      - run: >-
+          python -m scripts.mci_dwd_transfer evaluate
+          --training-panel data/reference/panel/panel.csv.gz
+          --external-panel results/panel/panel.csv.gz
+          --sample-observations results/source_inputs/sample/observations.csv
+          --sampling-summary results/source_inputs/sample/summary.json
+          --protocol config/mci_dwd_transfer_protocol.json --out results/evaluation
+      - name: Record execution and scope
+        run: |
+          pip freeze > results/environment.txt
+          python - <<'PY'
+          import json, os, pathlib
+          pathlib.Path('results/run_provenance.json').write_text(json.dumps({
+              'run_id': os.environ['GITHUB_RUN_ID'], 'commit': os.environ['GITHUB_SHA'],
+              'model_helpers_unchanged': True, 'original_fog_target_preserved': True,
+              'new_endpoint': 'measured_visibility_below_1000m',
+              'quality_protocol': 'explicit QN3 analysis after source inspection, before prediction',
+              'single_external_site': True, 'forest_canopy_truth': False,
+              'release_ready': False
+          }, indent=2) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-dwd-transfer-results, path: results/}

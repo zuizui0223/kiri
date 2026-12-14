@@ -1,0 +1,174 @@
+[
+  {
+    "station_id": "00722",
+    "station_name": "Brocken",
+    "role": "primary",
+    "products": {
+      "visibility": {
+        "inventory_row": "00722 19750701 20261213           1135     51.7986   10.6183 Brocken                                  Sachsen-Anhalt                           Frei",
+        "inventory_sha256": "b6eba037c98aa71d1fdd7a0b9bbdf9949c9ecaafb1043e5983bca66c8ef26e79",
+        "current_inventory_begin": "19750701",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 1135.0,
+        "current_latitude": 51.7986,
+        "current_longitude": 10.6183,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_00722_19750701_20251231_hist.zip",
+        "historical_filename": "stundenwerte_VV_00722_19750701_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "weather_phenomena": {
+        "inventory_row": "00722 19750701 20261213           1135     51.7986   10.6183 Brocken                                  Sachsen-Anhalt                           Frei",
+        "inventory_sha256": "81c231fb41f8026289a61fee0c6ed9faa6cfc5bfaa8e4b6f7fb8c9c27d5570a7",
+        "current_inventory_begin": "19750701",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 1135.0,
+        "current_latitude": 51.7986,
+        "current_longitude": 10.6183,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/historical/stundenwerte_WW_00722_19750701_20251231_hist.zip",
+        "historical_filename": "stundenwerte_WW_00722_19750701_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "cloud_type": {
+        "inventory_row": "00722 19750701 20261214           1135     51.7986   10.6183 Brocken                                  Sachsen-Anhalt                           Frei",
+        "inventory_sha256": "085858f6165b322b5a884605ab91d6ae1b35199e39287ff9401d7ad8c3e9cf29",
+        "current_inventory_begin": "19750701",
+        "current_inventory_end": "20261214",
+        "current_station_height_m": 1135.0,
+        "current_latitude": 51.7986,
+        "current_longitude": 10.6183,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/cloud_type/historical/stundenwerte_CS_00722_19750701_20251231_hist.zip",
+        "historical_filename": "stundenwerte_CS_00722_19750701_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      }
+    }
+  },
+  {
+    "station_id": "01358",
+    "station_name": "Fichtelberg",
+    "role": "metadata_only_candidate",
+    "products": {
+      "visibility": {
+        "inventory_row": "01358 19750701 20261213           1213     50.4283   12.9536 Fichtelberg                              Sachsen                                  Frei",
+        "inventory_sha256": "b6eba037c98aa71d1fdd7a0b9bbdf9949c9ecaafb1043e5983bca66c8ef26e79",
+        "current_inventory_begin": "19750701",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 1213.0,
+        "current_latitude": 50.4283,
+        "current_longitude": 12.9536,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_01358_19750701_20251231_hist.zip",
+        "historical_filename": "stundenwerte_VV_01358_19750701_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "weather_phenomena": {
+        "inventory_row": "01358 19750701 20261213           1213     50.4283   12.9536 Fichtelberg                              Sachsen                                  Frei",
+        "inventory_sha256": "81c231fb41f8026289a61fee0c6ed9faa6cfc5bfaa8e4b6f7fb8c9c27d5570a7",
+        "current_inventory_begin": "19750701",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 1213.0,
+        "current_latitude": 50.4283,
+        "current_longitude": 12.9536,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/historical/stundenwerte_WW_01358_19750701_20251231_hist.zip",
+        "historical_filename": "stundenwerte_WW_01358_19750701_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "cloud_type": {
+        "inventory_row": "01358 19750701 20261214           1213     50.4283   12.9536 Fichtelberg                              Sachsen                                  Frei",
+        "inventory_sha256": "085858f6165b322b5a884605ab91d6ae1b35199e39287ff9401d7ad8c3e9cf29",
+        "current_inventory_begin": "19750701",
+        "current_inventory_end": "20261214",
+        "current_station_height_m": 1213.0,
+        "current_latitude": 50.4283,
+        "current_longitude": 12.9536,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/cloud_type/historical/stundenwerte_CS_01358_19750701_20251231_hist.zip",
+        "historical_filename": "stundenwerte_CS_01358_19750701_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      }
+    }
+  },
+  {
+    "station_id": "05792",
+    "station_name": "Zugspitze",
+    "role": "metadata_only_candidate",
+    "products": {
+      "visibility": {
+        "inventory_row": "05792 19490101 20261213           2956     47.4210   10.9848 Zugspitze                                Bayern                                   Frei",
+        "inventory_sha256": "b6eba037c98aa71d1fdd7a0b9bbdf9949c9ecaafb1043e5983bca66c8ef26e79",
+        "current_inventory_begin": "19490101",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 2956.0,
+        "current_latitude": 47.421,
+        "current_longitude": 10.9848,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_05792_19490101_20251231_hist.zip",
+        "historical_filename": "stundenwerte_VV_05792_19490101_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "weather_phenomena": {
+        "inventory_row": "05792 19490101 20261213           2956     47.4210   10.9848 Zugspitze                                Bayern                                   Frei",
+        "inventory_sha256": "81c231fb41f8026289a61fee0c6ed9faa6cfc5bfaa8e4b6f7fb8c9c27d5570a7",
+        "current_inventory_begin": "19490101",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 2956.0,
+        "current_latitude": 47.421,
+        "current_longitude": 10.9848,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/historical/stundenwerte_WW_05792_19490101_20251231_hist.zip",
+        "historical_filename": "stundenwerte_WW_05792_19490101_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "cloud_type": {
+        "inventory_row": "05792 19490101 20261214           2956     47.4210   10.9848 Zugspitze                                Bayern                                   Frei",
+        "inventory_sha256": "085858f6165b322b5a884605ab91d6ae1b35199e39287ff9401d7ad8c3e9cf29",
+        "current_inventory_begin": "19490101",
+        "current_inventory_end": "20261214",
+        "current_station_height_m": 2956.0,
+        "current_latitude": 47.421,
+        "current_longitude": 10.9848,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/cloud_type/historical/stundenwerte_CS_05792_19490101_20251231_hist.zip",
+        "historical_filename": "stundenwerte_CS_05792_19490101_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      }
+    }
+  },
+  {
+    "station_id": "02290",
+    "station_name": "Hohenpeißenberg",
+    "role": "metadata_only_candidate",
+    "products": {
+      "visibility": {
+        "inventory_row": "02290 19490101 20261213            977     47.8009   11.0108 Hohenpeißenberg                          Bayern                                   Frei",
+        "inventory_sha256": "b6eba037c98aa71d1fdd7a0b9bbdf9949c9ecaafb1043e5983bca66c8ef26e79",
+        "current_inventory_begin": "19490101",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 977.0,
+        "current_latitude": 47.8009,
+        "current_longitude": 11.0108,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_02290_19490101_20251231_hist.zip",
+        "historical_filename": "stundenwerte_VV_02290_19490101_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "weather_phenomena": {
+        "inventory_row": "02290 19490101 20261213            977     47.8009   11.0108 Hohenpeißenberg                          Bayern                                   Frei",
+        "inventory_sha256": "81c231fb41f8026289a61fee0c6ed9faa6cfc5bfaa8e4b6f7fb8c9c27d5570a7",
+        "current_inventory_begin": "19490101",
+        "current_inventory_end": "20261213",
+        "current_station_height_m": 977.0,
+        "current_latitude": 47.8009,
+        "current_longitude": 11.0108,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/historical/stundenwerte_WW_02290_19490101_20251231_hist.zip",
+        "historical_filename": "stundenwerte_WW_02290_19490101_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      },
+      "cloud_type": {
+        "inventory_row": "02290 19490101 20261214            977     47.8009   11.0108 Hohenpeißenberg                          Bayern                                   Frei",
+        "inventory_sha256": "085858f6165b322b5a884605ab91d6ae1b35199e39287ff9401d7ad8c3e9cf29",
+        "current_inventory_begin": "19490101",
+        "current_inventory_end": "20261214",
+        "current_station_height_m": 977.0,
+        "current_latitude": 47.8009,
+        "current_longitude": 11.0108,
+        "historical_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/cloud_type/historical/stundenwerte_CS_02290_19490101_20251231_hist.zip",
+        "historical_filename": "stundenwerte_CS_02290_19490101_20251231_hist.zip",
+        "historical_covers_1991_2020_by_filename": true
+      }
+    }
+  }
+]

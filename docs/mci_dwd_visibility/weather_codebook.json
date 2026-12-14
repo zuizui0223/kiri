@@ -1,0 +1,1040 @@
+{
+  "source": {
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/recent/Wetter_Beschreibung.txt",
+    "sha256": "d1ea53a10a8ecf10898cae9f5e5e74bd0a727f3e3b284b94f02f3811cecadf55",
+    "bytes": 41206
+  },
+  "native_codes": {
+    "-1": {
+      "description_de": "Wetter wurde nicht gemeldet",
+      "assigned": false,
+      "native_code_block": "not_reported"
+    },
+    "0": {
+      "description_de": "Änderung des Bewölkungszustandes (keine Meteore oder Photometeore): Wolkenentwicklung nicht beobachtet oder nicht beobachtbar",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "1": {
+      "description_de": "Änderung des Bewölkungszustandes (keine Meteore oder Photometeore): Wolken in Auflösung oder Rückentwicklung",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "2": {
+      "description_de": "Änderung des Bewölkungszustandes (keine Meteore oder Photometeore): wolkenlos oder Bewölkungszustand im ganzen unverändert",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "3": {
+      "description_de": "Änderung des Bewölkungszustandes (keine Meteore oder Photometeore): Wolken in Bildung oder Weiterentwicklung",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "4": {
+      "description_de": "Rauch, Asche: Rückgang der horizontalen Sichtweite wegen Rauch (von Heide- oder Waldbränden, Industrieanlagen) oder Vulkanasche",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "5": {
+      "description_de": "Trockener Dunst (Sichtweite 1 km bis < 8 km, Relative Feuchte < 80%)",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "6": {
+      "description_de": "Staub: Trübung der Luft durch Staub (Sichtweite < 1 km), der nicht an der Station oder in deren Nähe zur Zeit der Beobachtung aufgewirbelt wurde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "7": {
+      "description_de": "Staub und/oder Sand, bei Schiffen, See- und Küstenstationen, Gischt an der Station: zur Zeit der Beobachtung Staub oder Sand, der an der Station oder in deren Nähe durch Wind aufgewirbelt wurde, aber kein gut entwickelter Staub-oder Sandwirbel und kein Staub- oder Sandsturm",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "8": {
+      "description_de": "Kleintromben [Staub-, Sandwirbel, Sandteufel] (kein Staub- oder Sandsturm), gut entwickelt: an der Station oder in deren Nähe zur Zeit der Beobachtung oder in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "9": {
+      "description_de": "Staub- oder Sandsturm: zur Zeit der Beobachtung im Gesichtskreis oder an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "10": {
+      "description_de": "Feuchter Dunst (Sichtweite 1 km bis < 8 km, Relative Feuchte >= 80%)",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "11": {
+      "description_de": "flacher Nebel oder Eisnebel: in einzelnen Schwaden (an der Station oder in der Umgebung (<= 5 km), auf Land etwa bis in Augenhöhe, über See bis etwas 10 m Höhe)",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "12": {
+      "description_de": "flacher Nebel oder Eisnebel: mehr oder weniger zusammenhängend (an der Station oder in der Umgebung (<= 5 km), auf Land etwa bis in Augenhöhe, über See bis etwas 10 m Höhe)",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "13": {
+      "description_de": "Blitzentladungen [Wetterleuchten], kein Donner hörbar",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "14": {
+      "description_de": "Niederschlag im Gesichtskreis, Fallstreifen: den Erdboden oder die Meeresoberfläche nicht erreichend",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "15": {
+      "description_de": "Niederschlag im Gesichtskreis (in der weiteren Umgebung der Station <= 5 km): den Erdboden oder die Meeresoberfläche erreichend",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "16": {
+      "description_de": "Niederschlag im Gesichtskreis (in der näheren Umgebung der Station <= 5 km): den Erdboden oder die Meeresoberfläche erreichend",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "17": {
+      "description_de": "Gewitter, kein Niederschlag an der Station zur Zeit der Beobachtung",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "18": {
+      "description_de": "Bö(en), an der Station oder im Gesichtskreis: in der letzten Stunde oder zur Zeit der Beobachtung",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "19": {
+      "description_de": "Grosstromben [Wind- oder Wasserhosen, Tornado], an der Station oder im Gesichtskreis: in der letzten Stunde oder zur Zeit der Beobachtung",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "20": {
+      "description_de": "Sprühregen oder Schneegriesel, nicht gefrierend (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde, kein Schauercharakter",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "21": {
+      "description_de": "Regen, nicht gefrierend (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde, kein Schauercharakter",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "22": {
+      "description_de": "Schnee (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde, kein Schauercharakter",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "23": {
+      "description_de": "Schneeregen, Eiskörner (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde, kein Schauercharakter",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "24": {
+      "description_de": "Sprühregen oder Regen, gefrierend mit Glatteisbildung (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde, kein Schauercharakter",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "25": {
+      "description_de": "Regenschauer (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "26": {
+      "description_de": "Schneeschauer, Schneeregenschauer (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "27": {
+      "description_de": "Hagel- oder Graupelschauer [Reif- oder Frostgraupel], mit/ohne Regen- oder Schneeregen- oder Schneeschauer (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "28": {
+      "description_de": "Nebel oder Eisnebel (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "29": {
+      "description_de": "Gewitter, mit oder ohne Niederschlag (nicht zur Zeit der Beobachtung): an der Station in der letzen Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "30": {
+      "description_de": "Staub- oder Sandsturm, in der letzten Stunde schwächer geworden: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "31": {
+      "description_de": "Staub- oder Sandsturm, in der letzten Stunde keine wesentliche Änderung: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "32": {
+      "description_de": "Staub- oder Sandsturm, in der letzten Stunde begonnen oder stärker geworden: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "33": {
+      "description_de": "Staub- oder Sandsturm, in der letzten Stunde schwächer geworden: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "34": {
+      "description_de": "Staub- oder Sandsturm, in der letzten Stunde keine wesentliche Änderung: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "35": {
+      "description_de": "Staub- oder Sandsturm, in der letzten Stunde begonnen oder stärker geworden: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "36": {
+      "description_de": "Schneefegen [bis etwa in Augenhöhe]: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "37": {
+      "description_de": "Schneefegen [bis etwa in Augenhöhe]: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "38": {
+      "description_de": "Schneetreiben [bis über Augenhöhe]: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "39": {
+      "description_de": "Schneetreiben [bis über Augenhöhe]: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "40": {
+      "description_de": "Nebel oder Eisnebel im Gesichtskreis [bis über Augenhöhe] (zum Beobachtungszeitpunkt): nicht an der Station während der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "41": {
+      "description_de": "Nebel oder Eisnebel (zum Beobachtungszeitpunkt): in Schwaden",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "42": {
+      "description_de": "Nebel oder Eisnebel, Himmel erkennbar (zum Beobachtungszeitpunkt): in der letzten Stunde leichter geworden",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "43": {
+      "description_de": "Nebel oder Eisnebel, Himmel nicht erkennbar (zum Beobachtungszeitpunkt): in der letzten Stunde leichter geworden",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "44": {
+      "description_de": "Nebel oder Eisnebel, Himmel erkennbar (zum Beobachtungszeitpunkt): in der letzten Stunde keine wesentliche Änderung",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "45": {
+      "description_de": "Nebel oder Eisnebel, Himmel nicht erkennbar (zum Beobachtungszeitpunkt): in der letzten Stunde keine wesentliche Änderung",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "46": {
+      "description_de": "Nebel oder Eisnebel, Himmel erkennbar (zum Beobachtungszeitpunkt): in der letzten Stunde begonnen oder dichter geworden",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "47": {
+      "description_de": "Nebel oder Eisnebel, Himmel nicht erkennbar (zum Beobachtungszeitpunkt): in der letzten Stunde begonnen oder dichter geworden",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "48": {
+      "description_de": "Nebel oder Eisnebel, Himmel erkennbar (zum Beobachtungszeitpunkt): schlägt sich als Raureif, Raueis oder Klareis nieder",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "49": {
+      "description_de": "Nebel oder Eisnebel, Himmel nicht erkennbar (zum Beobachtungszeitpunkt): schlägt sich als Raureif, Raueis oder Klareis nieder",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "50": {
+      "description_de": "Sprühregen mit Unterbrechungen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "51": {
+      "description_de": "Sprühregen ohne Unterbrechungen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "52": {
+      "description_de": "Sprühregen mit Unterbrechungen: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "53": {
+      "description_de": "Sprühregen ohne Unterbrechungen: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "54": {
+      "description_de": "Sprühregen mit Unterbrechungen: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "55": {
+      "description_de": "Sprühregen ohne Unterbrechungen: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "56": {
+      "description_de": "Sprühregen, gefrierend (mit Glatteisbildung): leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "57": {
+      "description_de": "Sprühregen, gefrierend (mit Glatteisbildung): mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "58": {
+      "description_de": "Sprühregen mit Regen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "59": {
+      "description_de": "Sprühregen mit Regen: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "60": {
+      "description_de": "Regen mit Unterbrechungen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "61": {
+      "description_de": "Regen ohne Unterbrechungen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "62": {
+      "description_de": "Regen mit Unterbrechungen: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "63": {
+      "description_de": "Regen ohne Unterbrechungen: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "64": {
+      "description_de": "Regen mit Unterbrechungen: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "65": {
+      "description_de": "Regen ohne Unterbrechungen: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "66": {
+      "description_de": "Regen mit oder ohne Sprühregen und/oder Eiskörner, gefrierend (mit Glatteisbildung): leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "67": {
+      "description_de": "Regen mit oder ohne Sprühregen und/oder Eiskörner, gefrierend (mit Glatteisbildung): mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "68": {
+      "description_de": "Regen mit oder ohne Sprühregen und/oder Eiskörner mit Schnee: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "69": {
+      "description_de": "Regen mit oder ohne Sprühregen und/oder Eiskörner mit Schnee: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "70": {
+      "description_de": "Schneefall mit Unterbrechungen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "71": {
+      "description_de": "Schneefall ohne Unterbrechungen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "72": {
+      "description_de": "Schneefall mit Unterbrechungen: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "73": {
+      "description_de": "Schneefall ohne Unterbrechungen: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "74": {
+      "description_de": "Schneefall mit Unterbrechungen: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "75": {
+      "description_de": "Schneefall ohne Unterbrechungen: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "76": {
+      "description_de": "Eisnadeln mit oder ohne Nebel (nur in reiner Form)",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "77": {
+      "description_de": "Schneegriesel mit oder ohne Nebel (nur in reiner Form)",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "78": {
+      "description_de": "vereinzelte Schneeflocken [Schneesterne] mit oder ohne Nebel",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "79": {
+      "description_de": "Eiskörner (nur in reiner Form)",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "80": {
+      "description_de": "Regenschauer: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "81": {
+      "description_de": "Regenschauer: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "82": {
+      "description_de": "Regenschauer: sehr stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "83": {
+      "description_de": "Schneeregenschauer: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "84": {
+      "description_de": "Schneeregenschauer: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "85": {
+      "description_de": "Schneeschauer: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "86": {
+      "description_de": "Schneeschauer: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "87": {
+      "description_de": "Graupelschauer mit oder ohne Regen bzw. Schneeregen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "88": {
+      "description_de": "Graupelschauer mit oder ohne Regen bzw. Schneeregen: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "89": {
+      "description_de": "Hagelschauer mit oder ohne Regen bzw. Schneeregen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "90": {
+      "description_de": "Hagelschauer mit oder ohne Regen bzw. Schneeregen: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "91": {
+      "description_de": "Gewitter (in der letzten Stunde, aber nicht zur Zeit der Beobachtung), Regen (zur Zeit der Beobachtung): leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "92": {
+      "description_de": "Gewitter (in der letzten Stunde, aber nicht zur Zeit der Beobachtung), Regen (zur Zeit der Beobachtung): mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "93": {
+      "description_de": "Gewitter (in der letzten Stunde, aber nicht zur Zeit der Beobachtung), Schnee, Schneeregen, Graupel oder Hagel (zur Zeit der Beobachtung): leicht",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "94": {
+      "description_de": "Gewitter (in der letzten Stunde, aber nicht zur Zeit der Beobachtung), Schnee, Schneeregen, Graupel oder Hagel (zur Zeit der Beobachtung): mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "95": {
+      "description_de": "Gewitter (zur Zeit der Beobachtung an der Station), zusammen mit Regen, Schneeregen oder Schnee (kein Hagel, kein Graupel): leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "96": {
+      "description_de": "Gewitter (zur Zeit der Beobachtung an der Station), zusammen mit Hagel oder Graupel: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "97": {
+      "description_de": "Gewitter (zur Zeit der Beobachtung an der Station), zusammen mit Regen, Schneeregen oder Schnee (kein Hagel, kein Graupel): stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "98": {
+      "description_de": "Gewitter (zur Zeit der Beobachtung an der Station), zusammen mit Staub- oder Sandsturm",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "99": {
+      "description_de": "Gewitter (zur Zeit der Beobachtung an der Station), zusammen mit Hagel oder Graupel: stark",
+      "assigned": true,
+      "native_code_block": "DWD_0_99"
+    },
+    "100": {
+      "description_de": "bei Bewölkung (> 0/8) zum Beobachtungstermin: keine signifikanten Wettererscheinungen beobachtet",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "101": {
+      "description_de": "bei Bewölkung (> 0/8) zum Beobachtungstermin: Wolken in Auflösung oder in Rückentwicklung",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "102": {
+      "description_de": "bei Bewölkung (> 0/8) zum Beobachtungstermin: Bewölkungszustand unverändert",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "103": {
+      "description_de": "bei Bewölkung (> 0/8) zum Beobachtungstermin: Wolken in Bildung oder in Weiterentwicklung",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "104": {
+      "description_de": "trockener Dunst oder Rauch oder schwebender Staub (Horizontale Sichtweite >= 1 km)",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "105": {
+      "description_de": "trockener Dunst oder Rauch oder schwebender Staub (Horizontale Sichtweite <  1 km)",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "106": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "107": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "108": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "109": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "110": {
+      "description_de": "Feuchter Dunst (Horizontale Sichtweite >= 1 km)",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "111": {
+      "description_de": "Eisnadeln",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "112": {
+      "description_de": "entfernte Blitze",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "113": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "114": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "115": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "116": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "117": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "118": {
+      "description_de": "Bö(en)",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "119": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "120": {
+      "description_de": "Nebel (nicht zum Beobachtungszeitpunkt): an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "121": {
+      "description_de": "NIEDERSCHLAG (nicht zum Beobachtungszeitpunkt): an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "122": {
+      "description_de": "Sprühregen oder Schneegriesel, nicht gefrierend (nicht zum Beobachtungszeitpunkt): an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "123": {
+      "description_de": "Regen, nicht gefrierend (nicht zum Beobachtungszeitpunkt): an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "124": {
+      "description_de": "Schneefall (nicht zum Beobachtungszeitpunkt): an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "125": {
+      "description_de": "Sprühregen oder Regen, gefrierend (nicht zum Beobachtungszeitpunkt): an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "126": {
+      "description_de": "Gewitter, mit/ohne Niederschlag (nicht zum Beobachtungszeitpunkt): an der Station in der letzten Stunde",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "127": {
+      "description_de": "SANDFEGEN oder SANDTREIBEN oder SCHNEEFEGEN oder SCHNEETREIBEN",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "128": {
+      "description_de": "Sandfegen oder Sandtreiben oder Schneefegen , in einzelnen oder Schneetreiben (Horizontale Sichtweite >= 1 km)",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "129": {
+      "description_de": "Sandfegen oder Sandtreiben oder Schneefegen oder Schneetreiben (Horizontale Sichtweite <  1 km)",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "130": {
+      "description_de": "NEBEL",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "131": {
+      "description_de": "Nebel oder Eisnebel (zum Beobachtungszeitpunkt): in Schwaden [Nebeltreiben]",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "132": {
+      "description_de": "Nebel oder Eisnebel (zum Beobachtungszeitpunkt): in der letzten Stunde leichter geworden",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "133": {
+      "description_de": "Nebel oder Eisnebel (zum Beobachtungszeitpunkt): in der letzten Stunde keine wesentliche Änderung",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "134": {
+      "description_de": "Nebel oder Eisnebel (zum Beobachtungszeitpunkt): in der letzten Stunde begonnen oder dichter geworden",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "135": {
+      "description_de": "Nebel oder Eisnebel (zum Beobachtungszeitpunkt): Nebelfrostablagerungen",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "136": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "137": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "138": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "139": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "140": {
+      "description_de": "NIEDERSCHLAG",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "141": {
+      "description_de": "Niederschlag: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "142": {
+      "description_de": "Niederschlag: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "143": {
+      "description_de": "flüssiger Niederschlag: eicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "144": {
+      "description_de": "flüssiger Niederschlag: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "145": {
+      "description_de": "fester Niederschlag: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "146": {
+      "description_de": "fester Niederschlag: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "147": {
+      "description_de": "gefrierender Niederschlag: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "148": {
+      "description_de": "gefrierender Niederschlag: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "149": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "150": {
+      "description_de": "SPRÜHREGEN",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "151": {
+      "description_de": "Sprühregen, nicht gefrierend: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "152": {
+      "description_de": "Sprühregen, nicht gefrierend: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "153": {
+      "description_de": "Sprühregen, nicht gefrierend: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "154": {
+      "description_de": "Sprühregen, gefrierend: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "155": {
+      "description_de": "Sprühregen, gefrierend: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "156": {
+      "description_de": "Sprühregen, gefrierend: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "157": {
+      "description_de": "Sprühregen mit Regen: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "158": {
+      "description_de": "Sprühregen mit Regen: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "159": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "160": {
+      "description_de": "REGEN",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "161": {
+      "description_de": "Regen, nicht gefrierend: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "162": {
+      "description_de": "Regen, nicht gefrierend: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "163": {
+      "description_de": "Regen, nicht gefrierend: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "164": {
+      "description_de": "Regen, gefrierend: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "165": {
+      "description_de": "Regen, gefrierend: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "166": {
+      "description_de": "Regen, gefrierend: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "167": {
+      "description_de": "Regen und/oder Sprühregen mit Schnee: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "168": {
+      "description_de": "Regen und/oder Sprühregen mit Schnee: mässig oder stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "169": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "170": {
+      "description_de": "SCHNEEFALL",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "171": {
+      "description_de": "Schneefall: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "172": {
+      "description_de": "Schneefall: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "173": {
+      "description_de": "Schneefall: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "174": {
+      "description_de": "Eiskörner: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "175": {
+      "description_de": "Eiskörner: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "176": {
+      "description_de": "Eiskörner: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "177": {
+      "description_de": "Schneegriesel",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "178": {
+      "description_de": "Eiskristalle",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "179": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "180": {
+      "description_de": "SCHAUER oder NIEDERSCHLAG MIT UNTERBRECHUNG",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "181": {
+      "description_de": "Regenschauer oder Regen mit Unterbrechung: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "182": {
+      "description_de": "Regenschauer oder Regen mit Unterbrechung: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "183": {
+      "description_de": "Regenschauer oder Regen mit Unterbrechung: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "184": {
+      "description_de": "Regenschauer oder Regen mit Unterbrechung: sehr stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "185": {
+      "description_de": "Schneeschauer oder Schneefall mit Unterbrechung: leicht",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "186": {
+      "description_de": "Schneeschauer oder Schneefall mit Unterbrechung: mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "187": {
+      "description_de": "Schneeschauer oder Schneefall mit Unterbrechung: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "188": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "189": {
+      "description_de": "Hagel",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "190": {
+      "description_de": "GEWITTER",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "191": {
+      "description_de": "Gewitter ohne Niederschlag: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "192": {
+      "description_de": "Gewitter mit Regen- und/oder Schneeschauer: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "193": {
+      "description_de": "Gewitter mit Hagel: leicht oder mässig",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "194": {
+      "description_de": "Gewitter ohne Niederschlag: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "195": {
+      "description_de": "Gewitter mit Regen- und/oder Schneeschauer: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "196": {
+      "description_de": "Gewitter mit Hagel: stark",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    },
+    "197": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "198": {
+      "description_de": "nicht belegt",
+      "assigned": false,
+      "native_code_block": "DWD_100_199"
+    },
+    "199": {
+      "description_de": "Tornado",
+      "assigned": true,
+      "native_code_block": "DWD_100_199"
+    }
+  },
+  "decode_policy": "Use DWD native code numbers and exact primary codebook meanings; no blind reuse of NOAA AW/MW tables.",
+  "current_local_fog_codes": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    130,
+    132,
+    133,
+    134,
+    135
+  ],
+  "ambiguous_fog_codes": [
+    11,
+    12,
+    28,
+    40,
+    41,
+    120,
+    131
+  ],
+  "mode_caveat": "Native DWD meanings are verified directly from Wetter_Beschreibung.txt. The native code blocks are not treated as a record-level P/I measurement-method field; no NOAA AW/MW offset assumptions are required for these labels."
+}

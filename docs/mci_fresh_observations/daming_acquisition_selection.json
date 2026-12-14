@@ -1,0 +1,13 @@
+{
+  "source": "10.5281/zenodo.13918794",
+  "file": "DMS_Data.xlsx",
+  "selection": "all public workbook rows; entire described campaign 2023-04-12 to 2023-05-08, local UTC+8 from primary paper",
+  "stage": "schema and support audit only, before any model predictions",
+  "frequency_truth_accepted": false,
+  "gates": [
+    "full clear-weather support",
+    "sensor height and precise time interpretation",
+    "availability of observed visibility or source cloud flag"
+  ],
+  "reason": "forest-surrounded mountain campaign with actual FM cloud droplet instrument"
+}

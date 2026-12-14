@@ -1,0 +1,29 @@
+{
+  "archive": "ascertainment_counts.zip",
+  "bytes": 134699,
+  "sha256": "feaab70b60bb30c6123d17e2c0f23320b9e6c8d858bc011a0f73741e3c4b868a",
+  "files": {
+    "audit_summary.json": "78bed3fb49938bbc966b4d21139124b6bd29796d05eefdcfe8ccabfe691eb513",
+    "availability.csv": "23904fb2affda137ceecb291b2077868ed7997d0b7fe1bc069aa85849d7329b9",
+    "candidate_training_counts.csv": "e1d1b8741ed7ae78999fe98d0e33b47f982ca5644530b7e04da7b4f993ab2368",
+    "candidate_training_membership.csv": "608b991981d938ccd493fe537c7e3117a42fc7ecca2d33d1108832f999743af1",
+    "development_diel_standardized.csv": "20f111a7c2895a7d504166693ce1fd8939477b35ee8cb2768f3a3cbf4caaed78",
+    "development_diel_strata.csv": "59f13592e87dbc46c6580f2945d6c6a9848c596ce13240d558d91ff45fa4a423",
+    "development_predictor_selection_bins.csv": "9578d71fc11cceae7fd2c61526333f78709e451eeb564eb6a4b57eef2cdd032e",
+    "development_predictor_selection_moments.csv": "998491669aeb71619abce91d57a8caa25b172d375d79a94e4a2082d02617c9a8",
+    "development_within_station_year_summary.csv": "eff949e154c7d2e459543977570d1f4d622c5f20d7c0eb25349ee08dac7ec342",
+    "label_reason_visibility.csv": "5b1899672e8874c30490d29b09261ebef05fc70b5c8c9ba5eeb16655ed2ed85b",
+    "raw_field_inventory.csv": "82b318f15d9f4ef44a3880d74627f0544563f5a662dd87938aa6f89fbfd83d03",
+    "raw_fields_by_file.csv": "9580809a76499f99c0eaf4616a6d53db1f195731f479ee39a1ac228ad7ef0f19",
+    "raw_file_inventory.csv": "3dfb7f67f7d3b8cadcbe9efd4cbc5096bc0803f752d6bf949826aa0bcc8f8674",
+    "raw_weather_tokens.csv": "f97739d9a64ea4b8c13e29a630aef9ecb5e7d0d46b9a81e545f79e6fa4afae6a",
+    "selected_weather_tokens.csv": "26610ab84c9929dec290d241b7ffc071272ad31b12c1a90d6f68b19daa463968",
+    "station_year_diel.csv": "d50591fcc39773575af01596386c102caa0232a4817350241665144c6df94652",
+    "supplementary_AU_availability.csv": "b41f6986dcd549efc20b1c404f94af817fc199ad04044c7b45222b63a1c93df5",
+    "swiss_1995_rem_not_section333_only.csv": "363524d227afd2961c6a48cd55ced2bbff133597f13a594659d3d37af3fea8b5",
+    "swiss_raw_remarks.csv": "1a4bc4a092fe480858c23bb3c7333391c7b122fe9ff13b64580a138a40bf707b",
+    "visibility_qc_by_label.csv": "71651895ffe16f7db49b49c3f40eb40e26319620cd94520f6f8857ce19b4c99c"
+  },
+  "audit_code_sha256": "d371e664f7846fa1f414dbba4e2a8af4ca3dd579b33e94b93488ec5556603963",
+  "scope": "already-examined-data ascertainment diagnostic; zero fitting and zero external prediction"
+}

@@ -1,0 +1,16 @@
+{
+  "status": "acquisition_selection_before_model_predictions",
+  "selected_source": "Pallas meteorological hourly averages",
+  "record": "https://zenodo.org/records/13358529",
+  "file": "Pallas_meteorological_data_1h_ave.csv",
+  "requested_analysis_window_utc": [
+    "2016-01-01T00:00:00Z",
+    "2021-01-01T00:00:00Z"
+  ],
+  "timezone_and_quality_support_gate": "unresolved until source-file/header/metadata inspection",
+  "mountain_frequency_truth_accepted": false,
+  "model_predictions_examined": false,
+  "fitting_or_evaluation_authorized_by_this_file": false,
+  "selected_at_utc": "2026-12-14T14:21:44.633374+00:00",
+  "choice_reason": "Separate public mountain-site visibility data, potentially includes non-cloud support; whole post-development years inside 1991-2020 product window, without using MCI predictions"
+}

@@ -1,0 +1,17 @@
+{
+  "source": "10.5281/zenodo.24096409",
+  "files": [
+    "Meteorological Parameters from Automatic Weather Stations.xls",
+    "Fog Droplet Spectrum.xlsx"
+  ],
+  "time_selection": "Entire 2024-09-01 to 2024-09-30 visibility interval described in manuscript; full public file for schema/support audit",
+  "stage": "Before model predictions; no fit/evaluation",
+  "frequency_truth_accepted": false,
+  "gates": [
+    "station position inconsistency raised in primary review",
+    "station height and inlet height unresolved",
+    "time zone and averaging support unresolved",
+    "QC and cloud-free operation support unresolved"
+  ],
+  "reason": "Independent in situ mountain campaign with public visibility and FM120 droplets"
+}

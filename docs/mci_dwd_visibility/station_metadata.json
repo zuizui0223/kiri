@@ -1,0 +1,279 @@
+{
+  "station_id": "00722",
+  "station_name": "Brocken",
+  "published_geographic_epochs": [
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1140.00",
+      "Geogr.Breite": "51.7993",
+      "Geogr.Laenge": "10.6156",
+      "von_datum": "18360101",
+      "bis_datum": "18950930",
+      "Stationsname": "Brocken"
+    },
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1140.00",
+      "Geogr.Breite": "51.7994",
+      "Geogr.Laenge": "10.6156",
+      "von_datum": "18951001",
+      "bis_datum": "19131010",
+      "Stationsname": "Brocken"
+    },
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1140.00",
+      "Geogr.Breite": "51.7996",
+      "Geogr.Laenge": "10.6155",
+      "von_datum": "19131011",
+      "bis_datum": "19400831",
+      "Stationsname": "Brocken"
+    },
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1134.68",
+      "Geogr.Breite": "51.7986",
+      "Geogr.Laenge": "10.6183",
+      "von_datum": "19400901",
+      "bis_datum": "19450419",
+      "Stationsname": "Brocken"
+    },
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1140.00",
+      "Geogr.Breite": "51.8004",
+      "Geogr.Laenge": "10.6151",
+      "von_datum": "19450420",
+      "bis_datum": "19481019",
+      "Stationsname": "Brocken"
+    },
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1134.68",
+      "Geogr.Breite": "51.7986",
+      "Geogr.Laenge": "10.6183",
+      "von_datum": "19481020",
+      "bis_datum": "19970603",
+      "Stationsname": "Brocken"
+    },
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1135.80",
+      "Geogr.Breite": "51.7989",
+      "Geogr.Laenge": "10.6176",
+      "von_datum": "19970604",
+      "bis_datum": "19971015",
+      "Stationsname": "Brocken"
+    },
+    {
+      "Stations_id": "722",
+      "Stationshoehe": "1134.68",
+      "Geogr.Breite": "51.7986",
+      "Geogr.Laenge": "10.6183",
+      "von_datum": "19971016",
+      "bis_datum": "",
+      "Stationsname": "Brocken"
+    }
+  ],
+  "published_visibility_device_epochs": [
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20191107",
+      "Bis_Datum": "20191129",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20191202",
+      "Bis_Datum": "20191206",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20191209",
+      "Bis_Datum": "20191210",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20191215",
+      "Bis_Datum": "20200101",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20200106",
+      "Bis_Datum": "20201103",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20201106",
+      "Bis_Datum": "20201213",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20210910",
+      "Bis_Datum": "20210923",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20210927",
+      "Bis_Datum": "20220102",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20220106",
+      "Bis_Datum": "20220616",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Stationsname": "Brocken",
+      "Geo. Laenge [Grad]": "10.62",
+      "Geo. Breite [Grad]": "51.8",
+      "Stationshoehe [m]": "1134.68",
+      "Geberhoehe ueber Grund [m]": "23",
+      "Von_Datum": "20220623",
+      "Bis_Datum": "20260419",
+      "Geraetetyp Name": "Sichtweitenmessgerät FS11 (DWDSYN)",
+      "Messverfahren": "Sichtweitenmessung, elektr.",
+      "eor": "eor"
+    }
+  ],
+  "published_parameter_epochs": [
+    {
+      "Stations_ID": "722",
+      "Von_Datum": "19750701",
+      "Bis_Datum": "19801231",
+      "Stationsname": "Brocken",
+      "Parameter": "V_VV",
+      "Parameterbeschreibung": "Sichtweite",
+      "Einheit": "m",
+      "Datenquelle (Strukturversion=SV)": "Daten aus SYNOP-Meldungen (FM 11 1954-1980)",
+      "Zusatz-Info": "in UTC",
+      "Besonderheiten": "",
+      "Literaturhinweis": "",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Von_Datum": "19810101",
+      "Bis_Datum": "20010331",
+      "Stationsname": "Brocken",
+      "Parameter": "V_VV",
+      "Parameterbeschreibung": "Sichtweite",
+      "Einheit": "m",
+      "Datenquelle (Strukturversion=SV)": "Daten aus SYNOP-Meldungen (FM 12 1981-31.03.2001)",
+      "Zusatz-Info": "in UTC",
+      "Besonderheiten": "",
+      "Literaturhinweis": "",
+      "eor": "eor"
+    },
+    {
+      "Stations_ID": "722",
+      "Von_Datum": "20010401",
+      "Bis_Datum": "20260418",
+      "Stationsname": "Brocken",
+      "Parameter": "V_VV",
+      "Parameterbeschreibung": "Sichtweite",
+      "Einheit": "m",
+      "Datenquelle (Strukturversion=SV)": "Daten aus SYNOP-Meldungen (FM 12 ab 01.04.2001 mit neuen nationalen Schlüsselgruppen)",
+      "Zusatz-Info": "in UTC",
+      "Besonderheiten": "",
+      "Literaturhinweis": "",
+      "eor": "eor"
+    }
+  ],
+  "primary_station_epoch": {
+    "Stations_id": "722",
+    "Stationshoehe": "1134.68",
+    "Geogr.Breite": "51.7986",
+    "Geogr.Laenge": "10.6183",
+    "von_datum": "19971016",
+    "bis_datum": "",
+    "Stationsname": "Brocken"
+  },
+  "metadata_source_archive_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_00722_19750701_20251231_hist.zip",
+  "metadata_source_archive_sha256": "202ee2308cf3c62676e9bc91ce6f7261b86721bad0605a1e2ec713ed8df19aff",
+  "metadata_member_sha256": {
+    "Metadaten_Geographie_00722.txt": "258355dd3b4f92ca5605f364db6cf199417570dff5bc38fd669b091e5daf1f53",
+    "Metadaten_Geraete_Sichtweite_00722.txt": "bd6a94bc355b9ebe176f04f97124f7db55d2316706484b78adfdc87a58446165",
+    "Metadaten_Parameter_vv_stunde_00722.txt": "f8e205c3304f1a695751e39ce1f956fd1e87fd13ce066076a269dc51fab48f33",
+    "Metadaten_Stationsname_Betreibername_00722.txt": "3fe3e77e89aacca88026d2af3faaf74b7222f7d804431ab36a809255eb4f7947"
+  },
+  "coordinate_policy": "Use dated station geographic coordinates as an explicit proxy for the optical sensor; device coordinates are rounded to two decimals, not a surveyed 90m sampling point.",
+  "height_policy": "A finite atmospheric query elevation is allowed only when V_VV_I=I and exactly one dated FS11 device epoch supplies station elevation and height above ground. P observations and gaps retain unknown measurement elevation; no backward or gap fill.",
+  "parameter_time_zone": "UTC explicitly documented for all periods in parameter metadata",
+  "instrument_epoch_precision": "calendar date; subdaily installation times are not supplied",
+  "primary_year": 2020,
+  "secondary_year": 2017,
+  "prior_measurement_values_read": false,
+  "physical_predictions_examined": false
+}

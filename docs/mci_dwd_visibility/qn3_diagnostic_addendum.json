@@ -1,0 +1,21 @@
+{
+  "addendum_id": "mci-dwd-brocken-qn3-source-diagnostic-1",
+  "registered_at_utc": "2026-12-14T14:34:08.307429+00:00",
+  "base_protocol_sha256": "f5ce58fa5ee1f0f7cea2dcdc9606004087977a45549f2206835d46188582ad86",
+  "timing": "After source schema, QC/method availability and the first two2017/2020 records of each product were inspected; before any DWD ERA5 extraction, prediction, model score, or model fit. Not a pre-observation protocol.",
+  "authorization": "Root explicitly authorized separate QN3 endpoint columns after learning all selected-year records carry QN3. The original QN10 policy remains unchanged.",
+  "reason": "DWD defines QN3 as automatic control and correction, and distributes these files in its quality-checked historical release. Adoption is based on the documented procedure and source availability, not model performance.",
+  "additional_targets": [
+    "y_low_visibility_qn3",
+    "y_confirmed_fog_qn3"
+  ],
+  "strict_targets_retained": [
+    "y_low_visibility_qn10",
+    "y_confirmed_fog_qn10"
+  ],
+  "primary_model_input_eligibility": "2020 only, visibility_method I, dated FS11 metadata, finite measurement_elevation_m; actual model protocol is owned separately by root.",
+  "2017_role": "Source/coverage comparison only while observer height is unknown.",
+  "model_scores_computed": false,
+  "training_authorized_by_this_addendum": false,
+  "release_ready": false
+}

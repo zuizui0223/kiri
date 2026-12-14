@@ -1,0 +1,87 @@
+{
+  "protocol_id": "mci-dwd-brocken-visibility-source-1",
+  "frozen_at_utc": "2026-12-14T14:24:39.853078+00:00",
+  "status": "metadata_frozen_before_any_observation_values_or_model_predictions",
+  "selection_basis": "Brocken fixed from requested mountain candidates. Primary year changed from suggested2017 to2020 before any observation values were read, solely because dated FS11 height metadata begins in2019 and2020 lies inside1991–2020. No site or year selection based on fog prevalence or model scores.",
+  "primary_station_id": "00722",
+  "primary_year": 2020,
+  "secondary_years": [
+    2017
+  ],
+  "normalized_years": [
+    2017,
+    2020
+  ],
+  "other_candidates": "metadata only; no automatic substitution for Brocken",
+  "source_products": {
+    "visibility": {
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_00722_19750701_20251231_hist.zip",
+      "version_description": "v24.03",
+      "directory": "historical"
+    },
+    "weather_phenomena": {
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/historical/stundenwerte_WW_00722_19750701_20251231_hist.zip",
+      "version_description": "v24.03",
+      "directory": "historical"
+    },
+    "cloud_type": {
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/cloud_type/historical/stundenwerte_CS_00722_19750701_20251231_hist.zip",
+      "version_description": "v24.03",
+      "directory": "historical"
+    }
+  },
+  "visibility_archive_sha256_preknown": "202ee2308cf3c62676e9bc91ce6f7261b86721bad0605a1e2ec713ed8df19aff",
+  "metadata_file_sha256": "2459fb9320d1a6915c4354663aba8e4c6e489618b9c0c6c8c64296d981837956",
+  "codebook_sha256": "16e3c36b24329177b3bb25e2c7f60bfd4d64ce870e1c1c86ff906f457e9c6efb",
+  "candidate_inventory_sha256": "dd3e49a2b9097b8d45cf1a15fe9e7d4807ee4726ddb8015b1bbbcdba9850c59f",
+  "quality_policy": {
+    "label_accepted_qn": [
+      10
+    ],
+    "reason": "DWD documents QN10 as quality control and all corrections finished; QN is a report/procedure level, not a per-value QB flag. Other QNs and all raw values remain visible in coverage, but are not silently promoted to accepted labels.",
+    "missing_numeric_tokens": [
+      "-999"
+    ],
+    "weather_not_reported_code": -1
+  },
+  "targets": {
+    "low_visibility_qn10": "Primary endpoint is measured visibility<1000m among valid nonnegative V_VV and QN_8=10. Visibility>=1000m is a negative for low visibility only; low visibility is not automatically fog/cloud immersion.",
+    "confirmed_fog_qn10": "Secondary endpoint requires QN10 for visibility and weather, visibility<1000m and an explicit DWD current local fog code. Negative requires visibility>=1000m and an assigned explicit nonfog/nonambiguous weather code. Missing, invalid, reserved, recent/distant/shallow/patchy codes and visibility/code conflicts stay unknown."
+  },
+  "current_local_fog_codes": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    130,
+    132,
+    133,
+    134,
+    135
+  ],
+  "ambiguous_fog_codes": [
+    11,
+    12,
+    28,
+    40,
+    41,
+    120,
+    131
+  ],
+  "calendar_policy": "Retain every UTC hour in2020 (leap year) and2017, including absent records and missing measurements. Do not move times or remove meteorological states to obtain complete labels.",
+  "height_policy": "A finite atmospheric query elevation is allowed only when V_VV_I=I and exactly one dated FS11 device epoch supplies station elevation and height above ground. P observations and gaps retain unknown measurement elevation; no backward or gap fill.",
+  "coordinate_policy": "Use dated station geographic coordinates as an explicit proxy for the optical sensor; device coordinates are rounded to two decimals, not a surveyed 90m sampling point.",
+  "cloud_type_use": "Auxiliary source audit only. Missing cloud-base/layer data are not clear sky, zero cloud base, or independent immersion truth. No lowest-cloud height-to-absolute-elevation conversion without verified vertical-reference semantics.",
+  "prior_observation_values_read": false,
+  "preexisting_archive_note": "Another agent acquired the public Brocken visibility ZIP and inspected only metadata before this freeze; the observation product member has not been read.",
+  "era5_prediction_or_model_score_examined": false,
+  "model_training_allowed": false,
+  "model_evaluation_allowed": false,
+  "canopy_truth": false,
+  "release_ready": false,
+  "weather_code_mode_policy": "Native DWD meanings are verified directly from Wetter_Beschreibung.txt. The native code blocks are not treated as a record-level P/I measurement-method field; no NOAA AW/MW offset assumptions are required for these labels."
+}

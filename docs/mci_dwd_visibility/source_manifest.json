@@ -1,0 +1,107 @@
+{
+  "manifest_id": "mci-dwd-brocken-archives-1",
+  "protocol_sha256": "f5ce58fa5ee1f0f7cea2dcdc9606004087977a45549f2206835d46188582ad86",
+  "recorded_at_utc": "2026-12-14T14:34:08.016622+00:00",
+  "archives": {
+    "cloud_type": {
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/cloud_type/historical/stundenwerte_CS_00722_19750701_20251231_hist.zip",
+      "sha256": "c2444588c47f72d7ef189e0be111de4a9331d64ec9483ed4bfff293d60ab1fbd",
+      "bytes": 5165733,
+      "local_filename": "cloud_type.zip",
+      "product_member": "produkt_cs_stunde_19750701_20251231_00722.txt",
+      "members": {
+        "Metadaten_Stationsname_Betreibername_00722.txt": {
+          "sha256": "486f9917c2931756e2dca6047deb41fb5b08810aeef8d78934ed8074409290d2",
+          "uncompressed_bytes": 286
+        },
+        "Metadaten_Parameter_cs_stunde_00722.txt": {
+          "sha256": "6af68b0d34b9c5959493daa7e3bf5bebb42b2a51b242d61817ae126a32f97464",
+          "uncompressed_bytes": 6024
+        },
+        "Metadaten_Geraete_Bedeckungsgrad_Schicht_1_00722.txt": {
+          "sha256": "57ee9e0444cbf0465cb539342b9ac5c8dffcc7df0efdc89b6db0f6422ec8da65",
+          "uncompressed_bytes": 462
+        },
+        "Metadaten_Geraete_Bedeckungsgrad_Schicht_2_00722.txt": {
+          "sha256": "57ee9e0444cbf0465cb539342b9ac5c8dffcc7df0efdc89b6db0f6422ec8da65",
+          "uncompressed_bytes": 462
+        },
+        "Metadaten_Geraete_Bedeckungsgrad_Schicht_3_00722.txt": {
+          "sha256": "57ee9e0444cbf0465cb539342b9ac5c8dffcc7df0efdc89b6db0f6422ec8da65",
+          "uncompressed_bytes": 462
+        },
+        "Metadaten_Geraete_Bedeckungsgrad_Schicht_4_00722.txt": {
+          "sha256": "57ee9e0444cbf0465cb539342b9ac5c8dffcc7df0efdc89b6db0f6422ec8da65",
+          "uncompressed_bytes": 462
+        },
+        "Metadaten_Geraete_Gesamt_Bedeckungsgrad_00722.txt": {
+          "sha256": "57ee9e0444cbf0465cb539342b9ac5c8dffcc7df0efdc89b6db0f6422ec8da65",
+          "uncompressed_bytes": 462
+        },
+        "Metadaten_Geographie_00722.txt": {
+          "sha256": "258355dd3b4f92ca5605f364db6cf199417570dff5bc38fd669b091e5daf1f53",
+          "uncompressed_bytes": 565
+        },
+        "produkt_cs_stunde_19750701_20251231_00722.txt": {
+          "sha256": "95035ad133867be0fef5c59d24b579519910c8a8c78b45cd5d88574dbd47cb96",
+          "uncompressed_bytes": 53488567
+        }
+      }
+    },
+    "visibility": {
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_00722_19750701_20251231_hist.zip",
+      "sha256": "202ee2308cf3c62676e9bc91ce6f7261b86721bad0605a1e2ec713ed8df19aff",
+      "bytes": 1384946,
+      "local_filename": "visibility.zip",
+      "product_member": "produkt_vv_stunde_19750701_20251231_00722.txt",
+      "members": {
+        "Metadaten_Stationsname_Betreibername_00722.txt": {
+          "sha256": "3fe3e77e89aacca88026d2af3faaf74b7222f7d804431ab36a809255eb4f7947",
+          "uncompressed_bytes": 286
+        },
+        "Metadaten_Parameter_vv_stunde_00722.txt": {
+          "sha256": "f8e205c3304f1a695751e39ce1f956fd1e87fd13ce066076a269dc51fab48f33",
+          "uncompressed_bytes": 639
+        },
+        "Metadaten_Geraete_Sichtweite_00722.txt": {
+          "sha256": "bd6a94bc355b9ebe176f04f97124f7db55d2316706484b78adfdc87a58446165",
+          "uncompressed_bytes": 1416
+        },
+        "Metadaten_Geographie_00722.txt": {
+          "sha256": "258355dd3b4f92ca5605f364db6cf199417570dff5bc38fd669b091e5daf1f53",
+          "uncompressed_bytes": 565
+        },
+        "produkt_vv_stunde_19750701_20251231_00722.txt": {
+          "sha256": "2b37e6d725558627e1b168c6057e446483610cc32d29f7207c2572ef99448f59",
+          "uncompressed_bytes": 19321977
+        }
+      }
+    },
+    "weather_phenomena": {
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/historical/stundenwerte_WW_00722_19750701_20251231_hist.zip",
+      "sha256": "8ec029b31b638638a4546c959169349a47320bcb1605f3f580115363f674ccd4",
+      "bytes": 1868639,
+      "local_filename": "weather_phenomena.zip",
+      "product_member": "produkt_ww_stunde_19750701_20251231_00722.txt",
+      "members": {
+        "Metadaten_Stationsname_Betreibername_00722.txt": {
+          "sha256": "486f9917c2931756e2dca6047deb41fb5b08810aeef8d78934ed8074409290d2",
+          "uncompressed_bytes": 286
+        },
+        "Metadaten_Parameter_ww_stunde_00722.txt": {
+          "sha256": "e9b49797176d6aa630989db4331d306bb58a29762946c7d9c4ba1950c286dc6f",
+          "uncompressed_bytes": 705
+        },
+        "Metadaten_Geographie_00722.txt": {
+          "sha256": "258355dd3b4f92ca5605f364db6cf199417570dff5bc38fd669b091e5daf1f53",
+          "uncompressed_bytes": 565
+        },
+        "produkt_ww_stunde_19750701_20251231_00722.txt": {
+          "sha256": "7c052fa25cc9be8fea28603e501c3d04c65a56c0970a69d183e5cf11de2193e1",
+          "uncompressed_bytes": 45939164
+        }
+      }
+    }
+  },
+  "archive_member_hash_note": "Raw archive SHA was recorded before first observation-member preview; member hashes below are for replay integrity, not a new outcome-dependent source selection."
+}

@@ -1,0 +1,8 @@
+Stations_ID;Stationsname;Von_Datum;Bis_Datum
+   722;Brocken;18360101;
+
+Stations_ID;Betreibername;Von_Datum;Bis_Datum
+   722;Wetterdienst;18360101;19491231
+   722;Meteorologischer Dienst der DDR;19500101;19901231
+   722;DWD;19910101;
+generiert: 23.04.2026 --  Deutscher Wetterdienst  --

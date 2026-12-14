@@ -1,0 +1,258 @@
+{
+  "status": "normalized_source_audit_completed",
+  "protocol_sha256": "f5ce58fa5ee1f0f7cea2dcdc9606004087977a45549f2206835d46188582ad86",
+  "source_manifest_sha256": "ef3c0e376a6bac74c380cb700bc6167cb638ee974ff6a357c26a625ef0242465",
+  "qn3_addendum_sha256": "239c063c48fd4dd556f6a16a876739d7d1a990fd6c8266475da38af3610882c9",
+  "source_parser_sha256": "8a045ab1a07e577bfb53b693ebacdc142ad7ec6b530c5a0a01c66f814f2ed007",
+  "station_id": "DWD_00722",
+  "primary_year": 2020,
+  "secondary_source_year": 2017,
+  "calendar_rows": 17544,
+  "source_audits": [
+    {
+      "product": "cloud_type",
+      "input_rows": 420687,
+      "selected_rows": 17300,
+      "source_product_member": "produkt_cs_stunde_19750701_20251231_00722.txt",
+      "original_header": [
+        "STATIONS_ID",
+        "MESS_DATUM",
+        "QN_8",
+        " V_N",
+        "V_N_I",
+        "V_S1_CS",
+        "V_S1_CSA",
+        "V_S1_HHS",
+        "V_S1_NS",
+        "V_S2_CS",
+        "V_S2_CSA",
+        "V_S2_HHS",
+        "V_S2_NS",
+        "V_S3_CS",
+        "V_S3_CSA",
+        "V_S3_HHS",
+        "V_S3_NS",
+        "V_S4_CS",
+        "V_S4_CSA",
+        "V_S4_HHS",
+        "V_S4_NS",
+        "eor"
+      ],
+      "selected_years": [
+        2017,
+        2020
+      ],
+      "duplicate_keys": 0,
+      "time_zone": "UTC"
+    },
+    {
+      "product": "visibility",
+      "input_rows": 420042,
+      "selected_rows": 17116,
+      "source_product_member": "produkt_vv_stunde_19750701_20251231_00722.txt",
+      "original_header": [
+        "STATIONS_ID",
+        "MESS_DATUM",
+        "QN_8",
+        "V_VV_I",
+        "V_VV",
+        "eor"
+      ],
+      "selected_years": [
+        2017,
+        2020
+      ],
+      "duplicate_keys": 0,
+      "time_zone": "UTC"
+    },
+    {
+      "product": "weather_phenomena",
+      "input_rows": 418310,
+      "selected_rows": 16552,
+      "source_product_member": "produkt_ww_stunde_19750701_20251231_00722.txt",
+      "original_header": [
+        "STATIONS_ID",
+        "MESS_DATUM",
+        "QN_8",
+        "  WW",
+        "WW_Text",
+        "eor"
+      ],
+      "selected_years": [
+        2017,
+        2020
+      ],
+      "duplicate_keys": 0,
+      "time_zone": "UTC"
+    }
+  ],
+  "retrievals": [
+    {
+      "product": "cloud_type",
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/cloud_type/historical/stundenwerte_CS_00722_19750701_20251231_hist.zip",
+      "path": "results/mci_dwd_visibility/source/cloud_type.zip",
+      "from_cache": true,
+      "sha256": "c2444588c47f72d7ef189e0be111de4a9331d64ec9483ed4bfff293d60ab1fbd",
+      "bytes": 5165733,
+      "verified_at_utc": "2026-12-14T14:38:25.640310+00:00"
+    },
+    {
+      "product": "visibility",
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/stundenwerte_VV_00722_19750701_20251231_hist.zip",
+      "path": "results/mci_dwd_visibility/source/visibility.zip",
+      "from_cache": true,
+      "sha256": "202ee2308cf3c62676e9bc91ce6f7261b86721bad0605a1e2ec713ed8df19aff",
+      "bytes": 1384946,
+      "verified_at_utc": "2026-12-14T14:38:25.642403+00:00"
+    },
+    {
+      "product": "weather_phenomena",
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/weather_phenomena/historical/stundenwerte_WW_00722_19750701_20251231_hist.zip",
+      "path": "results/mci_dwd_visibility/source/weather_phenomena.zip",
+      "from_cache": true,
+      "sha256": "8ec029b31b638638a4546c959169349a47320bcb1605f3f580115363f674ccd4",
+      "bytes": 1868639,
+      "verified_at_utc": "2026-12-14T14:38:25.644644+00:00"
+    }
+  ],
+  "coverage_by_year": [
+    {
+      "year": 2017,
+      "calendar_hours": 8760,
+      "visibility_source_hours": 8760,
+      "visibility_valid_hours": 8760,
+      "visibility_absent_hours": 0,
+      "visibility_present_but_missing_or_invalid_hours": 0,
+      "weather_source_hours": 8760,
+      "weather_assigned_code_hours": 5867,
+      "weather_explicit_not_reported_hours": 2893,
+      "cloud_source_hours": 8760,
+      "height_query_supported_hours": 0,
+      "visibility_instrument_hours": 0,
+      "visibility_person_hours": 8760,
+      "qn_visibility_counts": "{\"3\": 8760}",
+      "qn_weather_counts": "{\"3\": 8760}",
+      "y_low_visibility_qn10_known": 0,
+      "y_low_visibility_qn10_positive": 0,
+      "y_low_visibility_qn10_negative": 0,
+      "y_low_visibility_qn10_unknown": 8760,
+      "y_low_visibility_qn10_known_with_height": 0,
+      "y_low_visibility_qn10_positive_with_height": 0,
+      "y_low_visibility_qn10_negative_with_height": 0,
+      "y_confirmed_fog_qn10_known": 0,
+      "y_confirmed_fog_qn10_positive": 0,
+      "y_confirmed_fog_qn10_negative": 0,
+      "y_confirmed_fog_qn10_unknown": 8760,
+      "y_confirmed_fog_qn10_known_with_height": 0,
+      "y_confirmed_fog_qn10_positive_with_height": 0,
+      "y_confirmed_fog_qn10_negative_with_height": 0,
+      "y_low_visibility_qn3_known": 8760,
+      "y_low_visibility_qn3_positive": 4522,
+      "y_low_visibility_qn3_negative": 4238,
+      "y_low_visibility_qn3_unknown": 0,
+      "y_low_visibility_qn3_known_with_height": 0,
+      "y_low_visibility_qn3_positive_with_height": 0,
+      "y_low_visibility_qn3_negative_with_height": 0,
+      "y_confirmed_fog_qn3_known": 3405,
+      "y_confirmed_fog_qn3_positive": 2665,
+      "y_confirmed_fog_qn3_negative": 740,
+      "y_confirmed_fog_qn3_unknown": 5355,
+      "y_confirmed_fog_qn3_known_with_height": 0,
+      "y_confirmed_fog_qn3_positive_with_height": 0,
+      "y_confirmed_fog_qn3_negative_with_height": 0
+    },
+    {
+      "year": 2020,
+      "calendar_hours": 8784,
+      "visibility_source_hours": 8356,
+      "visibility_valid_hours": 8356,
+      "visibility_absent_hours": 428,
+      "visibility_present_but_missing_or_invalid_hours": 0,
+      "weather_source_hours": 7792,
+      "weather_assigned_code_hours": 4169,
+      "weather_explicit_not_reported_hours": 3623,
+      "cloud_source_hours": 8540,
+      "height_query_supported_hours": 7625,
+      "visibility_instrument_hours": 7627,
+      "visibility_person_hours": 729,
+      "qn_visibility_counts": "{\"3\": 8356}",
+      "qn_weather_counts": "{\"3\": 7792}",
+      "y_low_visibility_qn10_known": 0,
+      "y_low_visibility_qn10_positive": 0,
+      "y_low_visibility_qn10_negative": 0,
+      "y_low_visibility_qn10_unknown": 8784,
+      "y_low_visibility_qn10_known_with_height": 0,
+      "y_low_visibility_qn10_positive_with_height": 0,
+      "y_low_visibility_qn10_negative_with_height": 0,
+      "y_confirmed_fog_qn10_known": 0,
+      "y_confirmed_fog_qn10_positive": 0,
+      "y_confirmed_fog_qn10_negative": 0,
+      "y_confirmed_fog_qn10_unknown": 8784,
+      "y_confirmed_fog_qn10_known_with_height": 0,
+      "y_confirmed_fog_qn10_positive_with_height": 0,
+      "y_confirmed_fog_qn10_negative_with_height": 0,
+      "y_low_visibility_qn3_known": 8356,
+      "y_low_visibility_qn3_positive": 3568,
+      "y_low_visibility_qn3_negative": 4788,
+      "y_low_visibility_qn3_unknown": 428,
+      "y_low_visibility_qn3_known_with_height": 7625,
+      "y_low_visibility_qn3_positive_with_height": 3050,
+      "y_low_visibility_qn3_negative_with_height": 4575,
+      "y_confirmed_fog_qn3_known": 3116,
+      "y_confirmed_fog_qn3_positive": 2436,
+      "y_confirmed_fog_qn3_negative": 680,
+      "y_confirmed_fog_qn3_unknown": 5668,
+      "y_confirmed_fog_qn3_known_with_height": 2843,
+      "y_confirmed_fog_qn3_positive_with_height": 2179,
+      "y_confirmed_fog_qn3_negative_with_height": 664
+    }
+  ],
+  "strict_qn10_support": 0,
+  "qn3_registration": "Explicit after-source-inspection diagnostic; original QN10 endpoints remain unchanged.",
+  "measurement_height": "Only dated FS11 instrumental I observations receive finite measurement elevation. Person observations and device gaps remain unknown; station altitude is retained separately.",
+  "coordinate_precision": "Dated station coordinates are a proxy for the optical sensor; device coordinates are rounded to two decimals. Not a surveyed 90m optical volume.",
+  "temporal_support": "Complete reference-hour UTC calendar. Hourly values do not measure every second or reconstruct duration between observations.",
+  "visibility_endpoint": "Visibility<1000m; not automatically cloud/fog and not canopy truth.",
+  "fog_endpoint": "Source-code-confirmed current local fog/ice-fog plus visibility<1000m; still a source-defined proxy.",
+  "noaa_independence": "DWD is a separate distribution/processing source, with SYNOP origin documented in its metadata; this is not an assertion of independent meteorological measurement from all NOAA archives.",
+  "outcomes_used_for_site_selection": false,
+  "model_scores_computed": false,
+  "era5_extracted": false,
+  "model_training_executed": false,
+  "external_model_evaluation_executed": false,
+  "release_ready": false,
+  "output_sha256": {
+    "hourly_observations.csv.gz": "a1791521e67fba270b2678f85b3d71008538af1c680c82e1d3ccd0f0383a2f44",
+    "coverage_by_year.csv": "b45ddbb4ab6462311184437e3b8ffc026e241cd966200be86903ad90eced7494",
+    "coverage_by_month.csv": "11fb5fa4e89cd968071fccbd97a0afab00f0f3bd7bac2d89edc0dd8f6413e45a",
+    "coverage_by_utc_hour.csv": "e6a4cc77ee1e40c237e23eb7dd9e8fb6ad6c7c1d6e362689be4d700989aaf595",
+    "coverage_by_height_reason.csv": "70882878f27595f81df0e55c3a486d12ffe4bf4e74b8a58905d6aace55030909"
+  },
+  "outputs": {
+    "hourly_observations.csv.gz": {
+      "rows": 17544,
+      "sha256": "a1791521e67fba270b2678f85b3d71008538af1c680c82e1d3ccd0f0383a2f44",
+      "bytes": 318422
+    },
+    "coverage_by_year.csv": {
+      "rows": 2,
+      "sha256": "b45ddbb4ab6462311184437e3b8ffc026e241cd966200be86903ad90eced7494",
+      "bytes": 1679
+    },
+    "coverage_by_month.csv": {
+      "rows": 24,
+      "sha256": "11fb5fa4e89cd968071fccbd97a0afab00f0f3bd7bac2d89edc0dd8f6413e45a",
+      "bytes": 5101
+    },
+    "coverage_by_utc_hour.csv": {
+      "rows": 48,
+      "sha256": "e6a4cc77ee1e40c237e23eb7dd9e8fb6ad6c7c1d6e362689be4d700989aaf595",
+      "bytes": 8879
+    },
+    "coverage_by_height_reason.csv": {
+      "rows": 5,
+      "sha256": "70882878f27595f81df0e55c3a486d12ffe4bf4e74b8a58905d6aace55030909",
+      "bytes": 2232
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "protocol_id": "mci-dwd-ascertainment-transfer-1",
+  "frozen_at_utc": "2026-12-14T14:31:42.741389+00:00",
+  "status": "source_metadata_and_coverage_inspected_before_any_DWD_predictions_or_scores",
+  "source_protocol": "docs/mci_dwd_visibility/protocol.json",
+  "source_protocol_sha256": "f5ce58fa5ee1f0f7cea2dcdc9606004087977a45549f2206835d46188582ad86",
+  "reference_code_commit": "90bf7b936c0f9c5bc29e1e5d96ffe408a336f4e1",
+  "training_archive_sha256": "e2332cd7c3294167bd23e781fd8973034047de6fae3552717ae4958a1c6a0372",
+  "training_panel_sha256": "b398e6789cc09a76288a8bebdb8115098999b0c1b9a6e1fc85f7f17fbe5aa263",
+  "training_protocol_sha256": "c702053640a1f2ae97b7474c485621fbbe63d47bf8446528746e76004fb59171",
+  "development_years": [
+    1995,
+    2015
+  ],
+  "evaluation_years": [
+    2020
+  ],
+  "primary_year": 2020,
+  "site": {
+    "station_id": "DWD_00722",
+    "source_station_id": "00722",
+    "region": "Harz",
+    "latitude": 51.7986,
+    "longitude": 10.6183,
+    "station_elevation_m": 1134.68,
+    "elevation_m": 1157.68,
+    "measurement_method": "I",
+    "instrument_above_ground_m": 23.0,
+    "coordinate_status": "dated station coordinate proxy, not surveyed optical sensor coordinate"
+  },
+  "quality_amendment": {
+    "original_accepted_qn": [
+      10
+    ],
+    "original_qualified_labels": 0,
+    "analysis_accepted_qn": [
+      3
+    ],
+    "reason": "DWD defines QN3 as automatic control and correction. The selected historical source retains QN3 for every2017/2020 report; the strict QN10 source protocol is preserved with zero qualified support. This explicit analysis uses QN3 only, neither treats it as QN10 nor claims completed final per-value quality checks.",
+    "timing": "after source QC/method coverage inspected, before any source prediction, model score, or fitted source-specific parameter; not pre-observation preregistration",
+    "method_filter": "Only instrumental I and documented active FS11 device epochs; P and missing-height records remain source coverage, not atmospheric inputs."
+  },
+  "sampling": {
+    "years": [
+      2020
+    ],
+    "calendar": "unchanged kiri.mci.slots, four days per month and UTC0/3/6/9/12/15/18/21",
+    "match": "exact UTC hourly timestamp; no nearest available substitution",
+    "unknowns": "retain all384 slots in calendar audit; physical inputs require known measurement height, independently of target labels",
+    "feature_shards": 16
+  },
+  "training_endpoints": [
+    "confirmed_fog",
+    "measured_low_visibility"
+  ],
+  "training_cases": [
+    "reference_frozen_training",
+    "exclude_alps_1995"
+  ],
+  "visibility_training_definition": "QC1 or5, finite visibility in0..160000m; y=1 below1000m, otherwise0. Low visibility may include snow/rain/aerosol; it is a distinct endpoint and never overwrites original confirmed-fog y.",
+  "models": [
+    "raw_cf",
+    "train_prevalence",
+    "logistic_height",
+    "logistic_thermo",
+    "hgb_thermo"
+  ],
+  "training_parameters": "Reuse unchanged config/mci_transfer_protocol.json and kiri.mci_transfer helpers. All standardization, HGB inner leave-training-region-out selection and fitting use only1995/2015 selected training rows. No DWD measurements, outcomes or labels in any feature transform, fitting, tuning or threshold.",
+  "expected_training": {
+    "confirmed_fog|reference_frozen_training": {
+      "n": 690,
+      "positive": 171,
+      "negative": 519,
+      "membership_sha256": "e809409001b023c3be6360a0193eea5482961d52e32dbfe295c0b082868158ae"
+    },
+    "confirmed_fog|exclude_alps_1995": {
+      "n": 611,
+      "positive": 171,
+      "negative": 440,
+      "membership_sha256": "944819702b64856e032fa061ea41522e1c5f5f1a3f35f3460c0dddd2a3e2b304"
+    },
+    "measured_low_visibility|reference_frozen_training": {
+      "n": 2742,
+      "positive": 515,
+      "negative": 2227,
+      "membership_sha256": "f0f00d7eb2c3e409ac1ce52ffd35a6d2fb4b84c018b8ea4164605ec03ea15a54"
+    },
+    "measured_low_visibility|exclude_alps_1995": {
+      "n": 2228,
+      "positive": 295,
+      "negative": 1933,
+      "membership_sha256": "394304dfd56e18c10546a62547611f6cb262c4dde2a9974606ba0e52614706d4"
+    }
+  },
+  "evaluation_targets": [
+    "y_low_visibility_qn3",
+    "y_confirmed_fog_qn3"
+  ],
+  "primary_target": "y_low_visibility_qn3",
+  "primary_comparison": {
+    "case": "reference_frozen_training",
+    "model": "logistic_thermo",
+    "model_b_training_endpoint": "measured_low_visibility",
+    "model_a_training_endpoint": "confirmed_fog",
+    "metric": "paired_Brier_difference"
+  },
+  "secondary_comparisons": "Every candidate against rawCF on identical support; source-regime exclusion, fog-specific target, day/night and HGB results all reported. No choice of winner from this test.",
+  "physical_support": "Unchanged zero positive-weight below-model-ground support; finite base+thermodynamic predictors; same support intersection across all20 endpoint/case/model predictions for a given target.",
+  "metrics": [
+    "brier",
+    "log_loss",
+    "roc_auc",
+    "pr_auc",
+    "observed_frequency",
+    "predicted_frequency",
+    "bias",
+    "station_month_diel_mae"
+  ],
+  "bootstrap": {
+    "unit": "whole nominal UTC sampled day",
+    "replicates": 2000,
+    "random_state": 20261214,
+    "min_days": 10,
+    "scope": "exploratory within-site intervals; temporal dependence beyond one day and regional uncertainty are not covered"
+  },
+  "ascertainment": "Report full8784-hour primary calendar, label support, instrumental/datetime height support,384 fixed slots, actual physical support, known vs unknown labels, and worst-case binary-frequency bounds. Sampled frequency is not full-calendar truth.",
+  "source_history_note": "2020 chosen from dated FS11 metadata before observation values read.2017 remains source audit only because measurement height is unknown. Zeppelin already opened, development diagnostic only, not used to choose new model settings.",
+  "allow_external_label_training": false,
+  "allow_outcome_based_source_or_time_selection": false,
+  "final_refit": false,
+  "release_ready": false,
+  "forest_canopy_truth": false,
+  "interpretation": "This tests transfer of different observation endpoints and training ascertainment, not a causal isolation of selection bias, a validated90m cloud-immersion surface, or a1991–2020 climate normal."
+}

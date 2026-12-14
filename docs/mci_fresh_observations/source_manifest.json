@@ -1,0 +1,285 @@
+{
+  "audit_date": "2026-12-14",
+  "scope": "Fresh independent mountain or forest observations, excluding already-evaluated Zeppelin and separately owned DWD work",
+  "status": "files_acquired_semantics_or_support_not_sufficient",
+  "accepted_new_validation_rows": 0,
+  "fresh_model_predictions_examined": false,
+  "model_fitting_performed": false,
+  "model_evaluation_performed": false,
+  "release_ready": false,
+  "verified_assets": [
+    {
+      "file": "Pallas_meteorological_data_1h_ave.csv",
+      "bytes": 5776118,
+      "md5": "cbeef50397c09ca62514d50bab337527",
+      "sha256": "de69671ee234d57aad2d166e02f13499206a966ebc67dc3ede16626fcc4e7936",
+      "matches_public_checksum": true
+    },
+    {
+      "file": "DMS_Data.xlsx",
+      "bytes": 383387,
+      "md5": "343ab2ea49c3783709b4b57c05ec198b",
+      "sha256": "284498ff2aa64afdf4660734c52b9e45265584546166605abc75ef17019756a5",
+      "matches_public_checksum": true
+    },
+    {
+      "file": "liupan_meteorological.xls",
+      "bytes": 6958592,
+      "md5": "824d8c938b7f8836e07f301a9c2880d7",
+      "sha256": "027d1d76926ce57f1c7dbddd80c9f31e3d2d84a44855915f3fc50a8051e45e5a",
+      "matches_public_checksum": true
+    },
+    {
+      "file": "liupan_fog_droplets.xlsx",
+      "bytes": 58367,
+      "md5": "c45fed946c9e8c6ab2c1f1d7fd2b397e",
+      "sha256": "26f1f0fa705f6e31850bef7443f09aaa223caa3986865ad552cbf8548f0b82fc",
+      "matches_public_checksum": true
+    },
+    {
+      "file": "taiwan_data_Fig3_S1.csv",
+      "bytes": 45207,
+      "md5": "9cf1bc7fda8fa37a4ad137d439c5e53b",
+      "sha256": "cb304ed7cf3e0de89ac2cbaecd2ad05acad457963e53bb5a3cc99f17679daf97",
+      "matches_public_checksum": true
+    },
+    {
+      "file": "HARTHM_2024_Visibility_MetaData.txt",
+      "bytes": 14761,
+      "md5": "c1bcd51664a11cef21cfeadf406640df",
+      "sha256": "c245349e19bbfffab1c2ecd5dfa389b4f807ad17ba44c4d3b9b3a0c5f455a33f",
+      "matches_public_checksum": true
+    },
+    {
+      "file": "FMI.CAPS.2022.metadata.csv",
+      "bytes": 634,
+      "md5": "f56057a931e678163b6703bdc20d5c5f",
+      "sha256": "2d516a2be52d0a83244d202445a0d2f641f7a57f003199e855ca09a65189948c",
+      "matches_public_checksum": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "pallas_zenodo_13358529",
+      "primary_urls": [
+        "https://zenodo.org/records/13358529",
+        "https://www.nature.com/articles/s41561-025-01662-y"
+      ],
+      "doi": "10.5281/zenodo.13358529",
+      "license": "CC-BY-4.0",
+      "acquired_data_file": "Pallas_meteorological_data_1h_ave.csv",
+      "actual_rows": 127412,
+      "raw_time_min": "2000-04-12 08:00:00",
+      "raw_time_max": "2015-12-31 23:00:00",
+      "timezone": "not verified in acquired release",
+      "numeric_visibility_rows": 74545,
+      "visibility_missing_rows": 52867,
+      "missing_hour_slots_between_raw_bounds": 10388,
+      "frozen_window_start": "2016-01-01T00:00:00Z",
+      "frozen_window_end_exclusive": "2021-01-01T00:00:00Z",
+      "rows_in_frozen_window": 0,
+      "site_kind": "subarctic fell summit; not a forest-canopy station",
+      "site_coordinate_status": "Pallas/Sammaltunturi facility location documented by related sources, not an audited sensor coordinate for every released year",
+      "sensor_height_status": "Temp570m_C header is temperature metadata, not proven visibility sensor altitude",
+      "frequency_truth_accepted": false,
+      "reasons": [
+        "No data in the acquisition-selected 2016-2020 window",
+        "UTC/hour interval convention and weather/missingness screening not established",
+        "No automatic selection of a different year after inspecting the release"
+      ]
+    },
+    {
+      "id": "daming_zenodo_13918794",
+      "primary_urls": [
+        "https://zenodo.org/records/13918794",
+        "https://acp.copernicus.org/articles/25/5711/2025/acp-25-5711-2025.html"
+      ],
+      "doi": "10.5281/zenodo.13918794",
+      "license": "CC-BY-4.0",
+      "acquired_data_file": "DMS_Data.xlsx",
+      "site_reported_latitude": 30.03,
+      "site_reported_longitude": 118.99,
+      "site_reported_elevation_m": 1470,
+      "sensor_height_m": null,
+      "campaign": "2023-04-12 to 2023-05-08",
+      "paper_plot_timezone": "UTC+08:00, local time",
+      "actual_figure_sheets": 9,
+      "fig2_source_screened_cloud_free_rows": 2821,
+      "fig2_source_screened_cloud_interstitial_rows": 634,
+      "fig2_source_screened_cloud_residual_rows": 145,
+      "fig8_selected_day_visibility_rows": 244,
+      "fig8_selected_day_fog_microphysics_rows": 85,
+      "instrument_rule": "GCVI cloud switching uses visibility 1000 m and RH 95%; fog monitor is separate",
+      "frequency_truth_accepted": false,
+      "reasons": [
+        "Figure-ready source-screened samples, not a documented full operation/QC calendar",
+        "Most released cloud-vs-clear category rows lack paired visibility and source QC",
+        "The released visibility sequence is one paper-selected event day",
+        "Some figure dates show 2024 while the campaign is 2023; uncorrected",
+        "Exact sensor height and coordinates unresolved; do not use location rounded to 0.01 degree as precise 90 m ground truth"
+      ]
+    },
+    {
+      "id": "liupan_zenodo_24096409",
+      "primary_urls": [
+        "https://zenodo.org/records/24096409",
+        "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-5590/"
+      ],
+      "doi": "10.5281/zenodo.24096409",
+      "concept_doi": "10.5281/zenodo.24096408",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "acquired_data_files": [
+        "liupan_meteorological.xls",
+        "liupan_fog_droplets.xlsx"
+      ],
+      "site_reported_latitude": 35.4,
+      "site_reported_longitude": 106.12,
+      "site_coordinate_status": "Primary public review identifies inconsistency between listed coordinates and map; not resolved",
+      "station_elevation_m": null,
+      "sensor_height_m": null,
+      "met_rows": 43200,
+      "met_time_min_raw": "2024-08-31 20:01:00",
+      "met_time_max_raw": "2024-09-30 20:00:00",
+      "met_duplicate_times": 0,
+      "met_missing_minute_slots_between_raw_bounds": 0,
+      "timezone": null,
+      "visibility_unit_in_file": null,
+      "visibility_nonnumeric_rows": 0,
+      "visibility_negative_rows": 0,
+      "visibility_zero_rows": 0,
+      "visibility_raw_range": [
+        22,
+        30000
+      ],
+      "fog_rows": 828,
+      "fog_time_min_raw": "2024-09-01 02:05:00",
+      "fog_time_max_raw": "2024-09-20 18:00:00",
+      "fog_particle_count_zero_rows": 0,
+      "fog_particle_count_min_cm3": 0.02,
+      "frequency_truth_accepted": false,
+      "reasons": [
+        "Location and instrument height unresolved",
+        "Clock timezone and minute support convention unresolved",
+        "Visibility unit not explicitly stated in file; no QC/missingness flags",
+        "FM120 samples are selected and do not define the cloud-free population",
+        "Campaign is outside the 1991-2020 product normal and cannot validate that normal directly"
+      ]
+    },
+    {
+      "id": "taiwan_zenodo_19512710",
+      "primary_urls": [
+        "https://zenodo.org/records/19512710",
+        "https://www.sciencedirect.com/science/article/pii/S1574954126001949"
+      ],
+      "doi": "10.5281/zenodo.19512710",
+      "license": "CC-BY-4.0",
+      "acquired_data_file": "taiwan_data_Fig3_S1.csv",
+      "actual_rows": 812,
+      "columns": [
+        "Zone",
+        "Month",
+        "Season",
+        "PAR",
+        "Temperature",
+        "Precipitation",
+        "Fog",
+        "NIRvP"
+      ],
+      "frequency_truth_accepted": false,
+      "reasons": [
+        "Monthly figure data with machine-learning fog estimates",
+        "No raw camera-label time series in acquired file; no exact timestamp or sensor position"
+      ]
+    },
+    {
+      "id": "pace2022_zenodo_19220993",
+      "primary_urls": [
+        "https://zenodo.org/records/19220993",
+        "https://essd.copernicus.org/articles/17/6497/2025/essd-17-6497-2025.html"
+      ],
+      "doi": "10.5281/zenodo.19220993",
+      "license": "CC-BY-4.0",
+      "downloaded_kind": "metadata only",
+      "acquired_data_file": null,
+      "acquired_metadata_file": "FMI.CAPS.2022.metadata.csv",
+      "actual_observation_rows_acquired": 0,
+      "campaign": "2022-09-12 to 2022-12-15",
+      "reported_site_latitude": 67.9733,
+      "reported_site_longitude": 24.1157,
+      "reported_site_elevation_m": 565,
+      "timezone": "UTC in release/paper",
+      "frequency_truth_accepted": false,
+      "reasons": [
+        "Release explicitly contains only in-cloud measurements after DSD/RH/visibility selection",
+        "Clear-weather minutes absent and cannot be treated as zero",
+        "Subarctic fell, not forest canopy; outside normal years"
+      ],
+      "metadata_raw_coordinates": {
+        "latitude": 67.97328,
+        "longitude": 24.11559
+      },
+      "metadata_raw_incloud_from": "13/09/2025",
+      "metadata_raw_incloud_to": "13/12/2025",
+      "metadata_year_inconsistency": "Raw metadata has 2025 cloud dates while the paper and release describe the 2022 campaign; not corrected."
+    },
+    {
+      "id": "hartheim_zenodo_18474650",
+      "primary_urls": [
+        "https://zenodo.org/records/18474650"
+      ],
+      "doi": "10.5281/zenodo.18474650",
+      "version": "1.2",
+      "license": "CC-BY-4.0",
+      "downloaded_kind": "metadata only",
+      "acquired_data_file": null,
+      "acquired_metadata_file": "HARTHM_2024_Visibility_MetaData.txt",
+      "actual_observation_rows_acquired": 0,
+      "latitude": 47.93391,
+      "longitude": 7.59814,
+      "ground_elevation_m": 201,
+      "sensor_height_above_ground_m": 20,
+      "sensor": "Campbell CS125 MOR, above canopy",
+      "timezone": "UTC, From/To interval bounds",
+      "period": "2024-01-01 to 2024-12-31",
+      "frequency_truth_accepted": false,
+      "reasons": [
+        "Lowland forest, not a mountain MCI site",
+        "Release includes gap-filled values; those must not be treated as direct observations",
+        "2024 outside product normal period"
+      ],
+      "potential_role": "Separate lowland forest complement with zero gap-filled support only if later requested"
+    }
+  ],
+  "access_boundaries_respected": [
+    {
+      "source": "Luquillo ScienceBase 5f7cc24f82ce1d74e7db5531",
+      "status": "Previously observed HTTP 403 Your request was blocked; not retried in this task"
+    },
+    {
+      "source": "NIPR ADS A20200309-001 v2.00",
+      "status": "Previously observed embargo through 2030-03-31; not requested/bypassed"
+    },
+    {
+      "source": "Nature article direct page",
+      "status": "HTTP 303 to identity provider; authentication redirect not followed"
+    },
+    {
+      "source": "PMC article PMC11981915",
+      "status": "HTTP 203 browser/CAPTCHA challenge; not bypassed/retried"
+    }
+  ],
+  "dwd_handoff": {
+    "status": "Owned by mci_product_baselines; acquisition and metadata handed over before observations were read",
+    "files_directory": "results/mci_fresh_observations",
+    "observations_read_by_this_agent": false
+  },
+  "prohibited_inferences": [
+    "Do not equate missing instrument rows with clear air",
+    "Do not use particle concentration >0 as cloud truth",
+    "Do not infer visibility unit or UTC from numeric plausibility",
+    "Do not interpret one selected fog episode as a full calendar frequency",
+    "Do not select validation dates using model performance",
+    "Do not claim mountain/forest MCI validation from lowland or cloud-column data"
+  ]
+}

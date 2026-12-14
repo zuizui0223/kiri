@@ -1,0 +1,12 @@
+Stations_ID;Stationsname;Geo. Laenge [Grad];Geo. Breite [Grad];Stationshoehe [m];Geberhoehe ueber Grund [m];Von_Datum;Bis_Datum;Geraetetyp Name;Messverfahren;eor;
+722;Brocken;10.62;51.8;1134.68;23;20191107;20191129;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20191202;20191206;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20191209;20191210;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20191215;20200101;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20200106;20201103;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20201106;20201213;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20210910;20210923;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20210927;20220102;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20220106;20220616;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+722;Brocken;10.62;51.8;1134.68;23;20220623;20260419;Sichtweitenmessgerät FS11 (DWDSYN);Sichtweitenmessung, elektr.;eor;
+generiert: 23.04.2026 --  Deutscher Wetterdienst  --
