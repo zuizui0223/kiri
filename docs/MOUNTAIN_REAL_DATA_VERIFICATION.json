@@ -1,0 +1,742 @@
+{
+  "schema_version": "kiri.mountain_real_data_verification.v1",
+  "status": "passed",
+  "verified_date_jst": "2026-12-14",
+  "source_run_id": 49179663232,
+  "source_run_url": "https://github.com/zuizui0223/kiri/actions/runs/49179663232",
+  "source_commit": "dd9cbd4d9b1d86d2d524bcd719915fb195a09e64",
+  "source_period": {
+    "start_year": 2011,
+    "end_year": 2020
+  },
+  "sampling_audit_totals": {
+    "planned": 3840,
+    "attempted": 3840,
+    "successful": 3840,
+    "failed": 0,
+    "source_files": 36,
+    "column_count": 200,
+    "height_entry_count": 6055,
+    "invalid_column_samples": 0,
+    "column_valid_sample_count_range": [
+      3840,
+      3840
+    ],
+    "column_valid_sample_fraction_range": [
+      1.0,
+      1.0
+    ],
+    "lowest_level_substitution_entry_samples": 5303365,
+    "above_profile_entry_samples": 0
+  },
+  "sampling_audit_sha256": "2516da8960c01c1655cac57a67c93d5e7c76ece89095b4feae45378ed3301f0a",
+  "source_replay_summary": {
+    "status": "passed",
+    "source_commit": "dd9cbd4d9b1d86d2d524bcd719915fb195a09e64",
+    "tiles": [
+      {
+        "tile": "N38E138",
+        "region": "sado",
+        "status": "passed",
+        "domain_pixels": 78885,
+        "replayed_bands": 17,
+        "source_raster_sha256": "e90876639e07e6b5035109dee2f840adf3a177650685b34f27e80e0b61543289"
+      },
+      {
+        "tile": "N30E130",
+        "region": "yakushima",
+        "status": "passed",
+        "domain_pixels": 112373,
+        "replayed_bands": 17,
+        "source_raster_sha256": "999cb9868a5e05d336144c50764e72474cc3609b0bdff4c510bdf82ad4a8f05f"
+      }
+    ]
+  },
+  "focused_tests": {
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      "tests.test_products",
+      "tests.test_product_export",
+      "tests.test_mci_sampling_audit",
+      "tests.test_sampled_cloud_products",
+      "tests.test_global_field",
+      "tests.test_core"
+    ]
+  },
+  "compileall": "passed",
+  "git_diff_check": "passed",
+  "figure_visual_review": "passed after separating footer and axis labels",
+  "export_roundtrip": [
+    {
+      "tile": "N38E138",
+      "status": "passed",
+      "raster_count": 21,
+      "point_count": 4,
+      "rasters": [
+        {
+          "id": "annual_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "837296952b93e59a036bccacd70f939e8f4f0d3a4ea9e6fc97a8c4d8c48909c9",
+          "size_bytes": 409986
+        },
+        {
+          "id": "monthly_model_cloud_fraction_01",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "1996f607ec4e8333a8f30e11033d4e6b3e3f88e909174e048117d9380fc073b8",
+          "size_bytes": 412097
+        },
+        {
+          "id": "monthly_model_cloud_fraction_02",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "85056db8422fdba0c30d89edd48016d1349243695c3a702596dd3b48a7df48c8",
+          "size_bytes": 416644
+        },
+        {
+          "id": "monthly_model_cloud_fraction_03",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "a9953d115c6ef4303911c5b08cf8cb80f987755330c91a809defc011f47518c7",
+          "size_bytes": 404205
+        },
+        {
+          "id": "monthly_model_cloud_fraction_04",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "bac138f7ea8079ef95d0ba59989510358f6fc98a992da60b4f486348fd146a67",
+          "size_bytes": 400933
+        },
+        {
+          "id": "monthly_model_cloud_fraction_05",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "ee5f351f2ddc5a9f3d029cfa82dda87bb5ceae1411eabdb84120108a6e8dcfb2",
+          "size_bytes": 401457
+        },
+        {
+          "id": "monthly_model_cloud_fraction_06",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "1c231c364aebd30030bd649d686d7ead4f4b28b684bd8b39969325e403d8b2eb",
+          "size_bytes": 409520
+        },
+        {
+          "id": "monthly_model_cloud_fraction_07",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "35cd1c4fab29feac828c22ec2f846f30ca806a57f0cfd08f6f811cd7ece1d269",
+          "size_bytes": 407782
+        },
+        {
+          "id": "monthly_model_cloud_fraction_08",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "d6a2aad4634ac2ef8828e24b03daa0ba6666727dde99967348bdc9138076d1ef",
+          "size_bytes": 416977
+        },
+        {
+          "id": "monthly_model_cloud_fraction_09",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "db3b2028a6ee16cf33ac32e299bc7cc0c1ff802eea727bd254e07d3b6cb7e0fb",
+          "size_bytes": 419919
+        },
+        {
+          "id": "monthly_model_cloud_fraction_10",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "2f936a79735341ed8e9e1ec07e935b087fc8027a5806590cfd559ec4445aef5f",
+          "size_bytes": 417713
+        },
+        {
+          "id": "monthly_model_cloud_fraction_11",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "adef9f26e203bb1423d66f458f6fc5b1c17415f1696e8f6fc2af8f8811f536db",
+          "size_bytes": 422623
+        },
+        {
+          "id": "monthly_model_cloud_fraction_12",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "4a13a143498222d071ca03edb13dce86013d6ecaaf3bdddd993b12cb02dc0d61",
+          "size_bytes": 416492
+        },
+        {
+          "id": "day_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "bf989bfb9a6a5b8fb835217e935a75b56597bef4e91881708a55b3be3fa75f52",
+          "size_bytes": 410071
+        },
+        {
+          "id": "night_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "dbfeb8f579901050c450b7d15a0ade74ca8578aaa5e8a3c1f063b6da85b0d12b",
+          "size_bytes": 408604
+        },
+        {
+          "id": "dry_weighted_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "47aab21df96fa6402a92e276e1d587bbc53ffaba5b6cc8e2bdc08c8f5df0146d",
+          "size_bytes": 405295
+        },
+        {
+          "id": "lowest_level_substitution_share",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "20f0eeaf7f3fde5d04da7db9b6ebe2fa1673f0091bde38febf902a63c734bb4b",
+          "size_bytes": 91582
+        },
+        {
+          "id": "mountain_class",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "b5239647274fdac518fa715a02d20136dc646fcb08e36565f119595b0f0e8015",
+          "size_bytes": 39580
+        },
+        {
+          "id": "dsm_height_m",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "3bbb49644af4e109f6858ea1f84cdf5cb1cafd196f9f39a4628663758f2a8eb0",
+          "size_bytes": 415520
+        },
+        {
+          "id": "night_minus_day_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "50f8c3e0c325aba9f2d70cd4a22750b6a89c392f3fdce7e342d2884113af553b",
+          "size_bytes": 399922
+        },
+        {
+          "id": "monthly_range_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "6ae742cebd56df8c3f1e0fea05de8d42c80d525c774ba860d3443c04b7169b7e",
+          "size_bytes": 402838
+        }
+      ]
+    },
+    {
+      "tile": "N30E130",
+      "status": "passed",
+      "raster_count": 21,
+      "point_count": 4,
+      "rasters": [
+        {
+          "id": "annual_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "d3495652dbda08aea855a0613516ba249e8310116c9343ced55a887731ce6ad1",
+          "size_bytes": 580767
+        },
+        {
+          "id": "monthly_model_cloud_fraction_01",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "ff139af4c21c38d815152ea01b0dccdbdbc376581a008871bf84bad5968a1f32",
+          "size_bytes": 584683
+        },
+        {
+          "id": "monthly_model_cloud_fraction_02",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "f79c30c4cdee01ab481a4fd3f1d7bae558161394a9a86b8772360c40c7455374",
+          "size_bytes": 579159
+        },
+        {
+          "id": "monthly_model_cloud_fraction_03",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "b4ab650c865c1a7bbe8d57d81fb2f7e5eabcfbee03e77b083c6533d56805d41f",
+          "size_bytes": 589551
+        },
+        {
+          "id": "monthly_model_cloud_fraction_04",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "b2458ee0099fa94dc4831d5be26173dd1d6260e0beb958f5a36249ead1cb4307",
+          "size_bytes": 585128
+        },
+        {
+          "id": "monthly_model_cloud_fraction_05",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "0ae6fffc0569c564ea820535d1b1cdfda084e0f3885fa76ec9623916165ef048",
+          "size_bytes": 583897
+        },
+        {
+          "id": "monthly_model_cloud_fraction_06",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "beab9fd68795437b23555f8856b9593ca2113f193896d22de64cbaa1be686c54",
+          "size_bytes": 575201
+        },
+        {
+          "id": "monthly_model_cloud_fraction_07",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "8615fbc5d6e9f76b65bd2732d529362e9ca774c7068fb060e85051f8ea89679d",
+          "size_bytes": 576438
+        },
+        {
+          "id": "monthly_model_cloud_fraction_08",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "3f1120e0b53371e3a45acc7590638b116355b131f11a04753b723b06ab01aee1",
+          "size_bytes": 572874
+        },
+        {
+          "id": "monthly_model_cloud_fraction_09",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "73b0dc83a2f69df05bb060281299d9b5b33fbbb1122f72219dd45edf88fe9f0e",
+          "size_bytes": 567861
+        },
+        {
+          "id": "monthly_model_cloud_fraction_10",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "1d06ff5db68e378ca7a7071ef1a0f72a24040abdf7c40b89e6ecaf3336910003",
+          "size_bytes": 574361
+        },
+        {
+          "id": "monthly_model_cloud_fraction_11",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "55517fc8cb489bd76fda2864cb2d1c9fba42898cbe135bd3e36b7a203ee8b469",
+          "size_bytes": 577767
+        },
+        {
+          "id": "monthly_model_cloud_fraction_12",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "5dddad594f2d3aaa27ad8cfdd7aacee67afae5ea1bc63078f1f1ca0b8ee956d8",
+          "size_bytes": 583561
+        },
+        {
+          "id": "day_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "47364a62d14d3df256bed5695abaab612cee9efa190989c5735a324b312abbee",
+          "size_bytes": 581722
+        },
+        {
+          "id": "night_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "be758395e7e98fc43524b4797bef2f8f5f6517013574f9935f5e2922db2f535e",
+          "size_bytes": 578829
+        },
+        {
+          "id": "dry_weighted_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "ce5ff6fac2d79342303cdbbcf6f731964a603005468ef7a006511ece511c6e66",
+          "size_bytes": 585056
+        },
+        {
+          "id": "lowest_level_substitution_share",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "d04fdc32a79d904f6988175766fc2da4d6c9646c7d7c111e902d69df1beaf688",
+          "size_bytes": 190884
+        },
+        {
+          "id": "mountain_class",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "930341844292b4e53763a26b956810b2f56d9b264b6eccf2d2e1aa1654bf5f05",
+          "size_bytes": 43186
+        },
+        {
+          "id": "dsm_height_m",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "5a2c879f8e940df17ffcc50f44b62852770f687117b60c62785fd184944f1299",
+          "size_bytes": 576790
+        },
+        {
+          "id": "night_minus_day_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "d6a093ef7791e9ca605c3b14f5e2143571051b620351f38db2a776fdb28243b9",
+          "size_bytes": 571340
+        },
+        {
+          "id": "monthly_range_model_cloud_fraction",
+          "value_mismatches": 0,
+          "mask_mismatches": 0,
+          "sha256": "561bca8faac837a1e64370bf1ff59acc2b59a87a1da29ac42d7c23c86edd380a",
+          "size_bytes": 576402
+        }
+      ]
+    }
+  ],
+  "mountain_summary": {
+    "schema_version": "kiri.mountain_area_summary.v1",
+    "quantity_kind": "model_cloud_fraction_diagnostic",
+    "mountain_definition": "source Kapos classes 1\u20136; source slope and relief computed at 30 arcsec with tile-truncated 7 km relief",
+    "area_weighting": "Spherical pixel area; assumed radius 6371 km; common finite domain across monthly and diel metrics",
+    "temporal_aggregation": "Monthly sample means weighted by days in each month of a non-leap year / 365. Day and night are averaged within each month and then weighted separately. Annual is neither a simple mean of all 3840 snapshots nor the arithmetic mean of the annual day and night metrics.",
+    "height_definition": "Copernicus GLO-90 DSM absolute elevation, not height above ground",
+    "interpretation": "Descriptive model outputs for the tile; no observed fog accuracy or regional hypothesis test",
+    "tiles": [
+      {
+        "label": "North Sado tile (N38E138)",
+        "tile_bounds": {
+          "west": 138.0,
+          "east": 139.0,
+          "north": 39.0,
+          "south": 38.0
+        },
+        "terrain_pixels": 78885,
+        "mountain_pixels": 32073,
+        "mountain_common_pixels": 32073,
+        "mountain_common_area_km2_sphere": 216.58824792578568,
+        "mountain_common_area_share": 1.0,
+        "all_terrain_annual_model_cloud_fraction": 0.015034059433541996,
+        "annual_model_cloud_fraction": 0.027903481158951138,
+        "day_model_cloud_fraction": 0.02883978098611493,
+        "night_model_cloud_fraction": 0.028760446967470963,
+        "lowest_level_substitution_share": 0.0,
+        "night_minus_day_model_cloud_fraction": -7.933401864396866e-05,
+        "peak_month": 5,
+        "peak_elevation_band_m": [
+          1000,
+          1250
+        ],
+        "monthly": [
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 1,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.03482266135498352
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 2,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.02989987494495245
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 3,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.03254863321636311
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 4,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.04151877567275693
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 5,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.045530754159770453
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 6,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.030621716793917668
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 7,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.028392254727067738
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 8,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.02059428526440512
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 9,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.01988323910684698
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 10,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.00967123891785891
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 11,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.014582672787331745
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "month": 12,
+            "mountain_pixels": 32073,
+            "mountain_area_km2_sphere": 216.58824792578568,
+            "model_cloud_fraction": 0.026807333390240835
+          }
+        ],
+        "by_elevation": [
+          {
+            "label": "North Sado tile (N38E138)",
+            "dsm_lo_m": 250,
+            "dsm_hi_m": 500,
+            "pixels": 16771,
+            "area_km2_sphere": 113.25280490406857,
+            "annual_model_cloud_fraction": 0.01661903662342641,
+            "day_model_cloud_fraction": 0.016658738941779782,
+            "night_model_cloud_fraction": 0.01830923387947613,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "dsm_lo_m": 500,
+            "dsm_hi_m": 750,
+            "pixels": 10613,
+            "area_km2_sphere": 71.66870620255844,
+            "annual_model_cloud_fraction": 0.034168497446224105,
+            "day_model_cloud_fraction": 0.035535383065209196,
+            "night_model_cloud_fraction": 0.03474499145642073,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "dsm_lo_m": 750,
+            "dsm_hi_m": 1000,
+            "pixels": 4535,
+            "area_km2_sphere": 30.626195894043533,
+            "annual_model_cloud_fraction": 0.05338112831378595,
+            "day_model_cloud_fraction": 0.05651487771846272,
+            "night_model_cloud_fraction": 0.05195641328871903,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "North Sado tile (N38E138)",
+            "dsm_lo_m": 1000,
+            "dsm_hi_m": 1250,
+            "pixels": 154,
+            "area_km2_sphere": 1.0405409251151425,
+            "annual_model_cloud_fraction": 0.0747117997237139,
+            "day_model_cloud_fraction": 0.07889942280390098,
+            "night_model_cloud_fraction": 0.07135408894244971,
+            "lowest_level_substitution_share": 0.0
+          }
+        ]
+      },
+      {
+        "label": "Yakushima-area tile (N30E130)",
+        "tile_bounds": {
+          "west": 130.0,
+          "east": 131.0,
+          "north": 31.0,
+          "south": 30.0
+        },
+        "terrain_pixels": 112373,
+        "mountain_pixels": 48378,
+        "mountain_common_pixels": 48378,
+        "mountain_common_area_km2_sphere": 358.49437815799007,
+        "mountain_common_area_share": 1.0,
+        "all_terrain_annual_model_cloud_fraction": 0.037218432795293445,
+        "annual_model_cloud_fraction": 0.08210739755062094,
+        "day_model_cloud_fraction": 0.08263591558843822,
+        "night_model_cloud_fraction": 0.08135213110541478,
+        "lowest_level_substitution_share": 0.0,
+        "night_minus_day_model_cloud_fraction": -0.0012837844830234368,
+        "peak_month": 6,
+        "peak_elevation_band_m": [
+          1500,
+          1750
+        ],
+        "monthly": [
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 1,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.09189866342953439
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 2,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.12400007815586564
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 3,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.09606111692189989
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 4,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.10079040592349368
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 5,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.09076764461622296
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 6,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.16398624249990656
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 7,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.04506348495489382
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 8,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.04227782214637289
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 9,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.04517786006506381
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 10,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.055435931480410476
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 11,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.04379085873141536
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "month": 12,
+            "mountain_pixels": 48378,
+            "mountain_area_km2_sphere": 358.49437815799007,
+            "model_cloud_fraction": 0.09090942999759385
+          }
+        ],
+        "by_elevation": [
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "dsm_lo_m": 250,
+            "dsm_hi_m": 500,
+            "pixels": 9779,
+            "area_km2_sphere": 72.447991030861,
+            "annual_model_cloud_fraction": 0.02636859308114026,
+            "day_model_cloud_fraction": 0.02381737933885272,
+            "night_model_cloud_fraction": 0.029602919500026387,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "dsm_lo_m": 500,
+            "dsm_hi_m": 750,
+            "pixels": 10997,
+            "area_km2_sphere": 81.48446915223707,
+            "annual_model_cloud_fraction": 0.05880638310638773,
+            "day_model_cloud_fraction": 0.055328446189576656,
+            "night_model_cloud_fraction": 0.06218100521433943,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "dsm_lo_m": 750,
+            "dsm_hi_m": 1000,
+            "pixels": 10731,
+            "area_km2_sphere": 79.52267959801065,
+            "annual_model_cloud_fraction": 0.08410276543882471,
+            "day_model_cloud_fraction": 0.08493723097871313,
+            "night_model_cloud_fraction": 0.0825604242792602,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "dsm_lo_m": 1000,
+            "dsm_hi_m": 1250,
+            "pixels": 8548,
+            "area_km2_sphere": 63.35079129803543,
+            "annual_model_cloud_fraction": 0.11321195333700924,
+            "day_model_cloud_fraction": 0.11848083171167562,
+            "night_model_cloud_fraction": 0.1072671967965235,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "dsm_lo_m": 1250,
+            "dsm_hi_m": 1500,
+            "pixels": 5408,
+            "area_km2_sphere": 40.08308228616531,
+            "annual_model_cloud_fraction": 0.14246542891339561,
+            "day_model_cloud_fraction": 0.14926279369485754,
+            "night_model_cloud_fraction": 0.13617151939182362,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "dsm_lo_m": 1500,
+            "dsm_hi_m": 1750,
+            "pixels": 2698,
+            "area_km2_sphere": 19.99719028786173,
+            "annual_model_cloud_fraction": 0.1470788398286887,
+            "day_model_cloud_fraction": 0.14647541043967238,
+            "night_model_cloud_fraction": 0.14572582929387398,
+            "lowest_level_substitution_share": 0.0
+          },
+          {
+            "label": "Yakushima-area tile (N30E130)",
+            "dsm_lo_m": 1750,
+            "dsm_hi_m": 2000,
+            "pixels": 217,
+            "area_km2_sphere": 1.6081745048188596,
+            "annual_model_cloud_fraction": 0.13749799300784227,
+            "day_model_cloud_fraction": 0.13573195919257572,
+            "night_model_cloud_fraction": 0.13658597637175562,
+            "lowest_level_substitution_share": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "scope": "Software/output verification and frozen monthly-accumulator replay. No new empirical fog validation."
+}

@@ -49,3 +49,9 @@ python -m examples.mountain_product_demo --out data/mountain_product_demo --cog 
 ```
 
 The example exports outdoor heights of 0.2 m and 30 m over a hypothetical mountain. It is a demonstration of data semantics and output formats, not empirical mountain-fog validation. Continuous duration, visibility, liquid-water content and deposition require their own supported inputs and validation.
+
+### Real mountain model outputs: 2011–2020
+
+The [real-data product pilot](docs/MOUNTAIN_REAL_DATA.md) connects two archived MCI tiles (north Sado and the Yakushima area) to 21 named diagnostic layers each. A separate snapshot adapter preserves the meaning of model cloud fraction, monthly/day/night aggregation, lowest-level substitution, and DSM height. It does not pass sparse samples through the interval-hours accumulator.
+
+The pilot checks all 3,840 scheduled timestamps against 12 monthly ledgers, replays 17 source bands at every finite-DSM pixel, and exports 42 COGs plus point queries and area-weighted mountain summaries. The source period is 2011–2020. Output-grid detail and numerical replay do not establish mountain-fog predictive accuracy. See the [verification receipt](docs/MOUNTAIN_REAL_DATA_VERIFICATION.json) for the exact evidence.
