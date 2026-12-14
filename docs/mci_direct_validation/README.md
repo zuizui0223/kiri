@@ -11,7 +11,7 @@ It is suitable for a **source-screened Arctic station transfer diagnostic** and 
 particle evidence within published cloud scans. It is **not a tropical forest/canopy immersion
 reference, an uninterrupted monitoring series, or a 1991–2020 frequency reference**.
 
-The main scientific limit is observed directly in the data: every published clear-air scan has
+The main scientific limit is observed directly in the data: every published `source_cloud_flag=no` scan has
 missing FM120 particle data. Consequently, the particle series cannot supply independent
 cloud/no-cloud labels on the whole observation support.
 

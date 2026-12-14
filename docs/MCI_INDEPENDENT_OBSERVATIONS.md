@@ -3,6 +3,11 @@
 Date: 2026-12-14 JST. Product branch: `product/mountain-immersion-v1`.
 **A single-site transfer diagnostic, not a validated global MCI release.**
 
+**Completed results:** [Independent observation results](MCI_INDEPENDENT_OBSERVATION_RESULTS.md).
+All 21 Actions jobs passed. In the primary 2017 case the original calibrators
+did not outperform raw ERA5 probability skill; the prespecified Alps 1995
+exclusion sensitivity does not establish universal calibration gains.
+
 ## What was fixed before prediction
 
 The exact [protocol](../config/mci_external_validation_protocol.json) has SHA256
@@ -56,7 +61,7 @@ FM120 particle-size data occur only in the source's cloud-positive scans.
 Missing particle data in negative scans therefore do **not** constitute
 measured zero droplets. Particle availability and measured temperature
 strata are reporting fields, not training predictors or new truth labels.
-The continuous NIPR series is not an open substitute: its advertised embargo
+The separate NIPR 10-minute FM120 concentration dataset is not an open substitute: its advertised embargo
 and application requirement were respected; no request or bypass was made.
 
 The original fixed calendar supplies 1,536 target slots across 2015–2018.

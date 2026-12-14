@@ -57,7 +57,7 @@ maximum visibility to be below 1 km. Missing or invalid maxima remain unknown.
 FM120 positive bins are not labels.
 
 `time` is the actual scan midpoint. `slot` is the nominal ERA5 time. The CSV keeps
-all original source fields, including `source_row_id`, bounds, flag, visibility,
+all fields of the normalized scan input, including `source_row_id`, bounds, flag, visibility,
 temperature and particle-availability summaries. Signed `offset_minutes` is
 scan midpoint minus nominal slot. `is_day` uses solar elevation at the nominal
 slot, consistent with the existing feature pipeline. Station position and height
@@ -73,7 +73,7 @@ scan support, not a forest-immersion climatology or a full-year monitoring truth
 The tests cover outcome-independent nearest matching, earlier-time ties, inclusive
 tolerance without rounding excess seconds, UTC-equivalent duplicate keys,
 missing/invalid labels remaining unknown, strict-rule ambiguity, retention of
-matched unknowns and original source fields, all 1,536 calendar slots, and the
+matched unknowns and normalized source fields, all 1,536 calendar slots, and the
 frozen-protocol hash guard. The actual sampler subsequently completed successfully.
 
 Output files under `results/mci_direct_validation/sample/`:

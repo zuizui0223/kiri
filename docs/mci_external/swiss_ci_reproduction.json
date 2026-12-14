@@ -1,0 +1,25 @@
+{
+  "run_id": 49295477489,
+  "commit": "0ea7e26e0e968162b695121d8f431107c2060853",
+  "swiss_artifact_id": 16756340962,
+  "swiss_archive_sha256": "5db9503807dcc11cd567dadbb1229fdf4cda168f623efa632ab5dc121ca1ab4f",
+  "tables": {
+    "daily_audit.csv": {
+      "identical": true,
+      "sha256": "2c6fe683cea465c77e3fc1455ffe241369f64144d4877df319c989764085a324"
+    },
+    "station_year_summary.csv": {
+      "identical": true,
+      "sha256": "751e19bf607faa6ec2af62ff1c13d1fde20ddec6f13e6edf39c54718642bd4ba"
+    },
+    "source_support_matrix.csv": {
+      "identical": true,
+      "sha256": "27688e8cf174c1b10c1a1cf118054d5167a63c49a836a111f5192e608502bef4"
+    },
+    "noaa_label_reason_counts.csv": {
+      "identical": true,
+      "sha256": "ea86cc74081c50ef7d4b5d8853f0759d79bd454b5e19aae57d93b5542fd6a286"
+    }
+  },
+  "release_ready": false
+}

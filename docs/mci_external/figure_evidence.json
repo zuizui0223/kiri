@@ -1,0 +1,25 @@
+{
+  "status": "single_external_site_evaluated",
+  "n_scored": 197,
+  "positives": 31,
+  "sampled_nominal_utc_days": 31,
+  "day_definition": "UTC nominal ERA5 slot date",
+  "observed_frequency_on_scans": 0.15736040609137056,
+  "calendar": {
+    "year": 2017,
+    "role": "primary",
+    "expected_slots": 384,
+    "full_range_slots": 384,
+    "within_release_slots": 384,
+    "outside_release_slots": 0,
+    "unmatched_slots": 187,
+    "matched_scans": 197,
+    "known_labels": 197,
+    "unknown_matched_labels": 0,
+    "positive_labels": 31,
+    "known_strict_labels": 197,
+    "positive_strict_labels": 31
+  },
+  "model_retrained_by_renderer": false,
+  "release_ready": false
+}

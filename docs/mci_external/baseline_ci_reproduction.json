@@ -1,0 +1,180 @@
+{
+  "audit_id": "mci-external-baseline-ci-reproduction-1",
+  "audited_at_utc": "2026-12-14T13:27:16.646552+00:00",
+  "ci": {
+    "run_id": 49295477489,
+    "commit": "0ea7e26e",
+    "artifact_id": 16755951901,
+    "artifact_zip_path": "results/mci_external_ci/mci_external_baselines_ci.zip",
+    "artifact_zip_sha256": "68415b4af2a8280992dfa4db18a168066a3931a903e155cbba8d0bcf0c21a9d0",
+    "artifact_zip_sha256_matches_expected": true,
+    "artifact_directory": "results/mci_external_ci/baselines/external_baselines"
+  },
+  "status": "exact_cell_and_source_reproduction_with_column_order_difference",
+  "conclusion": "The only CSV difference is field order. Reordering CI fields to the archived header, entirely in memory, reproduces every archived byte. No raw value, fraction, native cell, coordinate, support or source identity differs.",
+  "files": {
+    "archived": {
+      "path": "docs/mci_external_baselines/station_points.csv",
+      "bytes": 226636,
+      "sha256": "9d9267553f7f2de76d0a3cfbf315103e9e4d01659db404a3bb815b84332b48db",
+      "crlf_count": 1021
+    },
+    "ci": {
+      "path": "results/mci_external_ci/baselines/external_baselines/station_points.csv",
+      "bytes": 226636,
+      "sha256": "5c4370f75542fb85e4f2477565c93fb3ac124e2157de917a3ee75db9aa078156",
+      "crlf_count": 1021
+    }
+  },
+  "comparison": {
+    "byte_identical_before_column_reordering": false,
+    "header_set_identical": true,
+    "header_order_identical": false,
+    "archived_header": [
+      "cloud_fraction",
+      "cloud_percent",
+      "diel_support",
+      "elevation_m",
+      "file_id",
+      "latitude",
+      "longitude",
+      "month",
+      "pixel_center_latitude",
+      "pixel_center_longitude",
+      "pixel_col",
+      "pixel_row",
+      "product",
+      "raw_value",
+      "region",
+      "station_id",
+      "temporal_type",
+      "value_status",
+      "year"
+    ],
+    "ci_header": [
+      "product",
+      "file_id",
+      "elevation_m",
+      "latitude",
+      "longitude",
+      "region",
+      "station_id",
+      "year",
+      "month",
+      "temporal_type",
+      "diel_support",
+      "raw_value",
+      "cloud_fraction",
+      "cloud_percent",
+      "pixel_row",
+      "pixel_col",
+      "pixel_center_latitude",
+      "pixel_center_longitude",
+      "value_status"
+    ],
+    "key_fields": [
+      "product",
+      "file_id",
+      "station_id"
+    ],
+    "keys_identical": true,
+    "rows": 1020,
+    "columns": 19,
+    "duplicate_keys_archived": 0,
+    "duplicate_keys_ci": 0,
+    "row_order_identical": true,
+    "exact_cell_strings_compared": 19380,
+    "exact_cell_string_difference_counts": {
+      "cloud_fraction": 0,
+      "cloud_percent": 0,
+      "diel_support": 0,
+      "elevation_m": 0,
+      "file_id": 0,
+      "latitude": 0,
+      "longitude": 0,
+      "month": 0,
+      "pixel_center_latitude": 0,
+      "pixel_center_longitude": 0,
+      "pixel_col": 0,
+      "pixel_row": 0,
+      "product": 0,
+      "raw_value": 0,
+      "region": 0,
+      "station_id": 0,
+      "temporal_type": 0,
+      "value_status": 0,
+      "year": 0
+    },
+    "numeric_max_absolute_difference": {
+      "raw_value": 0.0,
+      "cloud_fraction": 0.0,
+      "cloud_percent": 0.0,
+      "latitude": 0.0,
+      "longitude": 0.0,
+      "elevation_m": 0.0,
+      "pixel_row": 0.0,
+      "pixel_col": 0.0,
+      "pixel_center_latitude": 0.0,
+      "pixel_center_longitude": 0.0
+    },
+    "canonical_cell_text_sha256": "45371401bf379a9ed2d9a58217095fe966af8da6ba649ceb72afacb439d4d56f",
+    "canonical_hash_method": "UTF-8 JSON array of CSV string dictionaries, rows sorted by product/file_id/station_id, dictionary keys sorted, compact separators, ensure_ascii=False",
+    "byte_identical_after_in_memory_column_reordering": true,
+    "reordered_in_memory_sha256": "9d9267553f7f2de76d0a3cfbf315103e9e4d01659db404a3bb815b84332b48db"
+  },
+  "support_identical": true,
+  "archived_support": {
+    "catalog_sha256": "0153ba1900e23157c60919224ea6e732e59fd5feb878c76ffbbbfc63ff7962c1",
+    "expected_files": 60,
+    "successful_files": 60,
+    "expected_points": 1020,
+    "point_rows": 1020,
+    "valid_points": 1020,
+    "missing_points": 0,
+    "failures": [],
+    "complete": true,
+    "evaluation_executed": false,
+    "release_ready": false
+  },
+  "ci_support": {
+    "catalog_sha256": "0153ba1900e23157c60919224ea6e732e59fd5feb878c76ffbbbfc63ff7962c1",
+    "expected_files": 60,
+    "successful_files": 60,
+    "expected_points": 1020,
+    "point_rows": 1020,
+    "valid_points": 1020,
+    "missing_points": 0,
+    "failures": [],
+    "complete": true,
+    "evaluation_executed": false,
+    "release_ready": false
+  },
+  "per_product_support": {
+    "chelsa_bioclim_plus_clt_v2_1": {
+      "rows": 816,
+      "files": 48,
+      "stations": 17,
+      "valid_rows": 816
+    },
+    "earthenv_modis_figshare_v1": {
+      "rows": 204,
+      "files": 12,
+      "stations": 17,
+      "valid_rows": 204
+    }
+  },
+  "source_reproduction": {
+    "files_compared": 60,
+    "source_identity_difference_file_ids": [],
+    "initial_range_sha256_difference_file_ids": [],
+    "raster_metadata_difference_file_ids": [],
+    "ci_preflight_attempt_http_status_counts": {
+      "206": 60
+    }
+  },
+  "diagnosis": "The archived run resumed JSON cache entries written with sort_keys=True, so the first cached point dictionary supplied alphabetically ordered CSV fieldnames. The fresh CI run used the insertion order of newly constructed point dictionaries. The writer takes fieldnames from list(points[0]); only serialization order changed.",
+  "acquired_files_modified": false,
+  "network_rerun_performed": false,
+  "new_model_evaluation_executed": false,
+  "release_ready": false
+}

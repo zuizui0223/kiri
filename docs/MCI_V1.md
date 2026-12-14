@@ -1,6 +1,10 @@
 # KIRI-MCI v1 — mountain cloud-immersion product under development
 
-**最新の検証結果： [熱力学補正の地域・年代移転検証](MCI_THERMODYNAMIC_TRANSFER_RESULTS.md)**
+**最新の検証結果： [独立地点への移転検証と観測系列監査](MCI_INDEPENDENT_OBSERVATION_RESULTS.md)**
+
+Zeppelinの主評価2017年では、既存の較正は補正なしERA5の確率精度を上回らなかった。観測系列に関する除外感度が大きく、全球の較正済み製品の公開条件は満たしていない。
+
+前段の4年比較： [熱力学補正の地域・年代移転検証](MCI_THERMODYNAMIC_TRANSFER_RESULTS.md)
 
 前段の結果： [MCI_PHASE_C_RESULTS.md](MCI_PHASE_C_RESULTS.md)
 

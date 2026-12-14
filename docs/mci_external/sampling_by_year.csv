@@ -1,0 +1,5 @@
+year,role,expected_slots,full_range_slots,within_release_slots,outside_release_slots,unmatched_slots,matched_scans,known_labels,unknown_matched_labels,positive_labels,known_strict_labels,positive_strict_labels
+2015,secondary,384,384,32,352,32,0,0,0,0,0,0
+2016,secondary,384,384,384,0,217,167,167,0,52,167,52
+2017,primary,384,384,384,0,187,197,197,0,31,197,31
+2018,secondary,384,384,40,344,17,23,23,0,7,23,7

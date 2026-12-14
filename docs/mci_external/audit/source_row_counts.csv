@@ -1,0 +1,6 @@
+stage,year,rows,unique_source_rows
+normalized_source,all,83755,83755
+sampled_observations,2015,0,0
+sampled_observations,2016,167,167
+sampled_observations,2017,197,197
+sampled_observations,2018,23,23

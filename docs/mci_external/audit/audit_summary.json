@@ -1,0 +1,1670 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "check": "frozen_training_input_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "frozen_external_protocol_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "external_panel_input_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "original_transfer_protocol_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:predictions.csv.gz",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:fits.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:inner_tuning.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:metrics.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:paired_metrics.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:ascertainment.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:training_membership.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "saved_output_sha256:training_domains.csv",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "normalized_source_input_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "pinned_source_receipts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "fixed_source_and_sample_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no_reused_source_scan",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "prespecified_site:station_id",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "prespecified_site:region",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "prespecified_site:latitude",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "prespecified_site:longitude",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "prespecified_site:elevation_m",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "original_periodic_calendar",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "source_ids_from_time_only_rematching",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "actual_midpoints_preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "coverage_source_ids",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "source_field:visibility_mean_m",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "source_field:visibility_max_m",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "source_field:interval_duration_s",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "source_field:temperature_c",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "primary_source_labels",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "strict_source_labels",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "external_station_disjoint",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "declared_cases",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:complete_training_membership",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:training_selection",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:training_key_hash",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:training_labels_and_keys",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:archived_training_labels",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:387_sample_rows_preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:preserved_site:latitude",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:preserved_site:longitude",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:preserved_site:elevation_m",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:preserved_y",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:preserved_y_strict",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:calendar_annotations",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:probability_bounds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:reconstructed_support",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:unsupported_predictions_are_missing",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:raw_cf_control",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:training_prevalence_control",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:score_mask",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:raw_cf:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:raw_cf:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:raw_cf:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:raw_cf:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:raw_cf:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:raw_cf:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:raw_cf:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:train_prevalence:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:train_prevalence:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:train_prevalence:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:train_prevalence:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:train_prevalence:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:train_prevalence:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:train_prevalence:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_height:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_height:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_height:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_height:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_height:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_height:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_height:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:logistic_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:hgb_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:hgb_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:hgb_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:hgb_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:hgb_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:hgb_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:hgb_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:1:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:1:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:1:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:0:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:1:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:2:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:2:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:2:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:2:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:2:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:2:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:3:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:3:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y:3:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:score_mask",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:raw_cf:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:raw_cf:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:raw_cf:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:raw_cf:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:raw_cf:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:raw_cf:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:raw_cf:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:train_prevalence:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:train_prevalence:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:train_prevalence:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:train_prevalence:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:train_prevalence:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:train_prevalence:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:train_prevalence:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_height:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_height:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_height:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_height:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_height:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_height:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_height:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:logistic_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:hgb_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:hgb_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:hgb_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:hgb_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:hgb_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:hgb_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:hgb_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:1:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:1:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:1:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:0:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:1:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:2:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:2:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:2:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:2:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:2:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:2:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:3:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:3:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "reference_frozen_training:y_strict:3:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:complete_training_membership",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:training_selection",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:training_key_hash",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:training_labels_and_keys",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:archived_training_labels",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:387_sample_rows_preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:preserved_site:latitude",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:preserved_site:longitude",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:preserved_site:elevation_m",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:preserved_y",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:preserved_y_strict",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:calendar_annotations",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:probability_bounds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:reconstructed_support",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:unsupported_predictions_are_missing",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:raw_cf_control",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:training_prevalence_control",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:score_mask",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:raw_cf:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:raw_cf:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:raw_cf:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:raw_cf:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:raw_cf:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:raw_cf:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:raw_cf:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:train_prevalence:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:train_prevalence:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:train_prevalence:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:train_prevalence:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:train_prevalence:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:train_prevalence:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:train_prevalence:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_height:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_height:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_height:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_height:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_height:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_height:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_height:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:logistic_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:hgb_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:hgb_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:hgb_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:hgb_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:hgb_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:hgb_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:hgb_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:1:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:1:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:1:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:0:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:1:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:2:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:2:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:2:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:2:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:2:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:2:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:3:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:3:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y:3:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:score_mask",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:raw_cf:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:raw_cf:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:raw_cf:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:raw_cf:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:raw_cf:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:raw_cf:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:raw_cf:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:train_prevalence:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:train_prevalence:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:train_prevalence:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:train_prevalence:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:train_prevalence:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:train_prevalence:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:train_prevalence:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_height:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_height:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_height:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_height:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_height:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_height:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_height:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:logistic_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:hgb_thermo:one_metric_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:hgb_thermo:score_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:hgb_thermo:brier",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:hgb_thermo:log_loss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:hgb_thermo:roc_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:hgb_thermo:pr_auc",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:hgb_thermo:station_month_diel_mae",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:1:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:1:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:1:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:0:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:2:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:2:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:2:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:1:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:2:3:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:2:3:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:2:3:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:2:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:2:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:2:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:3:4:one_pair_row",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:3:4:paired_brier_bootstrap",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "exclude_alps_1995:y_strict:3:4:bootstrap_specification",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "n_checks": 331,
+  "model_refitted": false,
+  "model_retuned": false,
+  "evaluator_metric_helpers_imported": false,
+  "audit_code_sha256": "d30f34e9cca2f8d089eac9867219995860bb28ee01ae587a0a8be034ba0176ae",
+  "training_panel_sha256": "b398e6789cc09a76288a8bebdb8115098999b0c1b9a6e1fc85f7f17fbe5aa263",
+  "source_rows": 83755,
+  "sampled_rows": 387,
+  "prediction_rows": 774,
+  "strict_equals_primary_on_actual_sample": true
+}
