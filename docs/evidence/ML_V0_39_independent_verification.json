@@ -1,0 +1,1120 @@
+{
+  "verification": "passed",
+  "protocol_sha256": "06bfc19e99c79f809236258ebeb0aa79c4c89fae6793e13296c999dba116b43b",
+  "source": {
+    "planned": 520,
+    "requested": 292,
+    "metadata_ineligible": 228,
+    "downloaded": 292,
+    "retrieved": 292,
+    "retrieval_denominator": 292,
+    "retrieval_fraction": 1.0,
+    "overall_planned_retrieval_fraction": 0.5615384615384615,
+    "legacy_eligible": 157,
+    "mapped_legacy_eligible": 89,
+    "documented_eligible": 82,
+    "documented_eligible_zones": 24,
+    "documented_only_eligible": 8,
+    "documented_eligible_altitude": {
+      "band_counts": {
+        "high1500": 8,
+        "mid500": 18,
+        "low500": 56
+      },
+      "minimum_m": -14.1,
+      "maximum_m": 3479.0
+    },
+    "common_sites": 74,
+    "common_zones": 22,
+    "common_positive_sites": {
+      "legacy_sparse": 31,
+      "legacy_dense": 47,
+      "documented_sparse": 30,
+      "documented_dense": 46
+    },
+    "common_altitude": {
+      "band_counts": {
+        "high1500": 7,
+        "mid500": 17,
+        "low500": 50
+      },
+      "minimum_m": 1.2,
+      "maximum_m": 3479.0
+    },
+    "gate": true,
+    "original_v038_fit_sites": 157,
+    "metadata_common_upper_bound": 89,
+    "harmonized_only_arm_fitted": false,
+    "high_source_expansion": false,
+    "high_positive_sites": {
+      "legacy_sparse": 2,
+      "legacy_dense": 3,
+      "documented_sparse": 2,
+      "documented_dense": 3
+    },
+    "source_zone_models_blocked": [],
+    "four_response_fit_ids_identical": true
+  },
+  "model_deserialization": false,
+  "model_fitting": false,
+  "project_analysis_functions_imported": false,
+  "target": {
+    "planned": 501,
+    "weather_supported": 501,
+    "prediction_rows": 1002,
+    "reference_sites": 163,
+    "model_metric_sets_verified": 192,
+    "registered_contrasts_verified": 24,
+    "sensitivity_bounds_per_contrast": 16,
+    "groups": {
+      "all_source:all": {
+        "sites": 163,
+        "zones": 28,
+        "positive": 103,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 501,
+        "weather_supported": 501,
+        "reference_supported": 163,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.001244195033416188,
+            "rmse": 0.0352731489013412,
+            "mae": 0.01378336071780114,
+            "bias": -0.0019082879028627132,
+            "rho": 0.5530120779147553
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.0016949798600926981,
+            "rmse": 0.04117013310754166,
+            "mae": 0.014631720234640763,
+            "bias": -0.00367803552047687,
+            "rho": 0.5599342007809871
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.0014019199975857277,
+            "rmse": 0.03744222212403703,
+            "mae": 0.01326855324544493,
+            "bias": -0.0037004876739154605,
+            "rho": 0.513125731036284
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.0017112908370784218,
+            "rmse": 0.0413677511726033,
+            "mae": 0.01444512887841293,
+            "bias": -0.00419071514951094,
+            "rho": 0.5559478313998177
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": 1.6310976985723843e-05,
+            "equal_zone_gain": -3.5787614691601725e-05,
+            "paired_zone_interval": [
+              -3.4403635364386194e-05,
+              8.826790757266074e-05
+            ],
+            "equal_zone_interval": [
+              -0.00011958889286216342,
+              2.9676184469608824e-05
+            ],
+            "zones_positive": 9,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.8745268127825822,
+            "leave_zone_out_fixed_prediction_gain_min": -1.7732981080679837e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 2.2326237006399077e-05,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 71,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -4.6123686533393025e-06,
+              "upper": 0.00013908972345028477
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -5.827120032512837e-05,
+              "upper": 0.00029672547705944703
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -0.00029305986250697055,
+            "equal_zone_gain": -0.00010381632552258054,
+            "paired_zone_interval": [
+              -0.0010057140748641568,
+              0.00018419203765368455
+            ],
+            "equal_zone_interval": [
+              -0.0005143114767004527,
+              0.00025247697302931105
+            ],
+            "zones_positive": 11,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.8176483745951991,
+            "leave_zone_out_fixed_prediction_gain_min": -0.0003804083222227608,
+            "leave_zone_out_fixed_prediction_gain_max": 3.605432988611504e-05,
+            "leave_zone_out_nonpositive": 27,
+            "positive_sites": 61,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -0.0007697186592904691,
+              "upper": 3.5531380623260316e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.000496947083402661,
+              "upper": 0.0004039067023631475
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": 0.00045078482667651015,
+            "equal_zone_gain": 0.00014639103757010263,
+            "paired_zone_interval": [
+              -0.000176256227421544,
+              0.0015438674775377086
+            ],
+            "equal_zone_interval": [
+              -0.00023763367466796432,
+              0.000705179758870013
+            ],
+            "zones_positive": 17,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.9817769228550579,
+            "leave_zone_out_fixed_prediction_gain_min": -7.146254468282662e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 0.0005227204825578483,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 87,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": 0.00026085236484250793,
+              "upper": 0.0008894699944754604
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -1.4400211078556971e-05,
+              "upper": 0.0005377182997287442
+            }
+          }
+        },
+        "nominal_3h_slots": 189206,
+        "known_3h_slots": 174774,
+        "fog_3h_reports": 2289,
+        "source_fit_station_overlap": 9,
+        "source_fit_block_overlap": 21,
+        "above_source_fit_max_elevation": 3
+      },
+      "all_source:high1500": {
+        "sites": 54,
+        "zones": 12,
+        "positive": 28,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 180,
+        "weather_supported": 180,
+        "reference_supported": 54,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.0029956789451859762,
+            "rmse": 0.054732795883144655,
+            "mae": 0.018563096583804974,
+            "bias": -0.007880483864094576,
+            "rho": 0.45436862685192186
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.004373523224865412,
+            "rmse": 0.06613261846370073,
+            "mae": 0.021394432979686174,
+            "bias": -0.012773718033008844,
+            "rho": 0.47968321926998014
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.0036414612097991693,
+            "rmse": 0.060344520959231825,
+            "mae": 0.0200078176067103,
+            "bias": -0.008626877320748844,
+            "rho": 0.41348515571029737
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.004449771264713514,
+            "rmse": 0.06670660585514386,
+            "mae": 0.02141403198748337,
+            "bias": -0.013230204270792764,
+            "rho": 0.46043442375720744
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": 7.624803984810259e-05,
+            "equal_zone_gain": -1.769068321363363e-05,
+            "paired_zone_interval": [
+              -5.9921959767599574e-05,
+              0.00028102297245109385
+            ],
+            "equal_zone_interval": [
+              -0.00020904400060859694,
+              0.00015430509503606293
+            ],
+            "zones_positive": 4,
+            "zones_total": 12,
+            "max_zone_share_positive_gain": 0.9744646846179839,
+            "leave_zone_out_fixed_prediction_gain_min": -2.1492726475916896e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 0.00010951398539991425,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 26,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": 4.0947638954263366e-05,
+              "upper": 0.00020039084619527113
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -4.776993774046775e-05,
+              "upper": 0.00026756894110107173
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -0.0007320620150662421,
+            "equal_zone_gain": 0.0005618353860647717,
+            "paired_zone_interval": [
+              -0.002931253980799065,
+              0.0009016779402598029
+            ],
+            "equal_zone_interval": [
+              -0.0015672011974650845,
+              0.0031594540179863267
+            ],
+            "zones_positive": 7,
+            "zones_total": 12,
+            "max_zone_share_positive_gain": 0.8625594473133621,
+            "leave_zone_out_fixed_prediction_gain_min": -0.0010321154135440925,
+            "leave_zone_out_fixed_prediction_gain_max": 0.0003098489004153767,
+            "leave_zone_out_nonpositive": 11,
+            "positive_sites": 22,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -0.0019939085263910327,
+              "upper": -0.00042848385188846126
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.0022249754159910325,
+              "upper": 0.0007659332580393092
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": 0.0013778442796794352,
+            "equal_zone_gain": 5.0983431964249895e-05,
+            "paired_zone_interval": [
+              -0.0006441109692829069,
+              0.0046697249471329754
+            ],
+            "equal_zone_interval": [
+              -0.002341106802802221,
+              0.0026017561815821605
+            ],
+            "zones_positive": 6,
+            "zones_total": 12,
+            "max_zone_share_positive_gain": 0.9866399264989428,
+            "leave_zone_out_fixed_prediction_gain_min": -0.0002004368507171339,
+            "leave_zone_out_fixed_prediction_gain_max": 0.001887718816923612,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 27,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": 0.0009292789933509523,
+              "upper": 0.002511493275524304
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.00020181280514638004,
+              "upper": 0.0021975699707749907
+            }
+          }
+        },
+        "nominal_3h_slots": 62654,
+        "known_3h_slots": 57554,
+        "fog_3h_reports": 1175,
+        "source_fit_station_overlap": 2,
+        "source_fit_block_overlap": 8,
+        "above_source_fit_max_elevation": 3
+      },
+      "all_source:mid500": {
+        "sites": 38,
+        "zones": 13,
+        "positive": 30,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 140,
+        "weather_supported": 140,
+        "reference_supported": 38,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.0007229874814477901,
+            "rmse": 0.026888426533506756,
+            "mae": 0.01548431587921357,
+            "bias": -0.0027227880777448087,
+            "rho": 0.20359701135266386
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.0006889993865586179,
+            "rmse": 0.02624879781168307,
+            "mae": 0.015420734887692248,
+            "bias": -0.0027182229563684776,
+            "rho": 0.20612548395585573
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.0005435757796785347,
+            "rmse": 0.023314711657632284,
+            "mae": 0.013519998289935557,
+            "bias": -0.004332683727107468,
+            "rho": 0.20811567504282213
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.0006855920486597087,
+            "rmse": 0.02618381272197975,
+            "mae": 0.01506415187043066,
+            "bias": -0.0031902301797246944,
+            "rho": 0.20502614804142452
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -3.407337898909307e-06,
+            "equal_zone_gain": -5.98402463584899e-06,
+            "paired_zone_interval": [
+              -3.251644142352487e-05,
+              2.544505485787679e-05
+            ],
+            "equal_zone_interval": [
+              -2.4589217380098166e-05,
+              1.307618052654715e-05
+            ],
+            "zones_positive": 3,
+            "zones_total": 13,
+            "max_zone_share_positive_gain": 0.7370133631749082,
+            "leave_zone_out_fixed_prediction_gain_min": -1.6505175247023028e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 7.973921045399793e-06,
+            "leave_zone_out_nonpositive": 11,
+            "positive_sites": 16,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -1.553353323223499e-05,
+              "upper": 6.0809022416922444e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -2.322734891220035e-05,
+              "upper": 8.16492920493552e-05
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -0.00014542360688008334,
+            "equal_zone_gain": -0.00012124171793417533,
+            "paired_zone_interval": [
+              -0.00031199158427709,
+              -7.327232011492405e-06
+            ],
+            "equal_zone_interval": [
+              -0.0002568709792243701,
+              -1.5387661428043572e-05
+            ],
+            "zones_positive": 4,
+            "zones_total": 13,
+            "max_zone_share_positive_gain": 0.37103854396287184,
+            "leave_zone_out_fixed_prediction_gain_min": -0.00017725101990596995,
+            "leave_zone_out_fixed_prediction_gain_max": -6.348585939718314e-05,
+            "leave_zone_out_nonpositive": 13,
+            "positive_sites": 15,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -0.0003055454027519735,
+              "upper": 8.957170483901657e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.0003347734031659192,
+              "upper": 8.301062708102263e-05
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": -3.398809488917216e-05,
+            "equal_zone_gain": -1.3991535464085705e-05,
+            "paired_zone_interval": [
+              -0.00011017607823288515,
+              1.6576143749178686e-05
+            ],
+            "equal_zone_interval": [
+              -6.0960594730287376e-05,
+              2.0081484301922496e-05
+            ],
+            "zones_positive": 10,
+            "zones_total": 13,
+            "max_zone_share_positive_gain": 0.37688664464457927,
+            "leave_zone_out_fixed_prediction_gain_min": -4.405815035841425e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 5.764742652638924e-06,
+            "leave_zone_out_nonpositive": 12,
+            "positive_sites": 24,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -9.611521914928208e-05,
+              "upper": 5.652897710716197e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -6.550158229911307e-05,
+              "upper": 0.00010914329935553723
+            }
+          }
+        },
+        "nominal_3h_slots": 43502,
+        "known_3h_slots": 41123,
+        "fog_3h_reports": 532,
+        "source_fit_station_overlap": 1,
+        "source_fit_block_overlap": 5,
+        "above_source_fit_max_elevation": 0
+      },
+      "all_source:low500": {
+        "sites": 71,
+        "zones": 28,
+        "positive": 45,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 181,
+        "weather_supported": 181,
+        "reference_supported": 71,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.0001910366635461962,
+            "rmse": 0.013821601337985271,
+            "mae": 0.009237698282619737,
+            "bias": 0.0030698753161801052,
+            "rho": 0.6411827303753199
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.00019618994877676263,
+            "rmse": 0.014006782242069827,
+            "mae": 0.009065959036775853,
+            "bias": 0.0027261050181232394,
+            "rho": 0.6435243843222852
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.00015800245985259418,
+            "rmse": 0.012569902937278162,
+            "mae": 0.008008339341234039,
+            "bias": 0.00038470233946903367,
+            "rho": 0.5946190743602253
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.00017746845493217113,
+            "rmse": 0.013321728676570888,
+            "mae": 0.00881352829268789,
+            "bias": 0.0021489184236910507,
+            "rho": 0.6375669411925057
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -1.872149384459155e-05,
+            "equal_zone_gain": -4.298148183070922e-05,
+            "paired_zone_interval": [
+              -5.487187693365942e-05,
+              2.662902547026771e-06
+            ],
+            "equal_zone_interval": [
+              -0.00011833593146379714,
+              7.247645035249603e-06
+            ],
+            "zones_positive": 11,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.3725685487466106,
+            "leave_zone_out_fixed_prediction_gain_min": -2.117366637438638e-05,
+            "leave_zone_out_fixed_prediction_gain_max": -6.165610285558187e-06,
+            "leave_zone_out_nonpositive": 28,
+            "positive_sites": 29,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -3.341851170703661e-05,
+              "upper": 0.00013436304754941859
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -6.314730551481376e-05,
+              "upper": 0.000263834828842268
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -3.8187488924168504e-05,
+            "equal_zone_gain": -5.762459758482266e-05,
+            "paired_zone_interval": [
+              -8.74839392129257e-05,
+              4.203344719385268e-06
+            ],
+            "equal_zone_interval": [
+              -0.00013694924236655112,
+              1.1098784546815274e-05
+            ],
+            "zones_positive": 11,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.3494159109250919,
+            "leave_zone_out_fixed_prediction_gain_min": -4.624223444413375e-05,
+            "leave_zone_out_fixed_prediction_gain_max": -2.558165467664426e-05,
+            "leave_zone_out_nonpositive": 28,
+            "positive_sites": 24,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -8.70754328824745e-05,
+              "upper": 0.00035952138393923524
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.00011149194348851318,
+              "upper": 0.00044208378104974475
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": 5.1532852305664705e-06,
+            "equal_zone_gain": 1.0788759888324635e-05,
+            "paired_zone_interval": [
+              -1.33341595510812e-05,
+              2.6316145971818546e-05
+            ],
+            "equal_zone_interval": [
+              -2.2844603750047407e-05,
+              4.701997969986058e-05
+            ],
+            "zones_positive": 18,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.3915023842187855,
+            "leave_zone_out_fixed_prediction_gain_min": -1.4235631695163734e-06,
+            "leave_zone_out_fixed_prediction_gain_max": 9.769137571978353e-06,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 36,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -5.647537808380178e-05,
+              "upper": 0.00010161790269176674
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -9.228841978251594e-05,
+              "upper": 0.00013245859458636589
+            }
+          }
+        },
+        "nominal_3h_slots": 83050,
+        "known_3h_slots": 76097,
+        "fog_3h_reports": 582,
+        "source_fit_station_overlap": 6,
+        "source_fit_block_overlap": 8,
+        "above_source_fit_max_elevation": 0
+      },
+      "exclude_target_zone:all": {
+        "sites": 163,
+        "zones": 28,
+        "positive": 103,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 501,
+        "weather_supported": 501,
+        "reference_supported": 163,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.0013918859092916579,
+            "rmse": 0.037307987205043074,
+            "mae": 0.01457504868744953,
+            "bias": -0.0023066932025593585,
+            "rho": 0.5073958369010034
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.001780340592930197,
+            "rmse": 0.04219408243972367,
+            "mae": 0.015158290748468913,
+            "bias": -0.0038685774173732707,
+            "rho": 0.5089466052720614
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.0017685851981269621,
+            "rmse": 0.042054550266611604,
+            "mae": 0.014560096092108924,
+            "bias": -0.004644991249196349,
+            "rho": 0.4634463725189861
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.001783006759661955,
+            "rmse": 0.042225664703613074,
+            "mae": 0.015005292758912565,
+            "bias": -0.0042788240006820105,
+            "rho": 0.5104992057849593
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": 2.6661667317578015e-06,
+            "equal_zone_gain": -1.1828635533906228e-05,
+            "paired_zone_interval": [
+              -2.4268981027868843e-05,
+              3.639247296820861e-05
+            ],
+            "equal_zone_interval": [
+              -4.5296128276008815e-05,
+              1.823582698804733e-05
+            ],
+            "zones_positive": 8,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.7479946283475715,
+            "leave_zone_out_fixed_prediction_gain_min": -1.2495027314082856e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 6.863150964527274e-06,
+            "leave_zone_out_nonpositive": 2,
+            "positive_sites": 72,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -1.6572712054647558e-05,
+              "upper": 0.00010870873025307019
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -3.207882197104389e-05,
+              "upper": 0.0002522315827278728
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -1.1755394803234975e-05,
+            "equal_zone_gain": 4.5246003699111025e-05,
+            "paired_zone_interval": [
+              -0.00017405735193340704,
+              0.00020297639466406136
+            ],
+            "equal_zone_interval": [
+              -0.0001307327756469544,
+              0.00031297445203005395
+            ],
+            "zones_positive": 12,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.8334860644873745,
+            "leave_zone_out_fixed_prediction_gain_min": -9.318377889287318e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 3.340692871987417e-05,
+            "leave_zone_out_nonpositive": 25,
+            "positive_sites": 65,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -0.0003294900773499018,
+              "upper": 0.00024681805891473035
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.0003895910942565629,
+              "upper": 0.0003982058063113746
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": 0.00038845468363853927,
+            "equal_zone_gain": 9.951311648275967e-05,
+            "paired_zone_interval": [
+              -0.0001766512601236069,
+              0.0013524049160474462
+            ],
+            "equal_zone_interval": [
+              -0.00024821401630308385,
+              0.0006109997006164834
+            ],
+            "zones_positive": 18,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.9820648407904566,
+            "leave_zone_out_fixed_prediction_gain_min": -7.284003224626107e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 0.00045663099124428796,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 90,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": 0.00022316240022100638,
+              "upper": 0.0007939454753018749
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -1.0886565244799865e-07,
+              "upper": 0.0004932942918212654
+            }
+          }
+        },
+        "nominal_3h_slots": 189206,
+        "known_3h_slots": 174774,
+        "fog_3h_reports": 2289,
+        "source_fit_station_overlap": 9,
+        "source_fit_block_overlap": 21,
+        "above_source_fit_max_elevation": 3
+      },
+      "exclude_target_zone:high1500": {
+        "sites": 54,
+        "zones": 12,
+        "positive": 28,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 180,
+        "weather_supported": 180,
+        "reference_supported": 54,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.0034179829821914896,
+            "rmse": 0.05846351838703765,
+            "mae": 0.02046238403785073,
+            "bias": -0.008603805773516994,
+            "rho": 0.4152644561358478
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.004617265572274238,
+            "rmse": 0.06795046410639326,
+            "mae": 0.022576072509484242,
+            "bias": -0.012817861864451406,
+            "rho": 0.45064827141668007
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.004729883301293757,
+            "rmse": 0.06877414704155739,
+            "mae": 0.02354071031641294,
+            "bias": -0.011172019447551371,
+            "rho": 0.3411808565992938
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.004639836595134439,
+            "rmse": 0.06811634602013263,
+            "mae": 0.022426020326969293,
+            "bias": -0.01317572536220638,
+            "rho": 0.44470379044950026
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": 2.25710228602005e-05,
+            "equal_zone_gain": -3.25354650153277e-05,
+            "paired_zone_interval": [
+              -4.9718482341685365e-05,
+              0.00011207209680173948
+            ],
+            "equal_zone_interval": [
+              -0.0001539208798512286,
+              6.524938386376332e-05
+            ],
+            "zones_positive": 5,
+            "zones_total": 12,
+            "max_zone_share_positive_gain": 0.939014166764439,
+            "leave_zone_out_fixed_prediction_gain_min": -1.9757157219013176e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 3.524856083087008e-05,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 26,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -3.4516809398018127e-06,
+              "upper": 0.00013408542550487357
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -5.68665031784929e-05,
+              "upper": 0.00023352160818887645
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": 0.00011261772901952081,
+            "equal_zone_gain": 0.001018433159793077,
+            "paired_zone_interval": [
+              -0.00036026442481469986,
+              0.0009659418815063925
+            ],
+            "equal_zone_interval": [
+              -0.00024111818192243335,
+              0.0032317224081320475
+            ],
+            "zones_positive": 6,
+            "zones_total": 12,
+            "max_zone_share_positive_gain": 0.8861172095861998,
+            "leave_zone_out_fixed_prediction_gain_min": -0.0001286005098734612,
+            "leave_zone_out_fixed_prediction_gain_max": 0.00029836669962828504,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 24,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -0.0006126268803879389,
+              "upper": 0.00029076808618982536
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.00138857970697991,
+              "upper": 0.0011679344073156224
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": 0.001199282590082748,
+            "equal_zone_gain": -2.7429473574872196e-05,
+            "paired_zone_interval": [
+              -0.0006249232192570873,
+              0.00410252908506393
+            ],
+            "equal_zone_interval": [
+              -0.002294301984381321,
+              0.002282408071150119
+            ],
+            "zones_positive": 7,
+            "zones_total": 12,
+            "max_zone_share_positive_gain": 0.9859951268040534,
+            "leave_zone_out_fixed_prediction_gain_min": -0.0001951834033351229,
+            "leave_zone_out_fixed_prediction_gain_max": 0.0016422957532681132,
+            "leave_zone_out_nonpositive": 1,
+            "positive_sites": 27,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": 0.0007927810669253901,
+              "upper": 0.0022296795589149274
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.000259028558992546,
+              "upper": 0.0021141536871322536
+            }
+          }
+        },
+        "nominal_3h_slots": 62654,
+        "known_3h_slots": 57554,
+        "fog_3h_reports": 1175,
+        "source_fit_station_overlap": 2,
+        "source_fit_block_overlap": 8,
+        "above_source_fit_max_elevation": 3
+      },
+      "exclude_target_zone:mid500": {
+        "sites": 38,
+        "zones": 13,
+        "positive": 30,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 140,
+        "weather_supported": 140,
+        "reference_supported": 38,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.0007667793029958753,
+            "rmse": 0.02769078010811316,
+            "mae": 0.016404976099816903,
+            "bias": -0.0025449272548919923,
+            "rho": 0.16226198097004962
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.0007388018247608134,
+            "rmse": 0.027180909196728748,
+            "mae": 0.016317511936775508,
+            "bias": -0.0024795691904078926,
+            "rho": 0.15467656316047415
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.0005776008998918333,
+            "rmse": 0.024033328939034503,
+            "mae": 0.014236768533952926,
+            "bias": -0.004422897181073945,
+            "rho": 0.1655956450541927
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.0007316510929986095,
+            "rmse": 0.02704904976147239,
+            "mae": 0.016027500017697274,
+            "bias": -0.0028418087164645074,
+            "rho": 0.1587441060438697
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -7.150731762203915e-06,
+            "equal_zone_gain": -1.0847888537168607e-05,
+            "paired_zone_interval": [
+              -3.93779987954868e-05,
+              2.266877065338904e-05
+            ],
+            "equal_zone_interval": [
+              -3.247785294399916e-05,
+              9.011400392317436e-06
+            ],
+            "zones_positive": 4,
+            "zones_total": 13,
+            "max_zone_share_positive_gain": 0.7519198791277033,
+            "leave_zone_out_fixed_prediction_gain_min": -2.04003673451801e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 6.823915284647607e-06,
+            "leave_zone_out_nonpositive": 12,
+            "positive_sites": 17,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -2.294352542489964e-05,
+              "upper": 5.950380339867062e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -3.157890451565715e-05,
+              "upper": 9.423947085193137e-05
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -0.00016120092486897997,
+            "equal_zone_gain": -0.0001278165196528972,
+            "paired_zone_interval": [
+              -0.000333029280842562,
+              1.0455491129288515e-06
+            ],
+            "equal_zone_interval": [
+              -0.000265078805468137,
+              -1.4431491962702473e-05
+            ],
+            "zones_positive": 5,
+            "zones_total": 13,
+            "max_zone_share_positive_gain": 0.3943863818566961,
+            "leave_zone_out_fixed_prediction_gain_min": -0.00019588405779185752,
+            "leave_zone_out_fixed_prediction_gain_max": -8.06247953274468e-05,
+            "leave_zone_out_nonpositive": 13,
+            "positive_sites": 15,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -0.0003106546220192846,
+              "upper": 6.133322185056342e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.000325161272188871,
+              "upper": 9.678299337191859e-05
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": -2.7977478235062103e-05,
+            "equal_zone_gain": -1.0920484265056746e-05,
+            "paired_zone_interval": [
+              -9.993481344489656e-05,
+              2.3516501170964907e-05
+            ],
+            "equal_zone_interval": [
+              -5.541887706575486e-05,
+              2.4794355964246333e-05
+            ],
+            "zones_positive": 9,
+            "zones_total": 13,
+            "max_zone_share_positive_gain": 0.5673249773614834,
+            "leave_zone_out_fixed_prediction_gain_min": -4.1540437032233596e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 8.888546190856351e-06,
+            "leave_zone_out_nonpositive": 12,
+            "positive_sites": 25,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -8.97276276085288e-05,
+              "upper": 5.900360483149333e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -6.560202327907525e-05,
+              "upper": 0.00011361385827767618
+            }
+          }
+        },
+        "nominal_3h_slots": 43502,
+        "known_3h_slots": 41123,
+        "fog_3h_reports": 532,
+        "source_fit_station_overlap": 1,
+        "source_fit_block_overlap": 5,
+        "above_source_fit_max_elevation": 0
+      },
+      "exclude_target_zone:low500": {
+        "sites": 71,
+        "zones": 28,
+        "positive": 45,
+        "support_gate": true,
+        "model_available": true,
+        "reference_gate": true,
+        "gate": true,
+        "planned_sites": 181,
+        "weather_supported": 181,
+        "reference_supported": 71,
+        "registered_model_metrics": {
+          "documented_dense_offset_half_full": {
+            "mse": 0.000185474769892345,
+            "rmse": 0.01361891221398923,
+            "mae": 0.009117959242497059,
+            "bias": 0.002610165569558281,
+            "rho": 0.6196688017157096
+          },
+          "documented_dense_offset_half_geometry_static": {
+            "mse": 0.00018012262540707555,
+            "rmse": 0.01342097706603642,
+            "mae": 0.008896169336490345,
+            "bias": 0.0021945077589300417,
+            "rho": 0.6099415115391112
+          },
+          "documented_sparse_offset_half_geometry_static": {
+            "mse": 0.0001537585187174955,
+            "rmse": 0.0123999402707229,
+            "mae": 0.007902818332918938,
+            "bias": 0.00020036013281097631,
+            "rho": 0.5778465228285999
+          },
+          "legacy_dense_offset_half_geometry_static": {
+            "mse": 0.00017290400216467334,
+            "rmse": 0.01314929664144335,
+            "mae": 0.008814262272871968,
+            "bias": 0.001718726601037017,
+            "rho": 0.6030474860479866
+          }
+        },
+        "contrasts": {
+          "legacy_dense_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -7.218623242402198e-06,
+            "equal_zone_gain": -1.2886595549781577e-05,
+            "paired_zone_interval": [
+              -2.0133248343621765e-05,
+              3.155953647384242e-06
+            ],
+            "equal_zone_interval": [
+              -4.193444161497933e-05,
+              1.18011486278878e-05
+            ],
+            "zones_positive": 11,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.4109500572888467,
+            "leave_zone_out_fixed_prediction_gain_min": -9.63937651516242e-06,
+            "leave_zone_out_fixed_prediction_gain_max": -3.1565593352138334e-06,
+            "leave_zone_out_nonpositive": 28,
+            "positive_sites": 29,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -2.3142356732564342e-05,
+              "upper": 0.00011574317640616595
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -3.212900973971495e-05,
+              "upper": 0.00022558712588364576
+            }
+          },
+          "documented_sparse_offset_half_geometry_static__documented_dense_offset_half_geometry_static": {
+            "equal_site_gain": -2.636410668958008e-05,
+            "equal_zone_gain": -3.606329400960148e-05,
+            "paired_zone_interval": [
+              -6.870127738481284e-05,
+              1.0436640439625657e-05
+            ],
+            "equal_zone_interval": [
+              -0.00010818427921763714,
+              2.6643948040312502e-05
+            ],
+            "zones_positive": 12,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.34917116599687903,
+            "leave_zone_out_fixed_prediction_gain_min": -3.4690603700668965e-05,
+            "leave_zone_out_fixed_prediction_gain_max": -1.8239134700866132e-05,
+            "leave_zone_out_nonpositive": 28,
+            "positive_sites": 26,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -0.00012422754127257039,
+              "upper": 0.0003126648523736488
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -0.00021748976883417543,
+              "upper": 0.00032742889208610724
+            }
+          },
+          "documented_dense_offset_half_geometry_static__documented_dense_offset_half_full": {
+            "equal_site_gain": -5.352144485269417e-06,
+            "equal_zone_gain": -1.4505601901192122e-05,
+            "paired_zone_interval": [
+              -3.154522520635061e-05,
+              1.6067545931994805e-05
+            ],
+            "equal_zone_interval": [
+              -6.88928912404359e-05,
+              2.6476408747765085e-05
+            ],
+            "zones_positive": 18,
+            "zones_total": 28,
+            "max_zone_share_positive_gain": 0.4862009379027001,
+            "leave_zone_out_fixed_prediction_gain_min": -1.1456149516038383e-05,
+            "leave_zone_out_fixed_prediction_gain_max": 3.635255153332132e-06,
+            "leave_zone_out_nonpositive": 27,
+            "positive_sites": 38,
+            "unrestricted_missing_bounds_equal_site": {
+              "lower": -4.26064299834215e-05,
+              "upper": 9.532787759440543e-05
+            },
+            "unrestricted_missing_bounds_equal_zone": {
+              "lower": -6.0299000139287155e-05,
+              "upper": 0.0001192181605461104
+            }
+          }
+        },
+        "nominal_3h_slots": 83050,
+        "known_3h_slots": 76097,
+        "fog_3h_reports": 582,
+        "source_fit_station_overlap": 6,
+        "source_fit_block_overlap": 8,
+        "above_source_fit_max_elevation": 0
+      }
+    }
+  }
+}

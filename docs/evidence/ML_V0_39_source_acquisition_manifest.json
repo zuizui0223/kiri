@@ -1,0 +1,98 @@
+{
+  "status": "documented_2019_source_reference_support",
+  "year": 2019,
+  "cadence_hours": 3,
+  "decoder": "ghcnh_documented_v035",
+  "plan_sha256": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+  "planned": 520,
+  "requested": 292,
+  "metadata_ineligible": 228,
+  "label_design": {
+    "cadence_hours": 3,
+    "utc_hour_remainder": 0,
+    "night_solar_elevation_max": -5,
+    "sampled_utc_dates": "months 1..12; days 1,8,15,22",
+    "sparse": "all three-hour night slots ON the 48 sampled UTC dates",
+    "reference": "all three-hour night slots OFF the 48 sampled UTC dates",
+    "predictor_calendar": "unchanged six-hour 192-slot weather calendar"
+  },
+  "gates": {
+    "planned_sites": 520,
+    "prelocked_requested_sites": 292,
+    "retrieval_fraction": 0.8,
+    "reference_known_fraction": 0.7,
+    "months_at_half_known": 10,
+    "retrieval_denominator": "prelocked metadata-requested sites",
+    "label_agreement_gate": false
+  },
+  "legacy_input_sha256": {
+    "source_reference.csv.gz": "84339182907ed9d7e57577c12bbfe8ea111c494c4c02daf402f800bfd0f94d9f",
+    "summary.json": "ca2989da849038d1979effe7f11834ca12ee1c281a6e4ea192b5d5ba172dd288",
+    "input_manifest.json": "86243674cb38f19041d164bd5f12f792db229fc1579aad77b367f85ed23429e6"
+  },
+  "legacy_shard_hashes": {
+    "0": {
+      "input_manifest": "73da0f437faedd4f69f9721d1524ac86f98b3efc8604ea2e4f0d4f3434b39b36",
+      "reference_sites": "727c1850d2c1072254410b24589966fc020cf8bb944624468d8284f7e7f225cc",
+      "summary": "ec49126c974ddd7fb5037333d461f6a096384f7c66588b52b578f9cba2d435da"
+    },
+    "1": {
+      "input_manifest": "0387bd22c6f944e7c50e91018f8581dbdc8a9794f281a670795be15e922441af",
+      "reference_sites": "412f98c825b5a474c9184c9936e3cd634a4096c2750c143ade0aa81ba059104a",
+      "summary": "7081b69a20c382b712a8b531f0526c5e7a61f88f20e1cd84d49122b218498d40"
+    },
+    "2": {
+      "input_manifest": "776f8de3084f74bbc39f48df5da0cff8d1461a84a2e3577dab1f2f905cd49c8a",
+      "reference_sites": "05fc6d472d016b9eacc410030236172f3f4b5608f1e2a5a5edcff29b7e640c68",
+      "summary": "7b92fdbc9bf62e9e16a9d37b82dc3ddfebab73e64216bf5cf00126e6e73e60d5"
+    },
+    "3": {
+      "input_manifest": "7a490af3f3d981c7e114fac420abb4ad3a0c41c09a6588b0a16bd386d6c2e1fd",
+      "reference_sites": "19cc7f6a595e3a24f3cb9b1442e6f2a7d392b562d4e5725935af7a449c22f62c",
+      "summary": "4d74b4d4bc45d5871e34e9931ec9d0c13a1a13ca549b71d4eef988949c78879c"
+    }
+  },
+  "requested_ids_sha256": "8051207240b956539676cff894166771d7e9f028e855c0515adca043b2c6b646",
+  "paired_slot_diagnostic": {
+    "required": true,
+    "scopes": [
+      "sparse3h",
+      "reference3h"
+    ],
+    "include_known_unknown_and_binary_disagreement": true,
+    "label_agreement_gate": false
+  },
+  "future_high_acquisition": false,
+  "code_sha256": "450215e19d4143ace660d733eba5c7d0c4dc0ab7b68a4117fdc7b0a792d8cd43",
+  "source_shards": {
+    "0": {
+      "input_manifest.json": "82907cc1b6cacc539001e6a8b7fb51566bd7e269af718e8e18f6d9e6c9d4a29e",
+      "reference_sites.csv.gz": "072ef266ea03125d45de440f7485b0fd6cf394dfe798fd0a4b2ead7a1c4217a1",
+      "summary.json": "05e07927411f5e84d61839ab925a841dddca2951cddda4be43ec973c24d61318",
+      "provenance.json": "20c232d1eab79b969c9f7dd4c378e4aec37c0de13145fd4cd9d07e9ce869dc30"
+    },
+    "1": {
+      "input_manifest.json": "e38b42126fa282d774a6b2e9b18888220c16a38cddf7e14ab733fecc622327b7",
+      "reference_sites.csv.gz": "fb55ef8ef871b63e3f862543fbc46f4e6cb6c00495849d54a992dc4e5ec11f91",
+      "summary.json": "3b4641c347195ca3bc0ba037428ffb73affc48bb5d5773a8ce3d994ccd365e21",
+      "provenance.json": "33d12c63002b32b5bc5788207cc7541e118bc1cd57c86a8f73d181dd6aee8e61"
+    },
+    "2": {
+      "input_manifest.json": "8e98a82a89c0f7ad5ab779f4f9c2c867ce75d006d45e7d2068d90618f3d8742a",
+      "reference_sites.csv.gz": "7fcb6301dbfd6cd921212545c45296ee7c320ca7ededd6fcfbe43ce9124e5e00",
+      "summary.json": "a09e7f940500ca69fba60b479a15464271618b1780209e34abc78c32904ffa88",
+      "provenance.json": "1fcdab8564773296babdf843f4de412516727efca832e9be2d2e42fea02e8975"
+    },
+    "3": {
+      "input_manifest.json": "1a76773c9add3e53c605638ab819a7e5bf291215b9c25c2fdfe1a11bae57103a",
+      "reference_sites.csv.gz": "90171043cd55b431408344fbfcc240be4668b14e82c6aad671320b563eb8f3c6",
+      "summary.json": "495f3513b9c0602f7ffe187fe79c5ab9e1f62010678cb9484182b341212b4179",
+      "provenance.json": "6f078d4eaa767f985a9a0ce3655d2150be11593632bfffba66799b5e9babb711"
+    }
+  },
+  "outputs": {
+    "reference_sites.csv.gz": "c552e74900fe76c323c43853c606c393465d4c6ecad3456dd80787ad451b1d02",
+    "paired_slot_counts.csv": "5e09894d899983bcb77e23119f754a2b87b05a08c9e046a100b63a6d77e004d8",
+    "summary.json": "57e1f1f5266df5bbcf7ee36196efc2b63e9481b38fad31cc2c3bc73da60cb8ae"
+  }
+}

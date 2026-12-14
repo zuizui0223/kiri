@@ -1,0 +1,32 @@
+{
+  "status": "retrospective_paired_source_endpoint_2025_transfer",
+  "input_sha256": {
+    "source_models": "96f48ec64303fc19247bcd4f5c36bb6c42c7f48f0b55c10b9fc88d51b532088b",
+    "source_reference": "6f2b63ac386ed35277d7afd46841c4b80ea157cf0fe93532150c3a3738c1762c",
+    "source_summary": "55f1142a39dcebe3d80fdd319405a06d31bfcdd2ab0f3fd4bdd206d9cec79435",
+    "source_manifest": "de57931833728b4595ff8347912b679fa50e08e0c08cd26b4b4ccaeb0415b746",
+    "source_plan": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+    "target_plan": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+    "target_predictors": "533f188a6c87b5eea4a4fa0b0275c9073ac7c6d0ca39166b936aa64d6c92bac4",
+    "prior_summary": "9fdd2fc7820efde86f88d6179f8a7e9c8f643c1a2c2388632067cab107ea8d1e",
+    "prior_manifest": "9912f993f5b4b160354f396b96d429d8e059e455927b431114f5db118e048b02",
+    "target_reference": "44d16d944ded2ad4c79c5f735a96fabadb99113f96722aa74235d333d096b199",
+    "target_reference_summary": "40bc5654acec23092fe5a72652144226d754db0f99e20da76a2fefedd9a43593",
+    "target_reference_manifest": "6babb333bae32fed9cab89762732ece0446675bbf9861d18037955bd7bdf9aa7"
+  },
+  "code_sha256": "37ccbbe27176ee35ca7e6c1c0bd0a9df754f86f4dcecedfd113a11e716340345",
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.2.0",
+    "joblib": "1.6.0"
+  },
+  "python": "3.11",
+  "outputs": {
+    "summary.json": "cb206c39e2b5f2b67fc5c3005e60b1abf4a57d47e52d5b594d5d74264edea77c",
+    "weather_predictors.csv.gz": "3248f4da9796736d333fe8b7eeef1f5c6bcd966da4e3294ffc8356f6314f6995",
+    "fixed_predictions.csv.gz": "fa9b12377b063744b424acacdfce31cd528145d1f31661ebaed437f6e3598e33"
+  }
+}

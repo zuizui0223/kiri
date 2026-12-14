@@ -1,0 +1,65 @@
+{
+  "status": "paired_2019_ghcnh_source_endpoint_calibration",
+  "source_plan_sha256": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+  "input_sha256": {
+    "source_plan": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+    "legacy_reference": "84339182907ed9d7e57577c12bbfe8ea111c494c4c02daf402f800bfd0f94d9f",
+    "legacy_summary": "ca2989da849038d1979effe7f11834ca12ee1c281a6e4ea192b5d5ba172dd288",
+    "legacy_manifest": "86243674cb38f19041d164bd5f12f792db229fc1579aad77b367f85ed23429e6",
+    "documented_reference": "c552e74900fe76c323c43853c606c393465d4c6ecad3456dd80787ad451b1d02",
+    "documented_summary": "57e1f1f5266df5bbcf7ee36196efc2b63e9481b38fad31cc2c3bc73da60cb8ae",
+    "documented_manifest": "980e4dfc84b49408be047a178060c4a19ed9018706bebd841d710f5677d6fae3"
+  },
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.2.0",
+    "joblib": "1.6.0"
+  },
+  "python": "3.11",
+  "label_design": {
+    "cadence_hours": 3,
+    "utc_hour_remainder": 0,
+    "night_solar_elevation_max": -5,
+    "sampled_utc_dates": "months 1..12; days 1,8,15,22",
+    "sparse": "all three-hour night slots ON the 48 sampled UTC dates",
+    "reference": "all three-hour night slots OFF the 48 sampled UTC dates",
+    "predictor_calendar": "unchanged six-hour 192-slot weather calendar"
+  },
+  "model_policy": {
+    "standard_scaler": true,
+    "ridge_alpha": 10.0,
+    "response_transform": "sqrt",
+    "prediction_transform": "square(clip(prediction, 0, 1))",
+    "weights": "equal_site",
+    "features": "unchanged V0.27",
+    "paired_fit_cohort": true
+  },
+  "responses": {
+    "legacy_sparse": "legacy_sparse",
+    "legacy_dense": "legacy_ref",
+    "documented_sparse": "documented_sparse",
+    "documented_dense": "documented_ref"
+  },
+  "gates": {
+    "ledger_sites": 520,
+    "requested_sites": 292,
+    "retrieval_fraction": 0.8,
+    "common_sites": 30,
+    "common_zones": 5,
+    "positive_sites_per_response": 5,
+    "sparse_known": 30,
+    "reference_known_fraction": 0.7,
+    "reference_months": 10,
+    "weather_coverage": 0.8
+  },
+  "code_sha256": "37ccbbe27176ee35ca7e6c1c0bd0a9df754f86f4dcecedfd113a11e716340345",
+  "outputs": {
+    "source_plan.json": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+    "source_reference.csv.gz": "6f2b63ac386ed35277d7afd46841c4b80ea157cf0fe93532150c3a3738c1762c",
+    "summary.json": "55f1142a39dcebe3d80fdd319405a06d31bfcdd2ab0f3fd4bdd206d9cec79435",
+    "site_models.joblib": "96f48ec64303fc19247bcd4f5c36bb6c42c7f48f0b55c10b9fc88d51b532088b"
+  }
+}
