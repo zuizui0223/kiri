@@ -1,0 +1,2135 @@
+{
+  "status": "pass",
+  "version": "V0.40",
+  "run_id": 49303581044,
+  "commit": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+  "no_external_observation_requests": true,
+  "no_fits_or_predictions": true,
+  "plan_sha256": "eb0bf6d52e26dff201cd7e5291c064e82da248f14ce97ad06df8094cb93e4c94",
+  "source_code_sha256": "258186b5bf1a60f8ee16fcd0775900d7d5182d77f9afd126758d2e84b8f99678",
+  "artifacts": [
+    {
+      "artifact_id": 16760556929,
+      "artifact_name": "high-source-labels-v040-0",
+      "run_id": 49303581044,
+      "head_sha": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+      "zip_bytes": 6457205,
+      "zip_sha256": "d31cc435e760c87c211941844dd7b6d4d4c4304b0603c676bbca45ae040e2504",
+      "shard": 0
+    },
+    {
+      "artifact_id": 16760380848,
+      "artifact_name": "high-source-labels-v040-1",
+      "run_id": 49303581044,
+      "head_sha": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+      "zip_bytes": 5612213,
+      "zip_sha256": "a83b932c9f890eeea72068e93db406b154813b8c063718658462d2bce61dc93f",
+      "shard": 1
+    },
+    {
+      "artifact_id": 16761045295,
+      "artifact_name": "high-source-labels-v040-2",
+      "run_id": 49303581044,
+      "head_sha": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+      "zip_bytes": 4232391,
+      "zip_sha256": "a0edb52836e661bc6dd3246fd8e26c47b5bf6e44f7ef50c2dec07a30ac544ccd",
+      "shard": 2
+    },
+    {
+      "artifact_id": 16760475591,
+      "artifact_name": "high-source-labels-v040-3",
+      "run_id": 49303581044,
+      "head_sha": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+      "zip_bytes": 4932861,
+      "zip_sha256": "643a4351321d6d426b0c2b6bdf6036b17255079b6f1f13805ae9977c67010541",
+      "shard": 3
+    }
+  ],
+  "shards": [
+    {
+      "shard": 0,
+      "input_manifest_sha256": "a2a33fcdab08f8c797b5e0cbf19fb4c0f8030bc8ecff13d50a99ac824fdf353a",
+      "reference_sha256": "740d26bde5c8d07c07f24046181704dcc31983ba50537582fbf12e75e5b92901",
+      "provenance_sha256": "071faacf5b7723cf1748659a82a20a41a4ebcd00f7b30a62802898e7f16dcb7c",
+      "planned": 12,
+      "requested": 12,
+      "downloaded": 12,
+      "retrieved": 12,
+      "dense": 6,
+      "dense_zones": 3,
+      "eligible": 6,
+      "eligible_zones": 3,
+      "eligible_sparse_positive": 2,
+      "eligible_sparse_positive_zones": 2,
+      "eligible_dense_positive": 4,
+      "eligible_dense_positive_zones": 2
+    },
+    {
+      "shard": 1,
+      "input_manifest_sha256": "05c9c2e958dc60c713359f0648f274b07fd50756ba8ca2ca99fa09f30dc58e14",
+      "reference_sha256": "d718dc819603bb0d83cccb9cca50b1dbe4805967a4e7eb2530c0305c5926e44a",
+      "provenance_sha256": "3a9707891d604273de6a06fb6d9543183f6f7a5993c7f46230164993bca39ed2",
+      "planned": 12,
+      "requested": 12,
+      "downloaded": 12,
+      "retrieved": 12,
+      "dense": 5,
+      "dense_zones": 2,
+      "eligible": 5,
+      "eligible_zones": 2,
+      "eligible_sparse_positive": 3,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 3,
+      "eligible_dense_positive_zones": 1
+    },
+    {
+      "shard": 2,
+      "input_manifest_sha256": "9fd0fa9a65f13213d873f74f53812a9a87b3a118b9cbc7411b5f625cc24aaf76",
+      "reference_sha256": "0ad1081959578eeef712c64d7599288f75c2ad256d5deab5fd427366a5b89577",
+      "provenance_sha256": "12f14c4f2d2193adcfb3dcdec09a1f02e9ea30a7bb7b79b0bfb46ff9e25c357f",
+      "planned": 12,
+      "requested": 12,
+      "downloaded": 12,
+      "retrieved": 12,
+      "dense": 5,
+      "dense_zones": 3,
+      "eligible": 5,
+      "eligible_zones": 3,
+      "eligible_sparse_positive": 2,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 5,
+      "eligible_dense_positive_zones": 3
+    },
+    {
+      "shard": 3,
+      "input_manifest_sha256": "12bfa594b192fedefcae13127d8b7f00ed2c55896efc7c2ad5d7605666414d3a",
+      "reference_sha256": "534ca87b65192eb9e8d0c4c0ff42bbd67312133570ed456b1008016f0ceb9dd0",
+      "provenance_sha256": "a48daef54de24b84754ff63ff724ea64d27a271fe3e97a25df729c18eb96926d",
+      "planned": 12,
+      "requested": 12,
+      "downloaded": 12,
+      "retrieved": 12,
+      "dense": 5,
+      "dense_zones": 2,
+      "eligible": 5,
+      "eligible_zones": 2,
+      "eligible_sparse_positive": 2,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 4,
+      "eligible_dense_positive_zones": 1
+    }
+  ],
+  "source_report": {
+    "status": "documented_2019_high_source_reference_support",
+    "year": 2019,
+    "cadence_hours": 3,
+    "decoder": "ghcnh_documented_v035",
+    "planned": 48,
+    "requested": 48,
+    "downloaded": 48,
+    "retrieved": 48,
+    "dense": 21,
+    "dense_zones": 3,
+    "eligible": 21,
+    "eligible_zones": 3,
+    "eligible_sparse_positive": 9,
+    "eligible_sparse_positive_zones": 3,
+    "eligible_dense_positive": 16,
+    "eligible_dense_positive_zones": 3,
+    "retrieval_denominator": 48,
+    "retrieval_fraction": 1.0,
+    "gate": true,
+    "checks": {
+      "all48_retained": true,
+      "requested_retrieval": true
+    },
+    "gates": {
+      "planned_sites": 48,
+      "prelocked_requested_sites": 48,
+      "retrieval_fraction": 0.8,
+      "minimum_retrieved_sites": 39,
+      "retrieval_denominator": "all 48 frozen V0.39 high candidates",
+      "reference_known_fraction": 0.7,
+      "months_at_half_known": 10,
+      "month_known_fraction": 0.5,
+      "sparse_known_minimum": 30,
+      "high_elevation_m": 1500,
+      "acquisition_gate_uses_positive_labels": false
+    },
+    "label_design": {
+      "cadence_hours": 3,
+      "utc_hour_remainder": 0,
+      "night_solar_elevation_max": -5,
+      "sampled_utc_dates": "months 1..12; days 1,8,15,22",
+      "sparse": "all three-hour night slots ON the 48 sampled UTC dates",
+      "reference": "all three-hour night slots OFF the 48 sampled UTC dates",
+      "predictor_calendar": "unchanged six-hour 192-slot weather calendar"
+    },
+    "eligibility_rule": "status ok AND ref_ok AND sparse_known >= 30",
+    "no_model_fitting": true,
+    "no_weather_acquisition": true,
+    "warning": "Acquisition success alone does not authorize weather or fitting. All 48 sites remain; positive labels do not control this gate. The downstream screen must combine label-eligible additions with the frozen V0.39 common cohort and pass its predeclared source-support gate. This is retrospective source enrichment after the target was inspected."
+  },
+  "validation": {
+    "all48_identities_retained": true,
+    "all48_annual_grids": true,
+    "hourly_rows": 420480,
+    "raw_archives": 48,
+    "raw_bytes": 434470975,
+    "raw_records": 712394,
+    "all_zip_and_manifest_hashes": true,
+    "all_raw_sidecar_body_and_decoded_hashes": true,
+    "all_raw_header_row_widths": true,
+    "raw_header_variants": {
+      "a414e8094cdeef6f275074d461db8e4440ba0ca9da138a16c55f2d0267c60969": 48
+    },
+    "all_original_body_decoder_replays": true,
+    "all_monthly_counts_replayed": true
+  },
+  "coverage_classes": {
+    "label_eligible": 21,
+    "known_but_reference_coverage_or_months_insufficient": 15,
+    "no_known_reference_slots": 12
+  },
+  "endpoints_all48": {
+    "sparse": {
+      "n": 8433,
+      "known": 4069,
+      "fog": 126,
+      "coverage": 0.4825091900865647,
+      "observed_rate": 0.030965839272548538,
+      "positive_sites": 14,
+      "no_known_sites": 13,
+      "known_zero_positive_sites": 21
+    },
+    "ref": {
+      "n": 55701,
+      "known": 26842,
+      "fog": 911,
+      "coverage": 0.48189440045959675,
+      "observed_rate": 0.03393934878175993,
+      "positive_sites": 24,
+      "no_known_sites": 12,
+      "known_zero_positive_sites": 12
+    }
+  },
+  "endpoints_label_eligible": {
+    "sparse": {
+      "n": 3640,
+      "known": 3403,
+      "fog": 58,
+      "coverage": 0.9348901098901099,
+      "observed_rate": 0.017043784895680283,
+      "positive_sites": 9,
+      "no_known_sites": 0,
+      "known_zero_positive_sites": 12
+    },
+    "ref": {
+      "n": 24030,
+      "known": 22338,
+      "fog": 356,
+      "coverage": 0.9295880149812734,
+      "observed_rate": 0.0159369683946638,
+      "positive_sites": 16,
+      "no_known_sites": 0,
+      "known_zero_positive_sites": 5
+    }
+  },
+  "regions": [
+    {
+      "group": "1:2",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 192,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1268,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "1:4",
+      "planned": 16,
+      "requested": 16,
+      "downloaded": 16,
+      "retrieved": 16,
+      "dense": 12,
+      "dense_zones": 1,
+      "eligible": 12,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 6,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 12,
+      "eligible_dense_positive_zones": 1,
+      "endpoints": {
+        "sparse": {
+          "n": 2732,
+          "known": 2003,
+          "fog": 26,
+          "coverage": 0.7331625183016105,
+          "observed_rate": 0.012980529206190713,
+          "positive_sites": 6,
+          "no_known_sites": 4,
+          "known_zero_positive_sites": 6
+        },
+        "ref": {
+          "n": 18029,
+          "known": 13146,
+          "fog": 182,
+          "coverage": 0.7291585778468024,
+          "observed_rate": 0.013844515441959531,
+          "positive_sites": 12,
+          "no_known_sites": 4,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "label_eligible": 12,
+        "no_known_reference_slots": 4
+      }
+    },
+    {
+      "group": "3:2",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 192,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1268,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "3:4",
+      "planned": 10,
+      "requested": 10,
+      "downloaded": 10,
+      "retrieved": 10,
+      "dense": 3,
+      "dense_zones": 1,
+      "eligible": 3,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 2,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 2,
+      "eligible_dense_positive_zones": 1,
+      "endpoints": {
+        "sparse": {
+          "n": 1733,
+          "known": 864,
+          "fog": 97,
+          "coverage": 0.49855741488747835,
+          "observed_rate": 0.11226851851851852,
+          "positive_sites": 7,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 2
+        },
+        "ref": {
+          "n": 11448,
+          "known": 5699,
+          "fog": 719,
+          "coverage": 0.49781621243885393,
+          "observed_rate": 0.1261624846464292,
+          "positive_sites": 7,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 3
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 7,
+        "label_eligible": 3
+      }
+    },
+    {
+      "group": "4:3",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 192,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1268,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "4:4",
+      "planned": 19,
+      "requested": 19,
+      "downloaded": 19,
+      "retrieved": 19,
+      "dense": 6,
+      "dense_zones": 1,
+      "eligible": 6,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 1,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 2,
+      "eligible_dense_positive_zones": 1,
+      "endpoints": {
+        "sparse": {
+          "n": 3392,
+          "known": 1202,
+          "fog": 3,
+          "coverage": 0.3543632075471698,
+          "observed_rate": 0.0024958402662229617,
+          "positive_sites": 1,
+          "no_known_sites": 5,
+          "known_zero_positive_sites": 13
+        },
+        "ref": {
+          "n": 22420,
+          "known": 7997,
+          "fog": 10,
+          "coverage": 0.35669045495093665,
+          "observed_rate": 0.0012504689258471928,
+          "positive_sites": 5,
+          "no_known_sites": 5,
+          "known_zero_positive_sites": 9
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 8,
+        "label_eligible": 6,
+        "no_known_reference_slots": 5
+      }
+    }
+  ],
+  "countries": [
+    {
+      "group": "AF",
+      "planned": 5,
+      "requested": 5,
+      "downloaded": 5,
+      "retrieved": 5,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 905,
+          "known": 169,
+          "fog": 0,
+          "coverage": 0.1867403314917127,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 3,
+          "known_zero_positive_sites": 2
+        },
+        "ref": {
+          "n": 5994,
+          "known": 1076,
+          "fog": 1,
+          "coverage": 0.17951284617951285,
+          "observed_rate": 0.0009293680297397769,
+          "positive_sites": 1,
+          "no_known_sites": 3,
+          "known_zero_positive_sites": 1
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 3,
+        "known_but_reference_coverage_or_months_insufficient": 2
+      }
+    },
+    {
+      "group": "AM",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 179,
+          "known": 111,
+          "fog": 1,
+          "coverage": 0.6201117318435754,
+          "observed_rate": 0.009009009009009009,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1188,
+          "known": 714,
+          "fog": 18,
+          "coverage": 0.601010101010101,
+          "observed_rate": 0.025210084033613446,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 1
+      }
+    },
+    {
+      "group": "AU",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 169,
+          "known": 24,
+          "fog": 5,
+          "coverage": 0.14201183431952663,
+          "observed_rate": 0.20833333333333334,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1117,
+          "known": 169,
+          "fog": 9,
+          "coverage": 0.1512981199641898,
+          "observed_rate": 0.05325443786982249,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 1
+      }
+    },
+    {
+      "group": "BU",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 168,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1104,
+          "known": 2,
+          "fog": 0,
+          "coverage": 0.0018115942028985507,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 1
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 1
+      }
+    },
+    {
+      "group": "CG",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 192,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1268,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "CH",
+      "planned": 6,
+      "requested": 6,
+      "downloaded": 6,
+      "retrieved": 6,
+      "dense": 6,
+      "dense_zones": 1,
+      "eligible": 6,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 1,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 2,
+      "eligible_dense_positive_zones": 1,
+      "endpoints": {
+        "sparse": {
+          "n": 1063,
+          "known": 905,
+          "fog": 3,
+          "coverage": 0.8513640639698965,
+          "observed_rate": 0.0033149171270718232,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 5
+        },
+        "ref": {
+          "n": 7022,
+          "known": 5958,
+          "fog": 7,
+          "coverage": 0.8484762176018228,
+          "observed_rate": 0.0011748909029875797,
+          "positive_sites": 2,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 4
+        }
+      },
+      "coverage_classes": {
+        "label_eligible": 6
+      }
+    },
+    {
+      "group": "IN",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 174,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1149,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "IR",
+      "planned": 2,
+      "requested": 2,
+      "downloaded": 2,
+      "retrieved": 2,
+      "dense": 1,
+      "dense_zones": 1,
+      "eligible": 1,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 353,
+          "known": 175,
+          "fog": 0,
+          "coverage": 0.49575070821529743,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 2
+        },
+        "ref": {
+          "n": 2334,
+          "known": 1141,
+          "fog": 0,
+          "coverage": 0.4888603256212511,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 2
+        }
+      },
+      "coverage_classes": {
+        "label_eligible": 1,
+        "known_but_reference_coverage_or_months_insufficient": 1
+      }
+    },
+    {
+      "group": "IT",
+      "planned": 2,
+      "requested": 2,
+      "downloaded": 2,
+      "retrieved": 2,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 355,
+          "known": 203,
+          "fog": 57,
+          "coverage": 0.571830985915493,
+          "observed_rate": 0.28078817733990147,
+          "positive_sites": 2,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 2346,
+          "known": 1400,
+          "fog": 502,
+          "coverage": 0.5967604433077579,
+          "observed_rate": 0.3585714285714286,
+          "positive_sites": 2,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 2
+      }
+    },
+    {
+      "group": "KG",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 180,
+          "known": 4,
+          "fog": 0,
+          "coverage": 0.022222222222222223,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 1
+        },
+        "ref": {
+          "n": 1187,
+          "known": 20,
+          "fog": 0,
+          "coverage": 0.016849199663016005,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 1
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 1
+      }
+    },
+    {
+      "group": "KZ",
+      "planned": 2,
+      "requested": 2,
+      "downloaded": 2,
+      "retrieved": 2,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 361,
+          "known": 22,
+          "fog": 0,
+          "coverage": 0.060941828254847646,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 2
+        },
+        "ref": {
+          "n": 2378,
+          "known": 144,
+          "fog": 2,
+          "coverage": 0.060555088309503784,
+          "observed_rate": 0.013888888888888888,
+          "positive_sites": 2,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 2
+      }
+    },
+    {
+      "group": "LO",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 164,
+          "known": 28,
+          "fog": 5,
+          "coverage": 0.17073170731707318,
+          "observed_rate": 0.17857142857142858,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1079,
+          "known": 144,
+          "fog": 23,
+          "coverage": 0.1334569045412419,
+          "observed_rate": 0.1597222222222222,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 1
+      }
+    },
+    {
+      "group": "MG",
+      "planned": 2,
+      "requested": 2,
+      "downloaded": 2,
+      "retrieved": 2,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 356,
+          "known": 96,
+          "fog": 0,
+          "coverage": 0.2696629213483146,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 2
+        },
+        "ref": {
+          "n": 2358,
+          "known": 775,
+          "fog": 0,
+          "coverage": 0.3286683630195081,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 2
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 2
+      }
+    },
+    {
+      "group": "MY",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 192,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1268,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "PE",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 192,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1268,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "PK",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 178,
+          "known": 6,
+          "fog": 0,
+          "coverage": 0.033707865168539325,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 1
+        },
+        "ref": {
+          "n": 1172,
+          "known": 24,
+          "fog": 0,
+          "coverage": 0.020477815699658702,
+          "observed_rate": 0.0,
+          "positive_sites": 0,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 1
+        }
+      },
+      "coverage_classes": {
+        "known_but_reference_coverage_or_months_insufficient": 1
+      }
+    },
+    {
+      "group": "RI",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 1,
+      "dense_zones": 1,
+      "eligible": 1,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 1,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 1,
+      "eligible_dense_positive_zones": 1,
+      "endpoints": {
+        "sparse": {
+          "n": 165,
+          "known": 148,
+          "fog": 28,
+          "coverage": 0.896969696969697,
+          "observed_rate": 0.1891891891891892,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1095,
+          "known": 974,
+          "fog": 160,
+          "coverage": 0.8894977168949771,
+          "observed_rate": 0.16427104722792607,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "label_eligible": 1
+      }
+    },
+    {
+      "group": "TI",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 0,
+      "dense_zones": 0,
+      "eligible": 0,
+      "eligible_zones": 0,
+      "eligible_sparse_positive": 0,
+      "eligible_sparse_positive_zones": 0,
+      "eligible_dense_positive": 0,
+      "eligible_dense_positive_zones": 0,
+      "endpoints": {
+        "sparse": {
+          "n": 175,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1160,
+          "known": 0,
+          "fog": 0,
+          "coverage": 0.0,
+          "observed_rate": null,
+          "positive_sites": 0,
+          "no_known_sites": 1,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "no_known_reference_slots": 1
+      }
+    },
+    {
+      "group": "TU",
+      "planned": 1,
+      "requested": 1,
+      "downloaded": 1,
+      "retrieved": 1,
+      "dense": 1,
+      "dense_zones": 1,
+      "eligible": 1,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 1,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 1,
+      "eligible_dense_positive_zones": 1,
+      "endpoints": {
+        "sparse": {
+          "n": 180,
+          "known": 175,
+          "fog": 1,
+          "coverage": 0.9722222222222222,
+          "observed_rate": 0.005714285714285714,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        },
+        "ref": {
+          "n": 1185,
+          "known": 1155,
+          "fog": 7,
+          "coverage": 0.9746835443037974,
+          "observed_rate": 0.006060606060606061,
+          "positive_sites": 1,
+          "no_known_sites": 0,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "label_eligible": 1
+      }
+    },
+    {
+      "group": "US",
+      "planned": 16,
+      "requested": 16,
+      "downloaded": 16,
+      "retrieved": 16,
+      "dense": 12,
+      "dense_zones": 1,
+      "eligible": 12,
+      "eligible_zones": 1,
+      "eligible_sparse_positive": 6,
+      "eligible_sparse_positive_zones": 1,
+      "eligible_dense_positive": 12,
+      "eligible_dense_positive_zones": 1,
+      "endpoints": {
+        "sparse": {
+          "n": 2732,
+          "known": 2003,
+          "fog": 26,
+          "coverage": 0.7331625183016105,
+          "observed_rate": 0.012980529206190713,
+          "positive_sites": 6,
+          "no_known_sites": 4,
+          "known_zero_positive_sites": 6
+        },
+        "ref": {
+          "n": 18029,
+          "known": 13146,
+          "fog": 182,
+          "coverage": 0.7291585778468024,
+          "observed_rate": 0.013844515441959531,
+          "positive_sites": 12,
+          "no_known_sites": 4,
+          "known_zero_positive_sites": 0
+        }
+      },
+      "coverage_classes": {
+        "label_eligible": 12,
+        "no_known_reference_slots": 4
+      }
+    }
+  ],
+  "country_code_system": "Frozen ISD history CTRY values; these are not assumed to be ISO codes.",
+  "failure_marginals": {
+    "download_or_decode_failures": 0,
+    "reference_coverage_below_point7": 27,
+    "reference_months_below10": 25,
+    "sparse_known_below30": 21
+  },
+  "unknown_reason_counts": [
+    {
+      "scope": "raw_records",
+      "reason": "fog_definition_unknown",
+      "count": 2914,
+      "sites": 28
+    },
+    {
+      "scope": "raw_records",
+      "reason": "known",
+      "count": 201835,
+      "sites": 42
+    },
+    {
+      "scope": "raw_records",
+      "reason": "legacy_weather_code99",
+      "count": 4,
+      "sites": 2
+    },
+    {
+      "scope": "raw_records",
+      "reason": "nonroutine_report",
+      "count": 469573,
+      "sites": 39
+    },
+    {
+      "scope": "raw_records",
+      "reason": "off_hour_lattice",
+      "count": 21939,
+      "sites": 16
+    },
+    {
+      "scope": "raw_records",
+      "reason": "undocumented_weather_token",
+      "count": 1265,
+      "sites": 16
+    },
+    {
+      "scope": "raw_records",
+      "reason": "visibility_quality",
+      "count": 13103,
+      "sites": 15
+    },
+    {
+      "scope": "raw_records",
+      "reason": "weather_provenance_conflict",
+      "count": 1181,
+      "sites": 13
+    },
+    {
+      "scope": "raw_records",
+      "reason": "weather_quality",
+      "count": 580,
+      "sites": 11
+    },
+    {
+      "scope": "reference3h",
+      "reason": "fog_definition_unknown",
+      "count": 347,
+      "sites": 20
+    },
+    {
+      "scope": "reference3h",
+      "reason": "known",
+      "count": 26842,
+      "sites": 36
+    },
+    {
+      "scope": "reference3h",
+      "reason": "no_supported_routine_report",
+      "count": 27242,
+      "sites": 45
+    },
+    {
+      "scope": "reference3h",
+      "reason": "undocumented_weather_token",
+      "count": 178,
+      "sites": 11
+    },
+    {
+      "scope": "reference3h",
+      "reason": "visibility_quality",
+      "count": 957,
+      "sites": 10
+    },
+    {
+      "scope": "reference3h",
+      "reason": "weather_provenance_conflict",
+      "count": 104,
+      "sites": 10
+    },
+    {
+      "scope": "reference3h",
+      "reason": "weather_quality",
+      "count": 31,
+      "sites": 3
+    },
+    {
+      "scope": "sparse3h",
+      "reason": "fog_definition_unknown",
+      "count": 44,
+      "sites": 6
+    },
+    {
+      "scope": "sparse3h",
+      "reason": "known",
+      "count": 4069,
+      "sites": 35
+    },
+    {
+      "scope": "sparse3h",
+      "reason": "no_supported_routine_report",
+      "count": 4132,
+      "sites": 38
+    },
+    {
+      "scope": "sparse3h",
+      "reason": "undocumented_weather_token",
+      "count": 24,
+      "sites": 6
+    },
+    {
+      "scope": "sparse3h",
+      "reason": "visibility_quality",
+      "count": 147,
+      "sites": 5
+    },
+    {
+      "scope": "sparse3h",
+      "reason": "weather_provenance_conflict",
+      "count": 9,
+      "sites": 5
+    },
+    {
+      "scope": "sparse3h",
+      "reason": "weather_quality",
+      "count": 8,
+      "sites": 3
+    }
+  ],
+  "raw_source_quality_counts": [
+    {
+      "field": "pres_wx_AU1",
+      "source": "343",
+      "quality": "5",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 31066,
+      "sites": 12
+    },
+    {
+      "field": "pres_wx_AU1",
+      "source": "343",
+      "quality": "6",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 1051,
+      "sites": 7
+    },
+    {
+      "field": "pres_wx_AU1",
+      "source": "343",
+      "quality": "7",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 736,
+      "sites": 3
+    },
+    {
+      "field": "pres_wx_AU1",
+      "source": "343",
+      "quality": "A",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 33,
+      "sites": 4
+    },
+    {
+      "field": "pres_wx_AU1",
+      "source": "343",
+      "quality": "P",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 5,
+      "sites": 2
+    },
+    {
+      "field": "pres_wx_AU1",
+      "source": "343",
+      "quality": "U",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 9,
+      "sites": 3
+    },
+    {
+      "field": "pres_wx_AU2",
+      "source": "343",
+      "quality": "5",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 11860,
+      "sites": 11
+    },
+    {
+      "field": "pres_wx_AU2",
+      "source": "343",
+      "quality": "6",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 5,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_AU2",
+      "source": "343",
+      "quality": "7",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 42,
+      "sites": 2
+    },
+    {
+      "field": "pres_wx_AU2",
+      "source": "343",
+      "quality": "U",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 7,
+      "sites": 2
+    },
+    {
+      "field": "pres_wx_AU3",
+      "source": "343",
+      "quality": "5",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 127,
+      "sites": 9
+    },
+    {
+      "field": "pres_wx_AU3",
+      "source": "343",
+      "quality": "6",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 3,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_AU3",
+      "source": "343",
+      "quality": "U",
+      "family_supported": false,
+      "qc_accepted": "",
+      "rows": 6,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_AW1",
+      "source": "220",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 1928,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_AW1",
+      "source": "223",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 3406,
+      "sites": 11
+    },
+    {
+      "field": "pres_wx_AW1",
+      "source": "223",
+      "quality": "4",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 25,
+      "sites": 2
+    },
+    {
+      "field": "pres_wx_AW1",
+      "source": "343",
+      "quality": "5",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 28772,
+      "sites": 12
+    },
+    {
+      "field": "pres_wx_AW1",
+      "source": "343",
+      "quality": "6",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 772,
+      "sites": 10
+    },
+    {
+      "field": "pres_wx_AW1",
+      "source": "343",
+      "quality": "7",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 744,
+      "sites": 4
+    },
+    {
+      "field": "pres_wx_AW2",
+      "source": "223",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 341,
+      "sites": 9
+    },
+    {
+      "field": "pres_wx_AW2",
+      "source": "343",
+      "quality": "5",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 11637,
+      "sites": 11
+    },
+    {
+      "field": "pres_wx_AW2",
+      "source": "343",
+      "quality": "6",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 5,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_AW2",
+      "source": "343",
+      "quality": "7",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 4,
+      "sites": 2
+    },
+    {
+      "field": "pres_wx_AW3",
+      "source": "223",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 36,
+      "sites": 7
+    },
+    {
+      "field": "pres_wx_AW3",
+      "source": "343",
+      "quality": "5",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 89,
+      "sites": 9
+    },
+    {
+      "field": "pres_wx_AW3",
+      "source": "343",
+      "quality": "6",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 1,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_MW1",
+      "source": "220",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 13247,
+      "sites": 20
+    },
+    {
+      "field": "pres_wx_MW1",
+      "source": "220",
+      "quality": "2",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 243,
+      "sites": 3
+    },
+    {
+      "field": "pres_wx_MW1",
+      "source": "223",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 10347,
+      "sites": 10
+    },
+    {
+      "field": "pres_wx_MW1",
+      "source": "223",
+      "quality": "4",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 47,
+      "sites": 6
+    },
+    {
+      "field": "pres_wx_MW1",
+      "source": "343",
+      "quality": "5",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 23067,
+      "sites": 12
+    },
+    {
+      "field": "pres_wx_MW1",
+      "source": "343",
+      "quality": "6",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 706,
+      "sites": 11
+    },
+    {
+      "field": "pres_wx_MW1",
+      "source": "343",
+      "quality": "7",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 331,
+      "sites": 4
+    },
+    {
+      "field": "pres_wx_MW2",
+      "source": "223",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 2059,
+      "sites": 6
+    },
+    {
+      "field": "pres_wx_MW2",
+      "source": "223",
+      "quality": "4",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 20,
+      "sites": 4
+    },
+    {
+      "field": "pres_wx_MW2",
+      "source": "343",
+      "quality": "5",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 7,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_MW2",
+      "source": "343",
+      "quality": "6",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 4,
+      "sites": 1
+    },
+    {
+      "field": "pres_wx_MW3",
+      "source": "223",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 4,
+      "sites": 2
+    },
+    {
+      "field": "pres_wx_MW3",
+      "source": "223",
+      "quality": "4",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 4,
+      "sites": 2
+    },
+    {
+      "field": "visibility",
+      "source": "220",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 47949,
+      "sites": 23
+    },
+    {
+      "field": "visibility",
+      "source": "223",
+      "quality": "1",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 41279,
+      "sites": 19
+    },
+    {
+      "field": "visibility",
+      "source": "223",
+      "quality": "4",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 12212,
+      "sites": 6
+    },
+    {
+      "field": "visibility",
+      "source": "343",
+      "quality": "5",
+      "family_supported": true,
+      "qc_accepted": "True",
+      "rows": 164768,
+      "sites": 12
+    },
+    {
+      "field": "visibility",
+      "source": "343",
+      "quality": "6",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 1051,
+      "sites": 7
+    },
+    {
+      "field": "visibility",
+      "source": "343",
+      "quality": "7",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 478,
+      "sites": 3
+    },
+    {
+      "field": "visibility",
+      "source": "343",
+      "quality": "A",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 42,
+      "sites": 4
+    },
+    {
+      "field": "visibility",
+      "source": "343",
+      "quality": "P",
+      "family_supported": true,
+      "qc_accepted": "False",
+      "rows": 89,
+      "sites": 4
+    }
+  ],
+  "no_known_reference_sites": [
+    {
+      "STATION": "38966099999",
+      "GHCN_ID": "TIM00038966",
+      "station_name": "SAJMAK",
+      "country": "TI",
+      "zone": "4:4",
+      "raw_records": 13,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "40943099999",
+      "GHCN_ID": "AFM00040943",
+      "station_name": "SHAHRAK",
+      "country": "AF",
+      "zone": "4:4",
+      "raw_records": 1,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "40968099999",
+      "GHCN_ID": "AFI0000OAGN",
+      "station_name": "GHAZNI",
+      "country": "AF",
+      "zone": "4:4",
+      "raw_records": 511,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "40980099999",
+      "GHCN_ID": "AFM00040980",
+      "station_name": "MOKUR",
+      "country": "AF",
+      "zone": "4:4",
+      "raw_records": 1,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "42110099999",
+      "GHCN_ID": "INM00042110",
+      "station_name": "PAURI",
+      "country": "IN",
+      "zone": "4:4",
+      "raw_records": 1,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "48632099999",
+      "GHCN_ID": "MYM00048632",
+      "station_name": "CAMERON HIGHLANDS",
+      "country": "MY",
+      "zone": "4:3",
+      "raw_records": 1447,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "64328099999",
+      "GHCN_ID": "CGI0000FZQM",
+      "station_name": "KOLWEZI",
+      "country": "CG",
+      "zone": "3:2",
+      "raw_records": 39,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "84600099999",
+      "GHCN_ID": "PEM00084617",
+      "station_name": "MATUCANA",
+      "country": "PE",
+      "zone": "1:2",
+      "raw_records": 3840,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "99999904138",
+      "GHCN_ID": "USW00004138",
+      "station_name": "BRIGHAM CITY 28 WNW",
+      "country": "US",
+      "zone": "1:4",
+      "raw_records": 105096,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "99999904139",
+      "GHCN_ID": "USW00004139",
+      "station_name": "DENIO 52 WSW",
+      "country": "US",
+      "zone": "1:4",
+      "raw_records": 105120,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "99999904140",
+      "GHCN_ID": "USW00004140",
+      "station_name": "LEWISTOWN 42 WSW",
+      "country": "US",
+      "zone": "1:4",
+      "raw_records": 105108,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    },
+    {
+      "STATION": "99999953150",
+      "GHCN_ID": "USW00053150",
+      "station_name": "YOSEMITE VILLAGE 12 W",
+      "country": "US",
+      "zone": "1:4",
+      "raw_records": 105108,
+      "raw_source999_visibility": 0,
+      "raw_au_present": 0
+    }
+  ],
+  "reported_preweather_screen": {
+    "summary_sha256": "17bedab8db1e54bbca5a79bbad302326ca7f66fc44e902b57dcdf3b32bf16e10",
+    "manifest_sha256": "1c9a3f336e9658210588f1c22bca442dad209ddfee0a8f9f53278114167c7945",
+    "gate": false,
+    "baseline_sites": 74,
+    "additions_label_eligible": 21,
+    "dense_support": {
+      "sites": 95,
+      "zones": 22,
+      "positive_sites": 62,
+      "high_sites": 28,
+      "high_zones": 6,
+      "high_positive_sites": 19,
+      "high_positive_zones": 4,
+      "gate": false,
+      "checks": {
+        "sites": true,
+        "zones": true,
+        "positive_sites": true,
+        "high_sites": false,
+        "high_zones": true,
+        "high_positive_sites": true,
+        "high_positive_zones": true
+      }
+    },
+    "weather_stage_decision": "skip_by_predeclared_source_support_gate",
+    "weather_skip_is_retrieval_failure": false
+  },
+  "interpretation": "48/48 archives were retrieved and decoded; this is not 48-site usable reference coverage. Twelve sites have no known reference outcomes, and zero fog labels there cannot be interpreted as fog absence. Coverage-qualified labels have21 sites across3 zones. The fixed downstream source screen fails its30-high-site requirement at28 despite6 high zones and19 dense-positive high sites. Weather is intentionally skipped by this source-support gate, not a weather retrieval failure.",
+  "outputs": {
+    "site_diagnostics.csv": "6bc73934ebdbaa96f7625ce6e44c22121ea34dd3f96991b7c83a4b1e136a4195",
+    "raw_header_audit.csv": "2a7d7c909ad29ec0e6aa10d1b0ba5c77f82895f79f97fa05fce053bf69b80185",
+    "monthly_slot_counts.csv": "ea97eaaceb6f77706a745e07dccf57fbf6d9910162df016ae135e04c3611de37",
+    "source_quality_inventory.csv": "f6e974a66eca67e15ca2f824498e9f5bc824bbe7120ca977107a9608d742f941",
+    "weather_token_inventory.csv": "c19200e5ac5a81a0580de90a61887e41e87fe278c4f53731b956d809ce12d706",
+    "unknown_reason_counts.csv": "d0bfbea44f8367aeed72ab9e221e6edd385e26003a414e62a597a50a90c47604",
+    "raw_decoder_replay.csv": "9dd2d458f28769d573a7f67326d1eaa51d339ee2b2839103c475a4085291c46d",
+    "disjoint_nominal_slot_reasons.csv": "929b8482f063b9344889af46921d7ce20d95cb802a05910025a73660ea27408f",
+    "disjoint_reason_summary.json": "bd9a6e46eb78171240d44bb07efa622024492cf86835159e6c9fe15ef61b41b2"
+  },
+  "disjoint_nominal_slot_diagnostics": {
+    "status": "pass",
+    "raw_bodies_read_only": true,
+    "labels_changed": false,
+    "method": "Every existing nominal night slot receives one category. Known labels remain unchanged. Explicit frozen decoder reasons remain unchanged. Only no_supported_routine_report is split using the archived raw rows within the same rounded-hour plus/minus20-minute lattice: no raw row; rows with no visibility value; visibility values but no routine visibility report type; then geometry/identity/source-code filters. These are archive/measurement diagnostics, not physical fog absence.",
+    "unit": "mutually exclusive nominal night slots, not raw report records",
+    "scopes": {
+      "all48": {
+        "reference3h": {
+          "nominal": 55701,
+          "known": 26842,
+          "unknown": 28859,
+          "disjoint_counts": {
+            "fog_definition_unknown": 347,
+            "known_negative": 25931,
+            "known_positive": 911,
+            "no_raw_report_within20min": 15351,
+            "raw_reports_without_visibility_value": 11889,
+            "raw_visibility_without_routine_report_type": 2,
+            "undocumented_weather_token": 178,
+            "visibility_quality": 957,
+            "weather_provenance_conflict": 104,
+            "weather_quality": 31
+          }
+        },
+        "sparse3h": {
+          "nominal": 8433,
+          "known": 4069,
+          "unknown": 4364,
+          "disjoint_counts": {
+            "fog_definition_unknown": 44,
+            "known_negative": 3943,
+            "known_positive": 126,
+            "no_raw_report_within20min": 2310,
+            "raw_reports_without_visibility_value": 1822,
+            "undocumented_weather_token": 24,
+            "visibility_quality": 147,
+            "weather_provenance_conflict": 9,
+            "weather_quality": 8
+          }
+        }
+      },
+      "eligible21": {
+        "reference3h": {
+          "nominal": 24030,
+          "known": 22338,
+          "unknown": 1692,
+          "disjoint_counts": {
+            "fog_definition_unknown": 157,
+            "known_negative": 21982,
+            "known_positive": 356,
+            "no_raw_report_within20min": 1156,
+            "raw_reports_without_visibility_value": 117,
+            "raw_visibility_without_routine_report_type": 2,
+            "undocumented_weather_token": 67,
+            "visibility_quality": 75,
+            "weather_provenance_conflict": 104,
+            "weather_quality": 14
+          }
+        },
+        "sparse3h": {
+          "nominal": 3640,
+          "known": 3403,
+          "unknown": 237,
+          "disjoint_counts": {
+            "fog_definition_unknown": 20,
+            "known_negative": 3345,
+            "known_positive": 58,
+            "no_raw_report_within20min": 166,
+            "raw_reports_without_visibility_value": 17,
+            "undocumented_weather_token": 11,
+            "visibility_quality": 11,
+            "weather_provenance_conflict": 9,
+            "weather_quality": 3
+          }
+        }
+      },
+      "excluded27": {
+        "reference3h": {
+          "nominal": 31671,
+          "known": 4504,
+          "unknown": 27167,
+          "disjoint_counts": {
+            "fog_definition_unknown": 190,
+            "known_negative": 3949,
+            "known_positive": 555,
+            "no_raw_report_within20min": 14195,
+            "raw_reports_without_visibility_value": 11772,
+            "undocumented_weather_token": 111,
+            "visibility_quality": 882,
+            "weather_quality": 17
+          }
+        },
+        "sparse3h": {
+          "nominal": 4793,
+          "known": 666,
+          "unknown": 4127,
+          "disjoint_counts": {
+            "fog_definition_unknown": 24,
+            "known_negative": 598,
+            "known_positive": 68,
+            "no_raw_report_within20min": 2144,
+            "raw_reports_without_visibility_value": 1805,
+            "undocumented_weather_token": 13,
+            "visibility_quality": 136,
+            "weather_quality": 5
+          }
+        }
+      }
+    },
+    "output_sha256": "929b8482f063b9344889af46921d7ce20d95cb802a05910025a73660ea27408f"
+  }
+}

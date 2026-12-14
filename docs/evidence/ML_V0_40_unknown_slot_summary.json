@@ -1,0 +1,112 @@
+{
+  "status": "pass",
+  "raw_bodies_read_only": true,
+  "labels_changed": false,
+  "method": "Every existing nominal night slot receives one category. Known labels remain unchanged. Explicit frozen decoder reasons remain unchanged. Only no_supported_routine_report is split using the archived raw rows within the same rounded-hour plus/minus20-minute lattice: no raw row; rows with no visibility value; visibility values but no routine visibility report type; then geometry/identity/source-code filters. These are archive/measurement diagnostics, not physical fog absence.",
+  "unit": "mutually exclusive nominal night slots, not raw report records",
+  "scopes": {
+    "all48": {
+      "reference3h": {
+        "nominal": 55701,
+        "known": 26842,
+        "unknown": 28859,
+        "disjoint_counts": {
+          "fog_definition_unknown": 347,
+          "known_negative": 25931,
+          "known_positive": 911,
+          "no_raw_report_within20min": 15351,
+          "raw_reports_without_visibility_value": 11889,
+          "raw_visibility_without_routine_report_type": 2,
+          "undocumented_weather_token": 178,
+          "visibility_quality": 957,
+          "weather_provenance_conflict": 104,
+          "weather_quality": 31
+        }
+      },
+      "sparse3h": {
+        "nominal": 8433,
+        "known": 4069,
+        "unknown": 4364,
+        "disjoint_counts": {
+          "fog_definition_unknown": 44,
+          "known_negative": 3943,
+          "known_positive": 126,
+          "no_raw_report_within20min": 2310,
+          "raw_reports_without_visibility_value": 1822,
+          "undocumented_weather_token": 24,
+          "visibility_quality": 147,
+          "weather_provenance_conflict": 9,
+          "weather_quality": 8
+        }
+      }
+    },
+    "eligible21": {
+      "reference3h": {
+        "nominal": 24030,
+        "known": 22338,
+        "unknown": 1692,
+        "disjoint_counts": {
+          "fog_definition_unknown": 157,
+          "known_negative": 21982,
+          "known_positive": 356,
+          "no_raw_report_within20min": 1156,
+          "raw_reports_without_visibility_value": 117,
+          "raw_visibility_without_routine_report_type": 2,
+          "undocumented_weather_token": 67,
+          "visibility_quality": 75,
+          "weather_provenance_conflict": 104,
+          "weather_quality": 14
+        }
+      },
+      "sparse3h": {
+        "nominal": 3640,
+        "known": 3403,
+        "unknown": 237,
+        "disjoint_counts": {
+          "fog_definition_unknown": 20,
+          "known_negative": 3345,
+          "known_positive": 58,
+          "no_raw_report_within20min": 166,
+          "raw_reports_without_visibility_value": 17,
+          "undocumented_weather_token": 11,
+          "visibility_quality": 11,
+          "weather_provenance_conflict": 9,
+          "weather_quality": 3
+        }
+      }
+    },
+    "excluded27": {
+      "reference3h": {
+        "nominal": 31671,
+        "known": 4504,
+        "unknown": 27167,
+        "disjoint_counts": {
+          "fog_definition_unknown": 190,
+          "known_negative": 3949,
+          "known_positive": 555,
+          "no_raw_report_within20min": 14195,
+          "raw_reports_without_visibility_value": 11772,
+          "undocumented_weather_token": 111,
+          "visibility_quality": 882,
+          "weather_quality": 17
+        }
+      },
+      "sparse3h": {
+        "nominal": 4793,
+        "known": 666,
+        "unknown": 4127,
+        "disjoint_counts": {
+          "fog_definition_unknown": 24,
+          "known_negative": 598,
+          "known_positive": 68,
+          "no_raw_report_within20min": 2144,
+          "raw_reports_without_visibility_value": 1805,
+          "undocumented_weather_token": 13,
+          "visibility_quality": 136,
+          "weather_quality": 5
+        }
+      }
+    }
+  },
+  "output_sha256": "929b8482f063b9344889af46921d7ce20d95cb802a05910025a73660ea27408f"
+}

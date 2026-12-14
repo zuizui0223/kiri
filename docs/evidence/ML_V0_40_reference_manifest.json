@@ -1,0 +1,90 @@
+{
+  "status": "documented_2019_high_source_reference_support",
+  "year": 2019,
+  "decoder": "ghcnh_documented_v035",
+  "cadence_hours": 3,
+  "planned": 48,
+  "requested": 48,
+  "plan_sha256": "eb0bf6d52e26dff201cd7e5291c064e82da248f14ce97ad06df8094cb93e4c94",
+  "candidate_csv_sha256": "703f30fb27f1bbeba141b8b944ac34dce4094432620c1a1a02cd9a24b15aa40a",
+  "prior_plan_sha256": "97163fd679ce191ea71d0935d5232fee27ffa6bf553e1ec0cfa4d7e371a15563",
+  "metadata_snapshot_sha256": "0350a77517176002b3ca2d233f6615bc6f25d625cfe8d3af93fda327d6ebdb53",
+  "input_sha256": {
+    "v037/frozen_plan/metadata/legacy_history.csv": "1994747ab4af1b97e63adb434b4d0d022f2daee76f0c144ea9ab46be2d906604",
+    "v037/frozen_plan/metadata/station_list.csv": "812ea50bd5efd1b9cc09d5800c55825b3d43b3c5aa75ab17b2848f43b1bfaaef",
+    "v037/frozen_plan/plan.json": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+    "v038/source_inputs/plan/2019/plan.json": "70afd5a682b06a6f3acec255f2dc440f14c4e448da0d7b774b2d903e8efe940a",
+    "v039/metadata/inventory_2019/inventory.json": "0d50696e475e6fec49b3d5ac5a95b6a4838be0719d1206ded82dd9584f50b70f",
+    "v039/metadata/base520_crosswalk_2019.csv": "258699ad2154f79fd70daf1453b99549dab1e9745ccadc41dd39bd0124c03d82",
+    "v039/metadata/history_crosswalk_2019.csv": "f48ee142e6fd4a64e409a5437edfcf4bc6a7caffd38cbf2a78cfb2b2d3273c70",
+    "v039/metadata/high_addition_candidates_2019.csv": "c52f04169562c1dff51f41279b11b460823eb7f8dfcc64816109e91a1e1678d9",
+    "v039/metadata/high_addition_one_per_block_2019.csv": "703f30fb27f1bbeba141b8b944ac34dce4094432620c1a1a02cd9a24b15aa40a",
+    "v038/frozen/source_reference.csv.gz": "84339182907ed9d7e57577c12bbfe8ea111c494c4c02daf402f800bfd0f94d9f",
+    "v038/frozen/summary.json": "ca2989da849038d1979effe7f11834ca12ee1c281a6e4ea192b5d5ba172dd288",
+    "v038/frozen/input_manifest.json": "86243674cb38f19041d164bd5f12f792db229fc1579aad77b367f85ed23429e6"
+  },
+  "label_design": {
+    "cadence_hours": 3,
+    "utc_hour_remainder": 0,
+    "night_solar_elevation_max": -5,
+    "sampled_utc_dates": "months 1..12; days 1,8,15,22",
+    "sparse": "all three-hour night slots ON the 48 sampled UTC dates",
+    "reference": "all three-hour night slots OFF the 48 sampled UTC dates",
+    "predictor_calendar": "unchanged six-hour 192-slot weather calendar"
+  },
+  "gates": {
+    "planned_sites": 48,
+    "prelocked_requested_sites": 48,
+    "retrieval_fraction": 0.8,
+    "minimum_retrieved_sites": 39,
+    "retrieval_denominator": "all 48 frozen V0.39 high candidates",
+    "reference_known_fraction": 0.7,
+    "months_at_half_known": 10,
+    "month_known_fraction": 0.5,
+    "sparse_known_minimum": 30,
+    "high_elevation_m": 1500,
+    "acquisition_gate_uses_positive_labels": false
+  },
+  "requested_ids_sha256": "16f3df4792bb6965b641f2939f58222de2ab434ff22e34ac6de6a009303aab38",
+  "predictor_design": {
+    "cadence_hours": 6,
+    "slots_per_site": 192,
+    "night_solar_elevation_max": -5,
+    "night_queries": 4131,
+    "query_keys_sha256": "d68c7b1120da299ed0160e6cef3a0a45a2e384515cab62e0622427330ef71123",
+    "outcome_values_used": false
+  },
+  "legacy_counterpart_required": false,
+  "code_sha256": "258186b5bf1a60f8ee16fcd0775900d7d5182d77f9afd126758d2e84b8f99678",
+  "source_shards": {
+    "0": {
+      "input_manifest.json": "a2a33fcdab08f8c797b5e0cbf19fb4c0f8030bc8ecff13d50a99ac824fdf353a",
+      "reference_sites.csv.gz": "740d26bde5c8d07c07f24046181704dcc31983ba50537582fbf12e75e5b92901",
+      "summary.json": "a1a3aa08b871141023b85bb539cfd37420447c6238a8acdec931f041b0d7b494",
+      "provenance.json": "071faacf5b7723cf1748659a82a20a41a4ebcd00f7b30a62802898e7f16dcb7c"
+    },
+    "1": {
+      "input_manifest.json": "05c9c2e958dc60c713359f0648f274b07fd50756ba8ca2ca99fa09f30dc58e14",
+      "reference_sites.csv.gz": "d718dc819603bb0d83cccb9cca50b1dbe4805967a4e7eb2530c0305c5926e44a",
+      "summary.json": "0b3cf566417590d60b53075aa5f013a7e110ba13c03f1cde254e9c88567f02f4",
+      "provenance.json": "3a9707891d604273de6a06fb6d9543183f6f7a5993c7f46230164993bca39ed2"
+    },
+    "2": {
+      "input_manifest.json": "9fd0fa9a65f13213d873f74f53812a9a87b3a118b9cbc7411b5f625cc24aaf76",
+      "reference_sites.csv.gz": "0ad1081959578eeef712c64d7599288f75c2ad256d5deab5fd427366a5b89577",
+      "summary.json": "2a5fffcda73cc125556c12046ebf92d48b9999e7f8058ae3041ad62baed4017b",
+      "provenance.json": "12f14c4f2d2193adcfb3dcdec09a1f02e9ea30a7bb7b79b0bfb46ff9e25c357f"
+    },
+    "3": {
+      "input_manifest.json": "12bfa594b192fedefcae13127d8b7f00ed2c55896efc7c2ad5d7605666414d3a",
+      "reference_sites.csv.gz": "534ca87b65192eb9e8d0c4c0ff42bbd67312133570ed456b1008016f0ceb9dd0",
+      "summary.json": "934fdb875d0563edc3cd2f9612dc77920f405197bb21a240ffde80b585c296a3",
+      "provenance.json": "a48daef54de24b84754ff63ff724ea64d27a271fe3e97a25df729c18eb96926d"
+    }
+  },
+  "outputs": {
+    "ledger.csv": "a31ad4dd3ac5d7080a883038bb3aa1d9664480b8bc7a2885494f72dc2eb6c56d",
+    "reference_sites.csv.gz": "52b1b9e98a4186eef887edb3fac0d23fe762c2d25f9e3d06a626a7128fc1e427",
+    "summary.json": "03c1d3983d8fdc8d66292e60065aba41d7a7375f0c04cee6abd991ec7a529adc"
+  }
+}

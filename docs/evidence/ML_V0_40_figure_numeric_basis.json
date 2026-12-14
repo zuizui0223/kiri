@@ -1,0 +1,48 @@
+{
+  "planned": 48,
+  "retrieved": 48,
+  "categories": {
+    "eligible": 21,
+    "partial_insufficient": 15,
+    "no_known_dense": 12
+  },
+  "baseline_high": 7,
+  "potential_high": 28,
+  "high_site_gate": 30,
+  "shortfall": 2,
+  "baseline_dense_positive_high": 3,
+  "potential_dense_positive_high": 19,
+  "baseline_high_zones": 4,
+  "potential_high_zones": 6,
+  "baseline_positive_high_zones": 2,
+  "potential_positive_high_zones": 4,
+  "source_screen_passed": false,
+  "potential_total_sites": 95,
+  "zones": {
+    "1:2": {
+      "planned": 1,
+      "eligible": 0
+    },
+    "1:4": {
+      "planned": 16,
+      "eligible": 12
+    },
+    "3:2": {
+      "planned": 1,
+      "eligible": 0
+    },
+    "3:4": {
+      "planned": 10,
+      "eligible": 3
+    },
+    "4:3": {
+      "planned": 1,
+      "eligible": 0
+    },
+    "4:4": {
+      "planned": 19,
+      "eligible": 6
+    }
+  },
+  "scope": "Potential source support before weather; no new models or target performance estimates."
+}
