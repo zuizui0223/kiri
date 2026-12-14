@@ -262,6 +262,10 @@ def analyze_height_aliasing(product, terrain_dir, core, climatology, bin_width_m
     definition = terrain_report["terrain_definition"]
     if definition["grid"] != grid:
         raise ValueError("terrain/product grids differ")
+    for filename, digest_key in (("manifest.json", "product_manifest_sha256"),
+                                 ("summary.npz", "product_npz_sha256")):
+        if terrain_report["source_files"][filename]["sha256"] != input_hashes[digest_key]:
+            raise ValueError("terrain descriptors came from a different source product")
     with np.load(product / "summary.npz", allow_pickle=False) as archive:
         model = {name: archive[name] for name in (*MODEL_METRICS, "dsm_height_m")}
     with np.load(terrain_dir / "terrain.npz", allow_pickle=False) as archive:

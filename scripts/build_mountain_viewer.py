@@ -246,7 +246,7 @@ _HTML = r'''<!doctype html>
 <title>Kiri — 山の雲量をみる</title>
 <style>
 :root{color-scheme:light;--ink:#163630;--muted:#536c66;--line:#d6e2dd;--paper:#f3f7f4;--accent:#176e64}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Yu Gothic","Segoe UI",sans-serif}
 main{max-width:1450px;margin:auto;padding:26px 28px 44px}h1,h2,p{margin:0}header{display:flex;gap:18px;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
 h1{font-size:29px;letter-spacing:.01em;line-height:1.3}h2{font-size:17px}header p{margin-top:9px;color:var(--muted);max-width:950px}.badge{white-space:nowrap;background:#e3eee7;border:1px solid #bfd4c8;border-radius:20px;padding:5px 13px;font-size:12px}
 .controls{display:grid;grid-template-columns:1.1fr 1.4fr auto 1fr;gap:17px;align-items:end;padding:18px;background:#fff;border:1px solid var(--line);border-radius:14px}
@@ -298,6 +298,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:12px 0 6px}.range
 "use strict";
 const DATA=JSON.parse(document.getElementById("kiri-data").textContent);
 const el=id=>document.getElementById(id);
+const fontFamily=getComputedStyle(document.body).fontFamily;
 const tileSelect=el("tile-select"), metricSelect=el("metric-select");
 const config={responsive:true,displaylogo:false,scrollZoom:false,modeBarButtonsToRemove:["select2d","lasso2d"]};
 let selected=0,rendering=false,requested=false,renderVersion=0;
@@ -362,7 +363,7 @@ async function pointPanel(){
     hovertemplate:"%{x}月<br>モデル雲量 %{y:.6f}<extra></extra>"}],
     {margin:{l:56,r:25,t:14,b:45},paper_bgcolor:"#fff",plot_bgcolor:"#fff",
     xaxis:{title:{text:"月"},tickmode:"linear",dtick:1,range:[.5,12.5]},
-    yaxis:{title:{text:"モデル雲量"},range:DATA.colour_limits.cloud,gridcolor:"#e8eeeb"},font:{color:"#163630",size:11},
+    yaxis:{title:{text:"モデル雲量"},range:DATA.colour_limits.cloud,gridcolor:"#e8eeeb"},font:{family:fontFamily,color:"#163630",size:11},
     showlegend:false},config);
 }
 async function selectPoint(vertex){
@@ -400,7 +401,7 @@ async function draw(){
        showscale:true,colorbar:{title:{text:c.title},thickness:12,len:.85,tickfont:{size:10}}},
     hovertemplate:"%{customdata[1]:.5f}°E / %{customdata[2]:.5f}°N<br>DSM %{customdata[3]:.1f} m"+
       (grey?"<br>色の対象外または指標欠測":"<br>値 %{customdata[4]:.6f}")+"<extra></extra>",showlegend:false});
-  const common={paper_bgcolor:"#fff",plot_bgcolor:"#fff",font:{color:"#163630",size:11},
+  const common={paper_bgcolor:"#fff",plot_bgcolor:"#fff",font:{family:fontFamily,color:"#163630",size:11},
     margin:{l:48,r:48,t:12,b:44},showlegend:false,uirevision:p.tile_id};
   const mapLayout=Object.assign({},common,{xaxis:{title:{text:"東西 (km)"},zeroline:false},
     yaxis:{title:{text:"南北 (km)"},scaleanchor:"x",scaleratio:1,zeroline:false},hovermode:"closest"});
@@ -420,11 +421,14 @@ async function draw(){
   const spanY=Math.max.apply(null,p.y_km)-Math.min.apply(null,p.y_km);
   const zmin=Math.min(0,Math.min.apply(null,p.height_m)/1000),zmax=Math.max(.001,Math.max.apply(null,p.height_m)/1000);
   const horizontal=Math.max(spanX,spanY,.001);
+  // Move the initial camera closer without altering the physical axis scales.
+  // Narrow panels need a little more distance to retain the terrain and axes.
+  const cameraDistance=el("terrain-chart").clientWidth<500?1.15:1;
   const terrainLayout=Object.assign({},common,{margin:{l:5,r:5,t:0,b:10},scene:{
     xaxis:{title:{text:"東西 (km)"}},yaxis:{title:{text:"南北 (km)"}},
     zaxis:{title:{text:"DSM 高度 (km)"},range:[zmin,zmax]},
     aspectmode:"manual",aspectratio:{x:spanX/horizontal,y:spanY/horizontal,z:(zmax-zmin)/horizontal*exag},
-    camera:{eye:{x:1.4,y:-1.8,z:1.15}},uirevision:p.tile_id}});
+    camera:{eye:{x:.9*cameraDistance,y:-1.15*cameraDistance,z:cameraDistance}},uirevision:p.tile_id}});
   await Promise.all([Plotly.react("map-chart",[trace(greyIndices,true),trace(colorIndices,false),marker2d()],mapLayout,config),
     Plotly.react("terrain-chart",[greyMesh,colourMesh,marker3d()],terrainLayout,config),pointPanel()]);
   el("map-chart").removeAllListeners("plotly_click");el("map-chart").on("plotly_click",handleClick);
