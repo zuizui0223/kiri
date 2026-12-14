@@ -1,0 +1,3005 @@
+{
+  "schema_version": "kiri.mountain_viewer_v2_verification.v1",
+  "status": "passed",
+  "date_jst": "2026-12-14",
+  "feature_source_commit": "7ea76dc20af52e21cbc009750d7d5f732d0a0ae5",
+  "source_archive_run_id": 49179663232,
+  "source_archive_commit": "dd9cbd4d9b1d86d2d524bcd719915fb195a09e64",
+  "numerical_ci": {
+    "run_id": 49313674704,
+    "job_id": 151737730142,
+    "tests_run": 307,
+    "passed": 305,
+    "skipped": 2,
+    "summary": [
+      "2026-12-14T14:50:01.9400848Z Ran 307 tests in 4.589s",
+      "2026-12-14T14:50:01.9401081Z OK (skipped=2)"
+    ],
+    "skip_lines": [
+      "2026-12-14T14:49:58.1295003Z test_axis (test_geos_grid.Test.test_axis) ... skipped 'pyproj required for satellite grid tests'",
+      "2026-12-14T14:49:58.1296341Z test_subsatellite (test_geos_grid.Test.test_subsatellite) ... skipped 'pyproj required for satellite grid tests'",
+      "2026-12-14T14:50:01.9401081Z OK (skipped=2)"
+    ],
+    "head_sha": "7ea76dc20af52e21cbc009750d7d5f732d0a0ae5",
+    "conclusion": "success",
+    "url": "https://github.com/zuizui0223/kiri/actions/runs/49313674704"
+  },
+  "local_focused_tests": {
+    "tests": 17,
+    "passed": 17,
+    "skipped": 0,
+    "modules": [
+      "tests.test_mci_diel_products",
+      "tests.test_mountain_viewer"
+    ]
+  },
+  "data_readback": {
+    "schema_version": "kiri.mountain_viewer_v2_data_verification.v1",
+    "status": "passed",
+    "source_period": {
+      "start_year": 2011,
+      "end_year": 2020
+    },
+    "viewer_sha256": "615bb3ba4049f5a890c2aad22c19c863b6f1987ecbb88ce3f5a04ef5cdd2367c",
+    "viewer_size_bytes": 13559082,
+    "metric_count": 37,
+    "metric_groups": [
+      {
+        "id": "cloud",
+        "label": "雲量・季節",
+        "metrics": [
+          "annual_model_cloud_fraction",
+          "monthly_model_cloud_fraction_01",
+          "monthly_model_cloud_fraction_02",
+          "monthly_model_cloud_fraction_03",
+          "monthly_model_cloud_fraction_04",
+          "monthly_model_cloud_fraction_05",
+          "monthly_model_cloud_fraction_06",
+          "monthly_model_cloud_fraction_07",
+          "monthly_model_cloud_fraction_08",
+          "monthly_model_cloud_fraction_09",
+          "monthly_model_cloud_fraction_10",
+          "monthly_model_cloud_fraction_11",
+          "monthly_model_cloud_fraction_12",
+          "day_model_cloud_fraction",
+          "night_model_cloud_fraction",
+          "night_minus_day_model_cloud_fraction",
+          "monthly_range_model_cloud_fraction",
+          "dry_weighted_model_cloud_fraction"
+        ]
+      },
+      {
+        "id": "terrain",
+        "label": "地形",
+        "metrics": [
+          "dsm_height_m",
+          "mountain_class",
+          "slope_deg",
+          "aspect_deg",
+          "tpi_500m",
+          "tpi_2000m",
+          "tpi_z_500m",
+          "tpi_z_2000m",
+          "neighbourhood_sd_500m",
+          "neighbourhood_sd_2000m",
+          "terrain_position_class"
+        ]
+      },
+      {
+        "id": "support",
+        "label": "計算支持・対象範囲",
+        "metrics": [
+          "lowest_level_substitution_share",
+          "gradient_supported",
+          "neighbourhood_coverage_500m",
+          "neighbourhood_coverage_2000m",
+          "tile_window_complete_500m",
+          "tile_window_complete_2000m",
+          "mountain_common_mask",
+          "terrain_analysis_mask"
+        ]
+      }
+    ],
+    "total_cogs": 74,
+    "tiles": [
+      {
+        "tile": "N38E138",
+        "status": "passed",
+        "cogs": 37,
+        "rasters": [
+          {
+            "id": "annual_model_cloud_fraction",
+            "path": "cloud/N38E138/annual_model_cloud_fraction.tif",
+            "sha256": "96aa6226577564cfd682585244f1e5e59e39798dd582c269719b16c6ca3d263f",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_01",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_01.tif",
+            "sha256": "55ae604ec27dc99d3abe5792d6e0b63f6e4af42e036323a6ad8cb04df7facece",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_02",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_02.tif",
+            "sha256": "8f62cf5751aa69a64da7ea419d08ae576e763c7c5710b243b849fcafe9699a4f",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_03",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_03.tif",
+            "sha256": "4ae0246268972652351d6edad3e568fa45c177da314eae91b36f2343b5e76a3c",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_04",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_04.tif",
+            "sha256": "a85ad04ea43f8fc44da45964f5bea2b5142b9dd09398b6eb461b9935eaddae16",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_05",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_05.tif",
+            "sha256": "28cf7528f35c6d56458fa69f61bbbc18bd3ca2b10e6d1b6aa4aba0c7bcec550e",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_06",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_06.tif",
+            "sha256": "dce0422f3c34c8001ae09c598f4d4777f2cb650e8dd477c14d4847a5bc0509ac",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_07",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_07.tif",
+            "sha256": "1e8d923a251165301dd4f0de1402199b47f1d5a1d508e570b2cc5f0ff31a5e94",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_08",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_08.tif",
+            "sha256": "1944c98af1fdb7952d7b121be2504ea4fab1043ba85b12a32909529e9dc6c014",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_09",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_09.tif",
+            "sha256": "0ce3640c3403a22903a7345bc71005e32da6a84526c4b0de1dca06bb89175995",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_10",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_10.tif",
+            "sha256": "5023d1c3d5c6118719d429c6f0d672402a146cb1cbba24f8c37ada42a2a8cde8",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_11",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_11.tif",
+            "sha256": "ae7ffeb12ec3f1514e02eabf47c8fdeacad05c8ae2753641b85c782e0b3966df",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_12",
+            "path": "cloud/N38E138/monthly_model_cloud_fraction_12.tif",
+            "sha256": "cc7455bc12e38b775d3747bf6cb7dc77349aedecb3db711a4ebab3ee7ff69f16",
+            "status": "passed"
+          },
+          {
+            "id": "day_model_cloud_fraction",
+            "path": "cloud/N38E138/day_model_cloud_fraction.tif",
+            "sha256": "dfdb32f21d68fc7ef6e45479b21ca0b6dc8977955de39fa7c84fce215112c520",
+            "status": "passed"
+          },
+          {
+            "id": "night_model_cloud_fraction",
+            "path": "cloud/N38E138/night_model_cloud_fraction.tif",
+            "sha256": "9ec686f38769bf89438d7e399b47f5458526e6cc9e3db35db684ad7240467d36",
+            "status": "passed"
+          },
+          {
+            "id": "dry_weighted_model_cloud_fraction",
+            "path": "cloud/N38E138/dry_weighted_model_cloud_fraction.tif",
+            "sha256": "f58846f87fad320054c85f4b13436dc6b31ce47896b831d4fe86f56616ac78ba",
+            "status": "passed"
+          },
+          {
+            "id": "lowest_level_substitution_share",
+            "path": "cloud/N38E138/lowest_level_substitution_share.tif",
+            "sha256": "2d40d4d4b71812b05d4464c2201fe03274aa66c5d659b317f213012e3da72d6e",
+            "status": "passed"
+          },
+          {
+            "id": "mountain_class",
+            "path": "cloud/N38E138/mountain_class.tif",
+            "sha256": "5543ebef1369e5e202e4ef329fb62702c1848c0eee8c03e8920f2f9a6f71b1bd",
+            "status": "passed"
+          },
+          {
+            "id": "dsm_height_m",
+            "path": "cloud/N38E138/dsm_height_m.tif",
+            "sha256": "91948331d2bd6b9b601784f928f85d004663c26487cd01edc8bff095848b49c9",
+            "status": "passed"
+          },
+          {
+            "id": "night_minus_day_model_cloud_fraction",
+            "path": "cloud/N38E138/night_minus_day_model_cloud_fraction.tif",
+            "sha256": "22ca53cc46f903a686a599fe0364487b1c9e75a9450dfd5c1812b2bbad85d1a1",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_range_model_cloud_fraction",
+            "path": "cloud/N38E138/monthly_range_model_cloud_fraction.tif",
+            "sha256": "d0af4c40a8df27a9403f3854ccd4849b08e9ad9d853e8824a8cabf2204eccbe3",
+            "status": "passed"
+          },
+          {
+            "id": "slope_deg",
+            "path": "terrain/N38E138/rasters/slope_deg.tif",
+            "sha256": "227ca45d66517f0c04186219c352bbf288ad2f780ed8401d4ab288cc70d2be04",
+            "status": "passed"
+          },
+          {
+            "id": "aspect_deg",
+            "path": "terrain/N38E138/rasters/aspect_deg.tif",
+            "sha256": "539e36d1681db1eb554fecb1fc97dfbec27c1f63a21a04613fcb546264f0849b",
+            "status": "passed"
+          },
+          {
+            "id": "gradient_supported",
+            "path": "terrain/N38E138/rasters/gradient_supported.tif",
+            "sha256": "f9a6a5c537e4a1c4d4340550d392d0d41755ea57ada754d9c234b2a2bc0ee14b",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_500m",
+            "path": "terrain/N38E138/rasters/tpi_500m.tif",
+            "sha256": "491f94d4edf5c4463b440f78634ec46c6c7565ab662bbf01243a1afefa3f160f",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_z_500m",
+            "path": "terrain/N38E138/rasters/tpi_z_500m.tif",
+            "sha256": "d6b2579be34777885f7067985fd248bffed0b3e564eff26c9997ab5d9d2af06d",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_sd_500m",
+            "path": "terrain/N38E138/rasters/neighbourhood_sd_500m.tif",
+            "sha256": "f554aa20b56350baf721d8559f74a3d208252e6bf7a17f62ccc0c2912b84b637",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_coverage_500m",
+            "path": "terrain/N38E138/rasters/neighbourhood_coverage_500m.tif",
+            "sha256": "28b8fe9d23c4f7487a6e5be0d3a207ef773ff2208b493569de05339c88ccb9aa",
+            "status": "passed"
+          },
+          {
+            "id": "tile_window_complete_500m",
+            "path": "terrain/N38E138/rasters/tile_window_complete_500m.tif",
+            "sha256": "6c50d7447d376d7beefde0b18f084544871af0e30303d3d224a2e4628ffefe02",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_2000m",
+            "path": "terrain/N38E138/rasters/tpi_2000m.tif",
+            "sha256": "3828a1a2ec785507553a98519920db14b78c922623400451724db601cb889f1a",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_z_2000m",
+            "path": "terrain/N38E138/rasters/tpi_z_2000m.tif",
+            "sha256": "6186a938bae9b6b2b36eda639434ef6f1fe3d11c2ae01b4602ccde36d504696a",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_sd_2000m",
+            "path": "terrain/N38E138/rasters/neighbourhood_sd_2000m.tif",
+            "sha256": "59f66ed24503fbab06ecd586ade67e835311980b78e1835a16dcd551f931b356",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_coverage_2000m",
+            "path": "terrain/N38E138/rasters/neighbourhood_coverage_2000m.tif",
+            "sha256": "aaab47825a726e0fc1f343bcfa5ec03c24967cfbb03f1949df2f81ae86be8422",
+            "status": "passed"
+          },
+          {
+            "id": "tile_window_complete_2000m",
+            "path": "terrain/N38E138/rasters/tile_window_complete_2000m.tif",
+            "sha256": "59af89cc5a841ade582522c6abbed7e291b467ad40ad57044ff9fb8d1f2d263a",
+            "status": "passed"
+          },
+          {
+            "id": "terrain_position_class",
+            "path": "terrain/N38E138/rasters/terrain_position_class.tif",
+            "sha256": "67db7bb5e1e1b161387140ff3051b0a3e36e05b9ead4bd3091f2e8056bcc80aa",
+            "status": "passed"
+          },
+          {
+            "id": "mountain_common_mask",
+            "path": "terrain/N38E138/rasters/mountain_common_mask.tif",
+            "sha256": "2219b9025bda597e1156e97f8f8a7e0ee1e2ee3092f1f173988a2923636ed029",
+            "status": "passed"
+          },
+          {
+            "id": "terrain_analysis_mask",
+            "path": "terrain/N38E138/rasters/terrain_analysis_mask.tif",
+            "sha256": "2b34ad4caa335e814cca657263b762fd4e13c96bfe68efdb092fab608be4419a",
+            "status": "passed"
+          }
+        ],
+        "unchanged_cloud_indicators": [
+          "annual_model_cloud_fraction",
+          "dry_weighted_model_cloud_fraction",
+          "dsm_height_m",
+          "lowest_level_substitution_share",
+          "monthly_model_cloud_fraction_01",
+          "monthly_model_cloud_fraction_02",
+          "monthly_model_cloud_fraction_03",
+          "monthly_model_cloud_fraction_04",
+          "monthly_model_cloud_fraction_05",
+          "monthly_model_cloud_fraction_06",
+          "monthly_model_cloud_fraction_07",
+          "monthly_model_cloud_fraction_08",
+          "monthly_model_cloud_fraction_09",
+          "monthly_model_cloud_fraction_10",
+          "monthly_model_cloud_fraction_11",
+          "monthly_model_cloud_fraction_12",
+          "monthly_range_model_cloud_fraction",
+          "mountain_class"
+        ],
+        "all_16_terrain_arrays_unchanged": true,
+        "annual_terrain_comparison_unchanged": true,
+        "point_records_checked": 4,
+        "viewer_source_pixels_checked": 8735,
+        "viewer_indicators_checked": 37,
+        "internal_recombination_max_error": 1.3877787807814457e-17,
+        "source_annual_recombination_max_error": 4.748467341553209e-09,
+        "diel_reaggregation": {
+          "schema_version": "kiri.mci_diel_reaggregation.v1",
+          "status": "passed",
+          "method": "native_contribution_pooled_annual_diel_v1",
+          "tile": "N38E138",
+          "source_period": {
+            "start_year": 2011,
+            "end_year": 2020
+          },
+          "native_column_count": 200,
+          "finite_dsm_pixels": 78885,
+          "complete_positive_corner_support_pixels": 78885,
+          "maximum_all_sample_replay_error": 4.748467341553209e-09,
+          "maximum_internal_recombination_error": 1.3877787807814457e-17,
+          "source_files": {
+            "manifest_sha256": "7bb0b7860792f26b48b23bf5b1e519fe025086bfd5a76fdb4cfcb2d75d25ab16",
+            "npz_sha256": "da354bcbfcf489e8a68cdafb2999aaf41d0ed85dc6ac904ecfc372d7aca3eb2d",
+            "monthly_accumulators": {
+              "1": "e3773e3e3b264fd83abb015b4bd1b34377586a00a1175055f28d96bc740833af",
+              "2": "60689429e083c4d4956cf223d13d6ce14f1a9789f8a6458c5a297561da555015",
+              "3": "3414a665773ae8b9baa26b4ab6242c1963e7de9d8d7797390cefd6963c359030",
+              "4": "dd7a3abba86c93554630228f5d761ab3f5ae5f525b8eca45dbf0a00469cd16f8",
+              "5": "c5c0ec7a28ecad6631575cc49b19ac2a14fa654a4983994b778239595c2579e5",
+              "6": "e1339d1a7fcaa965ee89fbe768bf6d649205f11159bdf28a8b0fafaa88d49a4b",
+              "7": "13ad38af79e4615d720088841894911aa53f3850b9b5467063a57b45fc76ff43",
+              "8": "d2e5603c85bab8d0e70a3d65689c52f1edef10ea0d3dfce6c14290399c214877",
+              "9": "f5d41e89780b07302837f5d06add97761e6dab669c4b59917ada1bf90cfcc8b7",
+              "10": "11cd97d1a466167924ff1603c180b729d60a97ca46a3f0f939417d4e26eb9f0a",
+              "11": "c97c3186c557614f88dea3e96b75bc65afb3ae3fbc6b76dd383fe741dde80ff8",
+              "12": "c7234814fe15ef9391140f2001ba02d83dc65c2c3b3ba2a9a7cd84feb19664a2"
+            }
+          },
+          "comparison": [
+            {
+              "domain": "finite_dsm",
+              "indicator": "day_model_cloud_fraction",
+              "pixels": 78885,
+              "old_mean": 0.01507756874066082,
+              "corrected_mean": 0.015200274128149739,
+              "interpolate_condition_then_pool_mean": 0.015200657096115741,
+              "maximum_change_from_old": 0.008266652529768423,
+              "maximum_change_from_interpolate_condition_then_pool": 1.7454923799953281e-06
+            },
+            {
+              "domain": "finite_dsm",
+              "indicator": "night_model_cloud_fraction",
+              "pixels": 78885,
+              "old_mean": 0.016035681487898353,
+              "corrected_mean": 0.01486446412589955,
+              "interpolate_condition_then_pool_mean": 0.01486387589135165,
+              "maximum_change_from_old": 0.008097091062809564,
+              "maximum_change_from_interpolate_condition_then_pool": 4.6322602636900134e-06
+            },
+            {
+              "domain": "finite_dsm",
+              "indicator": "night_minus_day_model_cloud_fraction",
+              "pixels": 78885,
+              "old_mean": 0.0009581127472375314,
+              "corrected_mean": -0.0003358100022501914,
+              "interpolate_condition_then_pool_mean": -0.0003367812047640896,
+              "maximum_change_from_old": 0.016363743592577987,
+              "maximum_change_from_interpolate_condition_then_pool": 4.988717552237287e-06
+            },
+            {
+              "domain": "mountain",
+              "indicator": "day_model_cloud_fraction",
+              "pixels": 32073,
+              "old_mean": 0.028839780986114515,
+              "corrected_mean": 0.02863763059334683,
+              "interpolate_condition_then_pool_mean": 0.02863802370615171,
+              "maximum_change_from_old": 0.008266652529768423,
+              "maximum_change_from_interpolate_condition_then_pool": 1.7454923799953281e-06
+            },
+            {
+              "domain": "mountain",
+              "indicator": "night_model_cloud_fraction",
+              "pixels": 32073,
+              "old_mean": 0.028760446967470616,
+              "corrected_mean": 0.027154599656009765,
+              "interpolate_condition_then_pool_mean": 0.027153381922620703,
+              "maximum_change_from_old": 0.008097091062809564,
+              "maximum_change_from_interpolate_condition_then_pool": 4.6322602636900134e-06
+            },
+            {
+              "domain": "mountain",
+              "indicator": "night_minus_day_model_cloud_fraction",
+              "pixels": 32073,
+              "old_mean": -7.933401864389975e-05,
+              "corrected_mean": -0.001483030937337064,
+              "interpolate_condition_then_pool_mean": -0.0014846417835310064,
+              "maximum_change_from_old": 0.016363743592577987,
+              "maximum_change_from_interpolate_condition_then_pool": 4.988717552237287e-06
+            }
+          ],
+          "new_manifest_sha256": "2a35ab3ccd5bcc8cb08f379111bd535d90f894d44b04ee4e3d2eb1e7349a3989",
+          "new_npz_sha256": "006dbb0cf44b54394915844d7fe31927f152976a325c4b579cd59604734c5ce7",
+          "unchanged_indicator_ids": [
+            "annual_model_cloud_fraction",
+            "dry_weighted_model_cloud_fraction",
+            "dsm_height_m",
+            "lowest_level_substitution_share",
+            "monthly_model_cloud_fraction_01",
+            "monthly_model_cloud_fraction_02",
+            "monthly_model_cloud_fraction_03",
+            "monthly_model_cloud_fraction_04",
+            "monthly_model_cloud_fraction_05",
+            "monthly_model_cloud_fraction_06",
+            "monthly_model_cloud_fraction_07",
+            "monthly_model_cloud_fraction_08",
+            "monthly_model_cloud_fraction_09",
+            "monthly_model_cloud_fraction_10",
+            "monthly_model_cloud_fraction_11",
+            "monthly_model_cloud_fraction_12",
+            "monthly_range_model_cloud_fraction",
+            "mountain_class"
+          ],
+          "interpretation": {
+            "method": "native_contribution_pooled_annual_diel_v1",
+            "quantity": "sampled model cloud fraction conditional on native-column solar day/night labels",
+            "formula": "For stratum d: sum_m month_days[m] * sum_c w[c] * S[m,d,c,z]/N[m,c] divided by sum_m month_days[m] * sum_c w[c] * n[m,d,c]/N[m,c].",
+            "ordering": "Interpolate joint cloud contributions and sample shares, pool calendar weights, then condition by division.",
+            "time_support": "Sparse scheduled instants; sample shares are not elapsed-time fractions or observed fog probabilities.",
+            "day_night_location": "Solar labels at ERA5 native column centres; interpolation mixes those labelled sample populations.",
+            "spatial_support": "All positively weighted corners need all monthly moments; partial spatial or temporal support is not renormalized.",
+            "input_hashes": {
+              "manifest_sha256": "7bb0b7860792f26b48b23bf5b1e519fe025086bfd5a76fdb4cfcb2d75d25ab16",
+              "npz_sha256": "da354bcbfcf489e8a68cdafb2999aaf41d0ed85dc6ac904ecfc372d7aca3eb2d",
+              "monthly_accumulators": {
+                "1": "e3773e3e3b264fd83abb015b4bd1b34377586a00a1175055f28d96bc740833af",
+                "2": "60689429e083c4d4956cf223d13d6ce14f1a9789f8a6458c5a297561da555015",
+                "3": "3414a665773ae8b9baa26b4ab6242c1963e7de9d8d7797390cefd6963c359030",
+                "4": "dd7a3abba86c93554630228f5d761ab3f5ae5f525b8eca45dbf0a00469cd16f8",
+                "5": "c5c0ec7a28ecad6631575cc49b19ac2a14fa654a4983994b778239595c2579e5",
+                "6": "e1339d1a7fcaa965ee89fbe768bf6d649205f11159bdf28a8b0fafaa88d49a4b",
+                "7": "13ad38af79e4615d720088841894911aa53f3850b9b5467063a57b45fc76ff43",
+                "8": "d2e5603c85bab8d0e70a3d65689c52f1edef10ea0d3dfce6c14290399c214877",
+                "9": "f5d41e89780b07302837f5d06add97761e6dab669c4b59917ada1bf90cfcc8b7",
+                "10": "11cd97d1a466167924ff1603c180b729d60a97ca46a3f0f939417d4e26eb9f0a",
+                "11": "c97c3186c557614f88dea3e96b75bc65afb3ae3fbc6b76dd383fe741dde80ff8",
+                "12": "c7234814fe15ef9391140f2001ba02d83dc65c2c3b3ba2a9a7cd84feb19664a2"
+              }
+            },
+            "changed_indicators": [
+              "day_model_cloud_fraction",
+              "night_model_cloud_fraction",
+              "night_minus_day_model_cloud_fraction"
+            ],
+            "supersedes": "Calendar-weighted mean of monthly conditional means in the original sampled-cloud product.",
+            "upstream_aggregation_review_commit": "592468b41ad80d4a08771915a8855cf431898bee",
+            "upstream_difference": "Also pools native contributions before dividing; it does not multiply separately interpolated conditional means and shares."
+          }
+        }
+      },
+      {
+        "tile": "N30E130",
+        "status": "passed",
+        "cogs": 37,
+        "rasters": [
+          {
+            "id": "annual_model_cloud_fraction",
+            "path": "cloud/N30E130/annual_model_cloud_fraction.tif",
+            "sha256": "9aabe93dde8e95f87c2661d446af80c9c4f368e99bb0eae4d286e06287404113",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_01",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_01.tif",
+            "sha256": "5d266f877243c5dca878345945ca488b6943584569f73781f50b3faa761e8391",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_02",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_02.tif",
+            "sha256": "da190a35881cb35789ee7eca312536a7532bd48b812493b96379b90896c87317",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_03",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_03.tif",
+            "sha256": "c70c0c552bda1ae2f4bda5cfc13fb9600072a71dd56d41cd86f6599ba950f2f5",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_04",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_04.tif",
+            "sha256": "2a6b8e068205b3561a6679f8c40becc180266dcb7c8aeb7551db1508b718ffec",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_05",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_05.tif",
+            "sha256": "37785e793814743f044d6a1777528f13469402db76c7f55668f81fb6dd5bf542",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_06",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_06.tif",
+            "sha256": "101456512e2a25ba2f8fba91bca4c40d861e0cd6e6c8c963e7a8819b6aea2b11",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_07",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_07.tif",
+            "sha256": "77154f25bebc61b3ffc0a01f4a40018989ba73b264ebf15ca2fe187784a2800d",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_08",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_08.tif",
+            "sha256": "29e9698234fb7e98866b586e71d92fe9ac57d0db1cfa83d9fc951cf2e99f2752",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_09",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_09.tif",
+            "sha256": "0cf045837edfa8dbc4b6c72f927b8e74a09c7b99241146f04d5a843a91015aa0",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_10",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_10.tif",
+            "sha256": "6b074872da347d2ff13761b592bc825c699a5fb1a6f4e32df8eace05a6681720",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_11",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_11.tif",
+            "sha256": "3bd34647b5c0cbefa846ff075a3f45f07e8abfcca4d90e809dacb7c74405d009",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_model_cloud_fraction_12",
+            "path": "cloud/N30E130/monthly_model_cloud_fraction_12.tif",
+            "sha256": "2aae54cd12e09a7894f9fb8ad0a7836be320eeef6ba914d6730ad458998a9271",
+            "status": "passed"
+          },
+          {
+            "id": "day_model_cloud_fraction",
+            "path": "cloud/N30E130/day_model_cloud_fraction.tif",
+            "sha256": "8e4f7869b0276eb60a05acab9cc06f7d709d03b23c50d72268b0b49e593cac1f",
+            "status": "passed"
+          },
+          {
+            "id": "night_model_cloud_fraction",
+            "path": "cloud/N30E130/night_model_cloud_fraction.tif",
+            "sha256": "df4ceabd802733002a50bc31e50e198d06efee9fc23f6990e2c4e57864bf595f",
+            "status": "passed"
+          },
+          {
+            "id": "dry_weighted_model_cloud_fraction",
+            "path": "cloud/N30E130/dry_weighted_model_cloud_fraction.tif",
+            "sha256": "f03219cb8427d418aa7bf8603ba24545a8693d1b04c0d1e465136e58685dd3c5",
+            "status": "passed"
+          },
+          {
+            "id": "lowest_level_substitution_share",
+            "path": "cloud/N30E130/lowest_level_substitution_share.tif",
+            "sha256": "7970a5d749f4142e2516706b83a46fc0c55aff8673c1ba3750c8d40ba665c30f",
+            "status": "passed"
+          },
+          {
+            "id": "mountain_class",
+            "path": "cloud/N30E130/mountain_class.tif",
+            "sha256": "65cd0a0547f01435cfa345c52b3b2be80b1550fcf563ad5ed642d975c73d4eb0",
+            "status": "passed"
+          },
+          {
+            "id": "dsm_height_m",
+            "path": "cloud/N30E130/dsm_height_m.tif",
+            "sha256": "2b7eb66e04d49b885d06d15e9de99941d0453679a0b5fe2003bef9ffb9c6e193",
+            "status": "passed"
+          },
+          {
+            "id": "night_minus_day_model_cloud_fraction",
+            "path": "cloud/N30E130/night_minus_day_model_cloud_fraction.tif",
+            "sha256": "93fa7db5c319c4d36fb9da3baf0c764624995f61481707aa9736cf982c0f5f1d",
+            "status": "passed"
+          },
+          {
+            "id": "monthly_range_model_cloud_fraction",
+            "path": "cloud/N30E130/monthly_range_model_cloud_fraction.tif",
+            "sha256": "591602124fb674606eee7e21cc78669795b858e81e777739ffdc040b51c41caa",
+            "status": "passed"
+          },
+          {
+            "id": "slope_deg",
+            "path": "terrain/N30E130/rasters/slope_deg.tif",
+            "sha256": "ba82bf697c3b42fa3aaff4b98c58f6f2775cefb830c4ac08528b9055fb41ca3b",
+            "status": "passed"
+          },
+          {
+            "id": "aspect_deg",
+            "path": "terrain/N30E130/rasters/aspect_deg.tif",
+            "sha256": "b2a8e73837bc0cd3ffe40ead26555886dee7830770d1269a9504984009e40a4f",
+            "status": "passed"
+          },
+          {
+            "id": "gradient_supported",
+            "path": "terrain/N30E130/rasters/gradient_supported.tif",
+            "sha256": "12157bb54fa42e5d378db7c54482109e166293c27f71f2bd941a5b5b5f500dfc",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_500m",
+            "path": "terrain/N30E130/rasters/tpi_500m.tif",
+            "sha256": "5649702476f5520303530247f812c33e1a1f4ef58871066dff59a042f42f118a",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_z_500m",
+            "path": "terrain/N30E130/rasters/tpi_z_500m.tif",
+            "sha256": "0274834a51944d60adc1b9ca94965fa37ecb602662f69e0cb5cf73015030dc66",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_sd_500m",
+            "path": "terrain/N30E130/rasters/neighbourhood_sd_500m.tif",
+            "sha256": "e47a39a0877c2aea14ed3cbea450b722101764b8d71d6c9198aa64c988cf01a4",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_coverage_500m",
+            "path": "terrain/N30E130/rasters/neighbourhood_coverage_500m.tif",
+            "sha256": "99027f19092c1f393e938466ef9e0c36d4ec5cd9b6d0ea805c422df737330076",
+            "status": "passed"
+          },
+          {
+            "id": "tile_window_complete_500m",
+            "path": "terrain/N30E130/rasters/tile_window_complete_500m.tif",
+            "sha256": "65b0e57ae277a47dba5893eb46f8195ee37c261ed9d76de0b5249b36185ba12c",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_2000m",
+            "path": "terrain/N30E130/rasters/tpi_2000m.tif",
+            "sha256": "14028f5e9ad710fa980dbd66a470b1953f43cca46abc31792377771d4da10525",
+            "status": "passed"
+          },
+          {
+            "id": "tpi_z_2000m",
+            "path": "terrain/N30E130/rasters/tpi_z_2000m.tif",
+            "sha256": "ffb9376cfeac5bd8a5d725c0477d7d7220c008df7f2d6c85ab8399130c2343e8",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_sd_2000m",
+            "path": "terrain/N30E130/rasters/neighbourhood_sd_2000m.tif",
+            "sha256": "75924f8841cac921b1ab9384b479ba2a298634db96ce948a0de3bca45e7697cd",
+            "status": "passed"
+          },
+          {
+            "id": "neighbourhood_coverage_2000m",
+            "path": "terrain/N30E130/rasters/neighbourhood_coverage_2000m.tif",
+            "sha256": "064af669c0f475c51362a2753ed8b169048f9ec87eba5097ccbb5a01b70e410a",
+            "status": "passed"
+          },
+          {
+            "id": "tile_window_complete_2000m",
+            "path": "terrain/N30E130/rasters/tile_window_complete_2000m.tif",
+            "sha256": "c63a74f5292fa7f53123759c29d4aef94cc169a58ed1e7cce76ab60878875851",
+            "status": "passed"
+          },
+          {
+            "id": "terrain_position_class",
+            "path": "terrain/N30E130/rasters/terrain_position_class.tif",
+            "sha256": "7f387cf02eb59ce1dca71b64105eff75f40f3ce6be127ca24421c3ad725673c6",
+            "status": "passed"
+          },
+          {
+            "id": "mountain_common_mask",
+            "path": "terrain/N30E130/rasters/mountain_common_mask.tif",
+            "sha256": "e0c5db85a1fb9dd94177c12d7fdfbc0994a9ac3bf9b20346d0c8b4de9b2a8c59",
+            "status": "passed"
+          },
+          {
+            "id": "terrain_analysis_mask",
+            "path": "terrain/N30E130/rasters/terrain_analysis_mask.tif",
+            "sha256": "c7eabc3ce33f4c8529dff547949eedc8cf817c306ef43c0890b47e2557acdfd6",
+            "status": "passed"
+          }
+        ],
+        "unchanged_cloud_indicators": [
+          "annual_model_cloud_fraction",
+          "dry_weighted_model_cloud_fraction",
+          "dsm_height_m",
+          "lowest_level_substitution_share",
+          "monthly_model_cloud_fraction_01",
+          "monthly_model_cloud_fraction_02",
+          "monthly_model_cloud_fraction_03",
+          "monthly_model_cloud_fraction_04",
+          "monthly_model_cloud_fraction_05",
+          "monthly_model_cloud_fraction_06",
+          "monthly_model_cloud_fraction_07",
+          "monthly_model_cloud_fraction_08",
+          "monthly_model_cloud_fraction_09",
+          "monthly_model_cloud_fraction_10",
+          "monthly_model_cloud_fraction_11",
+          "monthly_model_cloud_fraction_12",
+          "monthly_range_model_cloud_fraction",
+          "mountain_class"
+        ],
+        "all_16_terrain_arrays_unchanged": true,
+        "annual_terrain_comparison_unchanged": true,
+        "point_records_checked": 4,
+        "viewer_source_pixels_checked": 2289,
+        "viewer_indicators_checked": 37,
+        "internal_recombination_max_error": 2.7755575615628914e-17,
+        "source_annual_recombination_max_error": 1.1381739273286229e-08,
+        "diel_reaggregation": {
+          "schema_version": "kiri.mci_diel_reaggregation.v1",
+          "status": "passed",
+          "method": "native_contribution_pooled_annual_diel_v1",
+          "tile": "N30E130",
+          "source_period": {
+            "start_year": 2011,
+            "end_year": 2020
+          },
+          "native_column_count": 200,
+          "finite_dsm_pixels": 112373,
+          "complete_positive_corner_support_pixels": 112373,
+          "maximum_all_sample_replay_error": 1.1381739273286229e-08,
+          "maximum_internal_recombination_error": 2.7755575615628914e-17,
+          "source_files": {
+            "manifest_sha256": "4313d0c781d46e1a8286118f31d0f47f2e13aef478032cd3463d1c034fc08da4",
+            "npz_sha256": "76550db66d310800dda66b94af22c30379e47992843d0ca404edf7eaf30dcfa6",
+            "monthly_accumulators": {
+              "1": "e3773e3e3b264fd83abb015b4bd1b34377586a00a1175055f28d96bc740833af",
+              "2": "60689429e083c4d4956cf223d13d6ce14f1a9789f8a6458c5a297561da555015",
+              "3": "3414a665773ae8b9baa26b4ab6242c1963e7de9d8d7797390cefd6963c359030",
+              "4": "dd7a3abba86c93554630228f5d761ab3f5ae5f525b8eca45dbf0a00469cd16f8",
+              "5": "c5c0ec7a28ecad6631575cc49b19ac2a14fa654a4983994b778239595c2579e5",
+              "6": "e1339d1a7fcaa965ee89fbe768bf6d649205f11159bdf28a8b0fafaa88d49a4b",
+              "7": "13ad38af79e4615d720088841894911aa53f3850b9b5467063a57b45fc76ff43",
+              "8": "d2e5603c85bab8d0e70a3d65689c52f1edef10ea0d3dfce6c14290399c214877",
+              "9": "f5d41e89780b07302837f5d06add97761e6dab669c4b59917ada1bf90cfcc8b7",
+              "10": "11cd97d1a466167924ff1603c180b729d60a97ca46a3f0f939417d4e26eb9f0a",
+              "11": "c97c3186c557614f88dea3e96b75bc65afb3ae3fbc6b76dd383fe741dde80ff8",
+              "12": "c7234814fe15ef9391140f2001ba02d83dc65c2c3b3ba2a9a7cd84feb19664a2"
+            }
+          },
+          "comparison": [
+            {
+              "domain": "finite_dsm",
+              "indicator": "day_model_cloud_fraction",
+              "pixels": 112373,
+              "old_mean": 0.03724876608287742,
+              "corrected_mean": 0.03767060754491617,
+              "interpolate_condition_then_pool_mean": 0.037671162154071285,
+              "maximum_change_from_old": 0.01045408938882994,
+              "maximum_change_from_interpolate_condition_then_pool": 4.1999477660426e-06
+            },
+            {
+              "domain": "finite_dsm",
+              "indicator": "night_model_cloud_fraction",
+              "pixels": 112373,
+              "old_mean": 0.03718075828719631,
+              "corrected_mean": 0.036760498594818426,
+              "interpolate_condition_then_pool_mean": 0.03676036706444502,
+              "maximum_change_from_old": 0.011476690952613972,
+              "maximum_change_from_interpolate_condition_then_pool": 6.259853796111714e-06
+            },
+            {
+              "domain": "finite_dsm",
+              "indicator": "night_minus_day_model_cloud_fraction",
+              "pixels": 112373,
+              "old_mean": -6.800779568111373e-05,
+              "corrected_mean": -0.0009101089500977478,
+              "interpolate_condition_then_pool_mean": -0.0009107950896262637,
+              "maximum_change_from_old": 0.021053503787293787,
+              "maximum_change_from_interpolate_condition_then_pool": 9.829048485421668e-06
+            },
+            {
+              "domain": "mountain",
+              "indicator": "day_model_cloud_fraction",
+              "pixels": 48378,
+              "old_mean": 0.0826359155884388,
+              "corrected_mean": 0.08357669579576354,
+              "interpolate_condition_then_pool_mean": 0.08357779558974578,
+              "maximum_change_from_old": 0.01045408938882994,
+              "maximum_change_from_interpolate_condition_then_pool": 4.051117003273097e-06
+            },
+            {
+              "domain": "mountain",
+              "indicator": "night_model_cloud_fraction",
+              "pixels": 48378,
+              "old_mean": 0.08135213110541527,
+              "corrected_mean": 0.0806180397684349,
+              "interpolate_condition_then_pool_mean": 0.08061820335527548,
+              "maximum_change_from_old": 0.011476690952613972,
+              "maximum_change_from_interpolate_condition_then_pool": 6.259853796111714e-06
+            },
+            {
+              "domain": "mountain",
+              "indicator": "night_minus_day_model_cloud_fraction",
+              "pixels": 48378,
+              "old_mean": -0.0012837844830235312,
+              "corrected_mean": -0.002958656027328627,
+              "interpolate_condition_then_pool_mean": -0.002959592234470316,
+              "maximum_change_from_old": 0.021053503787293787,
+              "maximum_change_from_interpolate_condition_then_pool": 7.519454045618046e-06
+            }
+          ],
+          "new_manifest_sha256": "937d49a8a22801e2f4452216c60e3ec67504ac989fb03c19b8ec3d01e61f20a1",
+          "new_npz_sha256": "b549f17a49fbbbcbed60cca370856f9bf37dd384024af2a650ac2340f5fcb206",
+          "unchanged_indicator_ids": [
+            "annual_model_cloud_fraction",
+            "dry_weighted_model_cloud_fraction",
+            "dsm_height_m",
+            "lowest_level_substitution_share",
+            "monthly_model_cloud_fraction_01",
+            "monthly_model_cloud_fraction_02",
+            "monthly_model_cloud_fraction_03",
+            "monthly_model_cloud_fraction_04",
+            "monthly_model_cloud_fraction_05",
+            "monthly_model_cloud_fraction_06",
+            "monthly_model_cloud_fraction_07",
+            "monthly_model_cloud_fraction_08",
+            "monthly_model_cloud_fraction_09",
+            "monthly_model_cloud_fraction_10",
+            "monthly_model_cloud_fraction_11",
+            "monthly_model_cloud_fraction_12",
+            "monthly_range_model_cloud_fraction",
+            "mountain_class"
+          ],
+          "interpretation": {
+            "method": "native_contribution_pooled_annual_diel_v1",
+            "quantity": "sampled model cloud fraction conditional on native-column solar day/night labels",
+            "formula": "For stratum d: sum_m month_days[m] * sum_c w[c] * S[m,d,c,z]/N[m,c] divided by sum_m month_days[m] * sum_c w[c] * n[m,d,c]/N[m,c].",
+            "ordering": "Interpolate joint cloud contributions and sample shares, pool calendar weights, then condition by division.",
+            "time_support": "Sparse scheduled instants; sample shares are not elapsed-time fractions or observed fog probabilities.",
+            "day_night_location": "Solar labels at ERA5 native column centres; interpolation mixes those labelled sample populations.",
+            "spatial_support": "All positively weighted corners need all monthly moments; partial spatial or temporal support is not renormalized.",
+            "input_hashes": {
+              "manifest_sha256": "4313d0c781d46e1a8286118f31d0f47f2e13aef478032cd3463d1c034fc08da4",
+              "npz_sha256": "76550db66d310800dda66b94af22c30379e47992843d0ca404edf7eaf30dcfa6",
+              "monthly_accumulators": {
+                "1": "e3773e3e3b264fd83abb015b4bd1b34377586a00a1175055f28d96bc740833af",
+                "2": "60689429e083c4d4956cf223d13d6ce14f1a9789f8a6458c5a297561da555015",
+                "3": "3414a665773ae8b9baa26b4ab6242c1963e7de9d8d7797390cefd6963c359030",
+                "4": "dd7a3abba86c93554630228f5d761ab3f5ae5f525b8eca45dbf0a00469cd16f8",
+                "5": "c5c0ec7a28ecad6631575cc49b19ac2a14fa654a4983994b778239595c2579e5",
+                "6": "e1339d1a7fcaa965ee89fbe768bf6d649205f11159bdf28a8b0fafaa88d49a4b",
+                "7": "13ad38af79e4615d720088841894911aa53f3850b9b5467063a57b45fc76ff43",
+                "8": "d2e5603c85bab8d0e70a3d65689c52f1edef10ea0d3dfce6c14290399c214877",
+                "9": "f5d41e89780b07302837f5d06add97761e6dab669c4b59917ada1bf90cfcc8b7",
+                "10": "11cd97d1a466167924ff1603c180b729d60a97ca46a3f0f939417d4e26eb9f0a",
+                "11": "c97c3186c557614f88dea3e96b75bc65afb3ae3fbc6b76dd383fe741dde80ff8",
+                "12": "c7234814fe15ef9391140f2001ba02d83dc65c2c3b3ba2a9a7cd84feb19664a2"
+              }
+            },
+            "changed_indicators": [
+              "day_model_cloud_fraction",
+              "night_model_cloud_fraction",
+              "night_minus_day_model_cloud_fraction"
+            ],
+            "supersedes": "Calendar-weighted mean of monthly conditional means in the original sampled-cloud product.",
+            "upstream_aggregation_review_commit": "592468b41ad80d4a08771915a8855cf431898bee",
+            "upstream_difference": "Also pools native contributions before dividing; it does not multiply separately interpolated conditional means and shares."
+          }
+        }
+      }
+    ],
+    "scope": "Source identity, exact retained values, COG export and aggregation arithmetic; not empirical mountain fog calibration."
+  },
+  "browser_ci": {
+    "run_id": 49313659690,
+    "url": "https://github.com/zuizui0223/kiri/actions/runs/49313659690",
+    "head_sha": "7ea76dc20af52e21cbc009750d7d5f732d0a0ae5",
+    "conclusion": "success",
+    "artifact_id": 16766895367,
+    "artifact_bytes": 6622041,
+    "artifact_sha256": "9931483d2cc23ea4702957c120caf384322eac91b25191d6b3c3b97e2c83ea45",
+    "checks": {
+      "status": "passed",
+      "html_name": "viewer.html",
+      "html_sha256": "df5f113ddf876fc8cbb3ecff7dc76b233cf90a4e49fc6c4aba57f58af3f7b44c",
+      "checks": [
+        {
+          "tile": 0,
+          "metric": "annual_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            0.35000000000000003
+          ],
+          "quantity_kind": "model_cloud_fraction_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 0,
+          "metric": "monthly_model_cloud_fraction_06",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            0.35000000000000003
+          ],
+          "quantity_kind": "model_cloud_fraction_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 0,
+          "metric": "night_minus_day_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            -0.025,
+            0.025
+          ],
+          "quantity_kind": "model_cloud_fraction_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 0,
+          "metric": "lowest_level_substitution_share",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "model_support_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 0,
+          "metric": "dsm_height_m",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            1904.15966796875
+          ],
+          "quantity_kind": "source_terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "mountain_class",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            6
+          ],
+          "quantity_kind": "source_terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "slope_deg",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            90
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "aspect_deg",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            360
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "tpi_500m",
+          "point_value_matches": true,
+          "mesh_triangles": 5904,
+          "colour_limits": [
+            -450,
+            450
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "tpi_z_2000m",
+          "point_value_matches": true,
+          "mesh_triangles": 5544,
+          "colour_limits": [
+            -4,
+            4
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "terrain_position_class",
+          "point_value_matches": true,
+          "mesh_triangles": 5544,
+          "colour_limits": [
+            1,
+            3
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "neighbourhood_coverage_2000m",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "gradient_supported",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "tile_window_complete_2000m",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "metric": "terrain_analysis_mask",
+          "point_value_matches": true,
+          "mesh_triangles": 5934,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 0,
+          "real_point_click_and_download": "passed",
+          "row": 998,
+          "col": 440,
+          "downloaded_indicators": 37,
+          "terrain_definitions_and_provenance": "passed"
+        },
+        {
+          "tile": 0,
+          "mountain_toggle": "passed",
+          "vertical_exaggeration": 4
+        },
+        {
+          "tile": 1,
+          "metric": "annual_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            0.35000000000000003
+          ],
+          "quantity_kind": "model_cloud_fraction_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 1,
+          "metric": "monthly_model_cloud_fraction_06",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            0.35000000000000003
+          ],
+          "quantity_kind": "model_cloud_fraction_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 1,
+          "metric": "night_minus_day_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            -0.025,
+            0.025
+          ],
+          "quantity_kind": "model_cloud_fraction_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 1,
+          "metric": "lowest_level_substitution_share",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "model_support_diagnostic",
+          "input_time_support": "sampled_instants"
+        },
+        {
+          "tile": 1,
+          "metric": "dsm_height_m",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            1904.15966796875
+          ],
+          "quantity_kind": "source_terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "mountain_class",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            6
+          ],
+          "quantity_kind": "source_terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "slope_deg",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            90
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "aspect_deg",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            360
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "tpi_500m",
+          "point_value_matches": true,
+          "mesh_triangles": 1670,
+          "colour_limits": [
+            -450,
+            450
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "tpi_z_2000m",
+          "point_value_matches": true,
+          "mesh_triangles": 1628,
+          "colour_limits": [
+            -4,
+            4
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "terrain_position_class",
+          "point_value_matches": true,
+          "mesh_triangles": 1628,
+          "colour_limits": [
+            1,
+            3
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "neighbourhood_coverage_2000m",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "gradient_supported",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "tile_window_complete_2000m",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "metric": "terrain_analysis_mask",
+          "point_value_matches": true,
+          "mesh_triangles": 1674,
+          "colour_limits": [
+            0,
+            1
+          ],
+          "quantity_kind": "terrain_diagnostic",
+          "input_time_support": "static_terrain"
+        },
+        {
+          "tile": 1,
+          "real_point_click_and_download": "passed",
+          "row": 770,
+          "col": 635,
+          "downloaded_indicators": 37,
+          "terrain_definitions_and_provenance": "passed"
+        },
+        {
+          "tile": 1,
+          "mountain_toggle": "passed",
+          "vertical_exaggeration": 4
+        }
+      ],
+      "payload": {
+        "tiles": [
+          {
+            "tile": "N38E138",
+            "vertices": 8735,
+            "cells": 8285
+          },
+          {
+            "tile": "N30E130",
+            "vertices": 2289,
+            "cells": 1981
+          }
+        ],
+        "metrics": 37,
+        "period": {
+          "start_year": 2011,
+          "end_year": 2020
+        },
+        "metric_order": [
+          "annual_model_cloud_fraction",
+          "monthly_model_cloud_fraction_01",
+          "monthly_model_cloud_fraction_02",
+          "monthly_model_cloud_fraction_03",
+          "monthly_model_cloud_fraction_04",
+          "monthly_model_cloud_fraction_05",
+          "monthly_model_cloud_fraction_06",
+          "monthly_model_cloud_fraction_07",
+          "monthly_model_cloud_fraction_08",
+          "monthly_model_cloud_fraction_09",
+          "monthly_model_cloud_fraction_10",
+          "monthly_model_cloud_fraction_11",
+          "monthly_model_cloud_fraction_12",
+          "day_model_cloud_fraction",
+          "night_model_cloud_fraction",
+          "night_minus_day_model_cloud_fraction",
+          "monthly_range_model_cloud_fraction",
+          "dry_weighted_model_cloud_fraction",
+          "lowest_level_substitution_share",
+          "dsm_height_m",
+          "mountain_class",
+          "slope_deg",
+          "aspect_deg",
+          "tpi_500m",
+          "tpi_2000m",
+          "tpi_z_500m",
+          "tpi_z_2000m",
+          "neighbourhood_sd_500m",
+          "neighbourhood_sd_2000m",
+          "terrain_position_class",
+          "gradient_supported",
+          "neighbourhood_coverage_500m",
+          "neighbourhood_coverage_2000m",
+          "tile_window_complete_500m",
+          "tile_window_complete_2000m",
+          "mountain_common_mask",
+          "terrain_analysis_mask"
+        ],
+        "groups": [
+          {
+            "id": "cloud",
+            "label": "雲量・季節",
+            "metrics": [
+              "annual_model_cloud_fraction",
+              "monthly_model_cloud_fraction_01",
+              "monthly_model_cloud_fraction_02",
+              "monthly_model_cloud_fraction_03",
+              "monthly_model_cloud_fraction_04",
+              "monthly_model_cloud_fraction_05",
+              "monthly_model_cloud_fraction_06",
+              "monthly_model_cloud_fraction_07",
+              "monthly_model_cloud_fraction_08",
+              "monthly_model_cloud_fraction_09",
+              "monthly_model_cloud_fraction_10",
+              "monthly_model_cloud_fraction_11",
+              "monthly_model_cloud_fraction_12",
+              "day_model_cloud_fraction",
+              "night_model_cloud_fraction",
+              "night_minus_day_model_cloud_fraction",
+              "monthly_range_model_cloud_fraction",
+              "dry_weighted_model_cloud_fraction"
+            ]
+          },
+          {
+            "id": "terrain",
+            "label": "地形",
+            "metrics": [
+              "dsm_height_m",
+              "mountain_class",
+              "slope_deg",
+              "aspect_deg",
+              "tpi_500m",
+              "tpi_2000m",
+              "tpi_z_500m",
+              "tpi_z_2000m",
+              "neighbourhood_sd_500m",
+              "neighbourhood_sd_2000m",
+              "terrain_position_class"
+            ]
+          },
+          {
+            "id": "support",
+            "label": "計算支持・対象範囲",
+            "metrics": [
+              "lowest_level_substitution_share",
+              "gradient_supported",
+              "neighbourhood_coverage_500m",
+              "neighbourhood_coverage_2000m",
+              "tile_window_complete_500m",
+              "tile_window_complete_2000m",
+              "mountain_common_mask",
+              "terrain_analysis_mask"
+            ]
+          }
+        ],
+        "optgroups": [
+          {
+            "label": "雲量・季節",
+            "metrics": [
+              "annual_model_cloud_fraction",
+              "monthly_model_cloud_fraction_01",
+              "monthly_model_cloud_fraction_02",
+              "monthly_model_cloud_fraction_03",
+              "monthly_model_cloud_fraction_04",
+              "monthly_model_cloud_fraction_05",
+              "monthly_model_cloud_fraction_06",
+              "monthly_model_cloud_fraction_07",
+              "monthly_model_cloud_fraction_08",
+              "monthly_model_cloud_fraction_09",
+              "monthly_model_cloud_fraction_10",
+              "monthly_model_cloud_fraction_11",
+              "monthly_model_cloud_fraction_12",
+              "day_model_cloud_fraction",
+              "night_model_cloud_fraction",
+              "night_minus_day_model_cloud_fraction",
+              "monthly_range_model_cloud_fraction",
+              "dry_weighted_model_cloud_fraction"
+            ]
+          },
+          {
+            "label": "地形",
+            "metrics": [
+              "dsm_height_m",
+              "mountain_class",
+              "slope_deg",
+              "aspect_deg",
+              "tpi_500m",
+              "tpi_2000m",
+              "tpi_z_500m",
+              "tpi_z_2000m",
+              "neighbourhood_sd_500m",
+              "neighbourhood_sd_2000m",
+              "terrain_position_class"
+            ]
+          },
+          {
+            "label": "計算支持・対象範囲",
+            "metrics": [
+              "lowest_level_substitution_share",
+              "gradient_supported",
+              "neighbourhood_coverage_500m",
+              "neighbourhood_coverage_2000m",
+              "tile_window_complete_500m",
+              "tile_window_complete_2000m",
+              "mountain_common_mask",
+              "terrain_analysis_mask"
+            ]
+          }
+        ]
+      },
+      "javascript_errors": [],
+      "remote_asset_requests": [],
+      "mobile_horizontal_overflow": false,
+      "browser_version": "158.0.8127.88",
+      "mobile_camera": {
+        "viewport_width": 390,
+        "chart_width": 368,
+        "eye": {
+          "x": 1.4,
+          "y": -1.8,
+          "z": 1.15
+        }
+      }
+    }
+  },
+  "delivery_vs_ci_review": {
+    "schema_version": "kiri.mountain_viewer_browser_evidence_review.v1",
+    "status": "passed",
+    "review_date_jst": "2026-12-14",
+    "reviewer": "terrain_viewer_browser_qa",
+    "ci_identity": {
+      "run_id": 49313659690,
+      "head_sha": "7ea76dc20af52e21cbc009750d7d5f732d0a0ae5",
+      "artifact_id": 16766895367,
+      "identity_source": "Parent-provided completed GitHub Actions run and downloaded artifact identity.",
+      "artifact_zip_sha256": "9931483d2cc23ea4702957c120caf384322eac91b25191d6b3c3b97e2c83ea45",
+      "artifact_zip_size_bytes": 6622041,
+      "zip_validation_scope": "ZIP size/hash was verified by the parent at download; this review independently hashes extracted HTML, JSON and screenshots."
+    },
+    "summary": {
+      "html_byte_identical": false,
+      "runtime_template_byte_identical": true,
+      "all_37_value_arrays_exactly_equal": true,
+      "all_geometry_exactly_equal": true,
+      "all_37_definitions_exactly_equal": true,
+      "all_37_metric_styles_exactly_equal": true,
+      "all_face_values_exactly_equal": true,
+      "all_metadata_differences_individually_explained": true,
+      "all_6_lineage_hash_reconstructions_exact": true,
+      "ci_browser_status": "passed",
+      "screenshots_visually_reviewed": 9,
+      "unexplained_differences": 0
+    },
+    "html": {
+      "local": {
+        "path": "data/mountain_terrain_viewer_v2/viewer.html",
+        "size_bytes": 13559082,
+        "sha256": "615bb3ba4049f5a890c2aad22c19c863b6f1987ecbb88ce3f5a04ef5cdd2367c"
+      },
+      "ci": {
+        "path": "data/mountain_viewer_v2_browser_ci/viewer.html",
+        "size_bytes": 13558388,
+        "sha256": "df5f113ddf876fc8cbb3ecff7dc76b233cf90a4e49fc6c4aba57f58af3f7b44c"
+      },
+      "template_comparison": {
+        "method": "Replace the unique <script id=\"kiri-data\" type=\"application/json\">...</script> block with literal __KIRI_DATA__, then compare UTF-8 bytes. Embedded Plotly JavaScript, CSS and application logic remain included.",
+        "equal": true,
+        "size_bytes": 4842136,
+        "sha256": "1692b6dd16134c9d5c2a2f78284f1bdc9b14574952f603e929a0627330d44287"
+      }
+    },
+    "payload": {
+      "same_top_level_keys": true,
+      "exact_match_top_level_fields": [
+        "schema_version",
+        "source_period",
+        "source_period_scope",
+        "metric_order",
+        "metric_groups",
+        "metric_styles",
+        "colour_limits",
+        "interpretation",
+        "renderer"
+      ],
+      "different_top_level_fields": [
+        "products"
+      ],
+      "metric_count": 37,
+      "metric_order": [
+        "annual_model_cloud_fraction",
+        "monthly_model_cloud_fraction_01",
+        "monthly_model_cloud_fraction_02",
+        "monthly_model_cloud_fraction_03",
+        "monthly_model_cloud_fraction_04",
+        "monthly_model_cloud_fraction_05",
+        "monthly_model_cloud_fraction_06",
+        "monthly_model_cloud_fraction_07",
+        "monthly_model_cloud_fraction_08",
+        "monthly_model_cloud_fraction_09",
+        "monthly_model_cloud_fraction_10",
+        "monthly_model_cloud_fraction_11",
+        "monthly_model_cloud_fraction_12",
+        "day_model_cloud_fraction",
+        "night_model_cloud_fraction",
+        "night_minus_day_model_cloud_fraction",
+        "monthly_range_model_cloud_fraction",
+        "dry_weighted_model_cloud_fraction",
+        "lowest_level_substitution_share",
+        "dsm_height_m",
+        "mountain_class",
+        "slope_deg",
+        "aspect_deg",
+        "tpi_500m",
+        "tpi_2000m",
+        "tpi_z_500m",
+        "tpi_z_2000m",
+        "neighbourhood_sd_500m",
+        "neighbourhood_sd_2000m",
+        "terrain_position_class",
+        "gradient_supported",
+        "neighbourhood_coverage_500m",
+        "neighbourhood_coverage_2000m",
+        "tile_window_complete_500m",
+        "tile_window_complete_2000m",
+        "mountain_common_mask",
+        "terrain_analysis_mask"
+      ],
+      "metric_group_counts": {
+        "cloud": 18,
+        "terrain": 11,
+        "support": 8
+      },
+      "metric_styles_canonical_sha256": "dfd8164ec9e4e2d2e79216dfe2d69183a8d1897a749cc26c70ccf226e0503205",
+      "source_period_scope": "sampled_cloud_indicators; terrain descriptors are static",
+      "value_slots_compared_including_nulls": 407888,
+      "face_value_slots_compared_including_nulls": 164256,
+      "comparison_method": "Exact parsed JSON field/value and canonical-serialization comparison, without a numerical tolerance. Metadata differences are exhaustively enumerated as 12 leaf paths per tile."
+    },
+    "tiles": [
+      {
+        "tile_id": "N38E138",
+        "status": "passed",
+        "vertex_count": 8735,
+        "mesh_cell_count": 8285,
+        "metric_count": 37,
+        "numeric_value_slots_compared_including_nulls": 323195,
+        "exact_match_product_fields": [
+          "tile_id",
+          "definitions",
+          "metadata_scope",
+          "indicator_sources",
+          "source_npz_sha256",
+          "source_grid",
+          "source_finite_dsm_pixels",
+          "source_mountain_pixels",
+          "display",
+          "row",
+          "col",
+          "lon",
+          "lat",
+          "x_km",
+          "y_km",
+          "height_m",
+          "mountain_class",
+          "values",
+          "cells",
+          "invalid_cells",
+          "face_values",
+          "full_source_ranges",
+          "initial_vertex"
+        ],
+        "different_product_fields": [
+          "label",
+          "metadata",
+          "terrain_source",
+          "source_manifest_sha256"
+        ],
+        "geometry_fields_exactly_equal": [
+          "source_grid",
+          "source_finite_dsm_pixels",
+          "source_mountain_pixels",
+          "display",
+          "row",
+          "col",
+          "lon",
+          "lat",
+          "x_km",
+          "y_km",
+          "height_m",
+          "mountain_class",
+          "cells",
+          "invalid_cells",
+          "initial_vertex"
+        ],
+        "geometry_canonical_sha256": "31bbdc4938b65aca6a718765ee6ac6ca0ed7f8e1d49af4e5ec635836929b9ada",
+        "values_canonical_sha256": "bfb0c58d34e7790cb5fc34e6c8f7d9e99e736645dc98f196c34e7982c271c7aa",
+        "definitions_canonical_sha256": "40c124c0e1a6d61afeed6bac376c7a6dc18603d7dc7c9a62a81a5950e7084bb4",
+        "face_values_canonical_sha256": "02e1e7e277447b4078e718e6cbe9177c809a8ac934e6d00e434a678b8c229a01",
+        "face_value_keys": [
+          "mountain_class",
+          "terrain_position_class",
+          "aspect_deg",
+          "mountain_common_mask",
+          "terrain_analysis_mask",
+          "gradient_supported",
+          "tile_window_complete_2000m",
+          "tile_window_complete_500m"
+        ],
+        "face_value_slots_compared_including_nulls": 132560,
+        "time_support_counts": {
+          "sampled_instants": 19,
+          "static_terrain": 18
+        },
+        "metadata_differences": [
+          {
+            "path": "/label",
+            "local": "佐渡北部を含むタイル N38E138",
+            "ci": "佐渡北部を含むタイル",
+            "classification": "display_label",
+            "explanation": "The local display label appends the tile ID. The CI helper uses the shorter place label. tile_id is identical; only display text changes."
+          },
+          {
+            "path": "/metadata/diel_aggregation/input_hashes/manifest_sha256",
+            "local": "7bb0b7860792f26b48b23bf5b1e519fe025086bfd5a76fdb4cfcb2d75d25ab16",
+            "ci": "e1353a02cde6f55a6c4cfb9b9aa1b89d3b49346a7af6d964458641ff9569b45a",
+            "classification": "raw_manifest_lineage",
+            "explanation": "The raw manifests differ in four extra local provenance fields and provenance object order, 21 local COG entries versus none in CI, and monthly source-directory names. Reconstructing the CI raw manifest from the local original using only those changes reproduces this exact CI SHA-256."
+          },
+          {
+            "path": "/metadata/provenance/replay_audit_reference",
+            "local": "audit/N38E138_replay.json",
+            "ci_present": false,
+            "classification": "additional_local_replay_reference",
+            "explanation": "The local product preserves the earlier per-tile replay audit reference. The CI helper writes only the frozen run/artifact identity and tile metadata. The local value is identical to the original local source manifest."
+          },
+          {
+            "path": "/metadata/provenance/replay_audit_sha256",
+            "local": "8c2b2f312fb284076b69cae8411f208bc4cc970e0dee7104f97d749ef2da6150",
+            "ci_present": false,
+            "classification": "additional_local_replay_hash",
+            "explanation": "The local product preserves the earlier per-tile replay audit hash. The CI helper does not add it. The value agrees with the original local source manifest; the new CI diel correction separately passes its replay/recombination checks."
+          },
+          {
+            "path": "/metadata/provenance/source_artifact_sha256",
+            "local": "c6bb97ea47b1604015d12937df317feab8128ac836356972350b2fa58c98cc49",
+            "ci_present": false,
+            "classification": "additional_local_artifact_hash",
+            "explanation": "The local product preserves the original source artifact ZIP hash. The CI helper includes the same artifact ID/name but does not add the ZIP hash. The local value agrees with the original local source manifest; source numeric archive hashes agree between local and CI."
+          },
+          {
+            "path": "/metadata/provenance/tile_label",
+            "local": "North Sado tile (N38E138)",
+            "ci_present": false,
+            "classification": "additional_local_english_label",
+            "explanation": "The local provenance preserves an English tile label, omitted by the CI helper. The tile ID and artifact identity are equal."
+          },
+          {
+            "path": "/source_manifest_sha256",
+            "local": "2a35ab3ccd5bcc8cb08f379111bd535d90f894d44b04ee4e3d2eb1e7349a3989",
+            "ci": "4da9926aeb84ef31e1ec804cbc2b2b4398f13b4456b0928ccfd790a3f81993ff",
+            "classification": "corrected_manifest_lineage",
+            "explanation": "The corrected cloud manifests inherit the raw-manifest/provenance differences and have 21 local COG entries versus none in CI. Both sampling audits use month_MM directories locally and mci-acc-M in CI. Reconstructing the CI corrected manifest with these exact changes reproduces its SHA-256 and byte count. Corrected summary.npz hashes are identical."
+          },
+          {
+            "path": "/terrain_source/export_manifest_sha256",
+            "local": "83496e84c1dfbc360968c7932aa1313a39f09ab1dc3ec34cde49267d2b957893",
+            "ci": null,
+            "classification": "optional_terrain_cog_export",
+            "explanation": "The local terrain rasters/manifest.json exists and its hash is verified. CI explicitly builds terrain with cog=False, and its receipt records raster_count=0, so the optional export manifest hash is null. The terrain NPZ is identical."
+          },
+          {
+            "path": "/terrain_source/metadata/provenance/terrain_report.json",
+            "local": "b1f9becbc70cfb823c44a11167a719e89c4033f1763b62de8a2f652836ca59ef",
+            "ci": "0537f70c566954184c42efe87275139b04480215401ef0f018d06f8e2909061a",
+            "classification": "terrain_report_hash_alias",
+            "explanation": "This is the terrain_report_sha256 alias. Replacing only source_metadata and source_files[manifest.json] in the local terrain report reproduces the exact CI report hash; terrain statistics, class definitions and comparison content are unchanged."
+          },
+          {
+            "path": "/terrain_source/metadata/source_product_files/manifest.json/sha256",
+            "local": "2a35ab3ccd5bcc8cb08f379111bd535d90f894d44b04ee4e3d2eb1e7349a3989",
+            "ci": "4da9926aeb84ef31e1ec804cbc2b2b4398f13b4456b0928ccfd790a3f81993ff",
+            "classification": "terrain_cloud_source_hash_alias",
+            "explanation": "This references the corresponding corrected source_manifest_sha256, verified in the payload and CI correction receipt. The corrected manifest hash is exactly reconstructed; summary.npz is identical."
+          },
+          {
+            "path": "/terrain_source/metadata/source_product_files/manifest.json/size_bytes",
+            "local": 76404,
+            "ci": 70458,
+            "classification": "terrain_cloud_source_byte_count",
+            "explanation": "The local source cloud manifest includes COG references and fuller provenance. The CI reconstructed corrected manifest has this exact shorter byte count. The reconstructed bytes also reproduce the recorded SHA-256."
+          },
+          {
+            "path": "/terrain_source/terrain_report_sha256",
+            "local": "b1f9becbc70cfb823c44a11167a719e89c4033f1763b62de8a2f652836ca59ef",
+            "ci": "0537f70c566954184c42efe87275139b04480215401ef0f018d06f8e2909061a",
+            "classification": "terrain_report_lineage",
+            "explanation": "The terrain report embeds cloud source metadata and cloud manifest hash/size. Replacing only those two fields in the local report reproduces this exact CI hash, proving no additional report-content difference is needed."
+          }
+        ],
+        "lineage_verification": {
+          "raw_local_manifest": {
+            "path": "data/mountain_real_data_2011_2020/N38E138/manifest.json",
+            "size_bytes": 46624,
+            "sha256": "7bb0b7860792f26b48b23bf5b1e519fe025086bfd5a76fdb4cfcb2d75d25ab16"
+          },
+          "raw_ci_manifest_reconstruction": {
+            "status": "exact_hash_reproduced",
+            "size_bytes": 40633,
+            "sha256": "e1353a02cde6f55a6c4cfb9b9aa1b89d3b49346a7af6d964458641ff9569b45a",
+            "transformations": [
+              "Use CI provenance field set and member order in metadata.provenance and source.provenance; four local-only fields are enumerated above.",
+              "Set assets.rasters to empty: local raw product has 21 COGs; CI cog=False.",
+              "Rewrite only sampling_audit.source_files[*].path from month_MM/FILENAME to mci-acc-M/FILENAME."
+            ],
+            "path_rewrites": [
+              {
+                "local": "month_01/month_01.npz",
+                "ci": "mci-acc-1/month_01.npz"
+              },
+              {
+                "local": "month_01/summary_01.json",
+                "ci": "mci-acc-1/summary_01.json"
+              },
+              {
+                "local": "month_01/ledger_01.json",
+                "ci": "mci-acc-1/ledger_01.json"
+              },
+              {
+                "local": "month_02/month_02.npz",
+                "ci": "mci-acc-2/month_02.npz"
+              },
+              {
+                "local": "month_02/summary_02.json",
+                "ci": "mci-acc-2/summary_02.json"
+              },
+              {
+                "local": "month_02/ledger_02.json",
+                "ci": "mci-acc-2/ledger_02.json"
+              },
+              {
+                "local": "month_03/month_03.npz",
+                "ci": "mci-acc-3/month_03.npz"
+              },
+              {
+                "local": "month_03/summary_03.json",
+                "ci": "mci-acc-3/summary_03.json"
+              },
+              {
+                "local": "month_03/ledger_03.json",
+                "ci": "mci-acc-3/ledger_03.json"
+              },
+              {
+                "local": "month_04/month_04.npz",
+                "ci": "mci-acc-4/month_04.npz"
+              },
+              {
+                "local": "month_04/summary_04.json",
+                "ci": "mci-acc-4/summary_04.json"
+              },
+              {
+                "local": "month_04/ledger_04.json",
+                "ci": "mci-acc-4/ledger_04.json"
+              },
+              {
+                "local": "month_05/month_05.npz",
+                "ci": "mci-acc-5/month_05.npz"
+              },
+              {
+                "local": "month_05/summary_05.json",
+                "ci": "mci-acc-5/summary_05.json"
+              },
+              {
+                "local": "month_05/ledger_05.json",
+                "ci": "mci-acc-5/ledger_05.json"
+              },
+              {
+                "local": "month_06/month_06.npz",
+                "ci": "mci-acc-6/month_06.npz"
+              },
+              {
+                "local": "month_06/summary_06.json",
+                "ci": "mci-acc-6/summary_06.json"
+              },
+              {
+                "local": "month_06/ledger_06.json",
+                "ci": "mci-acc-6/ledger_06.json"
+              },
+              {
+                "local": "month_07/month_07.npz",
+                "ci": "mci-acc-7/month_07.npz"
+              },
+              {
+                "local": "month_07/summary_07.json",
+                "ci": "mci-acc-7/summary_07.json"
+              },
+              {
+                "local": "month_07/ledger_07.json",
+                "ci": "mci-acc-7/ledger_07.json"
+              },
+              {
+                "local": "month_08/month_08.npz",
+                "ci": "mci-acc-8/month_08.npz"
+              },
+              {
+                "local": "month_08/summary_08.json",
+                "ci": "mci-acc-8/summary_08.json"
+              },
+              {
+                "local": "month_08/ledger_08.json",
+                "ci": "mci-acc-8/ledger_08.json"
+              },
+              {
+                "local": "month_09/month_09.npz",
+                "ci": "mci-acc-9/month_09.npz"
+              },
+              {
+                "local": "month_09/summary_09.json",
+                "ci": "mci-acc-9/summary_09.json"
+              },
+              {
+                "local": "month_09/ledger_09.json",
+                "ci": "mci-acc-9/ledger_09.json"
+              },
+              {
+                "local": "month_10/month_10.npz",
+                "ci": "mci-acc-10/month_10.npz"
+              },
+              {
+                "local": "month_10/summary_10.json",
+                "ci": "mci-acc-10/summary_10.json"
+              },
+              {
+                "local": "month_10/ledger_10.json",
+                "ci": "mci-acc-10/ledger_10.json"
+              },
+              {
+                "local": "month_11/month_11.npz",
+                "ci": "mci-acc-11/month_11.npz"
+              },
+              {
+                "local": "month_11/summary_11.json",
+                "ci": "mci-acc-11/summary_11.json"
+              },
+              {
+                "local": "month_11/ledger_11.json",
+                "ci": "mci-acc-11/ledger_11.json"
+              },
+              {
+                "local": "month_12/month_12.npz",
+                "ci": "mci-acc-12/month_12.npz"
+              },
+              {
+                "local": "month_12/summary_12.json",
+                "ci": "mci-acc-12/summary_12.json"
+              },
+              {
+                "local": "month_12/ledger_12.json",
+                "ci": "mci-acc-12/ledger_12.json"
+              }
+            ]
+          },
+          "corrected_local_manifest": {
+            "path": "data/mountain_terrain_viewer_v2/cloud/N38E138/manifest.json",
+            "size_bytes": 76404,
+            "sha256": "2a35ab3ccd5bcc8cb08f379111bd535d90f894d44b04ee4e3d2eb1e7349a3989"
+          },
+          "corrected_ci_manifest_reconstruction": {
+            "status": "exact_hash_and_size_reproduced",
+            "size_bytes": 70458,
+            "sha256": "4da9926aeb84ef31e1ec804cbc2b2b4398f13b4456b0928ccfd790a3f81993ff",
+            "transformations": [
+              "Use CI metadata (only the enumerated provenance/raw-manifest-hash differences) and CI source.provenance, retaining their member order.",
+              "Set assets.rasters to empty: local corrected product has 21 COGs; CI cog=False.",
+              "Rewrite only source_files[*].path in both sampling_audit and diel_sampling_audit from month_MM/FILENAME to mci-acc-M/FILENAME."
+            ]
+          },
+          "terrain_local_report": {
+            "path": "data/mountain_terrain_viewer_v2/terrain/N38E138/terrain_report.json",
+            "size_bytes": 62717,
+            "sha256": "b1f9becbc70cfb823c44a11167a719e89c4033f1763b62de8a2f652836ca59ef"
+          },
+          "terrain_ci_report_reconstruction": {
+            "status": "exact_hash_reproduced",
+            "size_bytes": 62410,
+            "sha256": "0537f70c566954184c42efe87275139b04480215401ef0f018d06f8e2909061a",
+            "only_replaced_fields": [
+              "source_metadata",
+              "source_files/manifest.json"
+            ]
+          },
+          "local_terrain_export_manifest": {
+            "path": "data/mountain_terrain_viewer_v2/terrain/N38E138/rasters/manifest.json",
+            "size_bytes": 14890,
+            "sha256": "83496e84c1dfbc360968c7932aa1313a39f09ab1dc3ec34cde49267d2b957893"
+          },
+          "ci_cloud_raster_count": 0,
+          "ci_terrain_raster_count": 0,
+          "raw_summary_npz_hash_equal": true,
+          "raw_summary_npz_sha256": "da354bcbfcf489e8a68cdafb2999aaf41d0ed85dc6ac904ecfc372d7aca3eb2d",
+          "corrected_summary_npz_hash_equal": true,
+          "corrected_summary_npz_sha256": "006dbb0cf44b54394915844d7fe31927f152976a325c4b579cd59604734c5ce7",
+          "terrain_npz_hash_equal": true,
+          "terrain_npz_sha256": "03ca821c4aadfc35fb25c1e0dd57fbf6f983bfcd1d704f7ffe553ca2a15d1f34",
+          "monthly_accumulator_hashes_equal": true,
+          "monthly_accumulator_count": 12,
+          "source_file_hash_aliases_consistent": true,
+          "ci_build_receipt_linkage_verified": true,
+          "diel_comparison_and_errors_equal": true,
+          "maximum_all_sample_replay_error": 4.748467341553209e-09,
+          "maximum_internal_recombination_error": 1.3877787807814457e-17
+        },
+        "downloaded_point": {
+          "path": "data/mountain_viewer_v2_browser_ci/browser/selected_point_0.json",
+          "size_bytes": 35417,
+          "sha256": "9e63405b8523aa8bf7411c878c7d79183e2e890b7bb812bde63e5cdeccfef321",
+          "row": 998,
+          "col": 440,
+          "retained_vertex_index": 2566,
+          "all_37_values_match_local_and_ci": true,
+          "all_37_definitions_match_local_and_ci": true,
+          "geolocation_and_dsm_match": true,
+          "ci_metadata_and_hashes_match_ci_payload": true,
+          "source_scopes_match": true
+        },
+        "ci_metric_switch_checks": [
+          {
+            "tile": 0,
+            "metric": "annual_model_cloud_fraction",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              0.35000000000000003
+            ],
+            "quantity_kind": "model_cloud_fraction_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 0,
+            "metric": "monthly_model_cloud_fraction_06",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              0.35000000000000003
+            ],
+            "quantity_kind": "model_cloud_fraction_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 0,
+            "metric": "night_minus_day_model_cloud_fraction",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              -0.025,
+              0.025
+            ],
+            "quantity_kind": "model_cloud_fraction_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 0,
+            "metric": "lowest_level_substitution_share",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "model_support_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 0,
+            "metric": "dsm_height_m",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              1904.15966796875
+            ],
+            "quantity_kind": "source_terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "mountain_class",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              6
+            ],
+            "quantity_kind": "source_terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "slope_deg",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              90
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "aspect_deg",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              360
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "tpi_500m",
+            "point_value_matches": true,
+            "mesh_triangles": 5904,
+            "colour_limits": [
+              -450,
+              450
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "tpi_z_2000m",
+            "point_value_matches": true,
+            "mesh_triangles": 5544,
+            "colour_limits": [
+              -4,
+              4
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "terrain_position_class",
+            "point_value_matches": true,
+            "mesh_triangles": 5544,
+            "colour_limits": [
+              1,
+              3
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "neighbourhood_coverage_2000m",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "gradient_supported",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "tile_window_complete_2000m",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 0,
+            "metric": "terrain_analysis_mask",
+            "point_value_matches": true,
+            "mesh_triangles": 5934,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          }
+        ]
+      },
+      {
+        "tile_id": "N30E130",
+        "status": "passed",
+        "vertex_count": 2289,
+        "mesh_cell_count": 1981,
+        "metric_count": 37,
+        "numeric_value_slots_compared_including_nulls": 84693,
+        "exact_match_product_fields": [
+          "tile_id",
+          "definitions",
+          "metadata_scope",
+          "indicator_sources",
+          "source_npz_sha256",
+          "source_grid",
+          "source_finite_dsm_pixels",
+          "source_mountain_pixels",
+          "display",
+          "row",
+          "col",
+          "lon",
+          "lat",
+          "x_km",
+          "y_km",
+          "height_m",
+          "mountain_class",
+          "values",
+          "cells",
+          "invalid_cells",
+          "face_values",
+          "full_source_ranges",
+          "initial_vertex"
+        ],
+        "different_product_fields": [
+          "label",
+          "metadata",
+          "terrain_source",
+          "source_manifest_sha256"
+        ],
+        "geometry_fields_exactly_equal": [
+          "source_grid",
+          "source_finite_dsm_pixels",
+          "source_mountain_pixels",
+          "display",
+          "row",
+          "col",
+          "lon",
+          "lat",
+          "x_km",
+          "y_km",
+          "height_m",
+          "mountain_class",
+          "cells",
+          "invalid_cells",
+          "initial_vertex"
+        ],
+        "geometry_canonical_sha256": "07b98ab1595a9b237035424aa90a9a08d0eb412fb65ba4aaf5d9f9080aed76e5",
+        "values_canonical_sha256": "7571483fcdd36b456012ba99eab99311527bf246b929f4419f4265fdb2e436e8",
+        "definitions_canonical_sha256": "40c124c0e1a6d61afeed6bac376c7a6dc18603d7dc7c9a62a81a5950e7084bb4",
+        "face_values_canonical_sha256": "5576d431d2a8a94d733985000f5a23e83054d3485ebb6a529296c3cdca2bb09f",
+        "face_value_keys": [
+          "mountain_class",
+          "terrain_position_class",
+          "aspect_deg",
+          "mountain_common_mask",
+          "terrain_analysis_mask",
+          "gradient_supported",
+          "tile_window_complete_2000m",
+          "tile_window_complete_500m"
+        ],
+        "face_value_slots_compared_including_nulls": 31696,
+        "time_support_counts": {
+          "sampled_instants": 19,
+          "static_terrain": 18
+        },
+        "metadata_differences": [
+          {
+            "path": "/label",
+            "local": "屋久島を含むタイル N30E130",
+            "ci": "屋久島を含むタイル",
+            "classification": "display_label",
+            "explanation": "The local display label appends the tile ID. The CI helper uses the shorter place label. tile_id is identical; only display text changes."
+          },
+          {
+            "path": "/metadata/diel_aggregation/input_hashes/manifest_sha256",
+            "local": "4313d0c781d46e1a8286118f31d0f47f2e13aef478032cd3463d1c034fc08da4",
+            "ci": "e62cf597c8854b7f965b38a69fef04481e3c3b75c4750e94ffafda191c24d705",
+            "classification": "raw_manifest_lineage",
+            "explanation": "The raw manifests differ in four extra local provenance fields and provenance object order, 21 local COG entries versus none in CI, and monthly source-directory names. Reconstructing the CI raw manifest from the local original using only those changes reproduces this exact CI SHA-256."
+          },
+          {
+            "path": "/metadata/provenance/replay_audit_reference",
+            "local": "audit/N30E130_replay.json",
+            "ci_present": false,
+            "classification": "additional_local_replay_reference",
+            "explanation": "The local product preserves the earlier per-tile replay audit reference. The CI helper writes only the frozen run/artifact identity and tile metadata. The local value is identical to the original local source manifest."
+          },
+          {
+            "path": "/metadata/provenance/replay_audit_sha256",
+            "local": "f9cddbad38ccc7c4b54fdebfe0043ff1c08e8966a8ca57d5613da4a0eb3b4698",
+            "ci_present": false,
+            "classification": "additional_local_replay_hash",
+            "explanation": "The local product preserves the earlier per-tile replay audit hash. The CI helper does not add it. The value agrees with the original local source manifest; the new CI diel correction separately passes its replay/recombination checks."
+          },
+          {
+            "path": "/metadata/provenance/source_artifact_sha256",
+            "local": "a11641841fb4e0453f993ea691f60868f34e49f8ee1da56bf046e666f55ff564",
+            "ci_present": false,
+            "classification": "additional_local_artifact_hash",
+            "explanation": "The local product preserves the original source artifact ZIP hash. The CI helper includes the same artifact ID/name but does not add the ZIP hash. The local value agrees with the original local source manifest; source numeric archive hashes agree between local and CI."
+          },
+          {
+            "path": "/metadata/provenance/tile_label",
+            "local": "Yakushima-area tile (N30E130)",
+            "ci_present": false,
+            "classification": "additional_local_english_label",
+            "explanation": "The local provenance preserves an English tile label, omitted by the CI helper. The tile ID and artifact identity are equal."
+          },
+          {
+            "path": "/source_manifest_sha256",
+            "local": "937d49a8a22801e2f4452216c60e3ec67504ac989fb03c19b8ec3d01e61f20a1",
+            "ci": "871222fb8c32e6727d82338a6b56e455993d6ac737c4b2b20bf97c25f29d112c",
+            "classification": "corrected_manifest_lineage",
+            "explanation": "The corrected cloud manifests inherit the raw-manifest/provenance differences and have 21 local COG entries versus none in CI. Both sampling audits use month_MM directories locally and mci-acc-M in CI. Reconstructing the CI corrected manifest with these exact changes reproduces its SHA-256 and byte count. Corrected summary.npz hashes are identical."
+          },
+          {
+            "path": "/terrain_source/export_manifest_sha256",
+            "local": "7d7d0bcc7acc6fa92b520372cb3432b7caf1ce65e06cd499968359516fc8ae0a",
+            "ci": null,
+            "classification": "optional_terrain_cog_export",
+            "explanation": "The local terrain rasters/manifest.json exists and its hash is verified. CI explicitly builds terrain with cog=False, and its receipt records raster_count=0, so the optional export manifest hash is null. The terrain NPZ is identical."
+          },
+          {
+            "path": "/terrain_source/metadata/provenance/terrain_report.json",
+            "local": "8c90d48295d68fb07d561b08d02293de27cf28a9ab76974c21e0a12b25dca87b",
+            "ci": "5e2263ecbadbfc279ad28a66f1829732e62d712ec50c81d904fa50832d6b211f",
+            "classification": "terrain_report_hash_alias",
+            "explanation": "This is the terrain_report_sha256 alias. Replacing only source_metadata and source_files[manifest.json] in the local terrain report reproduces the exact CI report hash; terrain statistics, class definitions and comparison content are unchanged."
+          },
+          {
+            "path": "/terrain_source/metadata/source_product_files/manifest.json/sha256",
+            "local": "937d49a8a22801e2f4452216c60e3ec67504ac989fb03c19b8ec3d01e61f20a1",
+            "ci": "871222fb8c32e6727d82338a6b56e455993d6ac737c4b2b20bf97c25f29d112c",
+            "classification": "terrain_cloud_source_hash_alias",
+            "explanation": "This references the corresponding corrected source_manifest_sha256, verified in the payload and CI correction receipt. The corrected manifest hash is exactly reconstructed; summary.npz is identical."
+          },
+          {
+            "path": "/terrain_source/metadata/source_product_files/manifest.json/size_bytes",
+            "local": 76412,
+            "ci": 70458,
+            "classification": "terrain_cloud_source_byte_count",
+            "explanation": "The local source cloud manifest includes COG references and fuller provenance. The CI reconstructed corrected manifest has this exact shorter byte count. The reconstructed bytes also reproduce the recorded SHA-256."
+          },
+          {
+            "path": "/terrain_source/terrain_report_sha256",
+            "local": "8c90d48295d68fb07d561b08d02293de27cf28a9ab76974c21e0a12b25dca87b",
+            "ci": "5e2263ecbadbfc279ad28a66f1829732e62d712ec50c81d904fa50832d6b211f",
+            "classification": "terrain_report_lineage",
+            "explanation": "The terrain report embeds cloud source metadata and cloud manifest hash/size. Replacing only those two fields in the local report reproduces this exact CI hash, proving no additional report-content difference is needed."
+          }
+        ],
+        "lineage_verification": {
+          "raw_local_manifest": {
+            "path": "data/mountain_real_data_2011_2020/N30E130/manifest.json",
+            "size_bytes": 46632,
+            "sha256": "4313d0c781d46e1a8286118f31d0f47f2e13aef478032cd3463d1c034fc08da4"
+          },
+          "raw_ci_manifest_reconstruction": {
+            "status": "exact_hash_reproduced",
+            "size_bytes": 40633,
+            "sha256": "e62cf597c8854b7f965b38a69fef04481e3c3b75c4750e94ffafda191c24d705",
+            "transformations": [
+              "Use CI provenance field set and member order in metadata.provenance and source.provenance; four local-only fields are enumerated above.",
+              "Set assets.rasters to empty: local raw product has 21 COGs; CI cog=False.",
+              "Rewrite only sampling_audit.source_files[*].path from month_MM/FILENAME to mci-acc-M/FILENAME."
+            ],
+            "path_rewrites": [
+              {
+                "local": "month_01/month_01.npz",
+                "ci": "mci-acc-1/month_01.npz"
+              },
+              {
+                "local": "month_01/summary_01.json",
+                "ci": "mci-acc-1/summary_01.json"
+              },
+              {
+                "local": "month_01/ledger_01.json",
+                "ci": "mci-acc-1/ledger_01.json"
+              },
+              {
+                "local": "month_02/month_02.npz",
+                "ci": "mci-acc-2/month_02.npz"
+              },
+              {
+                "local": "month_02/summary_02.json",
+                "ci": "mci-acc-2/summary_02.json"
+              },
+              {
+                "local": "month_02/ledger_02.json",
+                "ci": "mci-acc-2/ledger_02.json"
+              },
+              {
+                "local": "month_03/month_03.npz",
+                "ci": "mci-acc-3/month_03.npz"
+              },
+              {
+                "local": "month_03/summary_03.json",
+                "ci": "mci-acc-3/summary_03.json"
+              },
+              {
+                "local": "month_03/ledger_03.json",
+                "ci": "mci-acc-3/ledger_03.json"
+              },
+              {
+                "local": "month_04/month_04.npz",
+                "ci": "mci-acc-4/month_04.npz"
+              },
+              {
+                "local": "month_04/summary_04.json",
+                "ci": "mci-acc-4/summary_04.json"
+              },
+              {
+                "local": "month_04/ledger_04.json",
+                "ci": "mci-acc-4/ledger_04.json"
+              },
+              {
+                "local": "month_05/month_05.npz",
+                "ci": "mci-acc-5/month_05.npz"
+              },
+              {
+                "local": "month_05/summary_05.json",
+                "ci": "mci-acc-5/summary_05.json"
+              },
+              {
+                "local": "month_05/ledger_05.json",
+                "ci": "mci-acc-5/ledger_05.json"
+              },
+              {
+                "local": "month_06/month_06.npz",
+                "ci": "mci-acc-6/month_06.npz"
+              },
+              {
+                "local": "month_06/summary_06.json",
+                "ci": "mci-acc-6/summary_06.json"
+              },
+              {
+                "local": "month_06/ledger_06.json",
+                "ci": "mci-acc-6/ledger_06.json"
+              },
+              {
+                "local": "month_07/month_07.npz",
+                "ci": "mci-acc-7/month_07.npz"
+              },
+              {
+                "local": "month_07/summary_07.json",
+                "ci": "mci-acc-7/summary_07.json"
+              },
+              {
+                "local": "month_07/ledger_07.json",
+                "ci": "mci-acc-7/ledger_07.json"
+              },
+              {
+                "local": "month_08/month_08.npz",
+                "ci": "mci-acc-8/month_08.npz"
+              },
+              {
+                "local": "month_08/summary_08.json",
+                "ci": "mci-acc-8/summary_08.json"
+              },
+              {
+                "local": "month_08/ledger_08.json",
+                "ci": "mci-acc-8/ledger_08.json"
+              },
+              {
+                "local": "month_09/month_09.npz",
+                "ci": "mci-acc-9/month_09.npz"
+              },
+              {
+                "local": "month_09/summary_09.json",
+                "ci": "mci-acc-9/summary_09.json"
+              },
+              {
+                "local": "month_09/ledger_09.json",
+                "ci": "mci-acc-9/ledger_09.json"
+              },
+              {
+                "local": "month_10/month_10.npz",
+                "ci": "mci-acc-10/month_10.npz"
+              },
+              {
+                "local": "month_10/summary_10.json",
+                "ci": "mci-acc-10/summary_10.json"
+              },
+              {
+                "local": "month_10/ledger_10.json",
+                "ci": "mci-acc-10/ledger_10.json"
+              },
+              {
+                "local": "month_11/month_11.npz",
+                "ci": "mci-acc-11/month_11.npz"
+              },
+              {
+                "local": "month_11/summary_11.json",
+                "ci": "mci-acc-11/summary_11.json"
+              },
+              {
+                "local": "month_11/ledger_11.json",
+                "ci": "mci-acc-11/ledger_11.json"
+              },
+              {
+                "local": "month_12/month_12.npz",
+                "ci": "mci-acc-12/month_12.npz"
+              },
+              {
+                "local": "month_12/summary_12.json",
+                "ci": "mci-acc-12/summary_12.json"
+              },
+              {
+                "local": "month_12/ledger_12.json",
+                "ci": "mci-acc-12/ledger_12.json"
+              }
+            ]
+          },
+          "corrected_local_manifest": {
+            "path": "data/mountain_terrain_viewer_v2/cloud/N30E130/manifest.json",
+            "size_bytes": 76412,
+            "sha256": "937d49a8a22801e2f4452216c60e3ec67504ac989fb03c19b8ec3d01e61f20a1"
+          },
+          "corrected_ci_manifest_reconstruction": {
+            "status": "exact_hash_and_size_reproduced",
+            "size_bytes": 70458,
+            "sha256": "871222fb8c32e6727d82338a6b56e455993d6ac737c4b2b20bf97c25f29d112c",
+            "transformations": [
+              "Use CI metadata (only the enumerated provenance/raw-manifest-hash differences) and CI source.provenance, retaining their member order.",
+              "Set assets.rasters to empty: local corrected product has 21 COGs; CI cog=False.",
+              "Rewrite only source_files[*].path in both sampling_audit and diel_sampling_audit from month_MM/FILENAME to mci-acc-M/FILENAME."
+            ]
+          },
+          "terrain_local_report": {
+            "path": "data/mountain_terrain_viewer_v2/terrain/N30E130/terrain_report.json",
+            "size_bytes": 195339,
+            "sha256": "8c90d48295d68fb07d561b08d02293de27cf28a9ab76974c21e0a12b25dca87b"
+          },
+          "terrain_ci_report_reconstruction": {
+            "status": "exact_hash_reproduced",
+            "size_bytes": 195028,
+            "sha256": "5e2263ecbadbfc279ad28a66f1829732e62d712ec50c81d904fa50832d6b211f",
+            "only_replaced_fields": [
+              "source_metadata",
+              "source_files/manifest.json"
+            ]
+          },
+          "local_terrain_export_manifest": {
+            "path": "data/mountain_terrain_viewer_v2/terrain/N30E130/rasters/manifest.json",
+            "size_bytes": 14891,
+            "sha256": "7d7d0bcc7acc6fa92b520372cb3432b7caf1ce65e06cd499968359516fc8ae0a"
+          },
+          "ci_cloud_raster_count": 0,
+          "ci_terrain_raster_count": 0,
+          "raw_summary_npz_hash_equal": true,
+          "raw_summary_npz_sha256": "76550db66d310800dda66b94af22c30379e47992843d0ca404edf7eaf30dcfa6",
+          "corrected_summary_npz_hash_equal": true,
+          "corrected_summary_npz_sha256": "b549f17a49fbbbcbed60cca370856f9bf37dd384024af2a650ac2340f5fcb206",
+          "terrain_npz_hash_equal": true,
+          "terrain_npz_sha256": "df9e5f0261bfc6d74320c4c5eeb0acdde03cc48caf13bf443ff1787af3e1bcb3",
+          "monthly_accumulator_hashes_equal": true,
+          "monthly_accumulator_count": 12,
+          "source_file_hash_aliases_consistent": true,
+          "ci_build_receipt_linkage_verified": true,
+          "diel_comparison_and_errors_equal": true,
+          "maximum_all_sample_replay_error": 1.1381739273286229e-08,
+          "maximum_internal_recombination_error": 2.7755575615628914e-17
+        },
+        "downloaded_point": {
+          "path": "data/mountain_viewer_v2_browser_ci/browser/selected_point_1.json",
+          "size_bytes": 35393,
+          "sha256": "e6d598ca5c270ce775d4d54491ca267d31dd837c84038c20b75cd7969b259cd0",
+          "row": 770,
+          "col": 635,
+          "retained_vertex_index": 1445,
+          "all_37_values_match_local_and_ci": true,
+          "all_37_definitions_match_local_and_ci": true,
+          "geolocation_and_dsm_match": true,
+          "ci_metadata_and_hashes_match_ci_payload": true,
+          "source_scopes_match": true
+        },
+        "ci_metric_switch_checks": [
+          {
+            "tile": 1,
+            "metric": "annual_model_cloud_fraction",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              0.35000000000000003
+            ],
+            "quantity_kind": "model_cloud_fraction_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 1,
+            "metric": "monthly_model_cloud_fraction_06",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              0.35000000000000003
+            ],
+            "quantity_kind": "model_cloud_fraction_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 1,
+            "metric": "night_minus_day_model_cloud_fraction",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              -0.025,
+              0.025
+            ],
+            "quantity_kind": "model_cloud_fraction_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 1,
+            "metric": "lowest_level_substitution_share",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "model_support_diagnostic",
+            "input_time_support": "sampled_instants"
+          },
+          {
+            "tile": 1,
+            "metric": "dsm_height_m",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              1904.15966796875
+            ],
+            "quantity_kind": "source_terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "mountain_class",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              6
+            ],
+            "quantity_kind": "source_terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "slope_deg",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              90
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "aspect_deg",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              360
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "tpi_500m",
+            "point_value_matches": true,
+            "mesh_triangles": 1670,
+            "colour_limits": [
+              -450,
+              450
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "tpi_z_2000m",
+            "point_value_matches": true,
+            "mesh_triangles": 1628,
+            "colour_limits": [
+              -4,
+              4
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "terrain_position_class",
+            "point_value_matches": true,
+            "mesh_triangles": 1628,
+            "colour_limits": [
+              1,
+              3
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "neighbourhood_coverage_2000m",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "gradient_supported",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "tile_window_complete_2000m",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          },
+          {
+            "tile": 1,
+            "metric": "terrain_analysis_mask",
+            "point_value_matches": true,
+            "mesh_triangles": 1674,
+            "colour_limits": [
+              0,
+              1
+            ],
+            "quantity_kind": "terrain_diagnostic",
+            "input_time_support": "static_terrain"
+          }
+        ]
+      }
+    ],
+    "browser_evidence": {
+      "report": {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/browser_check.json",
+        "size_bytes": 14876,
+        "sha256": "da17009582da3e8d6707e498f4a1ce8e829bc740db982c38b9f8483c4f3f9904"
+      },
+      "build_receipt": {
+        "path": "data/mountain_viewer_v2_browser_ci/build_receipt.json",
+        "size_bytes": 38620,
+        "sha256": "0ef701491df5eed3922f664b30b4c7506ef97816f565b95370a49a68dffe767a"
+      },
+      "browser_version": "158.0.8127.88",
+      "metric_switch_checks": 30,
+      "checks_total": 34,
+      "remaining_control_and_download_checks": [
+        {
+          "tile": 0,
+          "real_point_click_and_download": "passed",
+          "row": 998,
+          "col": 440,
+          "downloaded_indicators": 37,
+          "terrain_definitions_and_provenance": "passed"
+        },
+        {
+          "tile": 0,
+          "mountain_toggle": "passed",
+          "vertical_exaggeration": 4
+        },
+        {
+          "tile": 1,
+          "real_point_click_and_download": "passed",
+          "row": 770,
+          "col": 635,
+          "downloaded_indicators": 37,
+          "terrain_definitions_and_provenance": "passed"
+        },
+        {
+          "tile": 1,
+          "mountain_toggle": "passed",
+          "vertical_exaggeration": 4
+        }
+      ],
+      "javascript_errors": [],
+      "remote_asset_requests": [],
+      "mobile_horizontal_overflow": false,
+      "mobile_camera": {
+        "viewport_width": 390,
+        "chart_width": 368,
+        "eye": {
+          "x": 1.4,
+          "y": -1.8,
+          "z": 1.15
+        }
+      },
+      "metric_optgroups_match": true,
+      "quantity_scope_counts_per_tile": {
+        "sampled_instants": 19,
+        "static_terrain": 18
+      }
+    },
+    "screenshots": [
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/desktop_0.png",
+        "size_bytes": 280797,
+        "sha256": "46b2d13e518ed9621c6bc2437662d9380e3d6c04a0811f9be2d25c0a9805e1e1",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N38E138",
+        "metric": "annual_model_cloud_fraction",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Japanese labels and all control fields are visible.",
+          "Map, selected marker, annual value 0.016116, DSM 377.8 m and K6 card are readable.",
+          "3D terrain and its axes fit inside the card at vertical exaggeration 4.0.",
+          "Monthly cloud chart remains separate from the selected indicator."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/desktop_1.png",
+        "size_bytes": 239521,
+        "sha256": "a00b1e7f859b2f6ee1b84ea000c9477113b75b54611b79abee7193044955c9d1",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N30E130",
+        "metric": "annual_model_cloud_fraction",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Map includes Yakushima and surrounding tile terrain without implying an island boundary.",
+          "Selected annual value 0.143004, DSM 1370.7 m and K5 card are readable.",
+          "3D terrain, axes, annual colour bar and monthly cloud chart render without visible clipping."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/terrain_0_slope_deg.png",
+        "size_bytes": 284671,
+        "sha256": "668f83192ee50f4defa4b4062d6b29864144d7f25f8c8bc047aae92fa20cae5e",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N38E138",
+        "metric": "slope_deg",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Slope legend spans 0–90 degrees; point card shows 22.1 degrees.",
+          "Static-terrain explanation is shown; the 2D and 3D views both carry slope colour.",
+          "Cloud-period wording stays explicitly scoped to cloud."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/terrain_1_slope_deg.png",
+        "size_bytes": 236398,
+        "sha256": "fe0e144c37f7358ee2aab826121e1a587f20775563d1d58e40ccf7cbdca269c3",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N30E130",
+        "metric": "slope_deg",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Slope legend, map and 3D mountain surface are visible; point card shows 14.5 degrees.",
+          "Static terrain is labelled separately from the monthly cloud chart."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/terrain_0_aspect_deg.png",
+        "size_bytes": 298972,
+        "sha256": "38c068886027e41f4452e9abcd8fe873826a862c21e67459f99189a102461c02",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N38E138",
+        "metric": "aspect_deg",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Cyclic aspect legend has north at both 0 and 360 degrees, with east/south/west labels.",
+          "Map and faceted 3D colours render; the exact point readout is 99.0 degrees."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/terrain_1_aspect_deg.png",
+        "size_bytes": 241900,
+        "sha256": "ef64287b8ff71e4a737ec60613fc76555f25944927555b949786bf02191345bf",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N30E130",
+        "metric": "aspect_deg",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Cyclic compass legend, 2D aspect pattern and 3D face colours render.",
+          "Exact point readout is 33.9 degrees and static terrain scope is shown."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/terrain_0_terrain_position_class.png",
+        "size_bytes": 267184,
+        "sha256": "dd7b762d62e6b3124c83ba19aeb9498a6dc1974ef33c0de91e833b90a4ba4001",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N38E138",
+        "metric": "terrain_position_class",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Legend uses distinct low/middle/high classes; map and 3D colours are categorical.",
+          "The explanation states the 2000 m reference radius, standardized-TPI thresholds ±1 and separation from Kapos classification.",
+          "Selected class is 2; its point card remains separate from the monthly cloud chart."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/terrain_1_terrain_position_class.png",
+        "size_bytes": 232098,
+        "sha256": "e1abc882d505c7ca683a3154241a835802fda189718b5706cf89ffd523b86b30",
+        "width_px": 1440,
+        "height_px": 1358,
+        "tile_id": "N30E130",
+        "metric": "terrain_position_class",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "Low/middle/high terrain classes render on the map and 3D surface.",
+          "Selected class 2, DSM 1694.6 m and Kapos K4 remain distinct; the monthly cloud chart is readable."
+        ]
+      },
+      {
+        "path": "data/mountain_viewer_v2_browser_ci/browser/mobile.png",
+        "size_bytes": 196020,
+        "sha256": "4375610eec1931a52f2c1b0d0437fc607a2f7221ba8779855db4e4dea039ad75",
+        "width_px": 390,
+        "height_px": 2333,
+        "tile_id": "N38E138",
+        "metric": "annual_model_cloud_fraction",
+        "visual_review": "passed",
+        "method": "Visual inspection of the complete screenshot at 1080 px width for desktop, or three overlapping native-width sections for mobile.",
+        "observations": [
+          "At 390 px wide, controls stack with complete labels and usable input widths.",
+          "Map and colour bar fit the card.",
+          "The mobile camera keeps the 3D terrain, axes and labels inside the card.",
+          "Selected annual value 0.039572, DSM 675.4 m, K6, save button, monthly cloud chart and source disclosure are visible in the full-page image.",
+          "No horizontal clipping observed."
+        ]
+      }
+    ],
+    "limitations": [
+      "The CI browser executed the CI HTML. The local deliverable was not separately executed in a local Chromium installation during this review; transfer of runtime evidence is supported by the byte-identical non-payload template and exact data/geometry/style/definition comparisons.",
+      "The HTML files are not byte-identical. Region-label and provenance differences are retained, enumerated and reconciled; their hashes are not treated as interchangeable.",
+      "The automated physical point-click check uses the 2D map. This report does not claim a physical 3D point-click test.",
+      "Screenshots are static visual evidence for the recorded states. Numerical/source consistency is established separately by the exact comparisons and downloaded point JSON checks."
+    ],
+    "changes_made": [
+      "Wrote this review JSON only; no source code, git commit, push or Library upload performed."
+    ]
+  },
+  "figure": {
+    "path": "assets/mountain_viewer_v2.png",
+    "sha256": "d695bc52de009a062ab51451d5969310b48e183bb8df0cafc5324455a604d136",
+    "dimensions_px": [
+      2048,
+      1856
+    ],
+    "visual_review": "Four panels, shared colour scale, legends and footnotes checked.",
+    "display_extent": "Terrain-analysis extent plus 12 pixels; means use all mountain pixels.",
+    "shown_vs_all_mountain_pixels": {
+      "N38E138": [
+        31555,
+        32073
+      ],
+      "N30E130": [
+        48108,
+        48378
+      ]
+    }
+  },
+  "verification_script_sha256": "33da3f2d0fe720537758bcfb29d89a52e0d3b83e5f74eb9dddf6edab8e3a0653",
+  "figure_script_sha256": "d6fd34a3f79cc6ab50e6e10328915599832a5e59c819e89cca209a0d6d5eaa00",
+  "temporal_input_audit_sha256": "c454e14f171b5ceef9c62e96d941f7dca79c86d9d7bf0524e91bb28a88aa6d6e",
+  "scope": [
+    "2011–2020 sparse sampled instants; not continuous intervals.",
+    "Three annual day/night indicators corrected; remaining 18 arrays and all 16 terrain arrays unchanged.",
+    "Static terrain and 2.5D surface display, not volumetric cloud reconstruction.",
+    "Aggregation/export/browser correctness, not empirical Japanese mountain fog calibration.",
+    "Regional calibration and independent observations elsewhere are separately audited.",
+    "Previous height-standardization evidence containing old day/night means remains v1-only."
+  ]
+}

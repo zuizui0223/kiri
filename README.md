@@ -52,6 +52,8 @@ The example exports outdoor heights of 0.2 m and 30 m over a hypothetical mounta
 
 ### Real mountain model outputs: 2011–2020
 
+**Current version:** the [37-indicator mountain viewer v2](docs/MOUNTAIN_VIEWER_V2.md) integrates the cloud, static-terrain and support layers in one offline viewer and exports 74 COGs across two tiles. It corrects annual day/night aggregation by interpolating joint contributions and sampled stratum shares before pooling and conditioning. Other 18 cloud-product arrays and all 16 terrain arrays retain their values. See the [v2 verification receipt](docs/MOUNTAIN_VIEWER_V2_VERIFICATION.json) and the [audit of existing temporal observations and calibration](docs/MOUNTAIN_TEMPORAL_INPUT_AUDIT.md); calibration elsewhere in the project is not a validation of these Japanese DSM+0 m diagnostic maps. The following links retain the v1 history.
+
 The [real-data product pilot](docs/MOUNTAIN_REAL_DATA.md) connects two archived MCI tiles (north Sado and the Yakushima area) to 21 named diagnostic layers each. A separate snapshot adapter preserves the meaning of model cloud fraction, monthly/day/night aggregation, lowest-level substitution, and DSM height. It does not pass sparse samples through the interval-hours accumulator.
 
 The pilot checks all 3,840 scheduled timestamps against 12 monthly ledgers, replays 17 source bands at every finite-DSM pixel, and exports 42 COGs plus point queries and area-weighted mountain summaries. The source period is 2011–2020. Output-grid detail and numerical replay do not establish mountain-fog predictive accuracy. See the [verification receipt](docs/MOUNTAIN_REAL_DATA_VERIFICATION.json) for the exact evidence.
