@@ -1,5 +1,8 @@
 # KIRI-MCI v1 — mountain cloud-immersion product under development
 
+**実行完了後の結果： [MCI_PHASE_C_RESULTS.md](MCI_PHASE_C_RESULTS.md)**
+
+
 Product branch: `product/mountain-immersion-v1`. The intended release is a global mountain climatology on a 3 arcsec grid for 1991–2020. **A validated MCI product has not yet been released.** The completed map pilot covers eight tiles for 2011–2020 and contains uncalibrated ERA5 cloud-fraction proxies. Phase C now tests station observations and regional transfer; see [MCI_PHASE_C.md](MCI_PHASE_C.md).
 
 ## Target and present estimator

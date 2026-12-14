@@ -1,0 +1,195 @@
+{
+  "status": "complete_feature_panel",
+  "rows": 6601,
+  "stations": 17,
+  "regions": [
+    "Alps",
+    "Andes",
+    "Appalachians",
+    "Himalaya",
+    "Rockies",
+    "Taiwan",
+    "Tenerife"
+  ],
+  "profile_supported": 6601,
+  "unknown_labels": 5012,
+  "shards": [
+    {
+      "status": "complete",
+      "shard": 0,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 760,
+      "elapsed_seconds": 389.742680046,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    },
+    {
+      "status": "complete",
+      "shard": 1,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 758,
+      "elapsed_seconds": 268.344316362,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    },
+    {
+      "status": "complete",
+      "shard": 2,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 873,
+      "elapsed_seconds": 400.74703695,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    },
+    {
+      "status": "complete",
+      "shard": 3,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 843,
+      "elapsed_seconds": 335.54365496500003,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    },
+    {
+      "status": "complete",
+      "shard": 4,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 933,
+      "elapsed_seconds": 429.313468236,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    },
+    {
+      "status": "complete",
+      "shard": 5,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 791,
+      "elapsed_seconds": 227.61048914,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    },
+    {
+      "status": "complete",
+      "shard": 6,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 832,
+      "elapsed_seconds": 299.572963206,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    },
+    {
+      "status": "complete",
+      "shard": 7,
+      "nshards": 8,
+      "years": [
+        1995,
+        2015
+      ],
+      "scheduled_timestamps": 768,
+      "observed_timestamps": 768,
+      "planned": 96,
+      "successful": 96,
+      "rows": 811,
+      "elapsed_seconds": 342.33099074899997,
+      "model_source": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+      "surface_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+      "raw_cf_definition": "model cloud fraction at station height",
+      "terrain_sigma_m": 500,
+      "terrain_slope_units": "degrees",
+      "upslope_wind_units": "m/s",
+      "target_scope": "ascertainable routine station reports; not canopy immersion truth or a climate normal"
+    }
+  ],
+  "scope": "paired sampled station reports only; not a 1991-2020 climatology"
+}

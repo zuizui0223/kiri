@@ -1,0 +1,197 @@
+{
+  "date_jst": "2026-12-14",
+  "repository": "zuizui0223/kiri",
+  "branch": "product/mountain-immersion-v1",
+  "source_commit": "efd8e2447f49954dd27a185bb9483a62db283c19",
+  "workflow": {
+    "id": 49262600959,
+    "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at_utc": "2026-12-14T10:13:20Z",
+    "updated_at_utc": "2026-12-14T10:24:20Z",
+    "jobs": [
+      {
+        "id": 151560341729,
+        "name": "test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151560724148,
+        "name": "render-regression",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151560724256,
+        "name": "coverage",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151560724333,
+        "name": "observations",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444632,
+        "name": "features (3)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444648,
+        "name": "features (1)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444694,
+        "name": "features (4)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444715,
+        "name": "features (6)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444810,
+        "name": "features (0)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444831,
+        "name": "features (2)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444846,
+        "name": "features (7)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151561444915,
+        "name": "features (5)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151566240231,
+        "name": "calibrate",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "tests": 297,
+  "prior_run": {
+    "id": 49260806198,
+    "status": "failed",
+    "reason": "Strict precipitation gate rejected numerical-scale negative converted values; component diagnosis and bounded normalization are archived."
+  },
+  "artifacts": [
+    {
+      "name": "mci-c-calibration",
+      "id": 16740475209,
+      "bytes": 1216175,
+      "sha256": "d6187f7facb08324b795ce97734a76adb51f7fe84a0af5f65a52f43a2b86f047",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16740475209"
+    },
+    {
+      "name": "mci-c-features-4",
+      "id": 16740280690,
+      "bytes": 89375,
+      "sha256": "2bb8f03f0f353031a6ae03820b246f1e577789c19125145f0a7ba540afa57390",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16740280690"
+    },
+    {
+      "name": "mci-c-features-2",
+      "id": 16740061408,
+      "bytes": 83097,
+      "sha256": "772d3d616af125252c15a64a946a290b7ef67f4c87de4cba166447d66033e540",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16740061408"
+    },
+    {
+      "name": "mci-c-features-1",
+      "id": 16739970570,
+      "bytes": 71778,
+      "sha256": "3d03b867dee63ec8a84a963e48e896aece0c89cbce65e4bb0c4486c4b509901e",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739970570"
+    },
+    {
+      "name": "mci-c-features-3",
+      "id": 16739832298,
+      "bytes": 81174,
+      "sha256": "e65908be0f47de1839aebeb11407dfa3ab949143c6e09bbfa2314b09e14cd1ee",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739832298"
+    },
+    {
+      "name": "mci-c-features-7",
+      "id": 16739627991,
+      "bytes": 75338,
+      "sha256": "7279d695cdead5233d167d444c54b0bcf66bafafcc793fccb6484527ae0f10d0",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739627991"
+    },
+    {
+      "name": "mci-c-features-6",
+      "id": 16739533145,
+      "bytes": 76243,
+      "sha256": "241444f7489c0dcdbc9b48b0a86b2f070589037fef3afae5edc38fa97d648460",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739533145"
+    },
+    {
+      "name": "mci-c-features-5",
+      "id": 16739406436,
+      "bytes": 72092,
+      "sha256": "b1e68571d92170ff938874e266dda1490c3d758596e3da25f7deaf00275149a4",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739406436"
+    },
+    {
+      "name": "mci-c-features-0",
+      "id": 16739386987,
+      "bytes": 71586,
+      "sha256": "334c5c77da1ffae51b5ff63c7cfcc4b92f85af2e1ce94376fe4c60ba750e0fa5",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739386987"
+    },
+    {
+      "name": "mci-c-render-regression",
+      "id": 16739372204,
+      "bytes": 269483084,
+      "sha256": "16d2891294a74f8aa56c6545e05718f0c4ff39d62c2452f7c220107128551ce8",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739372204"
+    },
+    {
+      "name": "mci-c-environment",
+      "id": 16739275686,
+      "bytes": 847,
+      "sha256": "4f6aa141ef6098833bf27dc18af1dd8867417dd640e9adf367949e0403073f44",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16739275686"
+    },
+    {
+      "name": "mci-c-observations",
+      "id": 16738434498,
+      "bytes": 11812777,
+      "sha256": "90ee342a0c03d1ab4a3df96fcaa9b1fb098208c950ab18b926a3aa466caaa855",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16738434498"
+    },
+    {
+      "name": "mci-c-coverage",
+      "id": 16738148670,
+      "bytes": 2553,
+      "sha256": "3e6e60b08492bf5e0e0890dc36b57ea4d62d6352fd7cce4566a6a8defdc91195",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49262600959/artifacts/16738148670"
+    }
+  ],
+  "evaluation_scope": "1995 and 2015 fixed sampled ascertainable station fog reports; no 1991–2020 MCI normal, direct canopy truth, EarthEnv/CHELSA superiority or validated 90 m effective resolution",
+  "release_ready": false,
+  "archive": "mci_phase_c_results.zip",
+  "archive_sha256": "d6187f7facb08324b795ce97734a76adb51f7fe84a0af5f65a52f43a2b86f047"
+}

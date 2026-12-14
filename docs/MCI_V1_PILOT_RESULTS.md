@@ -1,5 +1,8 @@
 # MCI v1 map pilot — uncalibrated ERA5 CF proxy
 
+**実行完了後の結果： [MCI_PHASE_C_RESULTS.md](MCI_PHASE_C_RESULTS.md)**
+
+
 This records the original 2011–2020 eight-tile pilot. It establishes an executable retrieval-to-map path, not accuracy of absolute local cloud-immersion frequencies. The interpretation and resource estimates below were corrected during Phase C review; the original numerical summaries are preserved as historical pilot outputs.
 
 Runs:

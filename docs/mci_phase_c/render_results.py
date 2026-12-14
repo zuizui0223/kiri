@@ -16,7 +16,7 @@ def draw(root, out):
     root, out = Path(root), Path(out)
     data = pd.read_csv(root / 'pairwise_fold_metrics.csv')
     comparisons = [
-        ('raw_cf', 'logistic_cf_context', 'Cloud fraction calibration with season/daylight'),
+        ('raw_cf', 'logistic_height', 'Calibration with height, season and daylight'),
         ('logistic_height_terrain_support', 'logistic_terrain', 'Adding wind and terrain: matched training support'),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(11.7, 5.2), sharey=False)

@@ -1,5 +1,8 @@
 # MCI Phase C — observation audit and regional calibration pilot
 
+**実行完了後の結果： [MCI_PHASE_C_RESULTS.md](MCI_PHASE_C_RESULTS.md)**
+
+
 Protocol and observation-audit snapshot: **2026-12-14**. Product branch:
 `product/mountain-immersion-v1`.
 
@@ -330,8 +333,9 @@ absolute error on matched ascertainable reports. Event scores are not treated
 as thousands of independent geographic replicates; this pilot does not report
 IID uncertainty intervals.
 
-All qualifying candidates may be refitted on the full supported label panel
-after evaluation. A final refit requires at least two evaluated regions with
+The four qualifying deployment candidates may be refitted on the full supported
+label panel after evaluation. The `logistic_height_terrain_support` comparison
+control is evaluation-only and is not serialized as a final model. A final refit requires at least two evaluated regions with
 the same predictor schema. No outer-score winner is automatically selected.
 Final model objects are serialized separately, and their fitted predictions
 never enter validation files. Every summary and model bundle retains

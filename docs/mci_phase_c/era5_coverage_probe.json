@@ -1,0 +1,1064 @@
+{
+  "model": "gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",
+  "surface": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+  "open_s": 1.7545735589999936,
+  "model_time": [
+    "1900-01-01T00:00:00.000000000",
+    "2050-12-31T23:00:00.000000000"
+  ],
+  "surface_time": [
+    "1900-01-01T00:00:00.000000000",
+    "2050-12-31T23:00:00.000000000"
+  ],
+  "hybrid": [
+    1,
+    137,
+    137
+  ],
+  "variables": {
+    "geopotential": {
+      "name": "geopotential",
+      "dims": [
+        "time",
+        "hybrid",
+        "latitude",
+        "longitude"
+      ],
+      "shape": [
+        1323648,
+        137,
+        721,
+        1440
+      ],
+      "dtype": "float32",
+      "units": "m**2 s**-2",
+      "chunks": [
+        1,
+        18,
+        721,
+        1440
+      ],
+      "compressor": "Blosc(cname='lz4', clevel=5, shuffle=SHUFFLE, blocksize=0)"
+    },
+    "cloud": {
+      "name": "fraction_of_cloud_cover",
+      "dims": [
+        "time",
+        "hybrid",
+        "latitude",
+        "longitude"
+      ],
+      "shape": [
+        1323648,
+        137,
+        721,
+        1440
+      ],
+      "dtype": "float32",
+      "units": "(0 - 1)",
+      "chunks": [
+        1,
+        18,
+        721,
+        1440
+      ],
+      "compressor": "Blosc(cname='lz4', clevel=5, shuffle=SHUFFLE, blocksize=0)"
+    },
+    "precip": {
+      "name": "total_precipitation",
+      "dims": [
+        "time",
+        "latitude",
+        "longitude"
+      ],
+      "shape": [
+        1323648,
+        721,
+        1440
+      ],
+      "dtype": "float32",
+      "units": "m",
+      "chunks": [
+        1,
+        721,
+        1440
+      ],
+      "compressor": "Blosc(cname='lz4', clevel=5, shuffle=SHUFFLE, blocksize=0)"
+    }
+  },
+  "model_vars": [
+    "divergence",
+    "fraction_of_cloud_cover",
+    "geopotential",
+    "ozone_mass_mixing_ratio",
+    "specific_cloud_ice_water_content",
+    "specific_cloud_liquid_water_content",
+    "specific_humidity",
+    "specific_rain_water_content",
+    "specific_snow_water_content",
+    "temperature",
+    "u_component_of_wind",
+    "v_component_of_wind",
+    "vertical_velocity",
+    "vorticity"
+  ],
+  "surface_vars_sample": [
+    "100m_u_component_of_wind",
+    "100m_v_component_of_wind",
+    "10m_u_component_of_neutral_wind",
+    "10m_u_component_of_wind",
+    "10m_v_component_of_neutral_wind",
+    "10m_v_component_of_wind",
+    "10m_wind_gust_since_previous_post_processing",
+    "2m_dewpoint_temperature",
+    "2m_temperature",
+    "air_density_over_the_oceans",
+    "angle_of_sub_gridscale_orography",
+    "anisotropy_of_sub_gridscale_orography",
+    "benjamin_feir_index",
+    "boundary_layer_dissipation",
+    "boundary_layer_height",
+    "charnock",
+    "clear_sky_direct_solar_radiation_at_surface",
+    "cloud_base_height",
+    "coefficient_of_drag_with_waves",
+    "convective_available_potential_energy",
+    "convective_inhibition",
+    "convective_precipitation",
+    "convective_rain_rate",
+    "convective_snowfall",
+    "convective_snowfall_rate_water_equivalent",
+    "downward_uv_radiation_at_the_surface",
+    "duct_base_height",
+    "eastward_gravity_wave_surface_stress",
+    "eastward_turbulent_surface_stress",
+    "evaporation",
+    "forecast_albedo",
+    "forecast_logarithm_of_surface_roughness_for_heat",
+    "forecast_surface_roughness",
+    "fraction_of_cloud_cover",
+    "free_convective_velocity_over_the_oceans",
+    "friction_velocity",
+    "geopotential",
+    "geopotential_at_surface",
+    "gravity_wave_dissipation",
+    "high_cloud_cover",
+    "high_vegetation_cover",
+    "ice_temperature_layer_1",
+    "ice_temperature_layer_2",
+    "ice_temperature_layer_3",
+    "ice_temperature_layer_4",
+    "instantaneous_10m_wind_gust",
+    "instantaneous_eastward_turbulent_surface_stress",
+    "instantaneous_large_scale_surface_precipitation_fraction",
+    "instantaneous_moisture_flux",
+    "instantaneous_northward_turbulent_surface_stress",
+    "instantaneous_surface_sensible_heat_flux",
+    "k_index",
+    "lake_bottom_temperature",
+    "lake_cover",
+    "lake_depth",
+    "lake_ice_depth",
+    "lake_ice_temperature",
+    "lake_mix_layer_depth",
+    "lake_mix_layer_temperature",
+    "lake_shape_factor",
+    "lake_total_layer_temperature",
+    "land_sea_mask",
+    "large_scale_precipitation",
+    "large_scale_precipitation_fraction",
+    "large_scale_rain_rate",
+    "large_scale_snowfall",
+    "large_scale_snowfall_rate_water_equivalent",
+    "leaf_area_index_high_vegetation",
+    "leaf_area_index_low_vegetation",
+    "low_cloud_cover",
+    "low_vegetation_cover",
+    "maximum_2m_temperature_since_previous_post_processing",
+    "maximum_individual_wave_height",
+    "maximum_total_precipitation_rate_since_previous_post_processing",
+    "mean_boundary_layer_dissipation",
+    "mean_convective_precipitation_rate",
+    "mean_convective_snowfall_rate",
+    "mean_direction_of_total_swell",
+    "mean_direction_of_wind_waves",
+    "mean_eastward_gravity_wave_surface_stress"
+  ],
+  "declared_valid_time": {
+    "model": {
+      "valid_time_start": "1940-01-01",
+      "valid_time_stop": "2026-08-31"
+    },
+    "surface": {
+      "valid_time_start": "1940-01-01",
+      "valid_time_stop": "2026-08-31"
+    }
+  },
+  "sample": {
+    "slot": "1995-01-04 00:00:00",
+    "h_bottom_top": [
+      619.2186279296875,
+      8290.9287109375
+    ],
+    "cloud_max": 0.7408294677734375,
+    "precip": [
+      0.0024978071451187134,
+      0.006863847374916077
+    ]
+  },
+  "seconds_per_slot": [
+    1.2042063309999946,
+    1.2218212949999838,
+    1.0902694289999886
+  ],
+  "levels_read": [
+    88,
+    137,
+    50
+  ],
+  "coverage_checkpoints": [
+    {
+      "slot": "1991-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "1991-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "1992-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "1992-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.010173767805099487
+      }
+    },
+    {
+      "slot": "1993-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0023618340492248535
+      }
+    },
+    {
+      "slot": "1993-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "1994-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "1994-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "1995-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "1995-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "1996-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -9.313225746154785e-07
+      }
+    },
+    {
+      "slot": "1996-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.008508563041687012
+      }
+    },
+    {
+      "slot": "1997-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.005710870027542114
+      }
+    },
+    {
+      "slot": "1997-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0026971101760864258
+      }
+    },
+    {
+      "slot": "1998-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0020600855350494385
+      }
+    },
+    {
+      "slot": "1998-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.20299479365348816
+      }
+    },
+    {
+      "slot": "1999-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0015553086996078491
+      }
+    },
+    {
+      "slot": "1999-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2000-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.002598389983177185
+      }
+    },
+    {
+      "slot": "2000-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2001-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2001-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.21540187299251556
+      }
+    },
+    {
+      "slot": "2002-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.026542693376541138
+      }
+    },
+    {
+      "slot": "2002-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2003-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2003-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2004-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0029243528842926025
+      }
+    },
+    {
+      "slot": "2004-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -3.725290298461914e-06
+      }
+    },
+    {
+      "slot": "2005-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2005-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0005066394805908203
+      }
+    },
+    {
+      "slot": "2006-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -9.313225746154785e-07
+      }
+    },
+    {
+      "slot": "2006-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2007-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2007-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2008-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2008-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2009-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2009-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2010-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2010-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0038687139749526978
+      }
+    },
+    {
+      "slot": "2011-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.003432855010032654
+      }
+    },
+    {
+      "slot": "2011-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2012-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.00774674117565155
+      }
+    },
+    {
+      "slot": "2012-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2013-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2013-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2014-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2014-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2015-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2015-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2016-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2016-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2017-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2017-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2018-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2018-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 2,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": -1.862645149230957e-06
+      }
+    },
+    {
+      "slot": "2019-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2019-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2020-01-01T00:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.0
+      }
+    },
+    {
+      "slot": "2020-12-31T21:00:00",
+      "status": "ok",
+      "valid_columns": 2,
+      "columns": 2,
+      "profile_valid_columns": 2,
+      "precipitation_qc": {
+        "tolerance_mm_h": 1e-05,
+        "roundoff_clipped_columns": 0,
+        "invalid_negative_columns": 0,
+        "nonfinite_columns": 0,
+        "raw_min_mm_h": 0.03205984830856323
+      }
+    }
+  ],
+  "coverage_ok": true,
+  "precipitation_negative_roundoff_tolerance_mm_h": 1e-05,
+  "coverage_scope": "actual finite start/end-year profile reads at probe columns; not exhaustive global/time coverage"
+}
