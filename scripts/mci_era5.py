@@ -18,6 +18,32 @@ ALIASES = {"geopotential": ["geopotential", "z"],
            "u": ["u_component_of_wind", "u"],
            "v": ["v_component_of_wind", "v"]}
 G = 9.80665
+# Observed converted ERA5 values include -1.86e-6 to -3.73e-6 mm at dry
+# points. This numerical tolerance is 10,000 times below the 0.1 mm dry
+# threshold. Larger negatives remain invalid; their magnitudes are audited.
+PRECIP_NEGATIVE_ROUNDOFF_TOL_MM = 1e-5
+
+
+def normalise_precipitation(values):
+    """Zero bounded numerical negatives; preserve missingness and QC evidence.
+
+    ECMWF guidance for tiny negative converted ERA5 precipitation:
+    https://forum.ecmwf.int/t/negative-values-in-era5-precipitation-data/1636
+    This does not establish which conversion step generated an ARCO value.
+    """
+    raw = np.asarray(values, dtype=float)
+    finite = np.isfinite(raw)
+    small = finite & (raw < 0) & (raw >= -PRECIP_NEGATIVE_ROUNDOFF_TOL_MM)
+    invalid = finite & (raw < -PRECIP_NEGATIVE_ROUNDOFF_TOL_MM)
+    clean = raw.copy()
+    clean[small] = 0.
+    clean[invalid | ~finite] = np.nan
+    qc = dict(tolerance_mm_h=PRECIP_NEGATIVE_ROUNDOFF_TOL_MM,
+              roundoff_clipped_columns=int(small.sum()),
+              invalid_negative_columns=int(invalid.sum()),
+              nonfinite_columns=int((~finite).sum()),
+              raw_min_mm_h=float(raw[finite].min()) if finite.any() else None)
+    return clean, qc
 
 
 def coverage_checkpoints(years):
@@ -64,6 +90,7 @@ class Source:
         self.ym[iy] = np.arange(721); self.xm[ix] = np.arange(1440)
         self.pool = ThreadPoolExecutor(3)
         self._ground_by_year = {}
+        self.last_precip_qc = {}
 
     def index(self, ids):
         iy, ix = np.divmod(np.asarray(ids, np.int64), 1440)
@@ -88,7 +115,8 @@ class Source:
         fp = self.pool.submit(self._sf, t)
         h = (fz.result() / G).astype(np.float32)
         c = fc.result().astype(np.float32)
-        p = (fp.result()[ys, xs] * 1000.0).astype(np.float32)
+        p, self.last_precip_qc = normalise_precipitation(fp.result()[ys, xs] * 1000.0)
+        p = p.astype(np.float32)
         return h, c, p
 
     def surface_height(self, t, ids):
@@ -162,13 +190,16 @@ def probe(out):
         try:
             h, c, p = s.fetch(t, ids)
             ok = valid_columns(h, c, p)
-            rec.update(status="ok" if ok.all() else "invalid_values", valid_columns=int(ok.sum()), columns=len(ids))
+            rec.update(status="ok" if ok.all() else "invalid_values", valid_columns=int(ok.sum()), columns=len(ids),
+                       profile_valid_columns=int(valid_columns(h, c, np.zeros_like(p)).sum()),
+                       precipitation_qc=s.last_precip_qc.copy())
         except Exception as exc:
             rec["error"] = repr(exc)
         coverage.append(rec)
         print(json.dumps({"coverage_checkpoint": rec}), flush=True)
     rep["coverage_checkpoints"] = coverage
     rep["coverage_ok"] = all(r["status"] == "ok" for r in coverage)
+    rep["precipitation_negative_roundoff_tolerance_mm_h"] = PRECIP_NEGATIVE_ROUNDOFF_TOL_MM
     rep["coverage_scope"] = "actual finite start/end-year profile reads at probe columns; not exhaustive global/time coverage"
     s.close()
     (out / "probe.json").write_text(json.dumps(rep, indent=2, default=str))

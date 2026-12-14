@@ -60,6 +60,26 @@ class TestStationCollocation(unittest.TestCase):
 
 
 class TestCoverageCheckpoints(unittest.TestCase):
+    def test_precipitation_roundoff_is_zero_but_material_negatives_stay_invalid(self):
+        from scripts import mci_era5
+        raw = np.array([-3.725290298461914e-6, -1.862645149230957e-6,
+                        .099, .1, -.001, np.nan, np.inf])
+        clean, qc = mci_era5.normalise_precipitation(raw)
+        np.testing.assert_allclose(clean[:4], [0., 0., .099, .1])
+        self.assertTrue(np.isnan(clean[4:]).all())
+        self.assertEqual(qc["roundoff_clipped_columns"], 2)
+        self.assertEqual(qc["invalid_negative_columns"], 1)
+        self.assertEqual(qc["nonfinite_columns"], 2)
+        self.assertAlmostEqual(qc["raw_min_mm_h"], -.001)
+        np.testing.assert_allclose(raw[:2], [-3.725290298461914e-6, -1.862645149230957e-6])
+
+    def test_precipitation_normalisation_does_not_hide_invalid_cloud_or_missing_rain(self):
+        from scripts import mci_era5
+        h = np.array([[1000., 1000., 1000.], [0., 0., 0.]])
+        c = np.array([[.2, -.01, .2], [.4, .4, .4]])
+        p, _ = mci_era5.normalise_precipitation([-3.725290298461914e-6, 0., -.001])
+        np.testing.assert_array_equal(mci_era5.valid_columns(h, c, p), [True, False, False])
+
     def test_first_and_last_year_are_read_at_real_distinct_dates(self):
         from scripts import mci_era5
         fn = getattr(mci_era5, "coverage_checkpoints", lambda years: [])

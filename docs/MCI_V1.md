@@ -57,7 +57,7 @@ Before any validated global MCI claim:
 4. Validate historical stability before reporting decadal change. Weather-code changes, missingness and observation-system changes must not become inferred climate changes.
 5. Complete the global DSM support index, actual full-request coverage audit, resource estimate, output checks and uncertainty/support layers.
 
-COG, STAC and archival distribution remain planned. Integer encoding must be appropriate to each layer: the existing raw probability maps use uint8 with scale 0.005 and 255 as nodata; a signed change layer needs its own signed representation or explicit offset. Raw probability quantization does not demonstrate accuracy at that interval.
+COG, STAC and archival distribution remain planned. Integer encoding must be appropriate to each layer: the present diagnostic COGs are float32; a future probability encoding may use uint8 with scale 0.005 and 255 as nodata. A signed change layer needs its own signed representation or explicit offset, and categorical terrain masks need an appropriate separate encoding and overview rule. Raw probability quantization does not demonstrate accuracy at that interval.
 
 ## Reproduction and sources
 

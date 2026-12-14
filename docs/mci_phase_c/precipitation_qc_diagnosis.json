@@ -1,0 +1,67 @@
+{
+  "failed_workflow_run": 49260806198,
+  "reanalysis_source": "gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+  "column_ids": [
+    682493,
+    682494
+  ],
+  "checked_raw_values": [
+    {
+      "time": "1993-12-31T21:00:00",
+      "precipitation_mm_h": [
+        -1.862645149230957e-06,
+        -1.862645149230957e-06
+      ]
+    },
+    {
+      "time": "1994-12-31T21:00:00",
+      "precipitation_mm_h": [
+        -1.862645149230957e-06,
+        -1.862645149230957e-06
+      ]
+    },
+    {
+      "time": "2004-12-31T21:00:00",
+      "precipitation_mm_h": [
+        -3.725290298461914e-06,
+        -3.725290298461914e-06
+      ]
+    },
+    {
+      "time": "2006-12-31T21:00:00",
+      "precipitation_mm_h": [
+        -1.862645149230957e-06,
+        -1.862645149230957e-06
+      ]
+    },
+    {
+      "time": "2007-12-31T21:00:00",
+      "precipitation_mm_h": [
+        -1.862645149230957e-06,
+        -1.862645149230957e-06
+      ]
+    },
+    {
+      "time": "2011-12-31T21:00:00",
+      "precipitation_mm_h": [
+        -1.862645149230957e-06,
+        -1.862645149230957e-06
+      ]
+    },
+    {
+      "time": "2018-12-31T21:00:00",
+      "precipitation_mm_h": [
+        -1.862645149230957e-06,
+        -1.862645149230957e-06
+      ]
+    }
+  ],
+  "height_cloud_profiles_rechecked_valid_for_years": [
+    1993,
+    1994
+  ],
+  "normalization_tolerance_mm_h": 1e-05,
+  "large_negative_policy": "NaN, remains invalid",
+  "source_explanation": "Numerical-scale negatives; precise upstream conversion mechanism not established",
+  "guidance_url": "https://forum.ecmwf.int/t/negative-values-in-era5-precipitation-data/1636"
+}

@@ -489,3 +489,29 @@ The current development decision is therefore to test the fixed regional
 calibration design and report both improvements and failures at their observed
 support. Global manufacturing and public absolute-MCI claims depend on the
 separate evidence above.
+
+## 10. Source precipitation QC correction discovered by the real run
+
+The first Phase C workflow, run `49260806198`, correctly stopped its coverage
+job at seven of the 60 real year-boundary reads. Component-level investigation
+found tiny negative surface precipitation at both probe columns on December 31
+21:00 UTC in 1993, 1994, 2004, 2006, 2007, 2011 and 2018. The values were
+−1.862645149 × 10⁻⁶ mm, or −3.725290298 × 10⁻⁶ mm in 2004. Full height and cloud
+profiles were directly rechecked and valid for the first two failing dates.
+These observations are recorded in `mci_phase_c/precipitation_qc_diagnosis.json`.
+
+The reader now normalizes only precipitation in **[−10⁻⁵, 0) mm to zero**.
+This numerical tolerance is 10,000 times smaller than the 0.1 mm dry-hour
+threshold. More negative values and nonfinite values become missing and still
+fail the strict coverage gate. Cloud bounds, vertical monotonicity and missing
+profile rules are unchanged. Raw minima and clipped/invalid/nonfinite counts
+are saved in each probe and feature-extraction ledger.
+
+[ECMWF's ERA5 support reply](https://forum.ecmwf.int/t/negative-values-in-era5-precipitation-data/1636)
+explains that very small negative converted ERA5 precipitation may be treated
+as zero. Treating these ARCO values as numerical negatives is an inference
+consistent with their magnitude and that guidance; this audit does not identify
+the exact upstream conversion step. The separate FAQ about de-accumulation of
+long forecasts must not be used to assert that specific mechanism for ERA5.
+The entire workflow is replayed with this correction; the failed original run
+remains part of the execution history.

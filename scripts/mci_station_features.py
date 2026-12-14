@@ -153,7 +153,8 @@ def extract(observations, terrain, years, out, shard=0, nshards=1):
                     q["feature_shard"] = shard
                     frames.append(q)
                     rec.update(status="ok", profile_supported=int(q.profile_supported.sum()),
-                               below_model_surface=int(q.below_model_surface.sum()))
+                               below_model_surface=int(q.below_model_surface.sum()),
+                               precipitation_qc=source.last_precip_qc.copy())
                     break
                 except Exception as exc:
                     rec["error"] = repr(exc)
