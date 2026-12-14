@@ -425,19 +425,19 @@ async function draw(){
   // Move the initial camera closer without altering the physical axis scales.
   // Narrow panels need a little more distance to retain the terrain and axes.
   const narrowPanel=mobileLayout.matches||el("terrain-chart").clientWidth<500;
-  const cameraDistance=narrowPanel?1.35:1;
+  const cameraEye=narrowPanel?{x:1.4,y:-1.8,z:1.15}:{x:.9,y:-1.15,z:1};
   const cameraView=p.tile_id+(narrowPanel?"|narrow":"|wide");
   const terrainLayout=Object.assign({},common,{margin:{l:5,r:5,t:0,b:10},scene:{
     xaxis:{title:{text:"東西 (km)"}},yaxis:{title:{text:"南北 (km)"}},
     zaxis:{title:{text:"DSM 高度 (km)"},range:[zmin,zmax]},
     aspectmode:"manual",aspectratio:{x:spanX/horizontal,y:spanY/horizontal,z:(zmax-zmin)/horizontal*exag},
-    camera:{eye:{x:.9*cameraDistance,y:-1.15*cameraDistance,z:cameraDistance}},uirevision:p.tile_id}});
+    camera:{eye:cameraEye},uirevision:p.tile_id}});
   await Promise.all([Plotly.react("map-chart",[trace(greyIndices,true),trace(colorIndices,false),marker2d()],mapLayout,config),
     Plotly.react("terrain-chart",[greyMesh,colourMesh,marker3d()],terrainLayout,config),pointPanel()]);
   // Reset only when the tile or panel size class changes; metric changes keep a user's rotation.
   // Plotly can retain an earlier camera across reactive layout changes, so set the new eye explicitly.
   if(cameraView!==lastCameraView){
-    await Plotly.relayout("terrain-chart",{"scene.camera.eye":{x:.9*cameraDistance,y:-1.15*cameraDistance,z:cameraDistance}});
+    await Plotly.relayout("terrain-chart",{"scene.camera.eye":narrowPanel?{x:1.4,y:-1.8,z:1.15}:{x:.9,y:-1.15,z:1}});
     lastCameraView=cameraView;
   }
   el("map-chart").removeAllListeners("plotly_click");el("map-chart").on("plotly_click",handleClick);

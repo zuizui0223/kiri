@@ -156,7 +156,7 @@ def run(html, output, browser_path=None):
                 eye:document.getElementById('terrain-chart')._fullLayout.scene.camera.eye
             })""")
             assert mobile_camera["viewport_width"] == 390
-            for axis, expected_eye in {"x": .9*1.35, "y": -1.15*1.35, "z": 1.35}.items():
+            for axis, expected_eye in {"x": 1.4, "y": -1.8, "z": 1.15}.items():
                 assert abs(mobile_camera["eye"][axis] - expected_eye) < 1e-9, mobile_camera
             page.screenshot(path=str(output / "mobile.png"), full_page=True)
             assert not errors, errors
