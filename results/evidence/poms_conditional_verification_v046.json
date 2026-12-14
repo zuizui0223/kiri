@@ -1,0 +1,39 @@
+{
+  "status": "completed_same_data_computational_replay",
+  "plan_commit": "51572e5a43948dd4c17871ad5638f552ad8acc00",
+  "implementation_commit": "523e05734b73cb319c673570068d3550a941c5d9",
+  "run_id": 49184751268,
+  "job_id": 151305669954,
+  "artifact_id": 16705537533,
+  "artifact_zip_sha256": "4783253d62345477b4f71723143cad74493717bbcad5ee92da68e9b78aca6e19",
+  "canonical_report_sha256": "c98622cf7f7a320f27926ca89995be5573c67a0f070cd5e79cf3e76d924b83b3",
+  "canonical_specification_sha256": "56fc91484b1d1b4f4a1f557562b9c022ff3e16aba325014881ba7dedb95c3909",
+  "local_tests": {
+    "total": 215,
+    "failed": 0,
+    "skipped": 2,
+    "skip_reason": "optional DuckDB unavailable",
+    "log_sha256": "70f3af514f9808da0b12cdd54392f1a1bedec7810916f9f827f36b587e0381e2"
+  },
+  "ci_tests": {
+    "total": 45,
+    "failed": 0,
+    "skipped": 0
+  },
+  "local_versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0"
+  },
+  "ci_versions": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1"
+  },
+  "model_status_matches": 17,
+  "code_manifests_match": true,
+  "maximum_absolute_coefficient_difference": 5.0252605632294944e-08,
+  "note": "Replay uses the same source observations; it is not independent ecological validation."
+}

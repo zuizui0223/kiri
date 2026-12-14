@@ -1,0 +1,3344 @@
+{
+  "status": "primary_finite",
+  "doi": "10.5285/5841bfae-471b-498c-af89-c30e5140d6c5",
+  "attribution": "The UK Pollinator Monitoring Scheme (UK PoMS) is a partnership funded jointly by the UK Centre for Ecology & Hydrology (UKCEH) and Joint Nature Conservation Committee (JNCC) (through funding from the Department for Environment, Food & Rural Affairs, Scottish Government, Welsh Government and Department of Agriculture, Environment and Rural Affairs for Northern Ireland). UKCEH\u2019s contribution is part-funded by the Natural Environment Research Council formerly as part of the UK-SCAPE programme (award NE/R016429/1) and now as part of the NC-UK programme (award NE/Y006208/1) delivering National Capability. Between 2017 and 2021, PoMS was funded by UKCEH and Defra (England), Welsh Government, Scottish Government, DAERA (Northern Ireland), and JNCC. PoMS is indebted to the many volunteers who carry out surveys and contribute data to the scheme.",
+  "archive": {
+    "url": "https://data-package.ceh.ac.uk/data/5841bfae-471b-498c-af89-c30e5140d6c5.zip",
+    "bytes": 886640,
+    "sha256": "e6dd9e3f1ee2c7b57416b0575f9f5b2f5c83a6ac13c8a3cc6d166e5167cc6980"
+  },
+  "member_sha256": {
+    "ukpoms_1kmpantrapdata_2017-2023_samples.csv": "70f3429e5ed9022d3d7b80fc3f24c589ecc5faff608393bc53febfac49788277",
+    "ukpoms_1kmpantrapdata_2017-2023_insects.csv": "2423bc370f388a0dafd05c4bd3a7af7491909311ffe6bf4d6607a3697213dcb9",
+    "ukpoms_1kmpantrapdata_2017-2023_flowers.csv": "53daa167282092b7081190de00e020b4e2635fa5e7d4fc63d3454f7c338951ba",
+    "ukpoms_1kmpantrapdata_2017-2023_metadata.docx": "bfa5869067712102eef78ded286ea75dd97454cd98a07e079917c83ac39929b7"
+  },
+  "specification": {
+    "status": "frozen_before_response_fitting",
+    "plan_commit": "51572e5a43948dd4c17871ad5638f552ad8acc00",
+    "plan_sha256": "45b2709b12066daaeb5ea72eedbcf3042c5e4d167478a9c0209152424d43bc9f",
+    "count_evidence_sha256": "db1a71e8283605e81a25181cc3bc8f0cb06dcf83e8e201088964645e27edc257",
+    "temporal_evidence_sha256": "01dbe145db80f00e9bcb1609dbdae68851f506955912f447d69cb88fbd4bf4e6",
+    "weather_ledger_sha256": "f9838cb61ae118e05a6a5ae600c057099270985ef21480ffdd5e9631d9fa178e",
+    "weather_roster_sha256": "84fa79bce8257555619774fd8f4f92c280974f2ccd06b28c09940b5e979f098d",
+    "plan_only": false,
+    "implementation": {
+      "commit": "523e05734b73cb319c673570068d3550a941c5d9",
+      "file_sha256": {
+        "kiri/poms_count_support.py": "236fb015c1f4b8bd2e256f9e2551642e9b6d33d1f32320c5d65e782b39ca6a70",
+        "kiri/poms_model_inputs.py": "1d59c9d4277dad888dac918305de13323f77055d278d432ac1ddde00cb57325f",
+        "kiri/poms_temporal_support.py": "fac9808347797447bce780aade5d57acb419221b4e060928c39ac659dc6a1b37",
+        "kiri/poms_weather.py": "aaa62de3914e7164cdaf8666be4bbf99e09db5cefa63f1df996b6247f06636f2",
+        "kiri/poms_conditional_poisson.py": "d09192096561c6ccad7e2fe338408fdc3d577cbb46c7cd7e553c2fe9cbb90047",
+        "kiri/poms_response.py": "c62aa879669db2177ec2ef071fdef0f37df54c985f34b1595c61ff80c5dca6c8",
+        "scripts/uk_poms_conditional_response.py": "bbca320c95ce3c15590d3dfa478a9c9554b0a44229b2fc3155cdc2f8eaf17038",
+        "scripts/uk_poms_temporal_support.py": "8eab638eea02a70b8ffe9340029efa4ae19ccdb874da59d3cf3bda74a420abde",
+        "scripts/uk_poms_inventory.py": "3a2282f9ad645f113e0cd87a925172e0b315f045b5fe8700f8ac64693cde0e47",
+        "scripts/global_visibility.py": "b40ec3567d026de0a40739a8cf4345eac1450478a558251c3f82f95d619ad384",
+        "scripts/uk_pair_capacity_ceiling.py": "726dc260b8acb245d616d7d84d46c34665d7b4642ea2b21c15d6c1e70bef4b29",
+        "scripts/uk_monitoring_fog.py": "62b7b151d637a68dd86e0a7a6d8531db2d6981059fd9db4483ea823a591c812a"
+      },
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.4.6",
+        "pandas": "3.1.2",
+        "scipy": "1.17.1"
+      }
+    }
+  },
+  "replay": {
+    "source_counts": true,
+    "geometry": true,
+    "temporal_support": true,
+    "weather_raw_sha256_matches": 38,
+    "legacy_six_hour_replays": 19
+  },
+  "input_audit": {
+    "status": "documented_model_inputs_no_effect_fit",
+    "samples": 7050,
+    "taxonomy": {
+      "insect_rows": 24175,
+      "original_apis_eligible_samples": 6636,
+      "higher_rank_ambiguous_rows": 11,
+      "higher_rank_ambiguous_samples": 5,
+      "higher_rank_labels": {
+        "Apidae": 11
+      },
+      "model_taxonomy_ok_samples": 6631,
+      "interpretation": "Exact recorded Apis label only; no claim of complete identification or occupancy."
+    },
+    "flowers": {
+      "source_rows": 12858,
+      "linked_rows": 12847,
+      "unlinked_rows": 11,
+      "missing_or_nonnumeric_count_rows": 272,
+      "zero_ambiguous_rows": 0,
+      "negative_rows": 0,
+      "positive_fractional_rows": 109,
+      "missing_taxon_rows": 0,
+      "missing_unit_rows": 203,
+      "year_mismatch_rows": 0,
+      "invalid_linked_rows": 287,
+      "old_complete_samples": 4869,
+      "model_complete_samples": 4974,
+      "restored_complete_samples": 105,
+      "interpretation": "Distinct positive recorded taxon labels; heterogeneous floral units are not summed or treated as nectar."
+    },
+    "controls": {
+      "old_presence_complete": 6419,
+      "model_valid_samples": 6381,
+      "invalid_samples_by_field": {
+        "temperature_start": 0,
+        "temperature_end": 10,
+        "cloud_cover_start": 0,
+        "cloud_cover_end": 0,
+        "wind_speed_start": 0,
+        "wind_speed_end": 0,
+        "exposure_sun": 0,
+        "cast_shadow": 631,
+        "vegetation_height_average": 22,
+        "habitat_main": 18,
+        "land_cover": 0
+      },
+      "fractional_wind_samples": 10,
+      "above5_wind_samples": 67,
+      "height_review_samples": 22,
+      "habitat_unrecorded_samples": 18,
+      "wind_flags_exclude_samples": false
+    },
+    "moved": {
+      "states": {
+        "not_moved": 5456,
+        "unknown": 1366,
+        "moved": 228
+      },
+      "by_year": {
+        "2017": {
+          "unknown": 635
+        },
+        "2018": {
+          "unknown": 731
+        },
+        "2019": {
+          "not_moved": 1122,
+          "moved": 36
+        },
+        "2020": {
+          "not_moved": 431,
+          "moved": 19
+        },
+        "2021": {
+          "not_moved": 1150,
+          "moved": 62
+        },
+        "2022": {
+          "not_moved": 1353,
+          "moved": 55
+        },
+        "2023": {
+          "not_moved": 1400,
+          "moved": 56
+        }
+      },
+      "raw_values": {
+        "0": 5456,
+        "<missing>": 1366,
+        "1": 228
+      },
+      "used_as_filter": false
+    }
+  },
+  "analysis": {
+    "status": "primary_finite",
+    "primary_fit_status": "finite_mle",
+    "species": "Apis mellifera",
+    "feature_names": [
+      "fog_per_1pp",
+      "season_linear",
+      "season_quadratic",
+      "temperature_per5C",
+      "mean_beaufort",
+      "sunshine_per25pct",
+      "log1p_flowering_labels"
+    ],
+    "conditioning": "survey square x nominal pan-trap station x year",
+    "inputs": {
+      "5": {
+        "source_samples": 200,
+        "eligible_samples": 136,
+        "excluded_samples": 64,
+        "failed_gate_counts": {
+          "valid_source_visit": 0,
+          "valid_keys": 0,
+          "valid_local_date": 0,
+          "nominal_trap": 0,
+          "undisturbed_effort": 4,
+          "taxonomy": 9,
+          "observed_count": 9,
+          "flowers": 39,
+          "controls": 10,
+          "supported_weather": 10
+        },
+        "gate_counts_are_overlapping": true,
+        "source_flags": {
+          "model_wind_fractional": 5,
+          "model_wind_above5": 3,
+          "model_height_review": 0,
+          "model_habitat_unrecorded": 0,
+          "model_apis_higher_rank_ambiguity": 0
+        },
+        "source_movement_states": {
+          "not_moved": 160,
+          "unknown": 35,
+          "moved": 5
+        }
+      },
+      "10": {
+        "source_samples": 518,
+        "eligible_samples": 273,
+        "excluded_samples": 245,
+        "failed_gate_counts": {
+          "valid_source_visit": 0,
+          "valid_keys": 0,
+          "valid_local_date": 0,
+          "nominal_trap": 0,
+          "undisturbed_effort": 45,
+          "taxonomy": 20,
+          "observed_count": 20,
+          "flowers": 119,
+          "controls": 15,
+          "supported_weather": 105
+        },
+        "gate_counts_are_overlapping": true,
+        "source_flags": {
+          "model_wind_fractional": 5,
+          "model_wind_above5": 5,
+          "model_height_review": 0,
+          "model_habitat_unrecorded": 0,
+          "model_apis_higher_rank_ambiguity": 0
+        },
+        "source_movement_states": {
+          "not_moved": 406,
+          "unknown": 85,
+          "moved": 27
+        }
+      }
+    },
+    "analyses": {
+      "primary_10km": {
+        "eligible": {
+          "samples": 273,
+          "monad_date_visits": 78,
+          "station_date_units": 78,
+          "monads": 6,
+          "stations": 6,
+          "years": 7,
+          "strata": 144,
+          "site_years": 33,
+          "positive_samples": 29,
+          "positive_visits": 23,
+          "positive_monads": 5,
+          "positive_stations": 5,
+          "total_catches": 48,
+          "positive_strata": 26,
+          "repeated_strata": 79,
+          "strata_with_varying_fog": 39,
+          "positive_repeated_strata_with_varying_fog": 8,
+          "all_five_trap_visits": 21,
+          "retained_traps_per_visit": {
+            "1": 7,
+            "2": 11,
+            "3": 17,
+            "4": 22,
+            "5": 21
+          },
+          "station_hours": 1633.8666666666666,
+          "minimum_sample_hours": 5.0,
+          "maximum_sample_hours": 6.566666666666666,
+          "flags": {
+            "model_wind_fractional": 3,
+            "model_wind_above5": 3,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 221,
+            "unknown": 37,
+            "moved": 15
+          }
+        },
+        "informative": {
+          "samples": 46,
+          "monad_date_visits": 32,
+          "station_date_units": 32,
+          "monads": 5,
+          "stations": 5,
+          "years": 6,
+          "strata": 18,
+          "site_years": 12,
+          "positive_samples": 21,
+          "positive_visits": 16,
+          "positive_monads": 5,
+          "positive_stations": 5,
+          "total_catches": 36,
+          "positive_strata": 18,
+          "repeated_strata": 18,
+          "strata_with_varying_fog": 8,
+          "positive_repeated_strata_with_varying_fog": 8,
+          "all_five_trap_visits": 0,
+          "retained_traps_per_visit": {
+            "1": 20,
+            "2": 10,
+            "3": 2
+          },
+          "station_hours": 276.0833333333333,
+          "minimum_sample_hours": 5.616666666666666,
+          "maximum_sample_hours": 6.266666666666667,
+          "flags": {
+            "model_wind_fractional": 0,
+            "model_wind_above5": 0,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 42,
+            "moved": 2,
+            "unknown": 2
+          }
+        },
+        "design": {
+          "rank": 7,
+          "parameters": 7,
+          "rank_tolerance": 1.614713715914812e-13,
+          "singular_values": [
+            15.808748020226036,
+            8.730048891772075,
+            8.133345045161763,
+            5.94237881643255,
+            5.277592785556516,
+            2.6027915712252963,
+            1.7327897830490502
+          ],
+          "fog_residual_sum_squares": 56.07223338889741
+        },
+        "fit": {
+          "status": "finite_mle",
+          "feature_names": [
+            "fog_per_1pp",
+            "season_linear",
+            "season_quadratic",
+            "temperature_per5C",
+            "mean_beaufort",
+            "sunshine_per25pct",
+            "log1p_flowering_labels"
+          ],
+          "support": {
+            "input_rows": 273,
+            "input_groups": 144,
+            "informative_rows": 46,
+            "informative_groups": 18,
+            "zero_total_groups": 118,
+            "positive_singleton_groups": 8,
+            "constant_positive_groups_retained": 1,
+            "dropped_rows": 227,
+            "positive_informative_rows": 21,
+            "informative_total_count": 36.0,
+            "parameters": 7
+          },
+          "inference": "working conditional mean; no Wald p-values or confidence intervals",
+          "design": {
+            "rank": 7,
+            "parameters": 7,
+            "rank_tolerance": 1.614713715914812e-13,
+            "singular_values": [
+              15.808748020226036,
+              8.730048891772075,
+              8.133345045161763,
+              5.94237881643255,
+              5.277592785556516,
+              2.6027915712252963,
+              1.7327897830490502
+            ],
+            "fog_residual_sum_squares": 56.07223338889741
+          },
+          "null_information": {
+            "finite": true,
+            "positive_definite": true,
+            "eigenvalues": [
+              0.8999113822756926,
+              2.3782738246336015,
+              8.907869538839751,
+              13.609587596758342,
+              22.95297184267784,
+              28.806725610855796,
+              62.7246737899511
+            ],
+            "eigenvalue_tolerance": 9.74937278751881e-14,
+            "condition_number": 69.70094503231327,
+            "fog_marginal_information": 36.29875249983543,
+            "fog_schur_information": 22.489132015768316,
+            "fog_information_fraction": 0.619556609166397
+          },
+          "separation": {
+            "status": "no_separation",
+            "solver_status": 0,
+            "constraints": 32,
+            "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+            "tolerance": 1e-09,
+            "solver_feasibility_tolerance": 1e-10,
+            "certificate_maximum_positive_constraint": 0.0,
+            "objective": 0.0,
+            "maximum_constraint": 0.0,
+            "minimum_constraint": 0.0
+          },
+          "optimization": {
+            "method": "trust-exact",
+            "start_checks": [
+              {
+                "reported_success": false,
+                "iterations": 7,
+                "scaled_score": 4.970376086019554e-10,
+                "verified": true
+              },
+              {
+                "reported_success": false,
+                "iterations": 7,
+                "scaled_score": 5.410569646634321e-10,
+                "verified": true
+              }
+            ],
+            "starts_agree": true,
+            "maximum_scaled_score": 5.410569646634321e-10
+          },
+          "coef": [
+            -0.8576030193103867,
+            0.16241420079944202,
+            -1.3590993295228304,
+            -0.15953533723570462,
+            0.003636080308420709,
+            -0.7457296905609239,
+            8.938961686414899
+          ],
+          "fog_beta": -0.8576030193103867,
+          "rate_ratio_per_1pp": 0.42417761027186124,
+          "rate_ratio_status": "finite",
+          "loglike": -13.363484520497817,
+          "information": {
+            "finite": true,
+            "positive_definite": true,
+            "eigenvalues": [
+              0.08923590439343528,
+              1.2462725937329895,
+              2.892595353228332,
+              4.939468927770023,
+              6.142613568896791,
+              11.059539864231544,
+              15.599754166924699
+            ],
+            "eigenvalue_tolerance": 2.424688875645684e-14,
+            "condition_number": 174.81477072442053,
+            "fog_marginal_information": 14.346997135218137,
+            "fog_schur_information": 4.262965995506374,
+            "fog_information_fraction": 0.29713297879191064
+          },
+          "profile": [
+            {
+              "fog_beta": -1.8576030193103867,
+              "displacement": -1.0,
+              "status": "finite_profile",
+              "loglike": -14.894290665355426,
+              "relative_loglike": -1.5308061448576087
+            },
+            {
+              "fog_beta": -1.3576030193103867,
+              "displacement": -0.5,
+              "status": "finite_profile",
+              "loglike": -13.815187071331529,
+              "relative_loglike": -0.451702550833712
+            },
+            {
+              "fog_beta": -1.1076030193103867,
+              "displacement": -0.25,
+              "status": "finite_profile",
+              "loglike": -13.486198264064866,
+              "relative_loglike": -0.1227137435670489
+            },
+            {
+              "fog_beta": -0.8576030193103867,
+              "displacement": 0.0,
+              "status": "finite_profile",
+              "loglike": -13.363484520497815,
+              "relative_loglike": 1.7763568394002505e-15
+            },
+            {
+              "fog_beta": -0.6076030193103867,
+              "displacement": 0.25,
+              "status": "finite_profile",
+              "loglike": -13.507802613841571,
+              "relative_loglike": -0.14431809334375423
+            },
+            {
+              "fog_beta": -0.35760301931038674,
+              "displacement": 0.5,
+              "status": "finite_profile",
+              "loglike": -13.986355282696866,
+              "relative_loglike": -0.6228707621990495
+            },
+            {
+              "fog_beta": 0.14239698068961326,
+              "displacement": 1.0,
+              "status": "finite_profile",
+              "loglike": -16.179301677175676,
+              "relative_loglike": -2.815817156677859
+            }
+          ],
+          "profile_note": "Fixed local likelihood grid; not a confidence interval or significance test."
+        }
+      },
+      "restriction_5km": {
+        "eligible": {
+          "samples": 136,
+          "monad_date_visits": 35,
+          "station_date_units": 35,
+          "monads": 2,
+          "stations": 2,
+          "years": 7,
+          "strata": 65,
+          "site_years": 14,
+          "positive_samples": 19,
+          "positive_visits": 15,
+          "positive_monads": 2,
+          "positive_stations": 2,
+          "total_catches": 30,
+          "positive_strata": 17,
+          "repeated_strata": 39,
+          "strata_with_varying_fog": 19,
+          "positive_repeated_strata_with_varying_fog": 7,
+          "all_five_trap_visits": 14,
+          "retained_traps_per_visit": {
+            "1": 1,
+            "2": 4,
+            "3": 7,
+            "4": 9,
+            "5": 14
+          },
+          "station_hours": 815.2833333333333,
+          "minimum_sample_hours": 5.416666666666667,
+          "maximum_sample_hours": 6.333333333333333,
+          "flags": {
+            "model_wind_fractional": 3,
+            "model_wind_above5": 3,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 115,
+            "unknown": 16,
+            "moved": 5
+          }
+        },
+        "informative": {
+          "samples": 34,
+          "monad_date_visits": 24,
+          "station_date_units": 24,
+          "monads": 2,
+          "stations": 2,
+          "years": 5,
+          "strata": 12,
+          "site_years": 8,
+          "positive_samples": 14,
+          "positive_visits": 11,
+          "positive_monads": 2,
+          "positive_stations": 2,
+          "total_catches": 21,
+          "positive_strata": 12,
+          "repeated_strata": 12,
+          "strata_with_varying_fog": 7,
+          "positive_repeated_strata_with_varying_fog": 7,
+          "all_five_trap_visits": 0,
+          "retained_traps_per_visit": {
+            "1": 14,
+            "2": 10
+          },
+          "station_hours": 204.2,
+          "minimum_sample_hours": 5.75,
+          "maximum_sample_hours": 6.266666666666667,
+          "flags": {
+            "model_wind_fractional": 0,
+            "model_wind_above5": 0,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 34
+          }
+        },
+        "design": {
+          "rank": 7,
+          "parameters": 7,
+          "rank_tolerance": 1.1549079258699703e-13,
+          "singular_values": [
+            15.297773248809504,
+            8.190817123304809,
+            7.659954669430961,
+            4.88939597586037,
+            4.300527298605916,
+            2.2695139119394905,
+            1.315710371901133
+          ],
+          "fog_residual_sum_squares": 37.97164954631254
+        },
+        "fit": {
+          "status": "finite_mle",
+          "feature_names": [
+            "fog_per_1pp",
+            "season_linear",
+            "season_quadratic",
+            "temperature_per5C",
+            "mean_beaufort",
+            "sunshine_per25pct",
+            "log1p_flowering_labels"
+          ],
+          "support": {
+            "input_rows": 136,
+            "input_groups": 65,
+            "informative_rows": 34,
+            "informative_groups": 12,
+            "zero_total_groups": 48,
+            "positive_singleton_groups": 5,
+            "constant_positive_groups_retained": 1,
+            "dropped_rows": 102,
+            "positive_informative_rows": 14,
+            "informative_total_count": 21.0,
+            "parameters": 7
+          },
+          "inference": "working conditional mean; no Wald p-values or confidence intervals",
+          "design": {
+            "rank": 7,
+            "parameters": 7,
+            "rank_tolerance": 1.1549079258699703e-13,
+            "singular_values": [
+              15.297773248809504,
+              8.190817123304809,
+              7.659954669430961,
+              4.88939597586037,
+              4.300527298605916,
+              2.2695139119394905,
+              1.315710371901133
+            ],
+            "fog_residual_sum_squares": 37.97164954631254
+          },
+          "null_information": {
+            "finite": true,
+            "positive_definite": true,
+            "eigenvalues": [
+              0.4509119183414811,
+              1.628065819826495,
+              4.279725779759336,
+              8.648018782213326,
+              17.521233481056317,
+              24.00693548461242,
+              55.97438444999954
+            ],
+            "eigenvalue_tolerance": 8.700167056785375e-14,
+            "condition_number": 124.13596131120548,
+            "fog_marginal_information": 34.66574291213526,
+            "fog_schur_information": 12.328456477204305,
+            "fog_information_fraction": 0.3556380288301436
+          },
+          "separation": {
+            "status": "no_separation",
+            "solver_status": 0,
+            "constraints": 25,
+            "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+            "tolerance": 1e-09,
+            "solver_feasibility_tolerance": 1e-10,
+            "certificate_maximum_positive_constraint": 0.0,
+            "objective": 0.0,
+            "maximum_constraint": 0.0,
+            "minimum_constraint": 0.0
+          },
+          "optimization": {
+            "method": "trust-exact",
+            "start_checks": [
+              {
+                "reported_success": true,
+                "iterations": 7,
+                "scaled_score": 1.856633894245111e-11,
+                "verified": true
+              },
+              {
+                "reported_success": true,
+                "iterations": 7,
+                "scaled_score": 2.3397247102726244e-11,
+                "verified": true
+              }
+            ],
+            "starts_agree": true,
+            "maximum_scaled_score": 2.3397247102726244e-11
+          },
+          "coef": [
+            -0.7083157626893359,
+            0.3164009628885039,
+            -1.1468508620841829,
+            -0.380443149104401,
+            -0.035374831827719416,
+            -0.5368760616711697,
+            8.05853086231691
+          ],
+          "fog_beta": -0.7083157626893359,
+          "rate_ratio_per_1pp": 0.49247294066610897,
+          "rate_ratio_status": "finite",
+          "loglike": -9.916487926472485,
+          "information": {
+            "finite": true,
+            "positive_definite": true,
+            "eigenvalues": [
+              0.08181404376192472,
+              0.722270369875895,
+              2.3857944391470394,
+              4.9048228979879935,
+              6.430129228127758,
+              9.070255601862266,
+              17.449300314400432
+            ],
+            "eigenvalue_tolerance": 2.712166096170488e-14,
+            "condition_number": 213.28001296668737,
+            "fog_marginal_information": 16.216110664754527,
+            "fog_schur_information": 3.516490954272717,
+            "fog_information_fraction": 0.21685168700259042
+          }
+        }
+      },
+      "complete_five_10km": {
+        "eligible": {
+          "samples": 105,
+          "monad_date_visits": 21,
+          "station_date_units": 21,
+          "monads": 5,
+          "stations": 5,
+          "years": 7,
+          "strata": 75,
+          "site_years": 15,
+          "positive_samples": 12,
+          "positive_visits": 9,
+          "positive_monads": 2,
+          "positive_stations": 2,
+          "total_catches": 19,
+          "positive_strata": 11,
+          "repeated_strata": 30,
+          "strata_with_varying_fog": 15,
+          "positive_repeated_strata_with_varying_fog": 3,
+          "all_five_trap_visits": 21,
+          "retained_traps_per_visit": {
+            "5": 21
+          },
+          "station_hours": 629.5833333333333,
+          "minimum_sample_hours": 5.5,
+          "maximum_sample_hours": 6.233333333333333,
+          "flags": {
+            "model_wind_fractional": 0,
+            "model_wind_above5": 0,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 92,
+            "unknown": 10,
+            "moved": 3
+          }
+        },
+        "informative": {
+          "samples": 12,
+          "monad_date_visits": 8,
+          "station_date_units": 8,
+          "monads": 2,
+          "stations": 2,
+          "years": 3,
+          "strata": 6,
+          "site_years": 4,
+          "positive_samples": 7,
+          "positive_visits": 5,
+          "positive_monads": 2,
+          "positive_stations": 2,
+          "total_catches": 10,
+          "positive_strata": 6,
+          "repeated_strata": 6,
+          "strata_with_varying_fog": 3,
+          "positive_repeated_strata_with_varying_fog": 3,
+          "all_five_trap_visits": 0,
+          "retained_traps_per_visit": {
+            "1": 4,
+            "2": 4
+          },
+          "station_hours": 72.23333333333333,
+          "minimum_sample_hours": 5.916666666666667,
+          "maximum_sample_hours": 6.15,
+          "flags": {
+            "model_wind_fractional": 0,
+            "model_wind_above5": 0,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 12
+          }
+        },
+        "design": {
+          "rank": 5,
+          "parameters": 7,
+          "rank_tolerance": 1.0486372968386755e-14,
+          "singular_values": [
+            3.9355354494078862,
+            3.2464556233037443,
+            2.5115414366052784,
+            1.2136418418547321,
+            0.6017484858511746,
+            3.0047928365911167e-16,
+            1.5250868725221716e-16
+          ],
+          "fog_residual_sum_squares": 8.578862344278503e-30
+        },
+        "fit": {
+          "status": "rank_deficient",
+          "feature_names": [
+            "fog_per_1pp",
+            "season_linear",
+            "season_quadratic",
+            "temperature_per5C",
+            "mean_beaufort",
+            "sunshine_per25pct",
+            "log1p_flowering_labels"
+          ],
+          "support": {
+            "input_rows": 105,
+            "input_groups": 75,
+            "informative_rows": 12,
+            "informative_groups": 6,
+            "zero_total_groups": 64,
+            "positive_singleton_groups": 5,
+            "constant_positive_groups_retained": 1,
+            "dropped_rows": 93,
+            "positive_informative_rows": 7,
+            "informative_total_count": 10.0,
+            "parameters": 7
+          },
+          "inference": "working conditional mean; no Wald p-values or confidence intervals",
+          "design": {
+            "rank": 5,
+            "parameters": 7,
+            "rank_tolerance": 1.0486372968386755e-14,
+            "singular_values": [
+              3.9355354494078862,
+              3.2464556233037443,
+              2.5115414366052784,
+              1.2136418418547321,
+              0.6017484858511746,
+              3.0047928365911167e-16,
+              1.5250868725221716e-16
+            ],
+            "fog_residual_sum_squares": 8.578862344278503e-30
+          },
+          "null_information": {
+            "finite": true,
+            "positive_definite": false,
+            "eigenvalues": [
+              -1.4409199365860236e-15,
+              2.005926512625231e-16,
+              0.10854084300790119,
+              0.44659193515715434,
+              2.4152759195203086,
+              5.819626046235302,
+              7.082601923152474
+            ],
+            "eigenvalue_tolerance": 1.1008574821073606e-14,
+            "condition_number": null,
+            "fog_marginal_information": 3.9702984250299105,
+            "fog_schur_information": 0.0,
+            "fog_information_fraction": 0.0
+          }
+        }
+      },
+      "known_not_moved_10km": {
+        "eligible": {
+          "samples": 221,
+          "monad_date_visits": 65,
+          "station_date_units": 65,
+          "monads": 6,
+          "stations": 6,
+          "years": 5,
+          "strata": 110,
+          "site_years": 25,
+          "positive_samples": 22,
+          "positive_visits": 17,
+          "positive_monads": 5,
+          "positive_stations": 5,
+          "total_catches": 39,
+          "positive_strata": 20,
+          "repeated_strata": 67,
+          "strata_with_varying_fog": 37,
+          "positive_repeated_strata_with_varying_fog": 8,
+          "all_five_trap_visits": 16,
+          "retained_traps_per_visit": {
+            "1": 5,
+            "2": 10,
+            "3": 20,
+            "4": 14,
+            "5": 16
+          },
+          "station_hours": 1325.3666666666666,
+          "minimum_sample_hours": 5.0,
+          "maximum_sample_hours": 6.566666666666666,
+          "flags": {
+            "model_wind_fractional": 3,
+            "model_wind_above5": 3,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 221
+          }
+        },
+        "informative": {
+          "samples": 40,
+          "monad_date_visits": 30,
+          "station_date_units": 30,
+          "monads": 5,
+          "stations": 5,
+          "years": 5,
+          "strata": 15,
+          "site_years": 11,
+          "positive_samples": 17,
+          "positive_visits": 14,
+          "positive_monads": 5,
+          "positive_stations": 5,
+          "total_catches": 28,
+          "positive_strata": 15,
+          "repeated_strata": 15,
+          "strata_with_varying_fog": 8,
+          "positive_repeated_strata_with_varying_fog": 8,
+          "all_five_trap_visits": 0,
+          "retained_traps_per_visit": {
+            "1": 20,
+            "2": 10
+          },
+          "station_hours": 240.36666666666667,
+          "minimum_sample_hours": 5.75,
+          "maximum_sample_hours": 6.266666666666667,
+          "flags": {
+            "model_wind_fractional": 0,
+            "model_wind_above5": 0,
+            "model_height_review": 0,
+            "model_habitat_unrecorded": 0,
+            "model_apis_higher_rank_ambiguity": 0
+          },
+          "movement_states": {
+            "not_moved": 40
+          }
+        },
+        "design": {
+          "rank": 7,
+          "parameters": 7,
+          "rank_tolerance": 1.397897731887783e-13,
+          "singular_values": [
+            15.738929261079702,
+            8.700961236575845,
+            7.6814075093699,
+            5.625436976609625,
+            4.7653014372949904,
+            2.4048556199825266,
+            1.7002411942009135
+          ],
+          "fog_residual_sum_squares": 55.669980904756365
+        },
+        "fit": {
+          "status": "finite_mle",
+          "feature_names": [
+            "fog_per_1pp",
+            "season_linear",
+            "season_quadratic",
+            "temperature_per5C",
+            "mean_beaufort",
+            "sunshine_per25pct",
+            "log1p_flowering_labels"
+          ],
+          "support": {
+            "input_rows": 221,
+            "input_groups": 110,
+            "informative_rows": 40,
+            "informative_groups": 15,
+            "zero_total_groups": 90,
+            "positive_singleton_groups": 5,
+            "constant_positive_groups_retained": 1,
+            "dropped_rows": 181,
+            "positive_informative_rows": 17,
+            "informative_total_count": 28.0,
+            "parameters": 7
+          },
+          "inference": "working conditional mean; no Wald p-values or confidence intervals",
+          "design": {
+            "rank": 7,
+            "parameters": 7,
+            "rank_tolerance": 1.397897731887783e-13,
+            "singular_values": [
+              15.738929261079702,
+              8.700961236575845,
+              7.6814075093699,
+              5.625436976609625,
+              4.7653014372949904,
+              2.4048556199825266,
+              1.7002411942009135
+            ],
+            "fog_residual_sum_squares": 55.669980904756365
+          },
+          "null_information": {
+            "finite": true,
+            "positive_definite": true,
+            "eigenvalues": [
+              0.7896222071369333,
+              2.1396254910037373,
+              6.20543152474695,
+              12.795491070664724,
+              18.45277834834471,
+              27.846904343477586,
+              59.34249226336117
+            ],
+            "eigenvalue_tolerance": 9.223676174919331e-14,
+            "condition_number": 75.15301840171045,
+            "fog_marginal_information": 36.29875249983543,
+            "fog_schur_information": 22.163607556099933,
+            "fog_information_fraction": 0.6105886850023404
+          },
+          "separation": {
+            "status": "no_separation",
+            "solver_status": 0,
+            "constraints": 28,
+            "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+            "tolerance": 1e-09,
+            "solver_feasibility_tolerance": 1e-10,
+            "certificate_maximum_positive_constraint": 0.0,
+            "objective": 0.0,
+            "maximum_constraint": 0.0,
+            "minimum_constraint": 0.0
+          },
+          "optimization": {
+            "method": "trust-exact",
+            "start_checks": [
+              {
+                "reported_success": false,
+                "iterations": 7,
+                "scaled_score": 1.1429126375464956e-09,
+                "verified": true
+              },
+              {
+                "reported_success": false,
+                "iterations": 21,
+                "scaled_score": 4.060465455931908e-11,
+                "verified": true
+              }
+            ],
+            "starts_agree": true,
+            "maximum_scaled_score": 1.1429126375464956e-09
+          },
+          "coef": [
+            -0.9170095333076715,
+            0.00748190296153474,
+            -1.5185701284155448,
+            0.018681036169898795,
+            -0.12419046070893847,
+            -0.8623136306189768,
+            8.923202972204864
+          ],
+          "fog_beta": -0.9170095333076715,
+          "rate_ratio_per_1pp": 0.3997125827369389,
+          "rate_ratio_status": "finite",
+          "loglike": -10.484943367529354,
+          "information": {
+            "finite": true,
+            "positive_definite": true,
+            "eigenvalues": [
+              0.0709737469084446,
+              0.9021892439525931,
+              2.081016714076455,
+              4.5457816250653496,
+              4.808978986238293,
+              8.253182179910244,
+              16.74026034116864
+            ],
+            "eigenvalue_tolerance": 2.6019591456578723e-14,
+            "condition_number": 235.86552873928724,
+            "fog_marginal_information": 15.084575599268456,
+            "fog_schur_information": 3.203837914599079,
+            "fog_information_fraction": 0.21239165089632703
+          }
+        }
+      }
+    },
+    "cluster_mapping": {
+      "monads": 6,
+      "stations": 6,
+      "mapping_links": 6,
+      "one_to_one": true,
+      "extra_station_deletions_required": false
+    },
+    "sweeps": {
+      "leave_square_out": {
+        "status": "completed",
+        "folds": [
+          {
+            "label": "square_01",
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.614713715914812e-13,
+              "singular_values": [
+                15.808748020226036,
+                8.730048891772075,
+                8.133345045161763,
+                5.94237881643255,
+                5.277592785556516,
+                2.6027915712252963,
+                1.7327897830490502
+              ],
+              "fog_residual_sum_squares": 56.07223338889741
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.614713715914812e-13,
+                "singular_values": [
+                  15.808748020226036,
+                  8.730048891772075,
+                  8.133345045161763,
+                  5.94237881643255,
+                  5.277592785556516,
+                  2.6027915712252963,
+                  1.7327897830490502
+                ],
+                "fog_residual_sum_squares": 56.07223338889741
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.8999113822756926,
+                  2.3782738246336015,
+                  8.907869538839751,
+                  13.609587596758342,
+                  22.95297184267784,
+                  28.806725610855796,
+                  62.7246737899511
+                ],
+                "eigenvalue_tolerance": 9.74937278751881e-14,
+                "condition_number": 69.70094503231327,
+                "fog_marginal_information": 36.29875249983543,
+                "fog_schur_information": 22.489132015768316,
+                "fog_information_fraction": 0.619556609166397
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 4.970376086019554e-10,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 5.410569646634321e-10,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 5.410569646634321e-10
+              },
+              "coef": [
+                -0.8576030193103867,
+                0.16241420079944202,
+                -1.3590993295228304,
+                -0.15953533723570462,
+                0.003636080308420709,
+                -0.7457296905609239,
+                8.938961686414899
+              ],
+              "fog_beta": -0.8576030193103867,
+              "rate_ratio_per_1pp": 0.42417761027186124,
+              "rate_ratio_status": "finite",
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.08923590439343528,
+                  1.2462725937329895,
+                  2.892595353228332,
+                  4.939468927770023,
+                  6.142613568896791,
+                  11.059539864231544,
+                  15.599754166924699
+                ],
+                "eigenvalue_tolerance": 2.424688875645684e-14,
+                "condition_number": 174.81477072442053,
+                "fog_marginal_information": 14.346997135218137,
+                "fog_schur_information": 4.262965995506374,
+                "fog_information_fraction": 0.29713297879191064
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              }
+            }
+          },
+          {
+            "label": "square_02",
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.324690756318119e-13,
+              "singular_values": [
+                15.69967578035637,
+                8.683119020492867,
+                7.667279604431962,
+                5.439156493669329,
+                4.696469804256355,
+                2.3145322604014154,
+                1.7001670664775723
+              ],
+              "fog_residual_sum_squares": 55.371930386886
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.324690756318119e-13,
+                "singular_values": [
+                  15.69967578035637,
+                  8.683119020492867,
+                  7.667279604431962,
+                  5.439156493669329,
+                  4.696469804256355,
+                  2.3145322604014154,
+                  1.7001670664775723
+                ],
+                "fog_residual_sum_squares": 55.371930386886
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.7736979798385916,
+                  1.8963905898331284,
+                  6.10960715640764,
+                  10.732350779526925,
+                  18.061211885101457,
+                  27.22703942917063,
+                  57.87204742885747
+                ],
+                "eigenvalue_tolerance": 8.995123135280332e-14,
+                "condition_number": 74.79927431234951,
+                "fog_marginal_information": 36.29875249983543,
+                "fog_schur_information": 21.87961758801776,
+                "fog_information_fraction": 0.6027650010318386
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": false,
+                    "iterations": 21,
+                    "scaled_score": 2.1062397659310506e-10,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": true,
+                    "iterations": 8,
+                    "scaled_score": 2.590520390792032e-16,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 2.1062397659310506e-10
+              },
+              "coef": [
+                -0.7104067454652032,
+                0.3155342233912851,
+                -1.1490302716879484,
+                -0.37841884806748305,
+                -0.036232546706660713,
+                -0.5392323624936279,
+                8.071587263299694
+              ],
+              "fog_beta": -0.7104067454652032,
+              "rate_ratio_per_1pp": 0.4914442640769095,
+              "rate_ratio_status": "finite",
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.08257602247659404,
+                  0.723009120410463,
+                  2.385945322591506,
+                  4.904190252521947,
+                  6.4157305640426765,
+                  9.063477687097022,
+                  17.429147166003908
+                ],
+                "eigenvalue_tolerance": 2.709033667658897e-14,
+                "condition_number": 211.06789408443782,
+                "fog_marginal_information": 16.19593076804997,
+                "fog_schur_information": 3.548225711096249,
+                "fog_information_fraction": 0.21908130887394897
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              }
+            }
+          },
+          {
+            "label": "square_03",
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.5442190733022197e-13,
+              "singular_values": [
+                15.805782825232477,
+                8.394503580298974,
+                8.133268880269567,
+                5.724234556503697,
+                5.26858792950321,
+                2.5996833315561294,
+                1.5260318836705384
+              ],
+              "fog_residual_sum_squares": 46.732078680772794
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.5442190733022197e-13,
+                "singular_values": [
+                  15.805782825232477,
+                  8.394503580298974,
+                  8.133268880269567,
+                  5.724234556503697,
+                  5.26858792950321,
+                  2.5996833315561294,
+                  1.5260318836705384
+                ],
+                "fog_residual_sum_squares": 46.732078680772794
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.62370964091468,
+                  2.3774674930937976,
+                  8.891952345897943,
+                  12.015004294366621,
+                  22.94718215689212,
+                  26.115861380026182,
+                  62.723429188006136
+                ],
+                "eigenvalue_tolerance": 9.7491793375158e-14,
+                "condition_number": 100.56511086796934,
+                "fog_marginal_information": 34.66574291213526,
+                "fog_schur_information": 17.258422774633065,
+                "fog_information_fraction": 0.4978523846546931
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 1.2784797077212402e-10,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 1.2154039212972254e-10,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 1.2784797077212402e-10
+              },
+              "coef": [
+                -0.8573698323796671,
+                0.16243813844585564,
+                -1.3589448152982762,
+                -0.15962382213266274,
+                0.0036187481990637644,
+                -0.7454880868447785,
+                8.937329254123823
+              ],
+              "fog_beta": -0.8573698323796671,
+              "rate_ratio_per_1pp": 0.4242765344803485,
+              "rate_ratio_status": "finite",
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.08913157292707487,
+                  1.2462910176328437,
+                  2.8923225533718933,
+                  4.939926738302014,
+                  6.143463433057033,
+                  11.060082716146894,
+                  15.602137783491155
+                ],
+                "eigenvalue_tolerance": 2.425059364084838e-14,
+                "condition_number": 175.0461398931714,
+                "fog_marginal_information": 14.348685873786028,
+                "fog_schur_information": 4.258362789987384,
+                "fog_information_fraction": 0.2967771980963841
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              }
+            }
+          },
+          {
+            "label": "square_04",
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.5050743673399157e-13,
+              "singular_values": [
+                15.405118999811203,
+                8.580546139295823,
+                8.133232230858134,
+                5.860379208957565,
+                4.693366712883892,
+                2.599957551786998,
+                1.639016706318239
+              ],
+              "fog_residual_sum_squares": 52.295171989812125
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.5050743673399157e-13,
+                "singular_values": [
+                  15.405118999811203,
+                  8.580546139295823,
+                  8.133232230858134,
+                  5.860379208957565,
+                  4.693366712883892,
+                  2.599957551786998,
+                  1.639016706318239
+                ],
+                "fog_residual_sum_squares": 52.295171989812125
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.8522227290058744,
+                  2.3730408860152843,
+                  7.035778199602878,
+                  13.590214050124512,
+                  21.84815262736151,
+                  28.21138294961218,
+                  60.79155969813755
+                ],
+                "eigenvalue_tolerance": 9.448906499164584e-14,
+                "condition_number": 71.33294810037684,
+                "fog_marginal_information": 36.29875249983543,
+                "fog_schur_information": 21.57015697292394,
+                "fog_information_fraction": 0.5942396222300403
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 3.4224460725746604e-10,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 3.685982693671771e-10,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 3.685982693671771e-10
+              },
+              "coef": [
+                -0.8573896047658845,
+                0.1622900595464242,
+                -1.358898126327357,
+                -0.1596398958273909,
+                0.003734549358424422,
+                -0.7455450325447399,
+                8.937348613993755
+              ],
+              "fog_beta": -0.8573896047658845,
+              "rate_ratio_per_1pp": 0.4242681456037801,
+              "rate_ratio_status": "finite",
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.08917815545509064,
+                  1.2463687911418482,
+                  2.8930187394950173,
+                  4.937318631528731,
+                  6.143633032196278,
+                  11.06061588613467,
+                  15.602994818571009
+                ],
+                "eigenvalue_tolerance": 2.4251925740958373e-14,
+                "condition_number": 174.96431428690565,
+                "fog_marginal_information": 14.350032124989578,
+                "fog_schur_information": 4.260936409153123,
+                "fog_information_fraction": 0.29692870176457653
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              }
+            }
+          },
+          {
+            "label": "square_05",
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 6.360990568512802e-14,
+              "singular_values": [
+                9.549118251353832,
+                5.151379594707229,
+                3.6378142005572265,
+                3.3462157063016598,
+                2.6632399016422292,
+                2.044481709826063,
+                1.0686857485233943
+              ],
+              "fog_residual_sum_squares": 6.316241524738541
+            },
+            "fit": {
+              "status": "separation_check_failed",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 6.360990568512802e-14,
+                "singular_values": [
+                  9.549118251353832,
+                  5.151379594707229,
+                  3.6378142005572265,
+                  3.3462157063016598,
+                  2.6632399016422292,
+                  2.044481709826063,
+                  1.0686857485233943
+                ],
+                "fog_residual_sum_squares": 6.316241524738541
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.29462576075160457,
+                  1.3003873715972896,
+                  2.4670754618654294,
+                  4.5252233652199205,
+                  5.5584745666688775,
+                  10.942910442948873,
+                  23.560843884203546
+                ],
+                "eigenvalue_tolerance": 3.662090790377822e-14,
+                "condition_number": 79.96871632710831,
+                "fog_marginal_information": 4.859703015704504,
+                "fog_schur_information": 2.880563567128567,
+                "fog_information_fraction": 0.592744774283491
+              },
+              "separation": {
+                "status": "check_failed",
+                "solver_status": 0,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": -6.256898907632794,
+                "maximum_constraint": 5.551115123125783e-17,
+                "minimum_constraint": -1.7640638370124666
+              }
+            }
+          },
+          {
+            "label": "square_06",
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 8.927842089559273e-14,
+              "singular_values": [
+                14.35979510991492,
+                7.8606981301072665,
+                7.215577732196497,
+                4.95134484399624,
+                4.483019012655599,
+                1.1422392115744073,
+                0.9128721548060399
+              ],
+              "fog_residual_sum_squares": 22.64876338462581
+            },
+            "fit": {
+              "status": "separation_check_failed",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 8.927842089559273e-14,
+                "singular_values": [
+                  14.35979510991492,
+                  7.8606981301072665,
+                  7.215577732196497,
+                  4.95134484399624,
+                  4.483019012655599,
+                  1.1422392115744073,
+                  0.9128721548060399
+                ],
+                "fog_residual_sum_squares": 22.64876338462581
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.24442014364468953,
+                  0.49287626165868276,
+                  5.91680012077495,
+                  10.437420211404335,
+                  19.373313070558584,
+                  25.22811398047932,
+                  57.70826681439924
+                ],
+                "eigenvalue_tolerance": 8.969666513998102e-14,
+                "condition_number": 236.10274486332443,
+                "fog_marginal_information": 33.0720590718311,
+                "fog_schur_information": 8.728948684008486,
+                "fog_information_fraction": 0.2639372609080548
+              },
+              "separation": {
+                "status": "check_failed",
+                "solver_status": 0,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": -17.63834317698696,
+                "maximum_constraint": 5.551115123125783e-17,
+                "minimum_constraint": -2.4142111111111113
+              }
+            }
+          }
+        ],
+        "summary": {
+          "assessed_specifications": 6,
+          "attempted_models": 6,
+          "status_counts": {
+            "finite_mle": 4,
+            "separation_check_failed": 2
+          },
+          "finite_models": 4,
+          "failed_models": 2,
+          "all_models_finite": false,
+          "finite_beta_range": [
+            -0.8576030193103867,
+            -0.7104067454652032
+          ],
+          "finite_sign_counts": {
+            "negative": 4,
+            "zero": 0,
+            "positive": 0
+          },
+          "stability_percentage": null,
+          "note": "All failed specifications remain included; no stability proportion is calculated.",
+          "folds": 6
+        }
+      },
+      "leave_year_out": {
+        "status": "completed",
+        "folds": [
+          {
+            "eligible": {
+              "samples": 253,
+              "monad_date_visits": 71,
+              "station_date_units": 71,
+              "monads": 6,
+              "stations": 6,
+              "years": 6,
+              "strata": 127,
+              "site_years": 28,
+              "positive_samples": 27,
+              "positive_visits": 21,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 45,
+              "positive_strata": 24,
+              "repeated_strata": 76,
+              "strata_with_varying_fog": 39,
+              "positive_repeated_strata_with_varying_fog": 8,
+              "all_five_trap_visits": 20,
+              "retained_traps_per_visit": {
+                "1": 5,
+                "2": 10,
+                "3": 16,
+                "4": 20,
+                "5": 20
+              },
+              "station_hours": 1515.5666666666666,
+              "minimum_sample_hours": 5.0,
+              "maximum_sample_hours": 6.566666666666666,
+              "flags": {
+                "model_wind_fractional": 3,
+                "model_wind_above5": 3,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 221,
+                "unknown": 17,
+                "moved": 15
+              }
+            },
+            "informative": {
+              "samples": 46,
+              "monad_date_visits": 32,
+              "station_date_units": 32,
+              "monads": 5,
+              "stations": 5,
+              "years": 6,
+              "strata": 18,
+              "site_years": 12,
+              "positive_samples": 21,
+              "positive_visits": 16,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 36,
+              "positive_strata": 18,
+              "repeated_strata": 18,
+              "strata_with_varying_fog": 8,
+              "positive_repeated_strata_with_varying_fog": 8,
+              "all_five_trap_visits": 0,
+              "retained_traps_per_visit": {
+                "1": 20,
+                "2": 10,
+                "3": 2
+              },
+              "station_hours": 276.0833333333333,
+              "minimum_sample_hours": 5.616666666666666,
+              "maximum_sample_hours": 6.266666666666667,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 42,
+                "moved": 2,
+                "unknown": 2
+              }
+            },
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.614713715914812e-13,
+              "singular_values": [
+                15.808748020226036,
+                8.730048891772075,
+                8.133345045161763,
+                5.94237881643255,
+                5.277592785556516,
+                2.6027915712252963,
+                1.7327897830490502
+              ],
+              "fog_residual_sum_squares": 56.07223338889741
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "support": {
+                "input_rows": 253,
+                "input_groups": 127,
+                "informative_rows": 46,
+                "informative_groups": 18,
+                "zero_total_groups": 103,
+                "positive_singleton_groups": 6,
+                "constant_positive_groups_retained": 1,
+                "dropped_rows": 207,
+                "positive_informative_rows": 21,
+                "informative_total_count": 36.0,
+                "parameters": 7
+              },
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.614713715914812e-13,
+                "singular_values": [
+                  15.808748020226036,
+                  8.730048891772075,
+                  8.133345045161763,
+                  5.94237881643255,
+                  5.277592785556516,
+                  2.6027915712252963,
+                  1.7327897830490502
+                ],
+                "fog_residual_sum_squares": 56.07223338889741
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.8999113822756926,
+                  2.3782738246336015,
+                  8.907869538839751,
+                  13.609587596758342,
+                  22.95297184267784,
+                  28.806725610855796,
+                  62.7246737899511
+                ],
+                "eigenvalue_tolerance": 9.74937278751881e-14,
+                "condition_number": 69.70094503231327,
+                "fog_marginal_information": 36.29875249983543,
+                "fog_schur_information": 22.489132015768316,
+                "fog_information_fraction": 0.619556609166397
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "constraints": 32,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 4.970376086019554e-10,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 5.410569646634321e-10,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 5.410569646634321e-10
+              },
+              "coef": [
+                -0.8576030193103867,
+                0.16241420079944202,
+                -1.3590993295228304,
+                -0.15953533723570462,
+                0.003636080308420709,
+                -0.7457296905609239,
+                8.938961686414899
+              ],
+              "fog_beta": -0.8576030193103867,
+              "rate_ratio_per_1pp": 0.42417761027186124,
+              "rate_ratio_status": "finite",
+              "loglike": -13.363484520497817,
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.08923590439343528,
+                  1.2462725937329895,
+                  2.892595353228332,
+                  4.939468927770023,
+                  6.142613568896791,
+                  11.059539864231544,
+                  15.599754166924699
+                ],
+                "eigenvalue_tolerance": 2.424688875645684e-14,
+                "condition_number": 174.81477072442053,
+                "fog_marginal_information": 14.346997135218137,
+                "fog_schur_information": 4.262965995506374,
+                "fog_information_fraction": 0.29713297879191064
+              }
+            },
+            "label": "year_2017",
+            "omitted_calendar_year": 2017
+          },
+          {
+            "eligible": {
+              "samples": 256,
+              "monad_date_visits": 72,
+              "station_date_units": 72,
+              "monads": 6,
+              "stations": 6,
+              "years": 6,
+              "strata": 132,
+              "site_years": 30,
+              "positive_samples": 27,
+              "positive_visits": 21,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 45,
+              "positive_strata": 24,
+              "repeated_strata": 76,
+              "strata_with_varying_fog": 37,
+              "positive_repeated_strata_with_varying_fog": 8,
+              "all_five_trap_visits": 20,
+              "retained_traps_per_visit": {
+                "1": 7,
+                "2": 8,
+                "3": 15,
+                "4": 22,
+                "5": 20
+              },
+              "station_hours": 1533.5166666666667,
+              "minimum_sample_hours": 5.0,
+              "maximum_sample_hours": 6.566666666666666,
+              "flags": {
+                "model_wind_fractional": 3,
+                "model_wind_above5": 3,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 221,
+                "unknown": 20,
+                "moved": 15
+              }
+            },
+            "informative": {
+              "samples": 44,
+              "monad_date_visits": 30,
+              "station_date_units": 30,
+              "monads": 5,
+              "stations": 5,
+              "years": 5,
+              "strata": 17,
+              "site_years": 11,
+              "positive_samples": 20,
+              "positive_visits": 15,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 34,
+              "positive_strata": 17,
+              "repeated_strata": 17,
+              "strata_with_varying_fog": 8,
+              "positive_repeated_strata_with_varying_fog": 8,
+              "all_five_trap_visits": 0,
+              "retained_traps_per_visit": {
+                "1": 18,
+                "2": 10,
+                "3": 2
+              },
+              "station_hours": 264.55,
+              "minimum_sample_hours": 5.75,
+              "maximum_sample_hours": 6.266666666666667,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 42,
+                "moved": 2
+              }
+            },
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.5443249973439382e-13,
+              "singular_values": [
+                15.80686700585705,
+                8.7300039995298,
+                7.830543582935092,
+                5.709597769829142,
+                5.252484276969698,
+                2.5052866340414464,
+                1.7030694699628801
+              ],
+              "fog_residual_sum_squares": 55.97736190637468
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "support": {
+                "input_rows": 256,
+                "input_groups": 132,
+                "informative_rows": 44,
+                "informative_groups": 17,
+                "zero_total_groups": 108,
+                "positive_singleton_groups": 7,
+                "constant_positive_groups_retained": 1,
+                "dropped_rows": 212,
+                "positive_informative_rows": 20,
+                "informative_total_count": 34.0,
+                "parameters": 7
+              },
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.5443249973439382e-13,
+                "singular_values": [
+                  15.80686700585705,
+                  8.7300039995298,
+                  7.830543582935092,
+                  5.709597769829142,
+                  5.252484276969698,
+                  2.5052866340414464,
+                  1.7030694699628801
+                ],
+                "fog_residual_sum_squares": 55.97736190637468
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.8038787419097111,
+                  2.2805532544053033,
+                  8.890201513125822,
+                  13.48008661188999,
+                  19.91978686223208,
+                  28.65266189291951,
+                  62.02017369974158
+                ],
+                "eigenvalue_tolerance": 9.639871476578655e-14,
+                "condition_number": 77.15115535012801,
+                "fog_marginal_information": 36.29875249983543,
+                "fog_schur_information": 22.399096150659304,
+                "fog_information_fraction": 0.6170761970610659
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "constraints": 31,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 3.4209223689090856e-11,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 4.49999514775273e-11,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 4.49999514775273e-11
+              },
+              "coef": [
+                -0.8201101235992635,
+                0.1300639005415109,
+                -1.342878233279689,
+                -0.1473471417439319,
+                -0.004268907093366382,
+                -0.7153847486764601,
+                8.585504871932233
+              ],
+              "fog_beta": -0.8201101235992635,
+              "rate_ratio_per_1pp": 0.4403831552574804,
+              "rate_ratio_status": "finite",
+              "loglike": -13.296355514392829,
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.08115115694749626,
+                  1.2487442471354286,
+                  2.94842785931463,
+                  4.973205424675391,
+                  6.132099186805974,
+                  10.795838560795996,
+                  16.40719373592404
+                ],
+                "eigenvalue_tolerance": 2.5501901957151913e-14,
+                "condition_number": 202.18065093685945,
+                "fog_marginal_information": 15.020466241514494,
+                "fog_schur_information": 4.139218661584689,
+                "fog_information_fraction": 0.27557191601313014
+              }
+            },
+            "label": "year_2018",
+            "omitted_calendar_year": 2018
+          },
+          {
+            "eligible": {
+              "samples": 211,
+              "monad_date_visits": 60,
+              "station_date_units": 60,
+              "monads": 6,
+              "stations": 6,
+              "years": 6,
+              "strata": 117,
+              "site_years": 27,
+              "positive_samples": 24,
+              "positive_visits": 19,
+              "positive_monads": 4,
+              "positive_stations": 4,
+              "total_catches": 41,
+              "positive_strata": 22,
+              "repeated_strata": 59,
+              "strata_with_varying_fog": 28,
+              "positive_repeated_strata_with_varying_fog": 6,
+              "all_five_trap_visits": 17,
+              "retained_traps_per_visit": {
+                "1": 5,
+                "2": 10,
+                "3": 11,
+                "4": 17,
+                "5": 17
+              },
+              "station_hours": 1259.0166666666667,
+              "minimum_sample_hours": 5.0,
+              "maximum_sample_hours": 6.333333333333333,
+              "flags": {
+                "model_wind_fractional": 3,
+                "model_wind_above5": 3,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 166,
+                "unknown": 37,
+                "moved": 8
+              }
+            },
+            "informative": {
+              "samples": 34,
+              "monad_date_visits": 23,
+              "station_date_units": 23,
+              "monads": 4,
+              "stations": 4,
+              "years": 5,
+              "strata": 14,
+              "site_years": 9,
+              "positive_samples": 16,
+              "positive_visits": 12,
+              "positive_monads": 4,
+              "positive_stations": 4,
+              "total_catches": 29,
+              "positive_strata": 14,
+              "repeated_strata": 14,
+              "strata_with_varying_fog": 6,
+              "positive_repeated_strata_with_varying_fog": 6,
+              "all_five_trap_visits": 0,
+              "retained_traps_per_visit": {
+                "1": 14,
+                "2": 7,
+                "3": 2
+              },
+              "station_hours": 203.81666666666666,
+              "minimum_sample_hours": 5.616666666666666,
+              "maximum_sample_hours": 6.266666666666667,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 30,
+                "moved": 2,
+                "unknown": 2
+              }
+            },
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 8.835854463343178e-14,
+              "singular_values": [
+                11.70386790253302,
+                8.127360671739059,
+                6.8781264940279945,
+                4.653860393201499,
+                3.874243740650247,
+                2.222213150332499,
+                1.572429672714946
+              ],
+              "fog_residual_sum_squares": 40.463199575622895
+            },
+            "fit": {
+              "status": "separation_check_failed",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "support": {
+                "input_rows": 211,
+                "input_groups": 117,
+                "informative_rows": 34,
+                "informative_groups": 14,
+                "zero_total_groups": 95,
+                "positive_singleton_groups": 8,
+                "constant_positive_groups_retained": 1,
+                "dropped_rows": 177,
+                "positive_informative_rows": 16,
+                "informative_total_count": 29.0,
+                "parameters": 7
+              },
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 8.835854463343178e-14,
+                "singular_values": [
+                  11.70386790253302,
+                  8.127360671739059,
+                  6.8781264940279945,
+                  4.653860393201499,
+                  3.874243740650247,
+                  2.222213150332499,
+                  1.572429672714946
+                ],
+                "fog_residual_sum_squares": 40.463199575622895
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.8046892536435223,
+                  1.9779359074547105,
+                  4.213741412239119,
+                  8.063336055880375,
+                  12.308847401456415,
+                  21.290141115007373,
+                  39.42926235353461
+                ],
+                "eigenvalue_tolerance": 6.128538487243202e-14,
+                "condition_number": 48.99936487905652,
+                "fog_marginal_information": 21.71995686341279,
+                "fog_schur_information": 12.583545540581207,
+                "fog_information_fraction": 0.5793540760561158
+              },
+              "separation": {
+                "status": "check_failed",
+                "solver_status": 0,
+                "constraints": 22,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": -4.778237981257235,
+                "maximum_constraint": 5.551115123125783e-17,
+                "minimum_constraint": -0.8017219913586635,
+                "reason": "positive_or_nonfinite_recession_constraint"
+              }
+            },
+            "label": "year_2019",
+            "omitted_calendar_year": 2019
+          },
+          {
+            "eligible": {
+              "samples": 250,
+              "monad_date_visits": 73,
+              "station_date_units": 73,
+              "monads": 6,
+              "stations": 6,
+              "years": 6,
+              "strata": 126,
+              "site_years": 29,
+              "positive_samples": 24,
+              "positive_visits": 19,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 43,
+              "positive_strata": 22,
+              "repeated_strata": 74,
+              "strata_with_varying_fog": 39,
+              "positive_repeated_strata_with_varying_fog": 8,
+              "all_five_trap_visits": 18,
+              "retained_traps_per_visit": {
+                "1": 7,
+                "2": 11,
+                "3": 17,
+                "4": 20,
+                "5": 18
+              },
+              "station_hours": 1496.5333333333333,
+              "minimum_sample_hours": 5.0,
+              "maximum_sample_hours": 6.566666666666666,
+              "flags": {
+                "model_wind_fractional": 3,
+                "model_wind_above5": 3,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 200,
+                "unknown": 37,
+                "moved": 13
+              }
+            },
+            "informative": {
+              "samples": 42,
+              "monad_date_visits": 30,
+              "station_date_units": 30,
+              "monads": 5,
+              "stations": 5,
+              "years": 5,
+              "strata": 16,
+              "site_years": 11,
+              "positive_samples": 18,
+              "positive_visits": 14,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 33,
+              "positive_strata": 16,
+              "repeated_strata": 16,
+              "strata_with_varying_fog": 8,
+              "positive_repeated_strata_with_varying_fog": 8,
+              "all_five_trap_visits": 0,
+              "retained_traps_per_visit": {
+                "1": 20,
+                "2": 8,
+                "3": 2
+              },
+              "station_hours": 252.13333333333333,
+              "minimum_sample_hours": 5.616666666666666,
+              "maximum_sample_hours": 6.266666666666667,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 38,
+                "moved": 2,
+                "unknown": 2
+              }
+            },
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.4737677260575107e-13,
+              "singular_values": [
+                15.802999480722068,
+                8.720653643865395,
+                8.13333549465103,
+                5.790637085824275,
+                5.254276049925712,
+                1.753941563528,
+                1.40428101964167
+              ],
+              "fog_residual_sum_squares": 42.65007808623252
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "support": {
+                "input_rows": 250,
+                "input_groups": 126,
+                "informative_rows": 42,
+                "informative_groups": 16,
+                "zero_total_groups": 104,
+                "positive_singleton_groups": 6,
+                "constant_positive_groups_retained": 0,
+                "dropped_rows": 208,
+                "positive_informative_rows": 18,
+                "informative_total_count": 33.0,
+                "parameters": 7
+              },
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.4737677260575107e-13,
+                "singular_values": [
+                  15.802999480722068,
+                  8.720653643865395,
+                  8.13333549465103,
+                  5.790637085824275,
+                  5.254276049925712,
+                  1.753941563528,
+                  1.40428101964167
+                ],
+                "fog_residual_sum_squares": 42.65007808623252
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.4608500670152013,
+                  0.9313278749801819,
+                  8.902610357039249,
+                  13.0217550533771,
+                  22.83430582450369,
+                  28.77154435081545,
+                  62.694922045460615
+                ],
+                "eigenvalue_tolerance": 9.744748437472957e-14,
+                "condition_number": 136.0419071901591,
+                "fog_marginal_information": 36.29875249983543,
+                "fog_schur_information": 15.319477133989501,
+                "fog_information_fraction": 0.42203866741863805
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "constraints": 29,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": true,
+                    "iterations": 9,
+                    "scaled_score": 1.050952590946274e-11,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": true,
+                    "iterations": 9,
+                    "scaled_score": 1.497487319331488e-11,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 1.497487319331488e-11
+              },
+              "coef": [
+                -0.29692040819889587,
+                0.45908697794899417,
+                -4.060655353530023,
+                -9.490594596792254,
+                -0.06990882237443925,
+                -0.556911141768875,
+                9.588253144215043
+              ],
+              "fog_beta": -0.29692040819889587,
+              "rate_ratio_per_1pp": 0.7431031549267838,
+              "rate_ratio_status": "finite",
+              "loglike": -9.499717358522933,
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.013408195351968948,
+                  0.0640562489085555,
+                  1.3428227402557527,
+                  2.2275954260842057,
+                  3.305133764192104,
+                  7.3531882598262595,
+                  12.720374787525392
+                ],
+                "eigenvalue_tolerance": 1.9771434159360834e-14,
+                "condition_number": 948.701480968313,
+                "fog_marginal_information": 10.896867519159636,
+                "fog_schur_information": 1.6660761143087477,
+                "fog_information_fraction": 0.15289495915953238
+              }
+            },
+            "label": "year_2020",
+            "omitted_calendar_year": 2020
+          },
+          {
+            "eligible": {
+              "samples": 226,
+              "monad_date_visits": 65,
+              "station_date_units": 65,
+              "monads": 6,
+              "stations": 6,
+              "years": 6,
+              "strata": 123,
+              "site_years": 28,
+              "positive_samples": 21,
+              "positive_visits": 19,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 28,
+              "positive_strata": 19,
+              "repeated_strata": 62,
+              "strata_with_varying_fog": 31,
+              "positive_repeated_strata_with_varying_fog": 5,
+              "all_five_trap_visits": 16,
+              "retained_traps_per_visit": {
+                "1": 6,
+                "2": 8,
+                "3": 16,
+                "4": 19,
+                "5": 16
+              },
+              "station_hours": 1352.1999999999998,
+              "minimum_sample_hours": 5.0,
+              "maximum_sample_hours": 6.566666666666666,
+              "flags": {
+                "model_wind_fractional": 3,
+                "model_wind_above5": 3,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 179,
+                "unknown": 37,
+                "moved": 10
+              }
+            },
+            "informative": {
+              "samples": 34,
+              "monad_date_visits": 26,
+              "station_date_units": 26,
+              "monads": 5,
+              "stations": 5,
+              "years": 5,
+              "strata": 12,
+              "site_years": 9,
+              "positive_samples": 14,
+              "positive_visits": 12,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 19,
+              "positive_strata": 12,
+              "repeated_strata": 12,
+              "strata_with_varying_fog": 5,
+              "positive_repeated_strata_with_varying_fog": 5,
+              "all_five_trap_visits": 0,
+              "retained_traps_per_visit": {
+                "1": 18,
+                "2": 8
+              },
+              "station_hours": 203.73333333333332,
+              "minimum_sample_hours": 5.616666666666666,
+              "maximum_sample_hours": 6.183333333333334,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 32,
+                "unknown": 2
+              }
+            },
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.1652777020836744e-13,
+              "singular_values": [
+                15.4351300731976,
+                8.067565068409687,
+                7.250591367506229,
+                5.002034060759498,
+                4.119374993512929,
+                2.3707849201456366,
+                1.4515158778721453
+              ],
+              "fog_residual_sum_squares": 38.44619765200076
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "support": {
+                "input_rows": 226,
+                "input_groups": 123,
+                "informative_rows": 34,
+                "informative_groups": 12,
+                "zero_total_groups": 104,
+                "positive_singleton_groups": 7,
+                "constant_positive_groups_retained": 1,
+                "dropped_rows": 192,
+                "positive_informative_rows": 14,
+                "informative_total_count": 19.0,
+                "parameters": 7
+              },
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.1652777020836744e-13,
+                "singular_values": [
+                  15.4351300731976,
+                  8.067565068409687,
+                  7.250591367506229,
+                  5.002034060759498,
+                  4.119374993512929,
+                  2.3707849201456366,
+                  1.4515158778721453
+                ],
+                "fog_residual_sum_squares": 38.44619765200076
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.5674355114127613,
+                  2.0239057574635124,
+                  5.091473280769454,
+                  5.947003125508608,
+                  13.602299738772937,
+                  23.130252729486745,
+                  46.40965294042827
+                ],
+                "eigenvalue_tolerance": 7.21350913630565e-14,
+                "condition_number": 81.7884182554609,
+                "fog_marginal_information": 23.287419374120734,
+                "fog_schur_information": 13.650820750970244,
+                "fog_information_fraction": 0.5861886425311846
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "constraints": 25,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": true,
+                    "iterations": 7,
+                    "scaled_score": 4.550263674623896e-12,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": true,
+                    "iterations": 7,
+                    "scaled_score": 5.0764363473077586e-12,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 5.0764363473077586e-12
+              },
+              "coef": [
+                -0.316010611772137,
+                0.33937845139371237,
+                -0.769606061949996,
+                -0.5698325703893377,
+                0.7050977734983649,
+                -0.5552972070890244,
+                5.196114685363264
+              ],
+              "fog_beta": -0.316010611772137,
+              "rate_ratio_per_1pp": 0.7290517135959137,
+              "rate_ratio_status": "finite",
+              "loglike": -8.240359060707387,
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.09666252489153937,
+                  0.7181725443082707,
+                  1.5714992932604361,
+                  1.961279354420097,
+                  2.952525893032844,
+                  10.316576939596581,
+                  14.942648359141394
+                ],
+                "eigenvalue_tolerance": 2.3225541160074526e-14,
+                "condition_number": 154.58574432964443,
+                "fog_marginal_information": 10.770804644069507,
+                "fog_schur_information": 3.870171105733406,
+                "fog_information_fraction": 0.35932051816243404
+              }
+            },
+            "label": "year_2021",
+            "omitted_calendar_year": 2021
+          },
+          {
+            "eligible": {
+              "samples": 226,
+              "monad_date_visits": 65,
+              "station_date_units": 65,
+              "monads": 6,
+              "stations": 6,
+              "years": 6,
+              "strata": 124,
+              "site_years": 29,
+              "positive_samples": 25,
+              "positive_visits": 19,
+              "positive_monads": 4,
+              "positive_stations": 4,
+              "total_catches": 42,
+              "positive_strata": 22,
+              "repeated_strata": 62,
+              "strata_with_varying_fog": 29,
+              "positive_repeated_strata_with_varying_fog": 6,
+              "all_five_trap_visits": 15,
+              "retained_traps_per_visit": {
+                "1": 5,
+                "2": 9,
+                "3": 16,
+                "4": 20,
+                "5": 15
+              },
+              "station_hours": 1353.4666666666667,
+              "minimum_sample_hours": 5.366666666666666,
+              "maximum_sample_hours": 6.566666666666666,
+              "flags": {
+                "model_wind_fractional": 3,
+                "model_wind_above5": 3,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 174,
+                "unknown": 37,
+                "moved": 15
+              }
+            },
+            "informative": {
+              "samples": 34,
+              "monad_date_visits": 23,
+              "station_date_units": 23,
+              "monads": 4,
+              "stations": 4,
+              "years": 5,
+              "strata": 14,
+              "site_years": 9,
+              "positive_samples": 17,
+              "positive_visits": 12,
+              "positive_monads": 4,
+              "positive_stations": 4,
+              "total_catches": 30,
+              "positive_strata": 14,
+              "repeated_strata": 14,
+              "strata_with_varying_fog": 6,
+              "positive_repeated_strata_with_varying_fog": 6,
+              "all_five_trap_visits": 0,
+              "retained_traps_per_visit": {
+                "1": 14,
+                "2": 7,
+                "3": 2
+              },
+              "station_hours": 203.79999999999998,
+              "minimum_sample_hours": 5.616666666666666,
+              "maximum_sample_hours": 6.266666666666667,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 30,
+                "moved": 2,
+                "unknown": 2
+              }
+            },
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.0549855327569702e-13,
+              "singular_values": [
+                13.974213094722222,
+                7.882046762421758,
+                6.787622709116963,
+                5.5991000910322475,
+                4.502513007957773,
+                2.5320068641960574,
+                1.0953141400508912
+              ],
+              "fog_residual_sum_squares": 41.97065673488392
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "support": {
+                "input_rows": 226,
+                "input_groups": 124,
+                "informative_rows": 34,
+                "informative_groups": 14,
+                "zero_total_groups": 102,
+                "positive_singleton_groups": 8,
+                "constant_positive_groups_retained": 1,
+                "dropped_rows": 192,
+                "positive_informative_rows": 17,
+                "informative_total_count": 30.0,
+                "parameters": 7
+              },
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.0549855327569702e-13,
+                "singular_values": [
+                  13.974213094722222,
+                  7.882046762421758,
+                  6.787622709116963,
+                  5.5991000910322475,
+                  4.502513007957773,
+                  2.5320068641960574,
+                  1.0953141400508912
+                ],
+                "fog_residual_sum_squares": 41.97065673488392
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.3864977247416561,
+                  2.3083479893519443,
+                  7.871147688675768,
+                  9.1622477557983,
+                  18.155211783735837,
+                  24.50714980160348,
+                  55.00189678246136
+                ],
+                "eigenvalue_tolerance": 8.549012108832288e-14,
+                "condition_number": 142.308462020639,
+                "fog_marginal_information": 34.004760692556964,
+                "fog_schur_information": 14.968929296222576,
+                "fog_information_fraction": 0.44020098925439605
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "constraints": 24,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": true,
+                    "iterations": 7,
+                    "scaled_score": 5.615878132895583e-14,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": true,
+                    "iterations": 7,
+                    "scaled_score": 4.6261143064422565e-14,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 5.615878132895583e-14
+              },
+              "coef": [
+                -0.5643724943508164,
+                0.3571592283941336,
+                -1.4023565297546985,
+                -0.28328965331119277,
+                -0.04874560867358477,
+                -0.45834284362961364,
+                6.431090296621946
+              ],
+              "fog_beta": -0.5643724943508164,
+              "rate_ratio_per_1pp": 0.568716907883506,
+              "rate_ratio_status": "finite",
+              "loglike": -12.625628447265829,
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.058104151169614406,
+                  1.117010352796213,
+                  2.0575397450497146,
+                  2.9724761475778405,
+                  5.546862336977249,
+                  10.525810850192467,
+                  18.845209579475977
+                ],
+                "eigenvalue_tolerance": 2.929133981062911e-14,
+                "condition_number": 324.3349950068815,
+                "fog_marginal_information": 16.82570640060971,
+                "fog_schur_information": 3.1804869413190158,
+                "fog_information_fraction": 0.18902546291927244
+              }
+            },
+            "label": "year_2022",
+            "omitted_calendar_year": 2022
+          },
+          {
+            "eligible": {
+              "samples": 216,
+              "monad_date_visits": 62,
+              "station_date_units": 62,
+              "monads": 6,
+              "stations": 6,
+              "years": 6,
+              "strata": 115,
+              "site_years": 27,
+              "positive_samples": 26,
+              "positive_visits": 20,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 44,
+              "positive_strata": 23,
+              "repeated_strata": 65,
+              "strata_with_varying_fog": 31,
+              "positive_repeated_strata_with_varying_fog": 7,
+              "all_five_trap_visits": 20,
+              "retained_traps_per_visit": {
+                "1": 7,
+                "2": 10,
+                "3": 11,
+                "4": 14,
+                "5": 20
+              },
+              "station_hours": 1292.9,
+              "minimum_sample_hours": 5.0,
+              "maximum_sample_hours": 6.566666666666666,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 165,
+                "unknown": 37,
+                "moved": 14
+              }
+            },
+            "informative": {
+              "samples": 42,
+              "monad_date_visits": 28,
+              "station_date_units": 28,
+              "monads": 5,
+              "stations": 5,
+              "years": 5,
+              "strata": 17,
+              "site_years": 11,
+              "positive_samples": 20,
+              "positive_visits": 15,
+              "positive_monads": 5,
+              "positive_stations": 5,
+              "total_catches": 35,
+              "positive_strata": 17,
+              "repeated_strata": 17,
+              "strata_with_varying_fog": 7,
+              "positive_repeated_strata_with_varying_fog": 7,
+              "all_five_trap_visits": 0,
+              "retained_traps_per_visit": {
+                "1": 16,
+                "2": 10,
+                "3": 2
+              },
+              "station_hours": 252.38333333333333,
+              "minimum_sample_hours": 5.616666666666666,
+              "maximum_sample_hours": 6.266666666666667,
+              "flags": {
+                "model_wind_fractional": 0,
+                "model_wind_above5": 0,
+                "model_height_review": 0,
+                "model_habitat_unrecorded": 0,
+                "model_apis_higher_rank_ambiguity": 0
+              },
+              "movement_states": {
+                "not_moved": 38,
+                "moved": 2,
+                "unknown": 2
+              }
+            },
+            "design": {
+              "rank": 7,
+              "parameters": 7,
+              "rank_tolerance": 1.3402816351273772e-13,
+              "singular_values": [
+                14.371647315550417,
+                7.714740477616403,
+                5.870013359676978,
+                5.056990227485235,
+                3.643860056128649,
+                2.569145321211993,
+                1.5882984060437921
+              ],
+              "fog_residual_sum_squares": 35.684937218297364
+            },
+            "fit": {
+              "status": "finite_mle",
+              "feature_names": [
+                "fog_per_1pp",
+                "season_linear",
+                "season_quadratic",
+                "temperature_per5C",
+                "mean_beaufort",
+                "sunshine_per25pct",
+                "log1p_flowering_labels"
+              ],
+              "support": {
+                "input_rows": 216,
+                "input_groups": 115,
+                "informative_rows": 42,
+                "informative_groups": 17,
+                "zero_total_groups": 92,
+                "positive_singleton_groups": 6,
+                "constant_positive_groups_retained": 1,
+                "dropped_rows": 174,
+                "positive_informative_rows": 20,
+                "informative_total_count": 35.0,
+                "parameters": 7
+              },
+              "inference": "working conditional mean; no Wald p-values or confidence intervals",
+              "design": {
+                "rank": 7,
+                "parameters": 7,
+                "rank_tolerance": 1.3402816351273772e-13,
+                "singular_values": [
+                  14.371647315550417,
+                  7.714740477616403,
+                  5.870013359676978,
+                  5.056990227485235,
+                  3.643860056128649,
+                  2.569145321211993,
+                  1.5882984060437921
+                ],
+                "fog_residual_sum_squares": 35.684937218297364
+              },
+              "null_information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.8697989751766511,
+                  2.3067752051907324,
+                  6.22742389234525,
+                  11.334423548829985,
+                  20.694287094596625,
+                  23.93517488784299,
+                  60.1150500671362
+                ],
+                "eigenvalue_tolerance": 9.343755779544014e-14,
+                "condition_number": 69.11372832432596,
+                "fog_marginal_information": 29.884120569415813,
+                "fog_schur_information": 19.770346735725788,
+                "fog_information_fraction": 0.6615669579368273
+              },
+              "separation": {
+                "status": "no_separation",
+                "solver_status": 0,
+                "constraints": 29,
+                "contrast_scaling": "each nonzero constraint divided by its positive maximum absolute entry",
+                "tolerance": 1e-09,
+                "solver_feasibility_tolerance": 1e-10,
+                "certificate_maximum_positive_constraint": 0.0,
+                "objective": 0.0,
+                "maximum_constraint": 0.0,
+                "minimum_constraint": 0.0
+              },
+              "optimization": {
+                "method": "trust-exact",
+                "start_checks": [
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 2.7843357460913663e-10,
+                    "verified": true
+                  },
+                  {
+                    "reported_success": false,
+                    "iterations": 7,
+                    "scaled_score": 2.9691968249169674e-10,
+                    "verified": true
+                  }
+                ],
+                "starts_agree": true,
+                "maximum_scaled_score": 2.9691968249169674e-10
+              },
+              "coef": [
+                -0.6825245616418014,
+                0.037961564608366916,
+                -1.2857682622562687,
+                -0.1368546821968248,
+                -0.3537187795279795,
+                -0.7587947282190979,
+                8.348611137938745
+              ],
+              "fog_beta": -0.6825245616418014,
+              "rate_ratio_per_1pp": 0.5053396196211302,
+              "rate_ratio_status": "finite",
+              "loglike": -12.94611424911604,
+              "information": {
+                "finite": true,
+                "positive_definite": true,
+                "eigenvalues": [
+                  0.10328137643225066,
+                  1.2449228620367108,
+                  2.371012232668246,
+                  3.3144932441537374,
+                  5.808845468132502,
+                  10.814328494021646,
+                  13.339206071754324
+                ],
+                "eigenvalue_tolerance": 2.0733291195513875e-14,
+                "condition_number": 129.15403078990164,
+                "fog_marginal_information": 11.206520686047897,
+                "fog_schur_information": 4.3014027956313665,
+                "fog_information_fraction": 0.3838303534286612
+              }
+            },
+            "label": "year_2023",
+            "omitted_calendar_year": 2023
+          }
+        ],
+        "summary": {
+          "assessed_specifications": 7,
+          "attempted_models": 7,
+          "status_counts": {
+            "finite_mle": 6,
+            "separation_check_failed": 1
+          },
+          "finite_models": 6,
+          "failed_models": 1,
+          "all_models_finite": false,
+          "finite_beta_range": [
+            -0.8576030193103867,
+            -0.29692040819889587
+          ],
+          "finite_sign_counts": {
+            "negative": 6,
+            "zero": 0,
+            "positive": 0
+          },
+          "stability_percentage": null,
+          "note": "All failed specifications remain included; no stability proportion is calculated.",
+          "folds": 7
+        }
+      },
+      "leave_station_out": {
+        "status": "not_required_one_to_one",
+        "folds": [],
+        "summary": {
+          "assessed_specifications": 0,
+          "attempted_models": 0,
+          "status_counts": {},
+          "finite_models": 0,
+          "failed_models": 0,
+          "all_models_finite": false,
+          "finite_beta_range": null,
+          "finite_sign_counts": {
+            "negative": 0,
+            "zero": 0,
+            "positive": 0
+          },
+          "stability_percentage": null,
+          "note": "All failed specifications remain included; no stability proportion is calculated.",
+          "folds": 0
+        }
+      }
+    },
+    "sweep_summary": {
+      "assessed_specifications": 17,
+      "attempted_models": 17,
+      "status_counts": {
+        "finite_mle": 13,
+        "rank_deficient": 1,
+        "separation_check_failed": 3
+      },
+      "finite_models": 13,
+      "failed_models": 4,
+      "all_models_finite": false,
+      "finite_beta_range": [
+        -0.9170095333076715,
+        -0.29692040819889587
+      ],
+      "finite_sign_counts": {
+        "negative": 13,
+        "zero": 0,
+        "positive": 0
+      },
+      "stability_percentage": null,
+      "note": "All failed specifications remain included; no stability proportion is calculated."
+    },
+    "interpretation": "Exploratory exact-recorded-label catch association. Trap samples and same-data restrictions are not independent spatial validation. No causal, occupancy, abundance or adaptation claim; no Wald p-values or confidence intervals."
+  },
+  "warning": "Exact recorded Apis catch association only. Few independent sites, nominal trap positions, unmeasured management and weather, and correlated/overdispersed catches limit interpretation. No population-level p-value or confidence interval, no validated causal fog response, no alternative lag or model rescue. Original six-pair spatial gate remains failed. No raw or joined biological rows, site identifiers, dates by site or coordinates exported."
+}

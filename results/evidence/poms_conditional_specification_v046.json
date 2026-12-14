@@ -1,0 +1,33 @@
+{
+  "status": "frozen_before_response_fitting",
+  "plan_commit": "51572e5a43948dd4c17871ad5638f552ad8acc00",
+  "plan_sha256": "45b2709b12066daaeb5ea72eedbcf3042c5e4d167478a9c0209152424d43bc9f",
+  "count_evidence_sha256": "db1a71e8283605e81a25181cc3bc8f0cb06dcf83e8e201088964645e27edc257",
+  "temporal_evidence_sha256": "01dbe145db80f00e9bcb1609dbdae68851f506955912f447d69cb88fbd4bf4e6",
+  "weather_ledger_sha256": "f9838cb61ae118e05a6a5ae600c057099270985ef21480ffdd5e9631d9fa178e",
+  "weather_roster_sha256": "84fa79bce8257555619774fd8f4f92c280974f2ccd06b28c09940b5e979f098d",
+  "plan_only": false,
+  "implementation": {
+    "commit": "523e05734b73cb319c673570068d3550a941c5d9",
+    "file_sha256": {
+      "kiri/poms_count_support.py": "236fb015c1f4b8bd2e256f9e2551642e9b6d33d1f32320c5d65e782b39ca6a70",
+      "kiri/poms_model_inputs.py": "1d59c9d4277dad888dac918305de13323f77055d278d432ac1ddde00cb57325f",
+      "kiri/poms_temporal_support.py": "fac9808347797447bce780aade5d57acb419221b4e060928c39ac659dc6a1b37",
+      "kiri/poms_weather.py": "aaa62de3914e7164cdaf8666be4bbf99e09db5cefa63f1df996b6247f06636f2",
+      "kiri/poms_conditional_poisson.py": "d09192096561c6ccad7e2fe338408fdc3d577cbb46c7cd7e553c2fe9cbb90047",
+      "kiri/poms_response.py": "c62aa879669db2177ec2ef071fdef0f37df54c985f34b1595c61ff80c5dca6c8",
+      "scripts/uk_poms_conditional_response.py": "bbca320c95ce3c15590d3dfa478a9c9554b0a44229b2fc3155cdc2f8eaf17038",
+      "scripts/uk_poms_temporal_support.py": "8eab638eea02a70b8ffe9340029efa4ae19ccdb874da59d3cf3bda74a420abde",
+      "scripts/uk_poms_inventory.py": "3a2282f9ad645f113e0cd87a925172e0b315f045b5fe8700f8ac64693cde0e47",
+      "scripts/global_visibility.py": "b40ec3567d026de0a40739a8cf4345eac1450478a558251c3f82f95d619ad384",
+      "scripts/uk_pair_capacity_ceiling.py": "726dc260b8acb245d616d7d84d46c34665d7b4642ea2b21c15d6c1e70bef4b29",
+      "scripts/uk_monitoring_fog.py": "62b7b151d637a68dd86e0a7a6d8531db2d6981059fd9db4483ea823a591c812a"
+    },
+    "versions": {
+      "python": "3.11.18",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  }
+}
