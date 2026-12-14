@@ -423,7 +423,7 @@ async function draw(){
   const horizontal=Math.max(spanX,spanY,.001);
   // Move the initial camera closer without altering the physical axis scales.
   // Narrow panels need a little more distance to retain the terrain and axes.
-  const cameraDistance=el("terrain-chart").clientWidth<500?1.15:1;
+  const cameraDistance=el("terrain-chart").clientWidth<500?1.35:1;
   const terrainLayout=Object.assign({},common,{margin:{l:5,r:5,t:0,b:10},scene:{
     xaxis:{title:{text:"東西 (km)"}},yaxis:{title:{text:"南北 (km)"}},
     zaxis:{title:{text:"DSM 高度 (km)"},range:[zmin,zmax]},
