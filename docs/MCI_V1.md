@@ -28,10 +28,12 @@ Calibration must be applied to contemporaneous features first, followed by tempo
 | Data | Relevant information | Limitation for this target |
 |---|---|---|
 | EarthEnv MODIS cloud frequency | Approximately 1 km daytime cloud detection, February 2000–March 2014, near the Terra/Aqua daytime overpasses | Column cloud detection does not by itself establish contact with local ground; its period and sampling must be matched when comparing |
-| CHELSA-BIOCLIM+ cloud and humidity | Downscaled cloud and near-surface humidity information; its method already uses vertical ERA5 cloud information, terrain/wind exposure and cloud-base-related adjustments | A specific variable, release and time period must be identified; novel use of ERA5 plus terrain cannot be claimed on its own |
+| CHELSA-BIOCLIM+ cloud and humidity | Cloud area fraction `clt` V2.1 is a 1.5 arcmin product (approximately 3 km at the equator), an exception to the usual 30 arcsec CHELSA grid; monthly near-surface humidity is a different variable. Its method already uses vertical ERA5 cloud information and terrain/wind exposure. | The acquired native `clt` rasters confirm the coarser grid. Whole-column cloud cover is not hourly local immersion; novel use of ERA5 plus terrain cannot be claimed on its own. |
 | MCI development target | Local surface contact, monthly day/night frequencies and support diagnostics | Requires direct/defensible labels and successful geographic transfer; superiority over the above products is not yet demonstrated |
 
-The Phase C pilot compares lowest-level ERA5 CF, height-interpolated raw CF and prespecified logistic calibrators on identical supported station reports. The completed thermodynamic extension adds temperature, humidity, condensate and pressure vertical velocity, and tests frozen candidates against withheld regions and years on common ground/feature support. It does **not** yet include an EarthEnv or CHELSA benchmark, a MODIS predictor, or a direct canopy-immersion validation series.
+The Phase C pilot compares lowest-level ERA5 CF, height-interpolated raw CF and prespecified logistic calibrators on identical supported station reports. The completed thermodynamic extension adds temperature, humidity, condensate and pressure vertical velocity, and tests frozen candidates against withheld regions and years on common ground/feature support. [External-product point acquisition](mci_external_baselines/README.md) now includes 12 author-archived MODIS monthly climatology rasters and 48 CHELSA monthly rasters at the 17 frozen stations. Acquisition alone is not a matched performance comparison; no MODIS predictor or direct canopy-immersion validation series has been added.
+
+The [independent-observation extension](MCI_INDEPENDENT_OBSERVATIONS.md) keeps the original training years and candidate models fixed, adds a previously unused Zeppelin site, and audits Swiss official daily fog records against the existing report archive. The Zeppelin release contains selected visibility/inlet-state scans; it is not continuous particle-based clear/cloud truth. This evaluation remains separate from a validated 1991–2020 forest climatology.
 
 ## Planned layers and precise meanings
 
@@ -81,11 +83,11 @@ COG, STAC and archival distribution remain planned. Integer encoding must be app
 
 ## Reproduction and sources
 
-Install the tested MCI dependencies with `python -m pip install -r requirements-mci.txt`. The pinned xarray/Zarr pair avoids a reproduced incompatible-API failure. Actions records the full installed environment as an artifact. Raw full-period accumulation and frozen Phase C acquisition are manually dispatched; the thermodynamic transfer workflow runs on relevant product-branch changes.
+Install the tested MCI dependencies with `python -m pip install -r requirements-mci.txt`. The pinned xarray/Zarr pair avoids a reproduced incompatible-API failure. The independent-observation workflow adds `requirements-mci-external.txt` and constrains the original fitted-model environment using `docs/mci_transfer/ci_environment.txt`. Actions records the full installed environment as an artifact. Old full-period accumulation and transfer acquisition are manually dispatched; relevant product-branch changes still run regression tests. The new external-observation workflow runs its fixed pilot on changes to its own scripts or protocol.
 
 - [ECMWF cloud fraction definition](https://codes.ecmwf.int/grib/param-db/248)
 - [ERA5 complete dataset](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-complete?tab=overview)
 - [Copernicus DEM product](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)
 - [EarthEnv cloud frequency paper](https://doi.org/10.1371/journal.pbio.1002415)
-- [CHELSA-BIOCLIM+ methods](https://essd.copernicus.org/articles/15/2445/2023/)
+- [CHELSA-BIOCLIM+ methods, including the 1.5 arcmin cloud exception in section 2.2](https://essd.copernicus.org/articles/14/5573/2022/)
 - [NOAA ISD format documentation](https://www.ncei.noaa.gov/pub/data/noaa/isd-format-document.pdf)

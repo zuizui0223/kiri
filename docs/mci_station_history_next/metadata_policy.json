@@ -1,0 +1,127 @@
+{
+  "status": "proposed_source_consistency_policy_not_a_model_validation_protocol",
+  "scope": "MeteoSwiss visual-observation fog-day series at JUN and SAE",
+  "source_attribution": "Source: MeteoSwiss",
+  "selection": {
+    "station_abbrs": [
+      "JUN",
+      "SAE"
+    ],
+    "selection_basis": "Both named Swiss mountain stations were fixed before daily outcomes were inspected",
+    "years": [
+      1995,
+      2005,
+      2015,
+      2018,
+      2019,
+      2020
+    ],
+    "retain_unavailable_station_years": true,
+    "outcome_based_station_replacement_allowed": false
+  },
+  "allowed_uses": [
+    "source availability and missingness audit",
+    "documented daily source-consistency comparison with NOAA-derived reports, preserving unequal temporal sampling",
+    "candidate availability evidence for a separately specified future daily study"
+  ],
+  "disallowed_uses": [
+    "hourly fog or immersion labels from the daily flag",
+    "duration or cloud immersion probability from a binary fog day",
+    "independent forest or canopy validation at these same NOAA stations",
+    "treating blank or absent daily values as zero",
+    "treating a no-fog daily flag as continuous all-day visibility evidence",
+    "using current coordinates as a verified historical epoch",
+    "using barometer elevation as surface or visual-observer elevation",
+    "moving stations to terrain maxima or selecting coordinates using model fit"
+  ],
+  "observation_definition": {
+    "parameter": "w5p002d0",
+    "granularity": "daily",
+    "raw_values": {
+      "1": "fog observed at least once in the calendar day",
+      "0": "no fog occurrence in the published daily observation summary",
+      "empty": "unknown"
+    },
+    "per_observation_times_available": false,
+    "raw_present_weather_codes_available": false,
+    "raw_visibility_available": false,
+    "per_observation_quality_flags_available": false,
+    "timezone": "UTC reference timestamps per MeteoSwiss file documentation",
+    "reference_timestamp_not_an_observation_time": true,
+    "unresolved": "Exact historic observer schedules, sensor locations and aggregation provenance are not established by this product."
+  },
+  "metadata_rules": {
+    "coordinate_requires_epoch_start_end_and_sensor_context": true,
+    "station_series_start_is_not_coordinate_epoch": true,
+    "station_height_barometer_height_and_visual_sensor_height_distinct": true,
+    "historic_override_requires_official_documentary_evidence": true,
+    "all_existing_model_coordinates_unchanged": true
+  },
+  "sites": [
+    {
+      "station_abbr": "JUN",
+      "name": "Jungfraujoch",
+      "wigos_id": "0-20000-0-06730",
+      "noaa_station_id": "06730099999",
+      "current_metadata_reference": {
+        "latitude": 46.547556,
+        "longitude": 7.985444,
+        "station_height_masl": 3571.0,
+        "barometer_height_masl": 3576.0,
+        "visual_observer_height_masl": null,
+        "valid_epoch_start": null,
+        "valid_epoch_end": null,
+        "historical_epoch_verified": false
+      },
+      "fog_inventory": {
+        "station_abbr": "JUN",
+        "parameter_shortname": "w5p002d0",
+        "meas_cat_nr": "1",
+        "data_since": "01.01.1961 00:00",
+        "data_till": "",
+        "owner": "MeteoSchweiz"
+      },
+      "allowed_now": "daily source consistency only",
+      "new_2019_2020_daily_availability": "available with explicit missing days",
+      "coordinate_override_allowed": false,
+      "source_url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-obs/jun/ogd-obs_jun_d_historical.csv",
+      "source_sha256": "78d20e43fec4a0f15107f1142ce58715b39dade2d9d13618a5ce5e980b7b0bcd"
+    },
+    {
+      "station_abbr": "SAE",
+      "name": "Säntis",
+      "wigos_id": "0-20000-0-06680",
+      "noaa_station_id": "06680099999",
+      "current_metadata_reference": {
+        "latitude": 47.249447,
+        "longitude": 9.343469,
+        "station_height_masl": 2501.0,
+        "barometer_height_masl": 2494.0,
+        "visual_observer_height_masl": null,
+        "valid_epoch_start": null,
+        "valid_epoch_end": null,
+        "historical_epoch_verified": false
+      },
+      "fog_inventory": {
+        "station_abbr": "SAE",
+        "parameter_shortname": "w5p002d0",
+        "meas_cat_nr": "1",
+        "data_since": "01.09.1882 00:00",
+        "data_till": "30.12.2017 00:00",
+        "owner": "MeteoSchweiz"
+      },
+      "allowed_now": "daily source consistency only",
+      "new_2019_2020_daily_availability": "unavailable: published fog inventory ends 2017-12-30",
+      "coordinate_override_allowed": false,
+      "source_url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-obs/sae/ogd-obs_sae_d_historical.csv",
+      "source_sha256": "f16b803a72a683287202de44bda541133978d06a6abe64f9949a8fd58f10fad4"
+    }
+  ],
+  "execution_flags": {
+    "model_fitted": false,
+    "external_model_validation_run": false,
+    "hourly_ground_truth_records_added": 0,
+    "historical_coordinate_epochs_resolved": 0,
+    "release_ready": false
+  }
+}

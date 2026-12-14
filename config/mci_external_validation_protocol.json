@@ -1,0 +1,105 @@
+{
+  "protocol_id": "mci-external-zeppelin-1",
+  "status": "fixed_after_source_schema_audit_and_outcome_free_physical_probe_before_sampled_feature_extraction_and_external_scores",
+  "date_jst": "2026-12-14",
+  "release_ready": false,
+  "reference_protocol_path": "config/mci_transfer_protocol.json",
+  "reference_protocol_sha256": "c702053640a1f2ae97b7474c485621fbbe63d47bf8446528746e76004fb59171",
+  "reference_code_commit": "90bf7b936c0f9c5bc29e1e5d96ffe408a336f4e1",
+  "training_panel_sha256": "b398e6789cc09a76288a8bebdb8115098999b0c1b9a6e1fc85f7f17fbe5aa263",
+  "development_years": [
+    1995,
+    2015
+  ],
+  "primary_year": 2017,
+  "secondary_years": [
+    2015,
+    2016,
+    2018
+  ],
+  "evaluation_years": [
+    2015,
+    2016,
+    2017,
+    2018
+  ],
+  "cases": [
+    "reference_frozen_training",
+    "exclude_alps_1995"
+  ],
+  "expected_training_rows": {
+    "reference_frozen_training": 690,
+    "exclude_alps_1995": 611
+  },
+  "source_audit_sensitivity": "Exclude only Alps1995 training rows because official daily fog records establish extensive fog occurrence while NOAA-derived labels recover no positive reports; daily labels are never substituted for hourly labels.",
+  "models": [
+    "raw_cf",
+    "train_prevalence",
+    "logistic_height",
+    "logistic_thermo",
+    "hgb_thermo"
+  ],
+  "targets": [
+    "y",
+    "y_strict"
+  ],
+  "primary_target": "y",
+  "bootstrap": {
+    "replicates": 2000,
+    "random_state": 20261214,
+    "min_days": 10
+  },
+  "source": {
+    "doi": "10.17043/zeppelin-cloud-aerosol-1",
+    "version": 1,
+    "archive_sha256": "8d2e466cb20b289d7df8616dbf39f1cdea6bafa5356ae62fb0a26062956e6d99",
+    "netcdf_sha256": "094f68f71bd1da3f19c85a6cd883adb012c3206edc78c0dae7c56b86641d880a",
+    "screened_scans": true,
+    "full_calendar_truth": false,
+    "forest_truth": false,
+    "particle_measurements_only_on_yes_scans": true
+  },
+  "site": {
+    "station_id": "zeppelin_bolin_v1",
+    "region": "Svalbard",
+    "latitude": 78.90715,
+    "longitude": 11.88668,
+    "elevation_m": 480.0,
+    "height_reference": "Published GCVI inlet altitude; facility coordinates proxy for inlet horizontal position",
+    "facility_ground_m": 474.0,
+    "fm120_inferred_height_m": 475.0,
+    "coordinate_epoch_precision": "Facility proxy, not a surveyed 90m optical sampling volume"
+  },
+  "sampling": {
+    "calendar_function": "kiri.mci.slots",
+    "years": [
+      2015,
+      2016,
+      2017,
+      2018
+    ],
+    "max_midpoint_offset_minutes": 10,
+    "tie_rule": "earlier midpoint then lower source_row_id",
+    "within_release_bounds_only": true,
+    "scan_min_duration_seconds": 300,
+    "scan_max_duration_seconds": 420,
+    "unmatched_is_unknown": true,
+    "source_outcomes_used_for_matching": false
+  },
+  "label_rules": {
+    "y": "Author source_cloud_flag yes=1/no=0, accepted only with finite nonnegative mean visibility consistent with mean<1000m for yes and mean>=1000m for no, duration300..420s; unknown/unmatched remain missing. This is an inlet-state/visibility proxy, not independent particle truth.",
+    "y_strict": "Same no rows remain0; author yes is1 only if visibility_max<1000m and duration>=300s; otherwise unknown. Max is a scan summary; no claim to reconstruct every original1s sample.",
+    "fm120": "Report finite/positive bin support and warm/cold strata only; missing PSD is never zero or clear."
+  },
+  "evaluation_scope": "Transfer to one previously unused Arctic mountain site on published source-screened scan support. Primary2017 is after development2015; all other years and pooled results are secondary. Not a forest-cloud-immersion climatology or geographic replication across multiple independent sites.",
+  "temperature_strata": {
+    "source_column": "observed_temperature_c",
+    "warm": "greater than0C",
+    "cold": "less than or equal0C",
+    "missing": "retained separately"
+  },
+  "allow_external_label_training": false,
+  "allow_outcome_based_source_or_time_selection": false,
+  "final_global_refit": false,
+  "external_baselines": "EarthEnv/CHELSA acquisition is separate; these are not automatically scored as time-matched hourly cloud-immersion probabilities."
+}

@@ -1,0 +1,349 @@
+{
+  "audit_date": "2026-12-14",
+  "status": "actual_observations_acquired_screened_support_only",
+  "model_predictions_examined": false,
+  "external_model_validation_executed_by_acquisition_script": false,
+  "forest_immersion_validation_completed": false,
+  "release_ready": false,
+  "source": {
+    "dataset_doi": "10.17043/zeppelin-cloud-aerosol-1",
+    "dataset_version": "1.0",
+    "title": "Arctic cloud and aerosol measurements from Zeppelin Observatory, Svalbard, November 2015 to February 2018",
+    "authors": [
+      "Linn Karlsson",
+      "Radovan Krejci",
+      "Makoto Koike",
+      "Kerstin Ebell",
+      "Paul Zieger"
+    ],
+    "landing_url": "https://bolin.su.se/data/zeppelin-cloud-aerosol-1",
+    "download_url": "https://bolin.su.se/data/uploads/karlsson-2021-1.zip",
+    "license": "CC BY 4.0",
+    "license_evidence": "Official Bolin metadata page",
+    "paper_url": "https://acp.copernicus.org/articles/21/8933/2021/",
+    "paper_doi": "10.5194/acp-21-8933-2021"
+  },
+  "location": {
+    "source_netcdf_rounded": {
+      "latitude": 78.9,
+      "longitude": 11.9
+    },
+    "source_paper_rounded": {
+      "latitude_dms": "78 54 N",
+      "longitude_dms": "11 53 E",
+      "gcvi_inlet_elevation_m_asl": 480
+    },
+    "provisional_facility_proxy": {
+      "latitude": 78.90715,
+      "longitude": 11.88668,
+      "facility_ground_elevation_m_asl": 474,
+      "url": "https://doi.nilu.no/doi/XDVZ-YJCJ",
+      "historical_optical_probe_survey": false
+    },
+    "fm120_position": {
+      "offset_below_gcvi_m_approx": 5,
+      "inferred_elevation_m_asl_approx": 475,
+      "precise_coordinate_verified": false,
+      "source": "Karlsson et al. 2021 section 3.1; difference-based altitude inference"
+    }
+  },
+  "observation_rules": {
+    "source_cloud_flag": "GCVI versus whole-air inlet, visibility triggered; not independently measured cloud phase",
+    "paper_cloud_criterion": "visibility < 1000 m for at least 5 min",
+    "scan_visibility_max_criterion_is_duration_approximation": true,
+    "original_1s_valid_sample_counts_supplied": false,
+    "no_particle_data_in_no_flag_rows": true,
+    "missing_is_clear": false,
+    "positive_particle_bin_is_truth_label": false,
+    "selection_of_early_no_flag_rows_unresolved": true,
+    "particle_psd_units": "cm-3 for dN/dlogD",
+    "particle_diameter_units": "m",
+    "time_zone": "UTC",
+    "time_zone_evidence": "NetCDF time and time_bounds variables both declare time_zone=UTC",
+    "temperature_units": "degree C",
+    "temperature_source_adjustment_c": -2.6
+  },
+  "actual_data_summary": {
+    "source_rows": 83755,
+    "valid_visibility_mean_rows": 83755,
+    "valid_visibility_max_rows": 83755,
+    "valid_temperature_rows": 81255,
+    "interval_start_utc": "2015-11-27T08:20:13+00:00",
+    "interval_end_utc": "2018-02-05T00:01:44+00:00",
+    "calendar_days_with_observations": 536,
+    "total_scan_hours": 8651.349722222221,
+    "fraction_of_full_calendar_interval_with_published_scans": 0.450223169024286,
+    "cloud_yes_rows": 17521,
+    "cloud_no_rows": 66234,
+    "cloud_unknown_rows": 0,
+    "cloud_yes_scan_hours": 1699.5166666666667,
+    "cloud_no_scan_hours": 6951.833055555556,
+    "strict_visible_below_1km_5min_rows": 17518,
+    "source_yes_but_visibility_max_not_below_1km_rows": 3,
+    "cloud_flag_no_first": "2016-04-14T00:04:30+00:00",
+    "cloud_flag_yes_first": "2015-11-27T08:23:25+00:00",
+    "fm120_any_finite_rows": 17521,
+    "fm120_any_positive_rows": 17412,
+    "fm120_valid_all_zero_rows": 109,
+    "fm120_no_finite_rows": 66234,
+    "fm120_negative_cell_count": 0,
+    "warm_gt0_source_yes_rows": 8443,
+    "warm_gt0_source_no_rows": 21704,
+    "subzero_or_zero_source_yes_rows": 7978,
+    "subzero_or_zero_source_no_rows": 43130,
+    "no_instrument_status_series": true,
+    "missing_is_clear": false,
+    "external_model_validation_executed": false
+  },
+  "files": [
+    {
+      "path": "results/mci_direct_validation/zeppelin_bolin_data/zeppelin-cloud-aerosol-1_part1.nc4",
+      "bytes": 24432175,
+      "sha256": "094f68f71bd1da3f19c85a6cd883adb012c3206edc78c0dae7c56b86641d880a"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_bolin_data/zeppelin-cloud-aerosol-1_part1_header.txt",
+      "bytes": 9177,
+      "sha256": "d22acb581c6abb0c2a855bb2c6c690c9c93060319661940e1a5c31703e06cbe4"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_bolin_data/zeppelin-cloud-aerosol-1_part2.nc4",
+      "bytes": 8551666,
+      "sha256": "cc9e7c8526cd6a0da9bcfd5a2bfdb7497459ee1a3d1bc35d2e7fc324c42e7d12"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_bolin_data/zeppelin-cloud-aerosol-1_part2_header.txt",
+      "bytes": 2670,
+      "sha256": "fd4d55bac8fb4c6c1d99dfdae69eb0f9c25833f70c6881456e98e0d2f9fc9913"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_bolin_data.zip",
+      "bytes": 30908409,
+      "sha256": "8d2e466cb20b289d7df8616dbf39f1cdea6bafa5356ae62fb0a26062956e6d99"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_scan_observations.csv.gz",
+      "bytes": 4108486,
+      "sha256": "27c44b01494a27b5b16165b8d08679393925932d36a57b72120f79c5acaad509"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_observation_summary.json",
+      "bytes": 1235,
+      "sha256": "32b37cf9b4cab06bd42b8e352c39764c31b54316835608dd834001d1d4a8a7b6"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_scan_coverage.csv",
+      "bytes": 1908,
+      "sha256": "9adf6afb052bb841e9e91432a3d13612830a1584bbc47ff802129715a4ea65ec"
+    },
+    {
+      "path": "results/mci_direct_validation/zeppelin_netcdf_metadata.json",
+      "bytes": 9742,
+      "sha256": "88357fa0ac2f38ad935a58dd73e4376985733e4a62c7c96dc5df18ccdf4b5f62"
+    }
+  ],
+  "retrieval_ledger": [
+    {
+      "source": "wayqecha_dryad",
+      "url": "https://doi.org/10.5061/dryad.s4mw6m9g6",
+      "retrieved_utc": "2026-12-14T12:45:06.385734+00:00",
+      "http_status": 200,
+      "final_url": "https://datadryad.org/dataset/doi:10.5061/dryad.s4mw6m9g6",
+      "bytes": 57321,
+      "sha256": "459476e8f40ec8729f7d0fef50e5996cd408403b57dcc60fef04f85e5bd505c5",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "results/mci_direct_validation/wayqecha_dryad.html"
+    },
+    {
+      "source": "wayqecha_zenodo",
+      "url": "https://zenodo.org/records/13727837",
+      "retrieved_utc": "2026-12-14T12:45:06.387295+00:00",
+      "http_status": 200,
+      "final_url": "https://zenodo.org/records/13727837",
+      "bytes": 150520,
+      "sha256": "5c3ad80c5388566412363f0126c87b5e92ea36ab9c64c55c5e338b781ad76f18",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "results/mci_direct_validation/wayqecha_zenodo.html"
+    },
+    {
+      "source": "valencia_zenodo",
+      "url": "https://zenodo.org/records/18434017",
+      "retrieved_utc": "2026-12-14T12:45:06.388849+00:00",
+      "http_status": 200,
+      "final_url": "https://zenodo.org/records/18434017",
+      "bytes": 93464,
+      "sha256": "051b3731d37bd16a6cd7655a67d68d62e7fe46c8352fe9eb53b0a4707b2f77e0",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "results/mci_direct_validation/valencia_zenodo.html"
+    },
+    {
+      "source": "puycloud_stac",
+      "url": "https://www.opgc.fr/stac/browser/",
+      "retrieved_utc": "2026-12-14T12:45:06.390068+00:00",
+      "http_status": 200,
+      "final_url": "https://www.opgc.fr/stac/browser/",
+      "bytes": 1106,
+      "sha256": "bafe8694e525fb74d0496da47788e05313a82b1b223b12bb121c30cfdc7fd041",
+      "content_type": "text/html; charset=UTF-8",
+      "local_file": "results/mci_direct_validation/puycloud_stac.html"
+    },
+    {
+      "source": "zeppelin_bolin",
+      "url": "https://bolin.su.se/data/zeppelin-cloud-aerosol-1",
+      "retrieved_utc": "2026-12-14T12:46:19.595283+00:00",
+      "http_status": 200,
+      "final_url": "https://bolin.su.se/data/zeppelin-cloud-aerosol-1",
+      "declared_bytes": null,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 17812,
+      "sha256": "a767dd925e359662d09e910a1bfdae4ffc6222837c052dc8733af2df75dc0880",
+      "local_file": "results/mci_direct_validation/zeppelin_bolin.html",
+      "complete": true
+    },
+    {
+      "source": "zeppelin_nipr",
+      "url": "https://ads.nipr.ac.jp/data/meta/A20200309-001/record",
+      "retrieved_utc": "2026-12-14T12:46:19.596718+00:00",
+      "http_status": 200,
+      "final_url": "https://ads.nipr.ac.jp/data/meta/A20200309-001/record",
+      "declared_bytes": null,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 8439,
+      "sha256": "d1cb4b833ad6695138f4372756f8f8b0a71d3af2971df17191658a2184b67177",
+      "local_file": "results/mci_direct_validation/zeppelin_nipr.html",
+      "complete": true
+    },
+    {
+      "source": "zeppelin_paper",
+      "url": "https://acp.copernicus.org/articles/21/8933/2021/",
+      "retrieved_utc": "2026-12-14T12:46:19.597927+00:00",
+      "http_status": 200,
+      "final_url": "https://acp.copernicus.org/articles/21/8933/2021/",
+      "declared_bytes": null,
+      "content_type": "text/html",
+      "bytes": 462944,
+      "sha256": "5a99f87d00319007556b566bb1c97f69b82536d2cb2e0d52c7de844087ca54f0",
+      "local_file": "results/mci_direct_validation/zeppelin_paper.html",
+      "complete": true
+    },
+    {
+      "source": "zeppelin_bolin_data",
+      "url": "https://bolin.su.se/data/uploads/karlsson-2021-1.zip",
+      "retrieved_utc": "2026-12-14T12:46:19.598855+00:00",
+      "http_status": 200,
+      "final_url": "https://bolin.su.se/data/uploads/karlsson-2021-1.zip",
+      "declared_bytes": "30908409",
+      "content_type": "application/zip",
+      "bytes": 30908409,
+      "sha256": "8d2e466cb20b289d7df8616dbf39f1cdea6bafa5356ae62fb0a26062956e6d99",
+      "local_file": "results/mci_direct_validation/zeppelin_bolin_data.zip",
+      "complete": true
+    },
+    {
+      "url": "https://www-air.larc.nasa.gov/missions/agage/stations/zeppelin",
+      "final_url": "https://www-air.larc.nasa.gov/missions/agage/stations/zeppelin",
+      "status_code": 200,
+      "bytes": 1481,
+      "sha256": "fb2ac79a023fd392e7b271384d04f09955d50e0757999d9370b9b7d418111345",
+      "retrieved_utc": "2026-12-14T12:51:38.296977+00:00",
+      "local_path": "results/mci_direct_validation/zeppelin_nasa.html"
+    },
+    {
+      "url": "https://doi.nilu.no/doi/XDVZ-YJCJ",
+      "final_url": "https://doi.nilu.no/doi/XDVZ-YJCJ",
+      "status_code": 200,
+      "bytes": 16909,
+      "sha256": "4d7d64c2754d099c27f58769c45cf0dfdf10bd6fb037fe35504942f3a4cc0adf",
+      "retrieved_utc": "2026-12-14T12:51:44.186572+00:00",
+      "local_path": "results/mci_direct_validation/zeppelin_ebas.html"
+    },
+    {
+      "url": "https://ads.nipr.ac.jp/data/js/app.ee45a887.js",
+      "final_url": "https://ads.nipr.ac.jp/data/js/app.ee45a887.js",
+      "status_code": 200,
+      "bytes": 29588,
+      "sha256": "b8c8177559b72986dcc2caca3618aac2aef2db686eda9f97e530169f8f6ba282",
+      "retrieved_utc": "2026-12-14T12:51:49.709126+00:00",
+      "local_path": "results/mci_direct_validation/zeppelin_nipr_app.js"
+    },
+    {
+      "url": "https://ads.nipr.ac.jp/data/js/chunk-common.3849e18b.js",
+      "status_code": 200,
+      "bytes": 47665,
+      "sha256": "878b0cbc91e0181aa22ef1d7307340c95e1393f74aed9c9544e7b66be807c954",
+      "retrieved_utc": "2026-12-14T12:52:52.432751+00:00"
+    },
+    {
+      "url": "https://ads.nipr.ac.jp/data/js/2.3f92e381.js",
+      "status_code": 200,
+      "bytes": 13613,
+      "sha256": "ae76d19f4619d499ac9dfed178ff0519aac443655bc72013f8cc7d58f175389c",
+      "retrieved_utc": "2026-12-14T12:52:58.013209+00:00"
+    },
+    {
+      "url": "https://ads.nipr.ac.jp/data/js/6.4fe03f8d.js",
+      "status_code": 200,
+      "bytes": 17763,
+      "sha256": "4bddf8937e18d43ec1216142cc0f2cb670618116812d7000b77d5861d48d4452",
+      "retrieved_utc": "2026-12-14T12:53:02.047632+00:00"
+    },
+    {
+      "url": "https://ads.nipr.ac.jp/api/v1/metadata/A20200309-001/2.00",
+      "status_code": 200,
+      "bytes": 9567,
+      "sha256": "df9016dc7d5883b7d7f2d1ca24be40c3daf525c7ec15a61ee5550e3972896ead",
+      "retrieved_utc": "2026-12-14T12:54:14.904333+00:00",
+      "discovery": "Official public application: /data/js/chunk-common.3849e18b.js apiBaseUrl + /metadata/{id}/{version}"
+    }
+  ],
+  "other_sources": [
+    {
+      "name": "NIPR ADS Mt Zeppelin FM120 concentration",
+      "id": "A20200309-001",
+      "version": "2.00",
+      "metadata_url": "https://ads.nipr.ac.jp/api/v1/metadata/A20200309-001/2.00",
+      "metadata_access": "public",
+      "data_authority": "limited",
+      "access_constraints": "Embargo",
+      "open_date": "2030-03-31",
+      "required_user_name_email": true,
+      "download_attempted": false,
+      "actual_rows_acquired": 0
+    },
+    {
+      "name": "Luquillo direct forest cloud immersion",
+      "id": "5f7cc24f82ce1d74e7db5531",
+      "prior_status": "403 explicit request blocked",
+      "retried_in_this_acquisition": false,
+      "alternate_proxy_or_CI_or_credentials_used": false,
+      "actual_rows_acquired": 0
+    },
+    {
+      "name": "Valencia fog-water collection 2004",
+      "doi": "10.5281/zenodo.18434017",
+      "status": "metadata_only",
+      "actual_rows_acquired": 0,
+      "not_binary_cloud_absence_truth": true
+    },
+    {
+      "name": "Wayqecha cloud-curtain experiment",
+      "doi": "10.5061/dryad.s4mw6m9g6",
+      "status": "metadata_only",
+      "actual_rows_acquired": 0,
+      "leaf_wetness_not_direct_cloud_truth": true
+    }
+  ],
+  "reproduction": {
+    "cli": "python -m scripts.mci_zeppelin --download",
+    "offline_cli": "python -m scripts.mci_zeppelin --source results/mci_direct_validation/zeppelin_bolin_data/zeppelin-cloud-aerosol-1_part1.nc4",
+    "additional_netcdf_dependencies": {
+      "h5netcdf": "1.8.3",
+      "h5py": "3.16.0"
+    },
+    "source_unit_tests": "python -m unittest tests.test_mci_zeppelin",
+    "test_count": 9,
+    "test_result": "passed",
+    "actual_archive_replay": "passed",
+    "existing_dependency_files_changed": false
+  }
+}

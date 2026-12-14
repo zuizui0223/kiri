@@ -1,0 +1,187 @@
+{
+  "status": "official_daily_fog_series_acquired",
+  "release_ready": false,
+  "scope": "daily_fog_occurrence_at_any_visual_observation_not_hourly_immersion",
+  "source_attribution": "Source: MeteoSwiss",
+  "license": "CC-BY",
+  "references": {
+    "collection_documentation": "https://opendatadocs.meteoswiss.ch/a-data-groundbased/a8-meteorological-visual-observations",
+    "format_time_missing": "https://opendatadocs.meteoswiss.ch/general/download",
+    "fog_day_definition": "https://www.meteoswiss.admin.ch/dam/jcr%3Aa06df83d-2809-409b-be10-69729b670594/meteoSchweiz_fachbericht-266.pdf"
+  },
+  "daily_rows": 4382,
+  "requested_years": [
+    1995,
+    2005,
+    2015,
+    2018,
+    2019,
+    2020
+  ],
+  "stations": [
+    "JUN",
+    "SAE"
+  ],
+  "hourly_fog_labels_acquired": 0,
+  "direct_forest_immersion_labels_acquired": 0,
+  "external_model_validation_executed": false,
+  "raw_daily_files_retained": true,
+  "source_field": {
+    "parameter_shortname": "w5p002d0",
+    "parameter_description_de": "Tag mit Nebel",
+    "parameter_description_fr": "Jour avec brouillard",
+    "parameter_description_it": "Giorno con nebbia",
+    "parameter_description_en": "Day with fog",
+    "parameter_group_de": "Beobachtung visuell",
+    "parameter_group_fr": "Observations visuelles",
+    "parameter_group_it": "Osservazioni visive",
+    "parameter_group_en": "Visual observation",
+    "parameter_granularity": "D",
+    "parameter_decimals": "0",
+    "parameter_datatype": "Integer",
+    "parameter_unit": "y/n"
+  },
+  "format": "Windows-1252, semicolon-separated; empty fields missing",
+  "timestamp_meaning": "UTC reference timestamp at start of daily interval; not an actual fog observation time",
+  "fog_day_meaning": "One or more reported fog occurrences during the calendar day; does not encode fog duration or full-day occupancy",
+  "per_observation_ww_visibility_qc_available": false,
+  "daily_to_hourly_conversion_allowed": false,
+  "historical_coordinate_override_allowed": false,
+  "source_files": 7,
+  "all_advertised_checksums_verified": true,
+  "coverage": [
+    {
+      "station_abbr": "JUN",
+      "year": 1995,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 365,
+      "fog_days": 284,
+      "nonfog_days": 81,
+      "inventory_days": 365,
+      "unknown_fog_days": 0
+    },
+    {
+      "station_abbr": "JUN",
+      "year": 2005,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 365,
+      "fog_days": 249,
+      "nonfog_days": 116,
+      "inventory_days": 365,
+      "unknown_fog_days": 0
+    },
+    {
+      "station_abbr": "JUN",
+      "year": 2015,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 358,
+      "fog_days": 243,
+      "nonfog_days": 115,
+      "inventory_days": 365,
+      "unknown_fog_days": 7
+    },
+    {
+      "station_abbr": "JUN",
+      "year": 2018,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 357,
+      "fog_days": 263,
+      "nonfog_days": 94,
+      "inventory_days": 365,
+      "unknown_fog_days": 8
+    },
+    {
+      "station_abbr": "JUN",
+      "year": 2019,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 355,
+      "fog_days": 251,
+      "nonfog_days": 104,
+      "inventory_days": 365,
+      "unknown_fog_days": 10
+    },
+    {
+      "station_abbr": "JUN",
+      "year": 2020,
+      "expected_days": 366,
+      "source_daily_rows": 366,
+      "fog_days_known": 358,
+      "fog_days": 260,
+      "nonfog_days": 98,
+      "inventory_days": 366,
+      "unknown_fog_days": 8
+    },
+    {
+      "station_abbr": "SAE",
+      "year": 1995,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 365,
+      "fog_days": 289,
+      "nonfog_days": 76,
+      "inventory_days": 365,
+      "unknown_fog_days": 0
+    },
+    {
+      "station_abbr": "SAE",
+      "year": 2005,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 365,
+      "fog_days": 265,
+      "nonfog_days": 100,
+      "inventory_days": 365,
+      "unknown_fog_days": 0
+    },
+    {
+      "station_abbr": "SAE",
+      "year": 2015,
+      "expected_days": 365,
+      "source_daily_rows": 365,
+      "fog_days_known": 363,
+      "fog_days": 243,
+      "nonfog_days": 120,
+      "inventory_days": 365,
+      "unknown_fog_days": 2
+    },
+    {
+      "station_abbr": "SAE",
+      "year": 2018,
+      "expected_days": 365,
+      "source_daily_rows": 359,
+      "fog_days_known": 0,
+      "fog_days": 0,
+      "nonfog_days": 0,
+      "inventory_days": 0,
+      "unknown_fog_days": 365
+    },
+    {
+      "station_abbr": "SAE",
+      "year": 2019,
+      "expected_days": 365,
+      "source_daily_rows": 300,
+      "fog_days_known": 0,
+      "fog_days": 0,
+      "nonfog_days": 0,
+      "inventory_days": 0,
+      "unknown_fog_days": 365
+    },
+    {
+      "station_abbr": "SAE",
+      "year": 2020,
+      "expected_days": 366,
+      "source_daily_rows": 319,
+      "fog_days_known": 0,
+      "fog_days": 0,
+      "nonfog_days": 0,
+      "inventory_days": 0,
+      "unknown_fog_days": 366
+    }
+  ],
+  "daily_sha256": "fb10b9af8bf252a0ec51db93cdc636d3b45b171f20346f914a216bd4e0dc2651"
+}

@@ -1,0 +1,194 @@
+name: MCI independent observations and source audit
+on:
+  push:
+    branches: ['product/mountain-immersion-v1']
+    paths:
+      - 'scripts/mci_external_*.py'
+      - 'scripts/mci_zeppelin.py'
+      - 'scripts/mci_meteoswiss.py'
+      - 'scripts/mci_source_audit.py'
+      - 'tests/test_mci_external_*.py'
+      - 'tests/test_mci_zeppelin.py'
+      - 'tests/test_mci_meteoswiss.py'
+      - 'tests/test_mci_source_audit.py'
+      - 'config/mci_external_validation_protocol.json'
+      - 'requirements-mci-external.txt'
+      - '.github/workflows/mci-independent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mci-independent-observations
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: '1'
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - run: python -m unittest discover -s tests -v
+      - run: pip freeze > mci-external-environment.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: mci-external-environment, path: mci-external-environment.txt}
+  prepare:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - run: python -m scripts.mci_zeppelin --download --out results/zeppelin
+      - run: >-
+          python -m scripts.mci_external_sample
+          --scans results/zeppelin/zeppelin_scan_observations.csv.gz
+          --protocol config/mci_external_validation_protocol.json --out results/sample
+      - run: >-
+          python -m scripts.mci_external_physical_probe
+          --protocol config/mci_external_validation_protocol.json --out results/probe
+      - run: >-
+          python -m scripts.mci_station_features terrain
+          --observations results/sample/observations.csv --halo --out results/terrain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mci-external-inputs
+          path: |
+            results/sample/
+            results/probe/
+            results/terrain/
+            results/zeppelin/zeppelin_scan_observations.csv.gz
+            results/zeppelin/zeppelin_scan_coverage.csv
+            results/zeppelin/zeppelin_observation_summary.json
+            results/zeppelin/zeppelin_netcdf_metadata.json
+            results/zeppelin/zeppelin_reproduction_retrieval.json
+  features:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-external-inputs, path: data/pilot}
+      - run: >-
+          python -m scripts.mci_station_features extract
+          --observations data/pilot/sample/observations.csv
+          --terrain data/pilot/terrain/terrain.csv
+          --years 2015 2016 2017 2018 --thermodynamics
+          --shard ${{ matrix.shard }} --nshards 16 --out results/features
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-external-features-${{ matrix.shard }}', path: results/features/}
+  evaluate:
+    needs: features
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-external-features-*', merge-multiple: true, path: data/features}
+      - uses: actions/download-artifact@v4
+        with: {name: mci-external-inputs, path: results/source_inputs}
+      - run: python -m scripts.mci_station_features combine --root data/features --nshards 16 --out results/panel
+      - name: Verify and extract the exact archived development panel
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, zipfile
+          archive = pathlib.Path('docs/mci_transfer/mci_transfer_corrected_results.zip')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == 'e2332cd7c3294167bd23e781fd8973034047de6fae3552717ae4958a1c6a0372'
+          frozen_helpers = {
+              'kiri/mci_transfer.py': '7dae7bd7454fa2f50938f3e67d236c35e7e83a63812b4e13f53d361392dcc857',
+              'kiri/mci_calibration.py': 'aa4330afa3b39bc7dab718632c8f682f0c62e1a4da461921ba5b0e8b234f4f8f',
+              'scripts/mci_transfer.py': 'e81f786f06e467f554347a6275a1d870d0ea42aa70debc0a5d133bb61d2edb54',
+          }
+          for name, expected in frozen_helpers.items():
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() == expected, name
+          with zipfile.ZipFile(archive) as src:
+              src.extractall('data/reference')
+          PY
+      - run: >-
+          python -m scripts.mci_external_evaluate
+          --training-panel data/reference/panel/panel.csv.gz
+          --external-panel results/panel/panel.csv.gz
+          --protocol config/mci_external_validation_protocol.json --out results/evaluation
+      - name: Record execution provenance
+        run: |
+          pip freeze > results/environment.txt
+          python - <<'PY'
+          import json, os, pathlib
+          pathlib.Path('results/run_provenance.json').write_text(json.dumps({
+              'run_id': os.environ['GITHUB_RUN_ID'], 'commit': os.environ['GITHUB_SHA'],
+              'reference_code_commit': '90bf7b936c0f9c5bc29e1e5d96ffe408a336f4e1',
+              'development_environment_constrained': True,
+              'frozen_model_helpers_verified': True,
+              'one_external_site': True, 'full_calendar_truth': False,
+              'forest_canopy_truth': False, 'release_ready': False
+          }, indent=2) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-external-evaluation-results, path: results/}
+  swiss-source-audit:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - run: python -m scripts.mci_meteoswiss --years 1995 2005 2015 2018 2019 2020 --out results/official_daily
+      - name: Verify and extract the corrected NOAA reports
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, zipfile
+          archive = pathlib.Path('docs/mci_transfer/mci_transfer_corrected_results.zip')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == 'e2332cd7c3294167bd23e781fd8973034047de6fae3552717ae4958a1c6a0372'
+          with zipfile.ZipFile(archive) as src:
+              src.extractall('data/reference')
+          PY
+      - run: >-
+          python -m scripts.mci_source_audit
+          --official results/official_daily/daily_fog.csv
+          --metadata results/official_daily/station_metadata.json
+          --noaa data/reference/observations/observations.csv
+          --ledger data/reference/observations/download_ledger.csv --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-swiss-source-audit, path: results/}
+  external-baseline-acquisition:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci-external.txt'}
+      - run: pip install -c docs/mci_transfer/ci_environment.txt -r requirements-mci-external.txt
+      - run: >-
+          python -m scripts.mci_external_baselines extract
+          --catalog docs/mci_external_baselines/source_catalog.json
+          --out results/external_baselines --workers 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-external-baseline-points, path: results/}

@@ -1,0 +1,9 @@
+{
+  "unit_tests_passed": 8,
+  "offline_replay_identical": true,
+  "daily_rows": 4382,
+  "daily_sha256": "fb10b9af8bf252a0ec51db93cdc636d3b45b171f20346f914a216bd4e0dc2651",
+  "raw_source_files_retained": true,
+  "historical_coordinate_epochs_resolved": 0,
+  "model_training_or_scoring_run": false
+}

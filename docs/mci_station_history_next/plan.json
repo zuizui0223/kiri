@@ -1,0 +1,22 @@
+{
+  "stations": {
+    "JUN": "06730099999",
+    "SAE": "06680099999"
+  },
+  "years": [
+    1995,
+    2005,
+    2015,
+    2018,
+    2019,
+    2020
+  ],
+  "station_selection": "JUN and SAE fixed before outcome inspection",
+  "collection": "https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-obs",
+  "parameter": "w5p002d0",
+  "target": "daily_fog_occurrence_at_any_visual_observation_not_hourly_immersion",
+  "no_hourly_label_conversion": true,
+  "no_station_coordinate_override": true,
+  "no_model_fitting": true,
+  "intended_use": "Originating-agency fog-day availability and NOAA source consistency, not independent canopy truth"
+}

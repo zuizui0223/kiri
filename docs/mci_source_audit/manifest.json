@@ -1,0 +1,188 @@
+{
+  "audit_id": "mci-swiss-daily-source-audit-1",
+  "created_at_utc": "2026-12-14T13:07:46.565288+00:00",
+  "purpose": "Same-station, same-year source-support audit; not hourly validation or a new independent holdout.",
+  "years": [
+    1995,
+    2005,
+    2015,
+    2018
+  ],
+  "excluded_future_years": [
+    2019,
+    2020
+  ],
+  "exclusion_reason": "No NOAA input for 2019/2020 in this corrected full-routine panel; absent records are not negative observations.",
+  "calendar": "Complete UTC source-calendar days for both fixed stations in each selected year; 8 assigned NOAA routine slots/day.",
+  "noaa_grouping": "Actual report timestamps converted to UTC before calendar-day grouping. Cross-day assignment to routine slots is rejected; selected actual data have zero time/slot offset.",
+  "official_support": "Published binary fog occurrence at least once among visual observations on the source day; individual observation times and duration unavailable.",
+  "noaa_support": "Existing corrected visibility/present-weather proxy labels at sampled routine times; unknown labels and absent slots remain separate.",
+  "common_known_definition": "Official daily flag known AND at least one NOAA record that day has a known proxy label; not two equivalent known daily truth labels.",
+  "interpretation_limits": [
+    "A daily fog flag is not copied to hourly rows.",
+    "Eight sampled negative reports do not exclude fog between reports.",
+    "Different daily summaries are not, by themselves, contradictions or individual NOAA label errors.",
+    "No false-positive/false-negative rate, hourly AUC, probability, or model score is computed.",
+    "These are two distribution/aggregation sources from the same stations, not independent forest/canopy truth."
+  ],
+  "inputs": {
+    "official_normalized_daily": {
+      "path": "results/mci_station_history_next/official_daily/daily_fog.csv",
+      "sha256": "fb10b9af8bf252a0ec51db93cdc636d3b45b171f20346f914a216bd4e0dc2651",
+      "bytes": 1016564
+    },
+    "corrected_noaa_routine": {
+      "path": "results/mci_transfer_ci/mci-transfer-corrected-results/observations/observations.csv",
+      "sha256": "43bb1b2dbfc4fe0a8c357c42d7f57ac09abec5481608c914fa745856ca5edb8f",
+      "bytes": 48937836
+    },
+    "noaa_download_ledger": {
+      "path": "results/mci_transfer_ci/mci-transfer-corrected-results/observations/download_ledger.csv",
+      "sha256": "62a4f92997ef7737ce3aa3e36e64f7ccaa4de5585eb8fd6fc50e1080eb2b9519",
+      "bytes": 56073
+    },
+    "official_station_metadata": {
+      "path": "docs/mci_station_history_next/station_metadata.json",
+      "sha256": "71b50b65232708236d9f350396fe6bfce85d5fc5bf152fbbe4c41b6b4f3def2a",
+      "bytes": 4750
+    }
+  },
+  "official_input_accounting": {
+    "input_rows": 4382,
+    "selected_rows": 2920,
+    "excluded_other_year_rows": 1462
+  },
+  "noaa_input_accounting": {
+    "input_rows": 115386,
+    "selected_rows": 22954,
+    "nonzero_time_slot_offset_rows": 0,
+    "excluded_other_station_rows": 92432
+  },
+  "mapping_evidence": [
+    {
+      "station_abbr": "JUN",
+      "noaa_station_id": "06730099999",
+      "wigos_id": "0-20000-0-06730",
+      "official_source_url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-obs/jun/ogd-obs_jun_d_historical.csv",
+      "official_source_sha256": "78d20e43fec4a0f15107f1142ce58715b39dade2d9d13618a5ce5e980b7b0bcd",
+      "historical_coordinate_epoch_verified": false
+    },
+    {
+      "station_abbr": "SAE",
+      "noaa_station_id": "06680099999",
+      "wigos_id": "0-20000-0-06680",
+      "official_source_url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-obs/sae/ogd-obs_sae_d_historical.csv",
+      "official_source_sha256": "f16b803a72a683287202de44bda541133978d06a6abe64f9949a8fd58f10fad4",
+      "historical_coordinate_epoch_verified": false
+    }
+  ],
+  "inherited_noaa_raw_source_ledger": [
+    {
+      "station_id": "06680099999",
+      "year": "1995",
+      "source_key": "1995/06680099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/1995/06680099999.csv",
+      "sha256": "e5bd6c75d7ecf5ccc88c406d129855c9f57c691daa8aec6c22615d6cb47bb8dc",
+      "bytes": "1061234.0",
+      "retrieved_utc": "2026-12-14T11:21:40.877762+00:00",
+      "status": "ok"
+    },
+    {
+      "station_id": "06680099999",
+      "year": "2005",
+      "source_key": "2005/06680099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2005/06680099999.csv",
+      "sha256": "3354ccf696a6479daaf27eb644d39cf5b813e974b36090b94be21d1fe537ef6a",
+      "bytes": "3085451.0",
+      "retrieved_utc": "2026-12-14T11:21:41.892728+00:00",
+      "status": "ok"
+    },
+    {
+      "station_id": "06680099999",
+      "year": "2015",
+      "source_key": "2015/06680099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2015/06680099999.csv",
+      "sha256": "ddf4249b8cd0d36e2d30e27daa385a2784d8776d7271c0b46f0b8dbde1107eb9",
+      "bytes": "3551545.0",
+      "retrieved_utc": "2026-12-14T11:21:42.172406+00:00",
+      "status": "ok"
+    },
+    {
+      "station_id": "06680099999",
+      "year": "2018",
+      "source_key": "2018/06680099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2018/06680099999.csv",
+      "sha256": "32aba803fce7e29e5dbb9cddc1799281b4a154394a95b4aeed3b15a1face662d",
+      "bytes": "3256330.0",
+      "retrieved_utc": "2026-12-14T11:21:42.132379+00:00",
+      "status": "ok"
+    },
+    {
+      "station_id": "06730099999",
+      "year": "1995",
+      "source_key": "1995/06730099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/1995/06730099999.csv",
+      "sha256": "ec98694bfc41a497aa4f4c3477d1baf3c538e32be591b4f3bd04c0e62c6b6b4e",
+      "bytes": "988472.0",
+      "retrieved_utc": "2026-12-14T11:21:42.655777+00:00",
+      "status": "ok"
+    },
+    {
+      "station_id": "06730099999",
+      "year": "2005",
+      "source_key": "2005/06730099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2005/06730099999.csv",
+      "sha256": "12f15a60f08dedb12806d34bd5e72bd2feef6301d5410295a095f570f9bca284",
+      "bytes": "3030919.0",
+      "retrieved_utc": "2026-12-14T11:21:42.851784+00:00",
+      "status": "ok"
+    },
+    {
+      "station_id": "06730099999",
+      "year": "2015",
+      "source_key": "2015/06730099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2015/06730099999.csv",
+      "sha256": "41e8ed750dbe205f97d6aab8403596410c33fda5f01a2513c14401dae950d5aa",
+      "bytes": "3409144.0",
+      "retrieved_utc": "2026-12-14T11:21:43.287404+00:00",
+      "status": "ok"
+    },
+    {
+      "station_id": "06730099999",
+      "year": "2018",
+      "source_key": "2018/06730099999.csv",
+      "url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2018/06730099999.csv",
+      "sha256": "c845b78b992ad403eca00deb7b4fe37cc0b0b5c701df40b2283ebc34279b195a",
+      "bytes": "3249695.0",
+      "retrieved_utc": "2026-12-14T11:21:43.355497+00:00",
+      "status": "ok"
+    }
+  ],
+  "raw_noaa_hash_note": "Raw-file hashes and URLs are inherited from the corrected acquisition ledger; normalized input and ledger hashes are computed locally in this audit.",
+  "daily_rows": 2920,
+  "station_year_rows": 8,
+  "outputs": {
+    "daily_audit.csv": {
+      "rows": 2920,
+      "sha256": "2c6fe683cea465c77e3fc1455ffe241369f64144d4877df319c989764085a324"
+    },
+    "station_year_summary.csv": {
+      "rows": 8,
+      "sha256": "751e19bf607faa6ec2af62ff1c13d1fde20ddec6f13e6edf39c54718642bd4ba"
+    },
+    "source_support_matrix.csv": {
+      "rows": 47,
+      "sha256": "27688e8cf174c1b10c1a1cf118054d5167a63c49a836a111f5192e608502bef4"
+    },
+    "noaa_label_reason_counts.csv": {
+      "rows": 47,
+      "sha256": "ea86cc74081c50ef7d4b5d8853f0759d79bd454b5e19aae57d93b5542fd6a286"
+    }
+  },
+  "model_fitted": false,
+  "model_evaluation_executed": false,
+  "hourly_labels_added": 0,
+  "training_inputs_modified": false,
+  "existing_protocols_modified": false,
+  "release_ready": false
+}
