@@ -1,4 +1,4 @@
-"""Exercise a generated offline viewer in an installed Chrome browser."""
+"""Exercise the combined cloud/terrain offline viewer in installed Chrome."""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +6,16 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+
+
+TERRAIN_INDICATORS = (
+    "slope_deg", "aspect_deg", "gradient_supported",
+    "tpi_500m", "tpi_z_500m", "neighbourhood_sd_500m",
+    "neighbourhood_coverage_500m", "tile_window_complete_500m",
+    "tpi_2000m", "tpi_z_2000m", "neighbourhood_sd_2000m",
+    "neighbourhood_coverage_2000m", "tile_window_complete_2000m",
+    "terrain_position_class", "mountain_common_mask", "terrain_analysis_mask",
+)
 
 
 def run(html, output, browser_path=None):
@@ -60,46 +70,56 @@ def run(html, output, browser_path=None):
             payload_summary = page.evaluate("""() => {
                 const d=JSON.parse(document.getElementById('kiri-data').textContent);
                 return {tiles:d.products.map(p=>({tile:p.tile_id,vertices:p.row.length,cells:p.cells.length})),
-                        metrics:d.metric_order.length,period:d.source_period};
+                        metrics:d.metric_order.length,period:d.source_period,
+                        metric_order:d.metric_order,groups:d.metric_groups,
+                        optgroups:Array.from(document.querySelectorAll('#metric-select optgroup')).map(g=>({
+                            label:g.label,metrics:Array.from(g.querySelectorAll('option')).map(o=>o.value)}))};
             }""")
-            assert payload_summary["metrics"] == 21
+            assert payload_summary["metrics"] == 37
             assert payload_summary["period"] == {"start_year": 2011, "end_year": 2020}
             assert all(p["cells"] > 0 for p in payload_summary["tiles"])
+            assert set(TERRAIN_INDICATORS) <= set(payload_summary["metric_order"])
+            assert {g["id"] for g in payload_summary["groups"]} == {"cloud", "terrain", "support"}
+            assert payload_summary["optgroups"] == [
+                {"label": g["label"], "metrics": g["metrics"]} for g in payload_summary["groups"]]
+            assert sorted(k for g in payload_summary["groups"] for k in g["metrics"]) == sorted(
+                payload_summary["metric_order"])
             metrics = [
                 "annual_model_cloud_fraction", "monthly_model_cloud_fraction_06",
                 "night_minus_day_model_cloud_fraction", "lowest_level_substitution_share",
                 "dsm_height_m", "mountain_class",
+                "slope_deg", "aspect_deg", "tpi_500m", "tpi_z_2000m",
+                "terrain_position_class", "neighbourhood_coverage_2000m",
+                "gradient_supported", "tile_window_complete_2000m", "terrain_analysis_mask",
             ]
-            for tile_index in range(len(payload_summary["tiles"])):
-                if str(tile_index) != page.locator("#tile-select").input_value():
-                    select("#tile-select", str(tile_index))
-                for metric in metrics:
-                    if page.locator("#metric-select").input_value() != metric:
-                        select("#metric-select", metric)
-                    values = page.evaluate("""() => {
-                        const d=JSON.parse(document.getElementById('kiri-data').textContent),
-                              p=d.products[Number(document.getElementById('tile-select').value)],
-                              key=document.getElementById('metric-select').value,
-                              row=Number(document.body.dataset.viewerSourceRow),
-                              col=Number(document.body.dataset.viewerSourceCol),
-                              v=p.row.findIndex((r,i)=>r===row && p.col[i]===col);
-                        return {expected:p.values[key][v],height:p.height_m[v],
-                                text:document.getElementById('point-metric-value').textContent,
-                                coloured:document.getElementById('map-chart').data[1].x.length,
-                                meshTriangles:document.getElementById('terrain-chart').data[1].i.length};
-                    }""")
-                    assert values["expected"] is not None
-                    digits = 0 if metric == "mountain_class" else 1 if metric == "dsm_height_m" else 6
-                    assert abs(float(values["text"]) - values["expected"]) <= .5001 * 10**(-digits)
-                    assert values["coloured"] > 0 and values["meshTriangles"] > 0
-                    checks.append({"tile": tile_index, "metric": metric, "point_value_matches": True,
-                                   "mesh_triangles": values["meshTriangles"]})
 
-                select("#metric-select", "annual_model_cloud_fraction")
-                # Click an actual plotted vertex, using its rendered axis transform.
+            def current_value():
+                return page.evaluate("""() => {
+                    const d=JSON.parse(document.getElementById('kiri-data').textContent),
+                          p=d.products[Number(document.getElementById('tile-select').value)],
+                          key=document.getElementById('metric-select').value,
+                          row=Number(document.body.dataset.viewerSourceRow),
+                          col=Number(document.body.dataset.viewerSourceCol),
+                          v=p.row.findIndex((r,i)=>r===row && p.col[i]===col),
+                          g=document.getElementById('map-chart'),t=g.data[1],full=g._fullData[1],
+                          mesh=document.getElementById('terrain-chart').data[1];
+                    return {expected:p.values[key][v],height:p.height_m[v],
+                            text:document.getElementById('point-metric-value').textContent,
+                            coloured:t.x.length,
+                            meshTriangles:mesh.i.length,meshFaceColours:mesh.facecolor?mesh.facecolor.length:null,
+                            style:d.metric_styles[key],definition:p.definitions[key],
+                            colourLimits:[t.marker.cmin,t.marker.cmax],colourScale:full.marker.colorscale,
+                            seasonalValues:document.getElementById('season-chart').data[0].y,
+                            expectedSeasonal:Array.from({length:12},(_,i)=>
+                                p.values['monthly_model_cloud_fraction_'+String(i+1).padStart(2,'0')][v])};
+                }""")
+
+            def click_foreground_point():
+                # Use the rendered axis transform to click an actual, finite source vertex.
                 target = page.evaluate("""() => {
                     const g=document.getElementById('map-chart'), t=g.data[1],
                           k=Math.floor(t.x.length*.37), b=g.getBoundingClientRect();
+                    if(!t.x.length) throw new Error('No finite foreground point to select');
                     return {vertex:t.customdata[k][0],x:b.left+g._fullLayout.xaxis._offset+g._fullLayout.xaxis.l2p(t.x[k]),
                             y:b.top+g._fullLayout.yaxis._offset+g._fullLayout.yaxis.l2p(t.y[k])};
                 }""")
@@ -107,11 +127,62 @@ def run(html, output, browser_path=None):
                     const d=JSON.parse(document.getElementById('kiri-data').textContent),
                           p=d.products[Number(document.getElementById('tile-select').value)];
                     return {row:p.row[v],col:p.col[v],height:p.height_m[v],
-                            values:Object.fromEntries(d.metric_order.map(k=>[k,p.values[k][v]]))};
+                            values:Object.fromEntries(d.metric_order.map(k=>[k,p.values[k][v]])),
+                            definitions:p.definitions,indicator_sources:p.indicator_sources,
+                            terrain_source:p.terrain_source,metadata_scope:p.metadata_scope,
+                            source_period_scope:d.source_period_scope};
                 }""", target["vertex"])
                 page.mouse.click(target["x"], target["y"])
                 page.wait_for_function("""p => Number(document.body.dataset.viewerSourceRow)===p.row &&
                     Number(document.body.dataset.viewerSourceCol)===p.col""", arg=expected, timeout=15000)
+                return expected
+
+            for tile_index in range(len(payload_summary["tiles"])):
+                if str(tile_index) != page.locator("#tile-select").input_value():
+                    select("#tile-select", str(tile_index))
+                for metric in metrics:
+                    if page.locator("#metric-select").input_value() != metric:
+                        select("#metric-select", metric)
+                    values = current_value()
+                    if values["expected"] is None:
+                        assert values["text"] == "欠測"
+                        click_foreground_point()
+                        values = current_value()
+                    assert values["expected"] is not None
+                    digits = values["style"]["digits"]
+                    assert abs(float(values["text"]) - values["expected"]) <= .5001 * 10**(-digits)
+                    assert values["coloured"] > 0 and values["meshTriangles"] > 0
+                    assert values["colourLimits"] == values["style"]["limits"]
+                    assert values["seasonalValues"] == values["expectedSeasonal"]
+                    if metric in TERRAIN_INDICATORS:
+                        assert values["definition"]["quantity_kind"] == "terrain_diagnostic"
+                        assert values["definition"]["input_time_support"] == "static_terrain"
+                    elif metric == "annual_model_cloud_fraction":
+                        assert values["definition"]["quantity_kind"] == "model_cloud_fraction_diagnostic"
+                        assert values["definition"]["input_time_support"] == "sampled_instants"
+                    if metric == "aspect_deg":
+                        assert values["colourLimits"] == [0, 360]
+                        assert values["colourScale"][0][1] == values["colourScale"][-1][1]
+                    elif metric in {"tpi_500m", "tpi_z_2000m"}:
+                        lo, hi = values["colourLimits"]
+                        assert lo < 0 < hi and abs(lo+hi) < 1e-12
+                    elif metric in {"gradient_supported", "tile_window_complete_2000m", "terrain_analysis_mask"}:
+                        assert values["colourLimits"] == [0, 1]
+                    elif metric == "slope_deg":
+                        assert values["colourLimits"][0] == 0 and values["colourLimits"][1] > 1
+                    if metric in {"aspect_deg", "terrain_position_class", "mountain_class",
+                                  "gradient_supported", "tile_window_complete_2000m", "terrain_analysis_mask"}:
+                        assert values["meshFaceColours"] == values["meshTriangles"]
+                    checks.append({"tile": tile_index, "metric": metric, "point_value_matches": True,
+                                   "mesh_triangles": values["meshTriangles"],
+                                   "colour_limits": values["colourLimits"],
+                                   "quantity_kind": values["definition"].get("quantity_kind"),
+                                   "input_time_support": values["definition"].get("input_time_support")})
+                    if metric in {"terrain_position_class", "slope_deg", "aspect_deg"}:
+                        page.screenshot(path=str(output / f"terrain_{tile_index}_{metric}.png"), full_page=True)
+
+                select("#metric-select", "annual_model_cloud_fraction")
+                expected = click_foreground_point()
                 with page.expect_download() as download_info:
                     page.locator("#download-point").click()
                 download_path = output / f"selected_point_{tile_index}.json"
@@ -119,9 +190,25 @@ def run(html, output, browser_path=None):
                 downloaded = json.loads(download_path.read_text())
                 assert downloaded["row"] == expected["row"] and downloaded["col"] == expected["col"]
                 assert downloaded["values"] == expected["values"]
+                assert len(downloaded["values"]) == 37
                 assert downloaded["dsm_height_m"] == expected["height"]
+                assert downloaded["definitions"] == expected["definitions"]
+                assert downloaded["indicator_sources"] == expected["indicator_sources"]
+                assert downloaded["terrain_source"] == expected["terrain_source"]
+                assert downloaded["metadata_scope"] == expected["metadata_scope"] == "sampled_cloud_product_source"
+                assert downloaded["source_period_scope"] == expected["source_period_scope"]
+                assert downloaded["terrain_source"]["metadata"]["quantity_kind"] == "terrain_diagnostic"
+                assert downloaded["terrain_source"]["metadata"]["input_time_support"] == "static_terrain"
+                for key in TERRAIN_INDICATORS:
+                    assert downloaded["definitions"][key]["quantity_kind"] == "terrain_diagnostic"
+                    assert downloaded["definitions"][key]["input_time_support"] == "static_terrain"
+                    assert downloaded["indicator_sources"][key] == downloaded["definitions"][key]["source_id"]
+                for key in ("terrain_npz_sha256", "terrain_report_sha256"):
+                    assert len(downloaded["terrain_source"][key]) == 64
                 checks.append({"tile": tile_index, "real_point_click_and_download": "passed",
-                               "row": expected["row"], "col": expected["col"]})
+                               "row": expected["row"], "col": expected["col"],
+                               "downloaded_indicators": len(downloaded["values"]),
+                               "terrain_definitions_and_provenance": "passed"})
 
                 before = version()
                 page.locator("#mountains-only").uncheck()

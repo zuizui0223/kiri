@@ -1,4 +1,4 @@
-"""Rebuild the two frozen real-data products and their offline viewer."""
+"""Rebuild two frozen cloud products, static terrain layers and their viewer."""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +8,8 @@ from pathlib import Path
 from kiri.mci_sampling_audit import audit_mci_sampling
 from scripts.export_sampled_cloud_product import run as export_product
 from scripts.build_mountain_viewer import build_viewer
+from scripts.analyze_mountain_terrain import run as analyze_terrain
+from scripts.correct_mci_diel_product import run as correct_diel_product
 
 
 SOURCE_RUN = 49179663232
@@ -37,7 +39,7 @@ def run(source, run_metadata, output):
     output.mkdir(parents=True)
     audit_path = output / "sampling_audit.json"
     audit_path.write_text(json.dumps(audit, indent=2, allow_nan=False))
-    products, labels = [], []
+    products, labels, terrain_dirs, terrain_receipts, diel_receipts = [], [], [], [], []
     for tile, label, artifact_id, artifact_name in TILES:
         provenance = {
             "source_run_id": SOURCE_RUN, "source_commit": SOURCE_COMMIT,
@@ -47,14 +49,21 @@ def run(source, run_metadata, output):
         }
         provenance_path = output / (tile + "_provenance.json")
         provenance_path.write_text(json.dumps(provenance, indent=2))
+        raw_destination = output / "raw" / tile
+        export_product(paths[tile], audit_path, provenance_path, raw_destination, cog=False)
         destination = output / tile
-        export_product(paths[tile], audit_path, provenance_path, destination, cog=False)
+        diel_receipts.append(correct_diel_product(raw_destination, source, destination, cog=False))
+        terrain_destination = output / "terrain" / tile
+        terrain_receipts.append(analyze_terrain(destination, terrain_destination, cog=False))
         products.append(destination)
         labels.append(label)
-    viewer = build_viewer(products, labels, output / "viewer.html", max_dimension=160)
+        terrain_dirs.append(terrain_destination)
+    viewer = build_viewer(products, labels, output / "viewer.html", max_dimension=160,
+                          terrain_dirs=terrain_dirs)
     receipt = {
         "source_run_id": SOURCE_RUN, "source_commit": SOURCE_COMMIT,
-        "sampling_audit": str(audit_path), "viewer": viewer,
+        "sampling_audit": str(audit_path), "diel_corrections": diel_receipts,
+        "terrain": terrain_receipts, "viewer": viewer,
     }
     (output / "build_receipt.json").write_text(json.dumps(receipt, indent=2, allow_nan=False))
     return receipt

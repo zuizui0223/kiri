@@ -7,7 +7,13 @@ on:
       - 'scripts/build_archived_mountain_viewer.py'
       - 'scripts/check_mountain_viewer_browser.py'
       - 'kiri/sampled_cloud_products.py'
+      - 'kiri/mountain_terrain.py'
+      - 'kiri/product_export.py'
+      - 'scripts/analyze_mountain_terrain.py'
+      - 'scripts/correct_mci_diel_product.py'
+      - 'kiri/mci_diel*.py'
       - 'requirements-viewer.txt'
+      - 'requirements-product.txt'
       - '.github/workflows/mountain-viewer.yml'
   workflow_dispatch:
 permissions:
@@ -35,7 +41,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/49179663232" > data/mci_source_run.json
           gh run download 49179663232 --pattern 'mci-acc-*' --dir data/mci_archive
           gh run download 49179663232 --name 'mci-tile-138_38' --name 'mci-tile-130_30' --dir data/mci_archive
-      - name: Build the real-data offline viewer
+      - name: Build the real-data cloud and terrain viewer
         run: python -m scripts.build_archived_mountain_viewer --source data/mci_archive --run-metadata data/mci_source_run.json --output data/viewer_ci
       - name: Exercise controls, values, offline loading and mobile layout
         run: python -m scripts.check_mountain_viewer_browser --html data/viewer_ci/viewer.html --output data/viewer_ci/browser
