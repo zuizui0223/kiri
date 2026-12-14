@@ -1,0 +1,202 @@
+{
+  "version": "mci-brocken-ascertainment-20261214",
+  "execution_commit": "68bcc3286a604e430288bd4a1a743dbda403d177",
+  "run_id": 49312493131,
+  "run_url": "https://github.com/zuizui0223/kiri/actions/runs/49312493131",
+  "artifact_id": 16764363785,
+  "artifact_sha256": "c65787363a52bcaddae63da84be803a74733aeaa63e1a6f57611ec1203b768a0",
+  "artifact_bytes": 7971950,
+  "analysis_protocol_sha256": "526c977cf5a970550d5ff17d7a9a2a15f185ef33d8aadc61d310647070e06190",
+  "primary_CI_tests": 426,
+  "primary_jobs_passed": 19,
+  "independent_audit_checks": 1592,
+  "secondary_comparison_tests": 7,
+  "secondary_comparison_scope": "separately registered monthly proxy diagnostic; no refit or primary protocol change",
+  "release_ready": false,
+  "outputs": {
+    "docs/mci_dwd_transfer/ascertainment.csv": {
+      "sha256": "3a6fd478f3c1fe69e314ceb469a8fbf1153e1a31a73aa9b4a98a417d05d406c8",
+      "bytes": 3955
+    },
+    "docs/mci_dwd_transfer/audit/audit_summary.json": {
+      "sha256": "46ae8a8c76dc4f545857c60e95a570756f2515838077342061d0e961480eea5a",
+      "bytes": 241323
+    },
+    "docs/mci_dwd_transfer/audit/metric_reconstruction.csv": {
+      "sha256": "7188d516a16ff3196a5dccc427d6e8baad0f000a651fc702f2ce270ce0296dc0",
+      "bytes": 28571
+    },
+    "docs/mci_dwd_transfer/audit/month_diel_coverage.csv": {
+      "sha256": "2982710efdfe4ccc7b87e994bf011c6b59ef539eaa46202431fb2225716cc516",
+      "bytes": 48211
+    },
+    "docs/mci_dwd_transfer/audit/paired_bootstrap_reconstruction.csv": {
+      "sha256": "c0ffd0143f558ec7a3da3648bc766c4c32efed14687d17ce5abb7231e22af180",
+      "bytes": 19100
+    },
+    "docs/mci_dwd_transfer/audit/sampling_frequency_contrasts.csv": {
+      "sha256": "fc2dbaa7cca25b473430f0973a4f70b3cc6bc0122c69c4325fdc845a81877b61",
+      "bytes": 667
+    },
+    "docs/mci_dwd_transfer/audit/sampling_month_diel_standardized.csv": {
+      "sha256": "dfdadf402c8b07590cba4709409fd16c52937bbb3880c9c5898421d09154fd23",
+      "bytes": 956
+    },
+    "docs/mci_dwd_transfer/audit/source_row_counts.csv": {
+      "sha256": "11476d2151b9aefa492f8fd55a4f6a030622701e64c3399a7f9e005b747fcb8b",
+      "bytes": 2340
+    },
+    "docs/mci_dwd_transfer/audit_results.py": {
+      "sha256": "e61417e4c2e5f645fe49df4d5e06490ad589a0f16a58d4bfe389ade4f8a2ad0f",
+      "bytes": 27541
+    },
+    "docs/mci_dwd_transfer/fits.csv": {
+      "sha256": "aaff78cd8ca7dded32f1f677c14b196eecf2642ba185c019633e28368c337862",
+      "bytes": 1684
+    },
+    "docs/mci_dwd_transfer/github_actions_evidence.json": {
+      "sha256": "426e64775c7dfedb55fcfbe8708506e804eba21594b0d12c15b913b7cb63a27b",
+      "bytes": 4753
+    },
+    "docs/mci_dwd_transfer/make_summary.py": {
+      "sha256": "85ecc1c51329d1dd535700b2aad6d758e51d87ac2eab28b49ee68911dfdbd59c",
+      "bytes": 5407
+    },
+    "docs/mci_dwd_transfer/mci_dwd_transfer_results.zip": {
+      "sha256": "c65787363a52bcaddae63da84be803a74733aeaa63e1a6f57611ec1203b768a0",
+      "bytes": 7971950
+    },
+    "docs/mci_dwd_transfer/metrics.csv": {
+      "sha256": "94116557baac7ce7b0adcef99a4b93b2999d59e08b55bc42d811ad1c507156f7",
+      "bytes": 29337
+    },
+    "docs/mci_dwd_transfer/paired_metrics.csv": {
+      "sha256": "81004f8c710a5365bf52074f4337acfe57f06c423729880120a5f37296006e26",
+      "bytes": 19111
+    },
+    "docs/mci_dwd_transfer/plot_manifest.json": {
+      "sha256": "63e36e1298e9aa5a18b1c78c25ae96320aa1e4d79a20daff2296748e1d153bf7",
+      "bytes": 5731
+    },
+    "docs/mci_dwd_transfer/primary_comparison.csv": {
+      "sha256": "cf64b211390c00a254583fc3d40fb15542315da3a6410ff287114eea6e0bc1ac",
+      "bytes": 1914
+    },
+    "docs/mci_dwd_transfer/primary_diagnostic.png": {
+      "sha256": "aa9aeb2a6c79d7af10713a3bf7713ac897b2dd0a21a2d2aac9cf2a234ad4365b",
+      "bytes": 187047
+    },
+    "docs/mci_dwd_transfer/primary_diagnostic.svg": {
+      "sha256": "890a22f787daaf8f2b49acd33a23795124ab8d285ae65eab0ec0050b45262b85",
+      "bytes": 95145
+    },
+    "docs/mci_dwd_transfer/primary_paired_comparison.csv": {
+      "sha256": "9806d84fc47fadc700f0068f8ce4179e12559dc811516e748bd4f67939696a81",
+      "bytes": 528
+    },
+    "docs/mci_dwd_transfer/summary.json": {
+      "sha256": "eddf6357424299b57b29b2698d92eb9f24e85bdc55a9b9a23e70cde254bb95e3",
+      "bytes": 3426
+    },
+    "docs/mci_dwd_transfer/training_domains.csv": {
+      "sha256": "88508886eb75a9f8019696fe638b709ff23a9b1dbf69632b914a9096412e4a8c",
+      "bytes": 5641
+    },
+    "docs/mci_dwd_baselines/README.md": {
+      "sha256": "f6d4b76b789c371360967adf89c6235dd51a58f7f10c43e40a5b4d802f4df7ac",
+      "bytes": 12191
+    },
+    "docs/mci_dwd_baselines/acquisition_summary.json": {
+      "sha256": "ffae50d8d8d3932e99ecb8e952001c2d3077a4bf8676342aabb2bff5eef74df7",
+      "bytes": 63695
+    },
+    "docs/mci_dwd_baselines/compare.py": {
+      "sha256": "61862377146101445dd9749d95082b09d19bd0c83a2bbd5aa1552598169e88f8",
+      "bytes": 16011
+    },
+    "docs/mci_dwd_baselines/comparison/coverage.csv": {
+      "sha256": "750a0b539feb2ed8422c90f726716116b29c385381051e27ab1ab0dab3de96c7",
+      "bytes": 694
+    },
+    "docs/mci_dwd_baselines/comparison/metrics.csv": {
+      "sha256": "849bd9ccf7bee215ddc8aa9f2d5f871bb5130c2dfb7dff3fb94d1cc80e888150",
+      "bytes": 8306
+    },
+    "docs/mci_dwd_baselines/comparison/paired_metrics.csv": {
+      "sha256": "b69e0f148acbca80730192a6d22eee6994289c09281273f073a3f8c60d199881",
+      "bytes": 11538
+    },
+    "docs/mci_dwd_baselines/comparison/predictions_with_monthly_proxies.csv.gz": {
+      "sha256": "2cc0b83698e814f44c6ea807e30ee3d3fe9f05b360a1bb6ad86df38254b548c1",
+      "bytes": 11547
+    },
+    "docs/mci_dwd_baselines/comparison/summary.json": {
+      "sha256": "6b89369edf58fa9798684f83b42ab200c1ab5436ef3f97846d300a170e1811b1",
+      "bytes": 3011
+    },
+    "docs/mci_dwd_baselines/metadata/chelsa_2020_header_probe.json": {
+      "sha256": "08d6b00ed4ef400e1d6f774e6522b235e292a433abf61f768986a7f83cd8c5b4",
+      "bytes": 2708
+    },
+    "docs/mci_dwd_baselines/metadata/chelsa_monthly_official.html": {
+      "sha256": "b2bd39ebd1e5489c14b93b4ef5131cce14c2eba66e4ec08722de96e9f0c45758",
+      "bytes": 219031
+    },
+    "docs/mci_dwd_baselines/metadata/current_clt_listing.xml": {
+      "sha256": "6a8ad74d0d49b588914cee68c97108b45d2e6b08b39adbe70fcfd3fbd6576af1",
+      "bytes": 217940
+    },
+    "docs/mci_dwd_baselines/metadata/current_retrievals.json": {
+      "sha256": "4714d10e0afd0a148112917143c37732d656e7c44b26828ed6c0aea70d70a0ff",
+      "bytes": 855
+    },
+    "docs/mci_dwd_baselines/metadata/initial_retrievals.json": {
+      "sha256": "1d645c0ef9df04fad871af336e8df880391dc8fb8362b9411d762059f1fd3e36",
+      "bytes": 1221
+    },
+    "docs/mci_dwd_baselines/metadata/legacy_clt_listing.xml": {
+      "sha256": "dfc3e93d4d8dbdad412adfed99d03b1b6af39ce80edbe2bb0ef3bb04ce2adc25",
+      "bytes": 175896
+    },
+    "docs/mci_dwd_baselines/period_resolution_ledger.csv": {
+      "sha256": "486ff66647d0f22f6417f1b95469a461e8665246a290f8e71e706fdf9f0ee9a3",
+      "bytes": 10144
+    },
+    "docs/mci_dwd_baselines/secondary_comparison_protocol.json": {
+      "sha256": "78ee8ffbf1077d43ba0057b8af8036f0e9eb52ff7beaa85389ee8d8bede81842",
+      "bytes": 4775
+    },
+    "docs/mci_dwd_baselines/source_catalog.json": {
+      "sha256": "7086f4095a02a7e12127b2322efd6b16657691cf809254c97f11c9860796aec1",
+      "bytes": 16403
+    },
+    "docs/mci_dwd_baselines/source_selection.json": {
+      "sha256": "2d37afc235b762bae5ecbeec016c310e89431fd9ba9629cc39b2e8470a93bdcf",
+      "bytes": 13024
+    },
+    "docs/mci_dwd_baselines/station.csv": {
+      "sha256": "4baa00ed39e85ca18a54bebb71ffe4a4f10d2d76c633b369b9609b3e01776d09",
+      "bytes": 90
+    },
+    "docs/mci_dwd_baselines/station_points.csv": {
+      "sha256": "b1bc9dd0269020f19dbc16d8489b2e7d1418392f90b9e71bd9ee9c75f7bbd505",
+      "bytes": 5425
+    },
+    "docs/MCI_DWD_TRANSFER.md": {
+      "sha256": "596039714c8714a37561c26a37a8df9c0a23e2a1018b864d5059f326c33b337e",
+      "bytes": 13271
+    },
+    "docs/MCI_V1.md": {
+      "sha256": "7870620586742146d7cac68d799c8922ee0b57dcbfaed1978cca60812dc1d047",
+      "bytes": 12357
+    },
+    "docs/mci_dwd_visibility/README.md": {
+      "sha256": "0d0e0dc97dc9735767f2d90bb8fb424e6cf424e32dfa32e45ecd7ff037ae30b8",
+      "bytes": 13386
+    },
+    "tests/test_mci_brocken_baselines.py": {
+      "sha256": "1622e86f5c0530f53bce5b4e82a535afea220674e3160ceff855ff04cb02b905",
+      "bytes": 7190
+    }
+  }
+}

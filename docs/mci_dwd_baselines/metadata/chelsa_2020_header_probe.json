@@ -1,0 +1,88 @@
+{
+  "created_at_utc": "2026-12-14T14:48:22.942298+00:00",
+  "kind": "raster_metadata_only_no_pixel_read",
+  "range_preflight": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "http_status": 206,
+        "outcome": "verified_range",
+        "started_at_utc": "2026-12-14T14:48:22.942315+00:00",
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_01_2020_V.2.1.tif"
+      }
+    ],
+    "content_range": "bytes 0-16383/95035388",
+    "etag": "77e7945add33324b191afc8d4b5b84e0-9",
+    "full_raster_locally_hashed": false,
+    "header_bytes": 16384,
+    "header_sha256": "dc059717df058dd80b28f87714528f4bf3007f9b5f58bf6bfac14b70477b9e1f",
+    "status": 206
+  },
+  "raster_metadata": {
+    "band_offsets": [
+      -0.0
+    ],
+    "band_scales": [
+      0.01
+    ],
+    "band_tags": {},
+    "block_shapes": [
+      [
+        512,
+        512
+      ]
+    ],
+    "count": 1,
+    "crs": "EPSG:4326",
+    "dtype": [
+      "uint16"
+    ],
+    "nodata": 65535.0,
+    "shape": [
+      7201,
+      14401
+    ],
+    "tags": {
+      "AREA_OR_POINT": "Area",
+      "activity_id": "observation",
+      "cf_standard_name": "cloud_area_fraction",
+      "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+      "contact": "dirk.karger@wsl.ch",
+      "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+      "datetime": "2020-01-15",
+      "experiment_id": "observation",
+      "forcing": "ERA5",
+      "frequency": "month",
+      "institution_id": "WSL",
+      "note": "-",
+      "product": "model-output",
+      "project": "CHELSA",
+      "source_id": "CHELSA_V2.1",
+      "variable": "clt",
+      "variable_long_name": "Total Cloud Cover Percentage",
+      "variable_unit": "percent",
+      "version": "2.1"
+    },
+    "transform": [
+      0.02499999,
+      0.0,
+      -180.02485599000002,
+      0.0,
+      -0.02499999,
+      89.99992800000003
+    ]
+  },
+  "source": {
+    "etag": "77e7945add33324b191afc8d4b5b84e0-9",
+    "file_id": "chelsa_2020_01",
+    "last_modified": "2025-09-05T14:10:00.369Z",
+    "month": 1,
+    "name": "CHELSA_clt_01_2020_V.2.1.tif",
+    "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_01_2020_V.2.1.tif",
+    "product": "chelsa_monthly_clt_v2_1_envidat686",
+    "size_bytes": 95035388,
+    "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_01_2020_V.2.1.tif",
+    "year": 2020
+  },
+  "status": "metadata_read_no_pixels"
+}

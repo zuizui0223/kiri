@@ -1,0 +1,20 @@
+[
+  {
+    "name": "current_clt_listing.xml",
+    "url": "https://os.unil.cloud.switch.ch/chelsa02/?prefix=chelsa/global/monthly/clt/&max-keys=1000",
+    "final_url": "https://os.unil.cloud.switch.ch/chelsa02/?prefix=chelsa/global/monthly/clt/&max-keys=1000",
+    "http_status": 200,
+    "bytes": 217940,
+    "sha256": "6a8ad74d0d49b588914cee68c97108b45d2e6b08b39adbe70fcfd3fbd6576af1",
+    "retrieved_at_utc": "2026-12-14T14:46:57.181097+00:00"
+  },
+  {
+    "name": "chelsa_monthly_metadata.json",
+    "url": "https://www.envidat.ch/api/3/action/package_show?id=chelsa-monthly",
+    "final_url": "https://www.envidat.ch/api/3/action/package_show?id=chelsa-monthly",
+    "http_status": 404,
+    "bytes": 157,
+    "sha256": "92293557ccb1023db4afe19b583bdf8b422b8cac3cb46d0a40658c0ec4fb6be4",
+    "retrieved_at_utc": "2026-12-14T14:46:57.323830+00:00"
+  }
+]

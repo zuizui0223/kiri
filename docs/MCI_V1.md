@@ -1,6 +1,12 @@
 # KIRI-MCI v1 — mountain cloud-immersion product under development
 
-**最新の検証結果： [独立地点への移転検証と観測系列監査](MCI_INDEPENDENT_OBSERVATION_RESULTS.md)**
+**最新の検証結果： [Brocken外部地点と観測ラベルの成立条件の診断](MCI_DWD_TRANSFER.md)**
+
+Brocken2020年の306時刻では、低視程のAUCは補正なしERA5で0.935だったが、平均確率14.99%は観測33.33%より低かった。
+視程記録を広く使って学習件数を690件から2,742件へ増やしても、固定した熱力学補正の外部確率誤差は改善しなかった。
+全時間の観測と固定時刻の頻度にも差があり、この較正を全球に適用した製品の公開条件は満たしていない。
+
+前段： [独立地点への移転検証と観測系列監査](MCI_INDEPENDENT_OBSERVATION_RESULTS.md)
 
 Zeppelinの主評価2017年では、既存の較正は補正なしERA5の確率精度を上回らなかった。観測系列に関する除外感度が大きく、全球の較正済み製品の公開条件は満たしていない。
 
@@ -38,6 +44,8 @@ Calibration must be applied to contemporaneous features first, followed by tempo
 The Phase C pilot compares lowest-level ERA5 CF, height-interpolated raw CF and prespecified logistic calibrators on identical supported station reports. The completed thermodynamic extension adds temperature, humidity, condensate and pressure vertical velocity, and tests frozen candidates against withheld regions and years on common ground/feature support. [External-product point acquisition](mci_external_baselines/README.md) now includes 12 author-archived MODIS monthly climatology rasters and 48 CHELSA monthly rasters at the 17 frozen stations. Acquisition alone is not a matched performance comparison; no MODIS predictor or direct canopy-immersion validation series has been added.
 
 The [independent-observation extension](MCI_INDEPENDENT_OBSERVATIONS.md) keeps the original training years and candidate models fixed, adds a previously unused Zeppelin site, and audits Swiss official daily fog records against the existing report archive. The Zeppelin release contains selected visibility/inlet-state scans; it is not continuous particle-based clear/cloud truth. This evaluation remains separate from a validated 1991–2020 forest climatology.
+
+The [Brocken extension](MCI_DWD_TRANSFER.md) additionally compares confirmed-fog and measured-low-visibility training endpoints at a new site in2020, preserving source quality and dated instrument-height limits. Expanding the training set did not improve the prespecified thermodynamic calibration. Its [monthly-product comparison](mci_dwd_baselines/README.md) includes exact2020 CHELSA clt from the current EnviDat686 distribution and the earlier EarthEnv author archive. These monthly whole-column proxies are not equivalent hourly surface-immersion probabilities; the probability-error ranking changes with observation ascertainment, and no global product superiority is established.
 
 ## Planned layers and precise meanings
 

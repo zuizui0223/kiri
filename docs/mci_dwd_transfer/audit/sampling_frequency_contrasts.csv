@@ -1,0 +1,3 @@
+target,reference,sampled,calendar_rows,calendar_known,calendar_positive,calendar_frequency,sample_rows,sample_known,sample_positive,sample_frequency,sample_minus_calendar_percentage_points,interpretation
+y_low_visibility_qn3,all_dated_instrument_hours_2020,fixed_feature_inputs,7625,7625,3050,0.4,306,306,102,0.3333333333333333,-6.6666666666666705,reference-hour conditional frequencies; no new sampling or annual truth inferred
+y_confirmed_fog_qn3,all_dated_instrument_hours_2020,fixed_feature_inputs,7625,2843,2179,0.7664438972915933,306,119,70,0.5882352941176471,-17.820860317394626,reference-hour conditional frequencies; no new sampling or annual truth inferred

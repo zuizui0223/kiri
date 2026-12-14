@@ -1,0 +1,59 @@
+{
+  "status": "new_site_diagnostic_evaluated",
+  "release_ready": false,
+  "final_refit": false,
+  "n_external_input": 306,
+  "n_external_physical_supported": 306,
+  "n_global_prediction_supported": 306,
+  "primary_year": 2020,
+  "primary_target": "y_low_visibility_qn3",
+  "primary_comparison": {
+    "case": "reference_frozen_training",
+    "model": "logistic_thermo",
+    "model_b_training_endpoint": "measured_low_visibility",
+    "model_a_training_endpoint": "confirmed_fog",
+    "metric": "paired_Brier_difference"
+  },
+  "fitting": "Archived1995/2015 only; unchanged helpers/settings; allDWD outcomes excluded from fitting/tuning",
+  "quality_amendment": {
+    "original_accepted_qn": [
+      10
+    ],
+    "original_qualified_labels": 0,
+    "analysis_accepted_qn": [
+      3
+    ],
+    "reason": "DWD defines QN3 as automatic control and correction. The selected historical source retains QN3 for every2017/2020 report; the strict QN10 source protocol is preserved with zero qualified support. This explicit analysis uses QN3 only, neither treats it as QN10 nor claims completed final per-value quality checks.",
+    "timing": "after source QC/method coverage inspected, before any source prediction, model score, or fitted source-specific parameter; not pre-observation preregistration",
+    "method_filter": "Only instrumental I and documented active FS11 device epochs; P and missing-height records remain source coverage, not atmospheric inputs."
+  },
+  "endpoint_caveat": "This tests transfer of different observation endpoints and training ascertainment, not a causal isolation of selection bias, a validated90m cloud-immersion surface, or a1991\u20132020 climate normal.",
+  "full_calendar_prediction": false,
+  "forest_canopy_truth": false,
+  "validated_90m_resolution": false,
+  "uncertainty": {
+    "unit": "whole nominal UTC sampled day",
+    "replicates": 2000,
+    "random_state": 20261214,
+    "min_days": 10,
+    "scope": "exploratory within-site intervals; temporal dependence beyond one day and regional uncertainty are not covered"
+  },
+  "sampled_site_not_unseen_regions": true,
+  "original_fog_labels_overwritten": false,
+  "model_artifacts_saved": false,
+  "protocol_sha256": "526c977cf5a970550d5ff17d7a9a2a15f185ef33d8aadc61d310647070e06190",
+  "training_panel_sha256": "b398e6789cc09a76288a8bebdb8115098999b0c1b9a6e1fc85f7f17fbe5aa263",
+  "external_panel_sha256": "0d3ffce0f8d7211b24bfa8483d352e8eee72248735bd5c61c9f9523745af7604",
+  "sampling_summary_sha256": "230c4e633b87b0dd223718df8578f140869be29873317193cfd3c632236d1cdc",
+  "sample_observations_sha256": "e2cdc4c2f33895cda2bbb0743eee00d23ed159eaf5493924a4c1fd6f09a2967b",
+  "output_sha256": {
+    "predictions.csv.gz": "66dc0401bd6f13867da9cdec770d77c0e24b26e64a6b26ff1309c2dae1f2970c",
+    "fits.csv": "aaff78cd8ca7dded32f1f677c14b196eecf2642ba185c019633e28368c337862",
+    "inner_tuning.csv": "b18075ad71b919b202aa60e774ae29232c06f194a0c697d293d125623cfdfea2",
+    "training_membership.csv": "f3b06782191d086558aa7243f3a12acfa545949ad47d7c6176d10e0e5d295aab",
+    "training_domains.csv": "88508886eb75a9f8019696fe638b709ff23a9b1dbf69632b914a9096412e4a8c",
+    "metrics.csv": "94116557baac7ce7b0adcef99a4b93b2999d59e08b55bc42d811ad1c507156f7",
+    "ascertainment.csv": "3a6fd478f3c1fe69e314ceb469a8fbf1153e1a31a73aa9b4a98a417d05d406c8",
+    "paired_metrics.csv": "81004f8c710a5365bf52074f4337acfe57f06c423729880120a5f37296006e26"
+  }
+}

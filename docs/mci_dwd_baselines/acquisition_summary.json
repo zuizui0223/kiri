@@ -1,0 +1,1750 @@
+{
+  "catalog_id": "mci-brocken-external-cloud-baselines-2020-1",
+  "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+  "complete": true,
+  "evaluation_executed": false,
+  "expected_files": 24,
+  "expected_points": 24,
+  "failures": [],
+  "missing_points": 0,
+  "point_rows": 24,
+  "point_table_sha256": "b1bc9dd0269020f19dbc16d8489b2e7d1418392f90b9e71bd9ee9c75f7bbd505",
+  "provenance": [
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 12.430981564000831,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:54.811488+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_01_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/95035388",
+        "etag": "77e7945add33324b191afc8d4b5b84e0-9",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "dc059717df058dd80b28f87714528f4bf3007f9b5f58bf6bfac14b70477b9e1f",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-01-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:07.240859+00:00",
+      "source": {
+        "etag": "77e7945add33324b191afc8d4b5b84e0-9",
+        "file_id": "chelsa_2020_01",
+        "last_modified": "2025-09-05T14:10:00.369Z",
+        "month": 1,
+        "name": "CHELSA_clt_01_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_01_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 95035388,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_01_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 11.929039927003032,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:55.302759+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_02_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/94416858",
+        "etag": "91168a56b4dd47a8e0a37e860e446a14-9",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "17ce5b10d1ba4ed2a85b4af1172663fe52824b5809d994d2ac2fa244077a6833",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-02-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:07.231304+00:00",
+      "source": {
+        "etag": "91168a56b4dd47a8e0a37e860e446a14-9",
+        "file_id": "chelsa_2020_02",
+        "last_modified": "2025-09-05T14:10:02.809Z",
+        "month": 2,
+        "name": "CHELSA_clt_02_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_02_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 94416858,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_02_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 11.853970133997791,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:55.461354+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_03_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/93190833",
+        "etag": "2e011e0cbcb70430e2d0de2296f37fb5-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "5da39b85c8d24ada22151d9e1a52f7893535f81460c08fbded1960741a8fe137",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-03-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:07.315041+00:00",
+      "source": {
+        "etag": "2e011e0cbcb70430e2d0de2296f37fb5-8",
+        "file_id": "chelsa_2020_03",
+        "last_modified": "2025-09-05T14:10:06.673Z",
+        "month": 3,
+        "name": "CHELSA_clt_03_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_03_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 93190833,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_03_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 6.520039563001774,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:07.235009+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_04_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/91680437",
+        "etag": "3a88061b091b13a15a2cf6f643d34b4d-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "ebce3d02882b51d039c78aab1b9b2a5c1eec18f9cb59864a9d675bb758dbca37",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-04-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:13.752716+00:00",
+      "source": {
+        "etag": "3a88061b091b13a15a2cf6f643d34b4d-8",
+        "file_id": "chelsa_2020_04",
+        "last_modified": "2025-09-05T14:10:12.119Z",
+        "month": 4,
+        "name": "CHELSA_clt_04_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_04_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 91680437,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_04_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 5.914732907003781,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:07.245030+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_05_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/91290787",
+        "etag": "c62c4ba8e9a29f70567a97645cba0ce7-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "ddd7e8943cf98bfb3c1bf62c2b60c724c750eabd9dba720f137aadee0ec1e5ed",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-05-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:13.159513+00:00",
+      "source": {
+        "etag": "c62c4ba8e9a29f70567a97645cba0ce7-8",
+        "file_id": "chelsa_2020_05",
+        "last_modified": "2025-09-05T14:10:27.615Z",
+        "month": 5,
+        "name": "CHELSA_clt_05_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_05_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 91290787,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_05_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 6.300474677998864,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:07.316299+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_06_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/91592990",
+        "etag": "c8eecb1e71ce3d36cbc288dad707d87f-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "6c70c8b1869b83c4e396af17a4aecca72047e9b3f99a5ccb11ea377086eea94f",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-06-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:13.616162+00:00",
+      "source": {
+        "etag": "c8eecb1e71ce3d36cbc288dad707d87f-8",
+        "file_id": "chelsa_2020_06",
+        "last_modified": "2025-09-05T14:10:31.073Z",
+        "month": 6,
+        "name": "CHELSA_clt_06_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_06_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 91592990,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_06_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 6.149668477999512,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:13.160214+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_07_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/91467587",
+        "etag": "c261efef78d5c199b7609bb28b321309-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "bcea42a2fba2cb4dfbb0dfa5e943d9c21c4ac13fd3f31df149989739a8310f56",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-07-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:19.309579+00:00",
+      "source": {
+        "etag": "c261efef78d5c199b7609bb28b321309-8",
+        "file_id": "chelsa_2020_07",
+        "last_modified": "2025-09-05T14:10:33.236Z",
+        "month": 7,
+        "name": "CHELSA_clt_07_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_07_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 91467587,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_07_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 6.047810060998017,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:13.617260+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_08_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/90901786",
+        "etag": "4a248e3b505450f3034110e30ce53927-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "83dc323d10b0026a887f2ac97613a500dd798d133eddf61cb37a86b0fdf1bdbb",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-08-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:19.664479+00:00",
+      "source": {
+        "etag": "4a248e3b505450f3034110e30ce53927-8",
+        "file_id": "chelsa_2020_08",
+        "last_modified": "2025-09-05T14:10:39.358Z",
+        "month": 8,
+        "name": "CHELSA_clt_08_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_08_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 90901786,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_08_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 6.262800587996026,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:13.753751+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_09_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/90969944",
+        "etag": "44cda0c073b11027d8c75b895682b872-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "3da846637ed64e6eecfd75b04395e55178bf8785e892da52c78598ad703102cd",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-09-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:20.015064+00:00",
+      "source": {
+        "etag": "44cda0c073b11027d8c75b895682b872-8",
+        "file_id": "chelsa_2020_09",
+        "last_modified": "2025-09-05T14:10:44.599Z",
+        "month": 9,
+        "name": "CHELSA_clt_09_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_09_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 90969944,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_09_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 5.759903641999699,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:19.311960+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_10_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/91595665",
+        "etag": "0cb0eb3a65b79cf5e00e83d5ff987532-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "0e6b844470a36602c08664849be80ff73350fc3dcd2bc9e10565edf59873ca18",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-10-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:25.071458+00:00",
+      "source": {
+        "etag": "0cb0eb3a65b79cf5e00e83d5ff987532-8",
+        "file_id": "chelsa_2020_10",
+        "last_modified": "2025-09-05T14:10:55.336Z",
+        "month": 10,
+        "name": "CHELSA_clt_10_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_10_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 91595665,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_10_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 5.877006982998864,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:19.665462+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_11_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/92821273",
+        "etag": "63b60f02b8bc619e1a7af95db523de55-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "f598960a8692b739b2b96e2b642cac2176274990ccc019c2364b800c7718210d",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-11-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:25.542149+00:00",
+      "source": {
+        "etag": "63b60f02b8bc619e1a7af95db523de55-8",
+        "file_id": "chelsa_2020_11",
+        "last_modified": "2025-09-05T14:10:57.635Z",
+        "month": 11,
+        "name": "CHELSA_clt_11_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_11_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 92821273,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_11_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 5.850184647999413,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:51:20.017822+00:00",
+            "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_12_2020_V.2.1.tif"
+          }
+        ],
+        "content_range": "bytes 0-16383/93495695",
+        "etag": "6acb84e2110fce4a08d3614a2e767a3d-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "9d40c9c90656388bc6c09f0de68b9adf6d967e85e2ef81e155b7769340a5d35d",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": -0.0,
+        "band_scale": 0.01,
+        "band_tags": {},
+        "block_shape": [
+          512,
+          512
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          7201,
+          14401
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "activity_id": "observation",
+          "cf_standard_name": "cloud_area_fraction",
+          "citation1": "Karger, D.N., Conrad, O., B\u00f6hner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, P., Kessler, M. (2017). Scientific Data 4 170122. https://doi.org/10.1038/sdata.2017.122",
+          "contact": "dirk.karger@wsl.ch",
+          "data_cite": "Karger, D. N., Brun, P., Zilker, F. (2025). CHELSA-monthly climate data at high resolution. EnviDat. https://www.doi.org/10.16904/envidat.686",
+          "datetime": "2020-12-15",
+          "experiment_id": "observation",
+          "forcing": "ERA5",
+          "frequency": "month",
+          "institution_id": "WSL",
+          "note": "-",
+          "product": "model-output",
+          "project": "CHELSA",
+          "source_id": "CHELSA_V2.1",
+          "variable": "clt",
+          "variable_long_name": "Total Cloud Cover Percentage",
+          "variable_unit": "percent",
+          "version": "2.1"
+        },
+        "transform": [
+          0.02499999,
+          0.0,
+          -180.02485599000002,
+          0.0,
+          -0.02499999,
+          89.99992800000003
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:51:25.866753+00:00",
+      "source": {
+        "etag": "6acb84e2110fce4a08d3614a2e767a3d-8",
+        "file_id": "chelsa_2020_12",
+        "last_modified": "2025-09-05T14:11:01.050Z",
+        "month": 12,
+        "name": "CHELSA_clt_12_2020_V.2.1.tif",
+        "object_key": "chelsa/global/monthly/clt/2020/CHELSA_clt_12_2020_V.2.1.tif",
+        "product": "chelsa_monthly_clt_v2_1_envidat686",
+        "size_bytes": 93495695,
+        "url": "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/clt/2020/CHELSA_clt_12_2020_V.2.1.tif",
+        "year": 2020
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 26.325483592998353,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:49:48.822263+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687630"
+          }
+        ],
+        "content_range": "bytes 0-16383/834770934",
+        "etag": "4fd8684e51f96e29b04a0dfd4584a68c-4",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "63adf0c74857eb75d60e35747bdb6ad3430cf29864cf805ef6125ce063055a40",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {
+          "STATISTICS_MAXIMUM": "65535",
+          "STATISTICS_MEAN": "24978.677827202",
+          "STATISTICS_MINIMUM": "0",
+          "STATISTICS_STDDEV": "28492.422059012"
+        },
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:15.146880+00:00",
+      "source": {
+        "figshare_file_id": 3687630,
+        "file_id": "earthenv_01",
+        "md5_locally_verified": false,
+        "month": 1,
+        "name": "MCD09_mean_01.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "cd66b43f9b69c7ee392aa7ada90f9069",
+        "size_bytes": 834770934,
+        "url": "https://ndownloader.figshare.com/files/3687630",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 25.994154147003428,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:49:48.825211+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687633"
+          }
+        ],
+        "content_range": "bytes 0-16383/905074701",
+        "etag": "267df5c32598bd25a26e6fa7813c466b-5",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "97e7109cea5ae223e588f8e942a7f51a33c16164705340cafd6d90323af23b2b",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:14.815966+00:00",
+      "source": {
+        "figshare_file_id": 3687633,
+        "file_id": "earthenv_02",
+        "md5_locally_verified": false,
+        "month": 2,
+        "name": "MCD09_mean_02.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "dc608b92713076b4f21a0377c15e0d5c",
+        "size_bytes": 905074701,
+        "url": "https://ndownloader.figshare.com/files/3687633",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 26.099834872999054,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:49:48.823946+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687636"
+          }
+        ],
+        "content_range": "bytes 0-16383/923728862",
+        "etag": "fb6d857093d6a8e094c108d6ba7ebee1-5",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "dc3f67803ada3c3e3f41e1713e00e162d5f7a057ef3436967ba6f109dcb7c473",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:14.923524+00:00",
+      "source": {
+        "figshare_file_id": 3687636,
+        "file_id": "earthenv_03",
+        "md5_locally_verified": false,
+        "month": 3,
+        "name": "MCD09_mean_03.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "16bcc3735392cc5124715cdb5adc24e4",
+        "size_bytes": 923728862,
+        "url": "https://ndownloader.figshare.com/files/3687636",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 14.477680743002566,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:14.818465+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687639"
+          }
+        ],
+        "content_range": "bytes 0-16383/868047705",
+        "etag": "23af7ab87f3ef4815c2e07994eea06e7-9",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "6bbe8352e6afe4c8f59ea05946b63eb5c3c11883158f12e7e972a82573c06c5a",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:29.295268+00:00",
+      "source": {
+        "figshare_file_id": 3687639,
+        "file_id": "earthenv_04",
+        "md5_locally_verified": false,
+        "month": 4,
+        "name": "MCD09_mean_04.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "c6ecabed6610f03328c5dc3dde7a5e7d",
+        "size_bytes": 868047705,
+        "url": "https://ndownloader.figshare.com/files/3687639",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 14.398311610995734,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:14.924560+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687642"
+          }
+        ],
+        "content_range": "bytes 0-16383/821447585",
+        "etag": "95f96d4b0ec34f49e55565e1e20b8a5b-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "051a8254416dcaf27d4208ae797d2cd082be89548ff5a3cbdbb4634a0f5e0cfc",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:29.322654+00:00",
+      "source": {
+        "figshare_file_id": 3687642,
+        "file_id": "earthenv_05",
+        "md5_locally_verified": false,
+        "month": 5,
+        "name": "MCD09_mean_05.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "85c05cc1fa3bed7a91a2a6003436dbc8",
+        "size_bytes": 821447585,
+        "url": "https://ndownloader.figshare.com/files/3687642",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 14.440938074003498,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:15.147547+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687645"
+          }
+        ],
+        "content_range": "bytes 0-16383/787559350",
+        "etag": "284a13fd9fba6cf21ffad70779446c20-4",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "93baad871aef76351988f7ac2e832a5ff91a340a50de383ec81675c2b3070e76",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:29.588271+00:00",
+      "source": {
+        "figshare_file_id": 3687645,
+        "file_id": "earthenv_06",
+        "md5_locally_verified": false,
+        "month": 6,
+        "name": "MCD09_mean_06.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "8cc7ad21f935298769506980cb4dc69f",
+        "size_bytes": 787559350,
+        "url": "https://ndownloader.figshare.com/files/3687645",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 12.56368876000488,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:29.307997+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687648"
+          }
+        ],
+        "content_range": "bytes 0-16383/837948912",
+        "etag": "e3a8fbdf16899f10e1c5eb8bac41b3a9-4",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "bec441407e511596c403c8e30333543a2408d5fe52168123f1dfbc276be08b48",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:41.868019+00:00",
+      "source": {
+        "figshare_file_id": 3687648,
+        "file_id": "earthenv_07",
+        "md5_locally_verified": false,
+        "month": 7,
+        "name": "MCD09_mean_07.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "d83b74c81c507617e21d175517c52259",
+        "size_bytes": 837948912,
+        "url": "https://ndownloader.figshare.com/files/3687648",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 12.446276333997957,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:29.327154+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687690"
+          }
+        ],
+        "content_range": "bytes 0-16383/882577061",
+        "etag": "f692907a72c67ac77db9c69c80b5c446-5",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "0dd8466176c178fce43e978bab92a384aaa0364286432aa871f1fecf80c4efb7",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:41.773054+00:00",
+      "source": {
+        "figshare_file_id": 3687690,
+        "file_id": "earthenv_08",
+        "md5_locally_verified": false,
+        "month": 8,
+        "name": "MCD09_mean_08.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "1504c773822e75497f859ac56c7c980e",
+        "size_bytes": 882577061,
+        "url": "https://ndownloader.figshare.com/files/3687690",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 12.491927207003755,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:29.590100+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687654"
+          }
+        ],
+        "content_range": "bytes 0-16383/867101882",
+        "etag": "0c7d822e299f62761ad9a215bb5b5e41-5",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "566138ef702d54414d2aa3bf16c2ce8a9ff505c7c5d298eeae93e9119b13593d",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:42.081226+00:00",
+      "source": {
+        "figshare_file_id": 3687654,
+        "file_id": "earthenv_09",
+        "md5_locally_verified": false,
+        "month": 9,
+        "name": "MCD09_mean_09.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "d232ec8c502a35793b9f6caa27589f6c",
+        "size_bytes": 867101882,
+        "url": "https://ndownloader.figshare.com/files/3687654",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 13.02558873900125,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:41.777272+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687657"
+          }
+        ],
+        "content_range": "bytes 0-16383/919566009",
+        "etag": "dcc63ec62585922b4f40a95e1d318724-9",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "55c611f0baab3779a57c89da6f73492fe3c75c55c68f692fd79c6b5a8e4b5ab0",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:54.802347+00:00",
+      "source": {
+        "figshare_file_id": 3687657,
+        "file_id": "earthenv_10",
+        "md5_locally_verified": false,
+        "month": 10,
+        "name": "MCD09_mean_10.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "e69becbb4b53cde046f6ef846746c8a1",
+        "size_bytes": 919566009,
+        "url": "https://ndownloader.figshare.com/files/3687657",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 13.591577439001412,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:41.868932+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687663"
+          }
+        ],
+        "content_range": "bytes 0-16383/835074072",
+        "etag": "4e7257c7726c45c19e127a7e6b3f1aa4-4",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "a40b185a29963a05481e924f5a99c56cc3f846c63c00297b40614bd3c877d741",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:55.460124+00:00",
+      "source": {
+        "figshare_file_id": 3687663,
+        "file_id": "earthenv_11",
+        "md5_locally_verified": false,
+        "month": 11,
+        "name": "MCD09_mean_11.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "488965d386af4c8ddf4a79eb700e8281",
+        "size_bytes": 835074072,
+        "url": "https://ndownloader.figshare.com/files/3687663",
+        "year": null
+      }
+    },
+    {
+      "catalog_sha256": "a878587627d9d5adcfa60d60578a03897bacc6f6876c6115766eb02d8e90ca5c",
+      "elapsed_seconds": 13.219000296005106,
+      "http_range": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 206,
+            "outcome": "verified_range",
+            "started_at_utc": "2026-12-14T14:50:42.082127+00:00",
+            "url": "https://ndownloader.figshare.com/files/3687627"
+          }
+        ],
+        "content_range": "bytes 0-16383/807974125",
+        "etag": "8b3cdfe07ab42a08fc8da0dc846d28af-8",
+        "full_raster_locally_hashed": false,
+        "header_bytes": 16384,
+        "header_sha256": "58cf70009db07bb7f9b706027270692071da6d7eb7acba2a670357624bd74a44",
+        "status": 206
+      },
+      "raster_metadata": {
+        "band_offset": 0.0,
+        "band_scale": 1.0,
+        "band_tags": {},
+        "block_shape": [
+          1,
+          43200
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "shape": [
+          21600,
+          43200
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Area",
+          "TIFFTAG_ARTIST": "Adam M. Wilson (adam.wilson@yale.edu)",
+          "TIFFTAG_DATETIME": "2014",
+          "TIFFTAG_DOCUMENTNAME": "Collection 5 Cloud Frequency",
+          "TIFFTAG_IMAGEDESCRIPTION": "Monthly Cloud Frequency for 2000-2013 extracted from C5 MODIS M*D09GA PGE11 internal cloud mask algorithm (embedded in state_1km bit 10). The daily cloud mask time series were summarized to mean cloud frequency (CF) by calculating the proportion of cloudy days."
+        },
+        "transform": [
+          0.008333333333333,
+          0.0,
+          -180.0,
+          0.0,
+          -0.008333333333333,
+          90.0
+        ]
+      },
+      "sampled_at_utc": "2026-12-14T14:50:55.300772+00:00",
+      "source": {
+        "figshare_file_id": 3687627,
+        "file_id": "earthenv_12",
+        "md5_locally_verified": false,
+        "month": 12,
+        "name": "MCD09_mean_12.tif",
+        "product": "earthenv_modis_figshare_v1",
+        "publisher_md5": "e83353b41beee6110a736c3b4d3093b7",
+        "size_bytes": 807974125,
+        "url": "https://ndownloader.figshare.com/files/3687627",
+        "year": null
+      }
+    }
+  ],
+  "release_ready": false,
+  "successful_files": 24,
+  "valid_points": 24
+}

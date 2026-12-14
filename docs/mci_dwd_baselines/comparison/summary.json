@@ -1,0 +1,58 @@
+{
+  "status": "post_primary_secondary_monthly_proxy_diagnostic",
+  "protocol_sha256": "78ee8ffbf1077d43ba0057b8af8036f0e9eb52ff7beaa85389ee8d8bede81842",
+  "primary_protocol_sha256": "526c977cf5a970550d5ff17d7a9a2a15f185ef33d8aadc61d310647070e06190",
+  "primary_predictions_sha256": "66dc0401bd6f13867da9cdec770d77c0e24b26e64a6b26ff1309c2dae1f2970c",
+  "primary_summary_sha256": "eddf6357424299b57b29b2698d92eb9f24e85bdc55a9b9a23e70cde254bb95e3",
+  "primary_metrics_sha256": "94116557baac7ce7b0adcef99a4b93b2999d59e08b55bc42d811ad1c507156f7",
+  "source_catalog_sha256": "7086f4095a02a7e12127b2322efd6b16657691cf809254c97f11c9860796aec1",
+  "baseline_points_sha256": "b1bc9dd0269020f19dbc16d8489b2e7d1418392f90b9e71bd9ee9c75f7bbd505",
+  "baseline_summary_sha256": "ffae50d8d8d3932e99ecb8e952001c2d3077a4bf8676342aabb2bff5eef74df7",
+  "comparison_code_sha256": "61862377146101445dd9749d95082b09d19bd0c83a2bbd5aa1552598169e88f8",
+  "n_input": 306,
+  "n_global_supported": 306,
+  "reproduced_primary_metric_rows": 18,
+  "metric_rows": 30,
+  "pair_rows": 60,
+  "support_reduced_by_proxy": false,
+  "source_semantics": {
+    "chelsa_clt_2020": {
+      "hourly_support": false,
+      "includes_night_in_aggregate": true,
+      "interpretation": "Monthly scalar includes allhours but supplies neither hourly predictions nor independent day/night values. AUC describes at most monthly seasonal ranking.",
+      "native_resolution_degrees": 0.02499999,
+      "period": "exact2020 month",
+      "target": "ERA5-driven total-column cloud area fraction",
+      "target_matches_low_visibility_or_immersion": false,
+      "year_matches": true
+    },
+    "earthenv_monthly_climatology": {
+      "hourly_support": false,
+      "interpretation": "Both day and night scalar-assignment scores are mismatch diagnostics, not a period-matched or nocturnal-observation benchmark.",
+      "nighttime_observation": false,
+      "period": "publisher2000\u20132014;TIFF2000\u20132013 unresolved metadata conflict",
+      "target": "daytime column-cloud detection climatology",
+      "target_matches_low_visibility_or_immersion": false,
+      "year_matches": false
+    }
+  },
+  "bootstrap": {
+    "min_days": 10,
+    "random_state": 20261214,
+    "replicates": 2000,
+    "scope": "exploratory within-site intervals; temporal dependence beyond one day and regional uncertainty are not covered",
+    "unit": "whole nominal UTC sampled day"
+  },
+  "fitting_executed": false,
+  "recalibration_executed": false,
+  "primary_protocol_changed": false,
+  "winner_selected": false,
+  "release_ready": false,
+  "forest_canopy_truth": false,
+  "output_sha256": {
+    "predictions_with_monthly_proxies.csv.gz": "2cc0b83698e814f44c6ea807e30ee3d3fe9f05b360a1bb6ad86df38254b548c1",
+    "metrics.csv": "849bd9ccf7bee215ddc8aa9f2d5f871bb5130c2dfb7dff3fb94d1cc80e888150",
+    "paired_metrics.csv": "b69e0f148acbca80730192a6d22eee6994289c09281273f073a3f8c60d199881",
+    "coverage.csv": "750a0b539feb2ed8422c90f726716116b29c385381051e27ab1ab0dab3de96c7"
+  }
+}

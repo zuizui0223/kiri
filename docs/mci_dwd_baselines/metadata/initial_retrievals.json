@@ -1,0 +1,29 @@
+[
+  {
+    "name": "bioclim_plus_metadata.json",
+    "url": "https://www.envidat.ch/api/3/action/package_show?id=bioclim_plus",
+    "final_url": "https://www.envidat.ch/api/3/action/package_show?id=bioclim_plus",
+    "http_status": 200,
+    "bytes": 10958,
+    "sha256": "5df6bf661d2d34c63afe15e75476558dfc575a4dbc87bb1302817c92d06fd603",
+    "retrieved_at_utc": "2026-12-14T14:45:58.872514+00:00"
+  },
+  {
+    "name": "legacy_clt_listing.xml",
+    "url": "https://zhc-c.s3.cloud.switch.ch/chelsav2/?prefix=GLOBAL/monthly/clt/&max-keys=1000",
+    "final_url": "https://zhc-c.s3.cloud.switch.ch/chelsav2/?prefix=GLOBAL/monthly/clt/&max-keys=1000",
+    "http_status": 200,
+    "bytes": 175896,
+    "sha256": "dfc3e93d4d8dbdad412adfed99d03b1b6af39ce80edbe2bb0ef3bb04ce2adc25",
+    "retrieved_at_utc": "2026-12-14T14:45:59.684469+00:00"
+  },
+  {
+    "name": "chelsa_monthly_official.html",
+    "url": "https://www.chelsa-climate.org/datasets/chelsa_monthly",
+    "final_url": "https://www.chelsa-climate.org/datasets/chelsa_monthly",
+    "http_status": 200,
+    "bytes": 219031,
+    "sha256": "b2bd39ebd1e5489c14b93b4ef5131cce14c2eba66e4ec08722de96e9f0c45758",
+    "retrieved_at_utc": "2026-12-14T14:46:01.399536+00:00"
+  }
+]

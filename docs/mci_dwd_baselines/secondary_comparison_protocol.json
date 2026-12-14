@@ -1,0 +1,99 @@
+{
+  "allow_external_labels_in_training": false,
+  "allow_fitting": false,
+  "allow_recalibration": false,
+  "allow_threshold_tuning": false,
+  "baseline_points_sha256": "b1bc9dd0269020f19dbc16d8489b2e7d1418392f90b9e71bd9ee9c75f7bbd505",
+  "baseline_summary_sha256": "ffae50d8d8d3932e99ecb8e952001c2d3077a4bf8676342aabb2bff5eef74df7",
+  "bootstrap": {
+    "min_days": 10,
+    "random_state": 20261214,
+    "replicates": 2000,
+    "scope": "exploratory within-site intervals; temporal dependence beyond one day and regional uncertainty are not covered",
+    "unit": "whole nominal UTC sampled day"
+  },
+  "case": "reference_frozen_training",
+  "expected_external_inputs_per_case_endpoint": 306,
+  "forest_canopy_truth": false,
+  "matching": "Join baseline scalar by fixed station and calendar month;CHELSA2020 exactyear/month,EarthEnv historical monthly climatology assigned as explicit static proxy. No nearest station, elevation relocation, interpolation or outcome-based month selection.",
+  "metrics": [
+    "brier",
+    "log_loss",
+    "roc_auc",
+    "pr_auc",
+    "observed_frequency",
+    "predicted_frequency",
+    "bias",
+    "station_month_diel_mae"
+  ],
+  "models": [
+    "raw_cf",
+    "confirmed_fog_logistic_thermo",
+    "measured_low_visibility_logistic_thermo",
+    "earthenv_monthly_climatology",
+    "chelsa_clt_2020"
+  ],
+  "pairs": "All10unordered pairs among the fixed five columns; difference=Brier(model_b)-Brier(model_a), same rows. No multiplicity-adjusted confirmatory claim and no winner selection.",
+  "primary_population": "Use exactly the already computed global_prediction_support intersection across all20 primary predictions and the known-label mask for each target. Never compute a smaller per-model mask. Require finite matched proxy values for every selected row; otherwise fail and report missing support instead of dropping rows.",
+  "primary_protocol_changed": false,
+  "primary_protocol_path": "config/mci_dwd_transfer_protocol.json",
+  "primary_protocol_sha256": "526c977cf5a970550d5ff17d7a9a2a15f185ef33d8aadc61d310647070e06190",
+  "probability_clip": 0.0001,
+  "protocol_id": "mci-brocken-monthly-proxy-secondary-comparison-1",
+  "registered_at_utc": "2026-12-14T14:52:52.464705+00:00",
+  "release_ready": false,
+  "source_catalog_path": "docs/mci_dwd_baselines/source_catalog.json",
+  "source_catalog_sha256": "7086f4095a02a7e12127b2322efd6b16657691cf809254c97f11c9860796aec1",
+  "source_selection_sha256": "2d37afc235b762bae5ecbeec016c310e89431fd9ba9629cc39b2e8470a93bdcf",
+  "source_semantics": {
+    "chelsa_clt_2020": {
+      "hourly_support": false,
+      "includes_night_in_aggregate": true,
+      "interpretation": "Monthly scalar includes allhours but supplies neither hourly predictions nor independent day/night values. AUC describes at most monthly seasonal ranking.",
+      "native_resolution_degrees": 0.02499999,
+      "period": "exact2020 month",
+      "target": "ERA5-driven total-column cloud area fraction",
+      "target_matches_low_visibility_or_immersion": false,
+      "year_matches": true
+    },
+    "earthenv_monthly_climatology": {
+      "hourly_support": false,
+      "interpretation": "Both day and night scalar-assignment scores are mismatch diagnostics, not a period-matched or nocturnal-observation benchmark.",
+      "nighttime_observation": false,
+      "period": "publisher2000\u20132014;TIFF2000\u20132013 unresolved metadata conflict",
+      "target": "daytime column-cloud detection climatology",
+      "target_matches_low_visibility_or_immersion": false,
+      "year_matches": false
+    }
+  },
+  "station": {
+    "coordinate_status": "dated station coordinate proxy, not surveyed optical sensor coordinate",
+    "elevation_m": 1157.68,
+    "instrument_above_ground_m": 23.0,
+    "latitude": 51.7986,
+    "longitude": 10.6183,
+    "measurement_method": "I",
+    "region": "Harz",
+    "source_station_id": "00722",
+    "station_elevation_m": 1134.68,
+    "station_id": "DWD_00722"
+  },
+  "status": "secondary_added_after_primary_registration_and_raster_acquisition_before_DWD_scores_examined",
+  "strata": [
+    "all",
+    "day",
+    "night"
+  ],
+  "targets": [
+    "y_low_visibility_qn3",
+    "y_confirmed_fog_qn3"
+  ],
+  "timing": "Brocken source observations were inspected earlier for source audit, and24external raster values have now been acquired. Neither root nor this agent has received or examined DWD prediction scores at registration. This is not the original primary protocol or a pre-observation registration.",
+  "training_endpoints": [
+    "confirmed_fog",
+    "measured_low_visibility"
+  ],
+  "weighting": "Same equal-hour rows and equal nonempty station-month-diel bins as primary evaluator; no new temporal correction or imputation.",
+  "winner_selected": false,
+  "year": 2020
+}

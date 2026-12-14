@@ -1,0 +1,183 @@
+{
+  "primary_metrics": [
+    {
+      "training_endpoint": "confirmed_fog",
+      "model": "raw_cf",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.1624412853,
+      "roc_auc": 0.9351211073,
+      "pr_auc": 0.8901856692,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.149895994,
+      "bias": -0.1834373394,
+      "station_month_diel_mae": 0.2008290392
+    },
+    {
+      "training_endpoint": "confirmed_fog",
+      "model": "train_prevalence",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.2295337114,
+      "roc_auc": 0.5,
+      "pr_auc": 0.3333333333,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.247826087,
+      "bias": -0.0855072464,
+      "station_month_diel_mae": 0.2427267001
+    },
+    {
+      "training_endpoint": "confirmed_fog",
+      "model": "logistic_height",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.188046682,
+      "roc_auc": 0.9193819685,
+      "pr_auc": 0.8694613229,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.1253442829,
+      "bias": -0.2079890504,
+      "station_month_diel_mae": 0.2355463946
+    },
+    {
+      "training_endpoint": "confirmed_fog",
+      "model": "logistic_thermo",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.1784171992,
+      "roc_auc": 0.9341599385,
+      "pr_auc": 0.8928285451,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.1310467008,
+      "bias": -0.2022866325,
+      "station_month_diel_mae": 0.2283488874
+    },
+    {
+      "training_endpoint": "confirmed_fog",
+      "model": "hgb_thermo",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.2780684244,
+      "roc_auc": 0.8396770473,
+      "pr_auc": 0.7636660988,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.052314404,
+      "bias": -0.2810189294,
+      "station_month_diel_mae": 0.3103562566
+    },
+    {
+      "training_endpoint": "measured_low_visibility",
+      "model": "raw_cf",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.1624412853,
+      "roc_auc": 0.9351211073,
+      "pr_auc": 0.8901856692,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.149895994,
+      "bias": -0.1834373394,
+      "station_month_diel_mae": 0.2008290392
+    },
+    {
+      "training_endpoint": "measured_low_visibility",
+      "model": "train_prevalence",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.2433966114,
+      "roc_auc": 0.5,
+      "pr_auc": 0.3333333333,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.1878191101,
+      "bias": -0.1455142232,
+      "station_month_diel_mae": 0.2577284443
+    },
+    {
+      "training_endpoint": "measured_low_visibility",
+      "model": "logistic_height",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.1829030675,
+      "roc_auc": 0.9235149942,
+      "pr_auc": 0.8822409668,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.125363894,
+      "bias": -0.2079694394,
+      "station_month_diel_mae": 0.2284611351
+    },
+    {
+      "training_endpoint": "measured_low_visibility",
+      "model": "logistic_thermo",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.1846979041,
+      "roc_auc": 0.9259419454,
+      "pr_auc": 0.8666277256,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.1247573523,
+      "bias": -0.208575981,
+      "station_month_diel_mae": 0.232671077
+    },
+    {
+      "training_endpoint": "measured_low_visibility",
+      "model": "hgb_thermo",
+      "n_scored": 306,
+      "n_positive": 102,
+      "n_sampled_days": 46,
+      "brier": 0.1953170559,
+      "roc_auc": 0.9333910035,
+      "pr_auc": 0.8465818398,
+      "observed_frequency": 0.3333333333,
+      "predicted_frequency": 0.1173627525,
+      "bias": -0.2159705809,
+      "station_month_diel_mae": 0.2425649657
+    }
+  ],
+  "primary_comparison": [
+    {
+      "case": "reference_frozen_training",
+      "training_endpoint": "measured_low_visibility_vs_confirmed_fog",
+      "target": "y_low_visibility_qn3",
+      "stratum": "all",
+      "comparison": "visibility_thermo_minus_fog_thermo",
+      "model": "logistic_thermo",
+      "n_scored": 306,
+      "n_sampled_days": 46,
+      "delta_brier": 0.0062807049,
+      "lower_95": -0.0093674122,
+      "upper_95": 0.0240402521
+    },
+    {
+      "case": "exclude_alps_1995",
+      "training_endpoint": "measured_low_visibility_vs_confirmed_fog",
+      "target": "y_low_visibility_qn3",
+      "stratum": "all",
+      "comparison": "visibility_thermo_minus_fog_thermo",
+      "model": "logistic_thermo",
+      "n_scored": 306,
+      "n_sampled_days": 46,
+      "delta_brier": 0.0266818668,
+      "lower_95": 0.0127625235,
+      "upper_95": 0.0443690832
+    }
+  ],
+  "release_ready": false,
+  "source_sha256": {
+    "metrics.csv": "94116557baac7ce7b0adcef99a4b93b2999d59e08b55bc42d811ad1c507156f7",
+    "paired_metrics.csv": "81004f8c710a5365bf52074f4337acfe57f06c423729880120a5f37296006e26"
+  },
+  "output_sha256": {
+    "primary_comparison.csv": "cf64b211390c00a254583fc3d40fb15542315da3a6410ff287114eea6e0bc1ac",
+    "primary_paired_comparison.csv": "9806d84fc47fadc700f0068f8ce4179e12559dc811516e748bd4f67939696a81",
+    "primary_diagnostic.png": "aa9aeb2a6c79d7af10713a3bf7713ac897b2dd0a21a2d2aac9cf2a234ad4365b",
+    "primary_diagnostic.svg": "890a22f787daaf8f2b49acd33a23795124ab8d285ae65eab0ec0050b45262b85"
+  }
+}

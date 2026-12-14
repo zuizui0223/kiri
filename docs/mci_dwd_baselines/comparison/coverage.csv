@@ -1,0 +1,7 @@
+case,target,stratum,n_input,n_primary_global_supported,n_known_target,n_unknown_target,n_scored,n_positive,n_negative,n_sampled_days,n_proxy_missing,support_reduced_by_proxy
+reference_frozen_training,y_low_visibility_qn3,all,306,306,306,0,306,102,204,46,0,False
+reference_frozen_training,y_low_visibility_qn3,day,150,150,150,0,150,40,110,45,0,False
+reference_frozen_training,y_low_visibility_qn3,night,156,156,156,0,156,62,94,46,0,False
+reference_frozen_training,y_confirmed_fog_qn3,all,306,306,119,187,119,70,49,32,0,False
+reference_frozen_training,y_confirmed_fog_qn3,day,150,150,57,93,57,32,25,27,0,False
+reference_frozen_training,y_confirmed_fog_qn3,night,156,156,62,94,62,38,24,29,0,False
