@@ -62,6 +62,8 @@ V0.35 demonstrated that stricter, documented successor QC changes the number and
 
 This document and the protocol hash were prepared before any new panel observations were downloaded. The initial commit freezes the design. Execution results will be recorded separately without rewriting the declared primary comparison or gates.
 
+The acquisition and support diagnosis are now complete: [V0.37 results](ML_V0_37_TEMPORAL_MOUNTAIN_RESULTS.md). The fixed hourly-reference support gate is false, and no predictive evaluation was run.
+
 ### Pre-acquisition provenance correction
 
 The first workflow attempt, [49181955749](https://github.com/zuizui0223/kiri/actions/runs/49181955749), stopped at the mandatory plan hash check. All observation and weather jobs were skipped. The locally prepared V0.36 parent and the archived official V0.36 parent had different inventory/parent-plan fingerprints. Independent comparison found that **only those two provenance fields** differed in the V0.37 JSON: every selected site, calendar, exclusion, gate, rank and metadata annotation was identical. The plan CSV, query CSV and all three copied metadata files were byte-identical.

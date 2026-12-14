@@ -1,0 +1,506 @@
+{
+  "status": "completed_reference_acquisition_primary_support_gate_false",
+  "version": "V0.37",
+  "run_id": 49182455640,
+  "run_url": "https://github.com/zuizui0223/kiri/actions/runs/49182455640",
+  "tested_commit": "d0fc37a9b5318823436d40705fff539fb9c93a92",
+  "plan_sha256": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+  "focused_tests": 21,
+  "execution_success": true,
+  "primary_group": "all_source:high1500",
+  "scientific_support_gate": false,
+  "predictors_acquired": false,
+  "models_evaluated": false,
+  "target_refit": false,
+  "protocol_relaxed": false,
+  "reference": {
+    "status": "temporal_2025_ghcnh_reference_support",
+    "year": 2025,
+    "planned": 501,
+    "retrieved": 501,
+    "downloaded": 501,
+    "retrieval_fraction": 1.0,
+    "planned_high1500": 180,
+    "retrieved_high1500": 180,
+    "high_retrieval_fraction": 1.0,
+    "dense": 107,
+    "dense_zones": 24,
+    "dense_high1500": 29,
+    "high_zones": 7,
+    "high_positive": 24,
+    "gate": false,
+    "checks": {
+      "overall_retrieval": true,
+      "high_retrieval": true,
+      "high_sites": false,
+      "high_zones": true,
+      "high_positive_sites": true
+    },
+    "gates": {
+      "reference_known_fraction": 0.7,
+      "months_at_half_known": 10,
+      "high_elevation_m": 1500,
+      "high_sites": 30,
+      "high_zones": 5,
+      "high_positive_sites": 5,
+      "retrieval_fraction": 0.8,
+      "primary_high_retrieval_fraction": 0.8
+    },
+    "band_counts": {
+      "0": 53,
+      "2": 29,
+      "1": 25
+    },
+    "warning": "Temporally new 2025 observations in previously exposed spatial blocks, excluding the earlier 2025 pilot. Not independent geographic validation. No weather predictors or model fitting. Bounds allow unrestricted binary labels at unknown hours; not physical-fog confidence intervals."
+  },
+  "band_diagnostics": {
+    "0": {
+      "planned": 181,
+      "retrieved": 181,
+      "dense": 53,
+      "dense_zones": 23,
+      "dense_positive": 34,
+      "annual_coverage_pass": 54,
+      "monthly_coverage_pass": 55,
+      "fail_annual_only": 2,
+      "fail_months_only": 1,
+      "fail_both": 125,
+      "no_known_hours": 58,
+      "night_reference_hours": 614870,
+      "known_hours": 233442,
+      "unknown_hours": 381428,
+      "pooled_known_fraction": 0.37966074129490784,
+      "coverage_quantiles": {
+        "0.0": 0.0,
+        "0.25": 0.0,
+        "0.5": 0.2363532437839382,
+        "0.75": 0.8635724331926864,
+        "1.0": 0.9832529094521716
+      },
+      "months_at_half_known_counts": {
+        "0": 105,
+        "1": 5,
+        "2": 2,
+        "3": 1,
+        "4": 1,
+        "5": 2,
+        "6": 3,
+        "7": 1,
+        "8": 1,
+        "9": 5,
+        "10": 3,
+        "11": 9,
+        "12": 43
+      },
+      "recorded_positive_hours": 2535,
+      "unrestricted_lower": 0.004122822710491649,
+      "unrestricted_upper": 0.6244620814155838,
+      "dense_known_fraction": 0.9287374086429361,
+      "dense_ref_n": 183757,
+      "dense_ref_known": 170662,
+      "dense_ref_fog": 1789
+    },
+    "1": {
+      "planned": 140,
+      "retrieved": 140,
+      "dense": 25,
+      "dense_zones": 10,
+      "dense_positive": 21,
+      "annual_coverage_pass": 26,
+      "monthly_coverage_pass": 27,
+      "fail_annual_only": 2,
+      "fail_months_only": 1,
+      "fail_both": 112,
+      "no_known_hours": 63,
+      "night_reference_hours": 481612,
+      "known_hours": 119689,
+      "unknown_hours": 361923,
+      "pooled_known_fraction": 0.24851747880036212,
+      "coverage_quantiles": {
+        "0.0": 0.0,
+        "0.25": 0.0,
+        "0.5": 0.0104322877523426,
+        "0.75": 0.354836577878613,
+        "1.0": 0.9839743589743588
+      },
+      "months_at_half_known_counts": {
+        "0": 104,
+        "1": 2,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "8": 1,
+        "9": 2,
+        "10": 3,
+        "11": 1,
+        "12": 23
+      },
+      "recorded_positive_hours": 1665,
+      "unrestricted_lower": 0.003457139772264811,
+      "unrestricted_upper": 0.7549396609719027,
+      "dense_known_fraction": 0.9438088946069056,
+      "dense_ref_n": 86277,
+      "dense_ref_known": 81429,
+      "dense_ref_fog": 1378
+    },
+    "2": {
+      "planned": 180,
+      "retrieved": 180,
+      "dense": 29,
+      "dense_zones": 7,
+      "dense_positive": 24,
+      "annual_coverage_pass": 29,
+      "monthly_coverage_pass": 36,
+      "fail_annual_only": 7,
+      "fail_months_only": 0,
+      "fail_both": 144,
+      "no_known_hours": 57,
+      "night_reference_hours": 632910,
+      "known_hours": 162069,
+      "unknown_hours": 470841,
+      "pooled_known_fraction": 0.2560695833530834,
+      "coverage_quantiles": {
+        "0.0": 0.0,
+        "0.25": 0.0,
+        "0.5": 0.0571433055049902,
+        "0.75": 0.36816119305056766,
+        "1.0": 0.9875973464089992
+      },
+      "months_at_half_known_counts": {
+        "0": 135,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "10": 2,
+        "11": 10,
+        "12": 24
+      },
+      "recorded_positive_hours": 4997,
+      "unrestricted_lower": 0.007895277369610213,
+      "unrestricted_upper": 0.7518256940165269,
+      "dense_known_fraction": 0.9145874171337385,
+      "dense_ref_n": 101519,
+      "dense_ref_known": 92848,
+      "dense_ref_fog": 3436
+    }
+  },
+  "high_missing_hour_decomposition": {
+    "all": {
+      "sites": 180,
+      "total": 455367,
+      "no_raw_record_within_20min": 341641,
+      "geometry_mismatch": 0,
+      "missing_visibility": 107199,
+      "nonroutine_visibility_only": 128,
+      "unsupported_visibility_source": 792,
+      "unverified_source_identity": 5607,
+      "unexplained": 0
+    },
+    "eligible": {
+      "sites": 29,
+      "total": 5113,
+      "no_raw_record_within_20min": 3886,
+      "geometry_mismatch": 0,
+      "missing_visibility": 488,
+      "nonroutine_visibility_only": 73,
+      "unsupported_visibility_source": 666,
+      "unverified_source_identity": 0,
+      "unexplained": 0
+    },
+    "ineligible": {
+      "sites": 151,
+      "total": 450254,
+      "no_raw_record_within_20min": 337755,
+      "geometry_mismatch": 0,
+      "missing_visibility": 106711,
+      "nonroutine_visibility_only": 55,
+      "unsupported_visibility_source": 126,
+      "unverified_source_identity": 5607,
+      "unexplained": 0
+    }
+  },
+  "high_unknown_reason_counts": {
+    "no_supported_routine_report": 455367,
+    "known": 162069,
+    "visibility_quality": 8000,
+    "fog_definition_unknown": 5037,
+    "undocumented_weather_token": 2161,
+    "weather_provenance_conflict": 261,
+    "weather_quality": 14,
+    "legacy_weather_code99": 1
+  },
+  "high_missing_attribution": {
+    "total_unknown_hours": 470841,
+    "no_record_within_20min_fraction": 0.7255973885027005,
+    "missing_visibility_fraction": 0.22767558475154032,
+    "combined_fraction": 0.9532729732542408
+  },
+  "geographic_support": {
+    "high_eligible": 29,
+    "max_zone_sites": 15,
+    "max_zone_share": 0.5172413793103449,
+    "ghcnh_country_prefix_counts": {
+      "US": 17,
+      "MX": 4,
+      "RO": 3,
+      "SP": 1,
+      "TU": 1,
+      "PL": 1,
+      "BL": 1,
+      "AR": 1
+    }
+  },
+  "artifacts": [
+    {
+      "name": "ghcnh-temporal-reference-v037",
+      "artifact_id": 16705036701,
+      "bytes": 180291,
+      "zip_sha256": "2140ae9d88f4f4a0b77434ed73f5b9c9b46880244538c05066360bb19551d321"
+    },
+    {
+      "name": "ghcnh-temporal-labels-v037-0",
+      "artifact_id": 16704063783,
+      "bytes": 37680945,
+      "zip_sha256": "8b54d9e04b72966308ebad7b0e7326472a4912f4293ab04e8837bec95caf337f"
+    },
+    {
+      "name": "ghcnh-temporal-labels-v037-1",
+      "artifact_id": 16705135788,
+      "bytes": 39210590,
+      "zip_sha256": "da95bdcfcc9642c32bf04e68f67147e48ec3bf5fb7b53a7b8d26ae99968935cf"
+    },
+    {
+      "name": "ghcnh-temporal-labels-v037-2",
+      "artifact_id": 16704897411,
+      "bytes": 39639206,
+      "zip_sha256": "01564ee0679316416af32ec8cbb39675d49a5e56e47dd1c8808bc32f8f2ff84f"
+    },
+    {
+      "name": "ghcnh-temporal-labels-v037-3",
+      "artifact_id": 16704554340,
+      "bytes": 37722777,
+      "zip_sha256": "d797c33e584ff762f01e0ac6b958851bb6ec5e81ab8179ef307d4d766c217813"
+    }
+  ],
+  "warning": "The predeclared annual hourly-reference primary analysis is blocked at 29 high-elevation sites, below 30. Acquisition success is not predictive success. Subsequent observation-support diagnostics are retrospective and cannot replace this result.",
+  "post_acquisition_descriptive_cadence": {
+    "original_hourly_gate_unchanged": true,
+    "models_evaluated": false,
+    "groups": {
+      "1": {
+        "all": {
+          "coverage_qualified_sites": 107,
+          "zones": 24,
+          "positive_sites": 79,
+          "gained_vs_hourly": 0,
+          "lost_vs_hourly": 0
+        },
+        "high1500": {
+          "coverage_qualified_sites": 29,
+          "zones": 7,
+          "positive_sites": 24,
+          "gained_vs_hourly": 0,
+          "lost_vs_hourly": 0
+        },
+        "mid500": {
+          "coverage_qualified_sites": 25,
+          "zones": 10,
+          "positive_sites": 21,
+          "gained_vs_hourly": 0,
+          "lost_vs_hourly": 0
+        },
+        "low500": {
+          "coverage_qualified_sites": 53,
+          "zones": 23,
+          "positive_sites": 34,
+          "gained_vs_hourly": 0,
+          "lost_vs_hourly": 0
+        }
+      },
+      "3": {
+        "all": {
+          "coverage_qualified_sites": 163,
+          "zones": 28,
+          "positive_sites": 103,
+          "gained_vs_hourly": 57,
+          "lost_vs_hourly": 1
+        },
+        "high1500": {
+          "coverage_qualified_sites": 54,
+          "zones": 12,
+          "positive_sites": 28,
+          "gained_vs_hourly": 25,
+          "lost_vs_hourly": 0
+        },
+        "mid500": {
+          "coverage_qualified_sites": 38,
+          "zones": 13,
+          "positive_sites": 30,
+          "gained_vs_hourly": 13,
+          "lost_vs_hourly": 0
+        },
+        "low500": {
+          "coverage_qualified_sites": 71,
+          "zones": 28,
+          "positive_sites": 45,
+          "gained_vs_hourly": 19,
+          "lost_vs_hourly": 1
+        }
+      },
+      "6": {
+        "all": {
+          "coverage_qualified_sites": 179,
+          "zones": 29,
+          "positive_sites": 99,
+          "gained_vs_hourly": 78,
+          "lost_vs_hourly": 6
+        },
+        "high1500": {
+          "coverage_qualified_sites": 62,
+          "zones": 11,
+          "positive_sites": 28,
+          "gained_vs_hourly": 35,
+          "lost_vs_hourly": 2
+        },
+        "mid500": {
+          "coverage_qualified_sites": 40,
+          "zones": 12,
+          "positive_sites": 28,
+          "gained_vs_hourly": 17,
+          "lost_vs_hourly": 2
+        },
+        "low500": {
+          "coverage_qualified_sites": 77,
+          "zones": 29,
+          "positive_sites": 43,
+          "gained_vs_hourly": 26,
+          "lost_vs_hourly": 2
+        }
+      }
+    },
+    "warning": "This audit was specified after V037 labels were opened. Coarser grids change the report-based temporal estimand and cannot make the original hourly gate pass. No model predictions, fitting, station reselection or threshold relaxation. No_supported_routine_report can include absent, unsupported-source or unverified-identity records; it does not prove that no raw observation was made.",
+    "high_band_grid_concentration": {
+      "3": {
+        "all_high": {
+          "sites": 180,
+          "zones": 23,
+          "hourly_nominal_hours": 632910,
+          "grid_nominal_hours": 211166,
+          "hourly_known_hours": 162069,
+          "grid_known_hours": 77909,
+          "hourly_pooled_known_fraction": 0.2560695833530834,
+          "grid_pooled_known_fraction": 0.36894670543553415,
+          "off_grid_known_fraction": 0.19955233506582193,
+          "known_hours_retained_fraction": 0.4807150041031906,
+          "nominal_hours_retained_fraction": 0.3336430140146308,
+          "off_grid_no_supported_report_fraction": 0.775423005425092,
+          "off_grid_candidate_report_fraction": 0.224576994574908,
+          "hourly_median_coverage": 0.05714330550499027,
+          "grid_median_coverage": 0.13476210292689694,
+          "hourly_positive_sites": 59,
+          "grid_positive_sites": 55
+        },
+        "gained_support_vs_hourly": {
+          "sites": 25,
+          "zones": 7,
+          "hourly_nominal_hours": 88543,
+          "grid_nominal_hours": 29302,
+          "hourly_known_hours": 31644,
+          "grid_known_hours": 26995,
+          "hourly_pooled_known_fraction": 0.3573856770156873,
+          "grid_pooled_known_fraction": 0.9212681728209678,
+          "off_grid_known_fraction": 0.07847605543458078,
+          "known_hours_retained_fraction": 0.8530843129819239,
+          "nominal_hours_retained_fraction": 0.33093525179856115,
+          "off_grid_no_supported_report_fraction": 0.8500531726338177,
+          "off_grid_candidate_report_fraction": 0.1499468273661822,
+          "hourly_median_coverage": 0.3167842031029619,
+          "grid_median_coverage": 0.9652476107732406,
+          "hourly_positive_sites": 6,
+          "grid_positive_sites": 6
+        },
+        "lost_support_vs_hourly": {
+          "sites": 0,
+          "zones": 0,
+          "hourly_nominal_hours": 0,
+          "grid_nominal_hours": 0,
+          "hourly_known_hours": 0,
+          "grid_known_hours": 0,
+          "hourly_pooled_known_fraction": null,
+          "grid_pooled_known_fraction": null,
+          "off_grid_known_fraction": null,
+          "known_hours_retained_fraction": null,
+          "nominal_hours_retained_fraction": null,
+          "off_grid_no_supported_report_fraction": null,
+          "off_grid_candidate_report_fraction": null,
+          "hourly_median_coverage": null,
+          "grid_median_coverage": null,
+          "hourly_positive_sites": 0,
+          "grid_positive_sites": 0
+        }
+      },
+      "6": {
+        "all_high": {
+          "sites": 180,
+          "zones": 23,
+          "hourly_nominal_hours": 632910,
+          "grid_nominal_hours": 104152,
+          "hourly_known_hours": 162069,
+          "grid_known_hours": 40099,
+          "hourly_pooled_known_fraction": 0.2560695833530834,
+          "grid_pooled_known_fraction": 0.38500460864889774,
+          "off_grid_known_fraction": 0.23067263284905382,
+          "known_hours_retained_fraction": 0.24741930905972148,
+          "nominal_hours_retained_fraction": 0.16456052203314847,
+          "off_grid_no_supported_report_fraction": 0.7448133172453183,
+          "off_grid_candidate_report_fraction": 0.2551866827546817,
+          "hourly_median_coverage": 0.05714330550499027,
+          "grid_median_coverage": 0.2493103360196171,
+          "hourly_positive_sites": 59,
+          "grid_positive_sites": 43
+        },
+        "gained_support_vs_hourly": {
+          "sites": 35,
+          "zones": 8,
+          "hourly_nominal_hours": 124071,
+          "grid_nominal_hours": 19821,
+          "hourly_known_hours": 41731,
+          "grid_known_hours": 17839,
+          "hourly_pooled_known_fraction": 0.336347736376752,
+          "grid_pooled_known_fraction": 0.9000050451541295,
+          "off_grid_known_fraction": 0.2291798561151079,
+          "known_hours_retained_fraction": 0.4274759770913709,
+          "nominal_hours_retained_fraction": 0.15975530140000482,
+          "off_grid_no_supported_report_fraction": 0.7151462829736212,
+          "off_grid_candidate_report_fraction": 0.2848537170263789,
+          "hourly_median_coverage": 0.31340828077872224,
+          "grid_median_coverage": 0.9590643274853801,
+          "hourly_positive_sites": 14,
+          "grid_positive_sites": 11
+        },
+        "lost_support_vs_hourly": {
+          "sites": 2,
+          "zones": 2,
+          "hourly_nominal_hours": 7071,
+          "grid_nominal_hours": 1013,
+          "hourly_known_hours": 5194,
+          "grid_known_hours": 705,
+          "hourly_pooled_known_fraction": 0.734549568660727,
+          "grid_pooled_known_fraction": 0.6959526159921027,
+          "off_grid_known_fraction": 0.7410036315615715,
+          "known_hours_retained_fraction": 0.13573353869849827,
+          "nominal_hours_retained_fraction": 0.14326120774996465,
+          "off_grid_no_supported_report_fraction": 0.144106965995378,
+          "off_grid_candidate_report_fraction": 0.855893034004622,
+          "hourly_median_coverage": 0.7340787114130909,
+          "grid_median_coverage": 0.6961101501690384,
+          "hourly_positive_sites": 2,
+          "grid_positive_sites": 2
+        }
+      }
+    }
+  }
+}
