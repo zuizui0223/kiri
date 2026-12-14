@@ -1,0 +1,346 @@
+name: Fixed high-elevation source enrichment V040
+'on':
+  push:
+    branches:
+    - analysis/physics-ml-residual-v0-1
+    paths:
+    - scripts/physics_ml_high_source_*.py
+    - tests/test_physics_ml_high_source_*.py
+    - .github/workflows/physics-ml-high-source-enrichment.yml
+  workflow_dispatch: null
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+    - run: PYTHONWARNINGS=ignore python -m unittest discover -s tests -p 'test_physics_ml_high_source_*.py' -v
+    - uses: actions/download-artifact@v4
+      with:
+        name: ghcnh-source-frozen-v039
+        path: inputs/baseline
+        run-id: 49293778128
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ghcnh-source-target-v039
+        path: inputs/target
+        run-id: 49293778128
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: physics-ml-ghcnh-source-v039
+        path: inputs/baseline_evaluation
+        run-id: 49293778128
+        github-token: ${{ github.token }}
+    - run: |
+        python - <<'PYCODE'
+        import hashlib,json,zipfile
+        from pathlib import Path
+        p=json.loads(Path('docs/evidence/ML_V0_40_protocol.json').read_text())
+        z=Path('docs/evidence/ML_V0_39_metadata_snapshot.zip')
+        assert hashlib.sha256(z.read_bytes()).hexdigest()==p['metadata_snapshot_sha256']
+        root=Path('data/metadata_snapshot').resolve();root.mkdir(parents=True,exist_ok=True)
+        with zipfile.ZipFile(z) as archive:
+            assert all((root/n).resolve().is_relative_to(root) for n in archive.namelist())
+            archive.extractall(root)
+        PYCODE
+    - run: python -m scripts.physics_ml_high_source_reference plan --snapshot data/metadata_snapshot --out results/plan/plan.json --queries-out
+        results/plan/queries.csv.gz --summary-out results/plan/summary.json
+    - run: |
+        python - <<'PYCODE'
+        import hashlib,json,os
+        from pathlib import Path
+        from scripts.physics_ml_high_source_reference import read_plan,query_frame
+        ppath=Path('docs/evidence/ML_V0_40_protocol.json');p=json.loads(ppath.read_text())
+        digest=lambda path:hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        assert digest('docs/evidence/ML_V0_40_high_source_plan.json')==p['source_plan_sha256']
+        assert digest('results/plan/plan.json')==p['source_plan_sha256']
+        assert digest('results/plan/queries.csv.gz')==p['query_csv_sha256']
+        assert digest('docs/evidence/ML_V0_39_high_candidates.csv')==p['candidate_list_sha256']
+        hashes={name:digest(Path('inputs')/name) for name in p['input_sha256']}
+        assert hashes==p['input_sha256'],'baseline/target input identity'
+        plan,sites=read_plan('results/plan/plan.json');queries=query_frame(plan)
+        assert len(sites)==48 and len(queries)==4131 and queries.fog.isna().all()
+        receipt=dict(git_commit=os.environ['GITHUB_SHA'],run_id=os.environ['GITHUB_RUN_ID'],
+            protocol_sha256=digest(ppath),source_plan_sha256=p['source_plan_sha256'],
+            candidate_list_sha256=p['candidate_list_sha256'],metadata_snapshot_sha256=p['metadata_snapshot_sha256'],
+            query_csv_sha256=p['query_csv_sha256'],input_sha256=hashes,new_planned=48,
+            combined_source_ledger=568,baseline_fit=74,source_night_queries=4131,
+            new_observations_acquired=False,new_weather_acquired=False,new_models_fitted=False,new_target_predictions_generated=False)
+        Path('results/plan/preflight_manifest.json').write_text(json.dumps(receipt,indent=2))
+        print(json.dumps(receipt))
+        PYCODE
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-plan-v040
+        path: results/plan/
+        if-no-files-found: warn
+      if: always()
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-baseline-v040
+        path: inputs/baseline/
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-target-v040
+        path: inputs/target/
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-baseline-evaluation-v040
+        path: inputs/baseline_evaluation/
+        if-no-files-found: warn
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: preflight
+    strategy: &id002
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard:
+        - 0
+        - 1
+        - 2
+        - 3
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+    - &id001
+      uses: actions/download-artifact@v4
+      with:
+        name: high-source-plan-v040
+        path: data/plan
+    - run: python -m scripts.physics_ml_high_source_reference acquire --plan data/plan/plan.json --shard ${{ matrix.shard }} --out results/reference
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-labels-v040-${{ matrix.shard }}
+        path: results/reference/
+        if-no-files-found: warn
+      if: always()
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: acquire
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+    - *id001
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: high-source-labels-v040-*
+        path: data/shards
+    - run: python -m scripts.physics_ml_high_source_reference assemble --plan data/plan/plan.json --refs data/shards --out results/reference
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-reference-v040
+        path: results/reference/
+        if-no-files-found: warn
+      if: always()
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: assemble
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+    - *id001
+    - &id003
+      uses: actions/download-artifact@v4
+      with:
+        name: high-source-baseline-v040
+        path: data/baseline
+    - &id004
+      uses: actions/download-artifact@v4
+      with:
+        name: high-source-reference-v040
+        path: data/reference
+    - id: gate
+      run: python -m scripts.physics_ml_high_source_enrichment screen --plan data/plan/plan.json --baseline data/baseline --refs data/reference
+        --out results/screen
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-screen-v040
+        path: results/screen/
+        if-no-files-found: warn
+      if: always()
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    needs: screen
+    if: needs.screen.outputs.proceed == 'true'
+    strategy: *id002
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+        xarray netCDF4 zarr gcsfs
+    - *id001
+    - run: python -m scripts.physics_ml_high_source_enrichment profiles --plan data/plan/plan.json --shard ${{ matrix.shard }} --out
+        results/profiles
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-profiles-v040-${{ matrix.shard }}
+        path: results/profiles/
+        if-no-files-found: warn
+      if: always()
+  surface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: profiles
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+        xarray netCDF4 zarr gcsfs
+    - *id001
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: high-source-profiles-v040-*
+        path: data/profiles
+    - run: python -m scripts.physics_ml_high_source_enrichment surface --plan data/plan/plan.json --profiles data/profiles --out results/surface
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-surface-v040
+        path: results/surface/
+        if-no-files-found: warn
+      if: always()
+  features:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: surface
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+    - *id001
+    - uses: actions/download-artifact@v4
+      with:
+        name: high-source-surface-v040
+        path: data/surface
+    - uses: actions/download-artifact@v4
+      with:
+        name: physics-ml-residual-v048
+        path: data/parent
+        run-id: 49044492743
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: physics-ml-vertical-exposure-controls-v014
+        path: data/control
+        run-id: 49067451347
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: physics-ml-vertical-geometry-controls-v015
+        path: data/old
+        run-id: 49068002288
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: physics-ml-static-context-v019
+        path: data/context
+        run-id: 49070583715
+        github-token: ${{ github.token }}
+    - run: python -m scripts.physics_ml_high_source_enrichment features --plan data/plan/plan.json --surface data/surface/surface_route_pairs.csv.gz
+        --parent data/parent --control data/control --old data/old --context data/context --out results/features
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-features-v040
+        path: results/features/
+        if-no-files-found: warn
+      if: always()
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: features
+    outputs:
+      proceed: ${{ steps.fit.outputs.proceed }}
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+    - *id001
+    - *id003
+    - *id004
+    - uses: actions/download-artifact@v4
+      with:
+        name: high-source-features-v040
+        path: data/features
+    - id: fit
+      run: python -m scripts.physics_ml_high_source_enrichment freeze --plan data/plan/plan.json --baseline data/baseline --refs data/reference
+        --features data/features --out results/frozen
+    - uses: actions/upload-artifact@v4
+      with:
+        name: high-source-frozen-v040
+        path: results/frozen/
+        if-no-files-found: warn
+      if: always()
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    needs: freeze
+    if: needs.freeze.outputs.proceed == 'true'
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 xgboost==3.2.0 joblib==1.6.0
+    - uses: actions/download-artifact@v4
+      with:
+        name: high-source-frozen-v040
+        path: data/frozen
+    - uses: actions/download-artifact@v4
+      with:
+        name: high-source-target-v040
+        path: inputs/target
+    - uses: actions/download-artifact@v4
+      with:
+        name: high-source-baseline-evaluation-v040
+        path: inputs/baseline_evaluation
+    - run: python -m scripts.physics_ml_high_source_enrichment evaluate --frozen data/frozen --baseline inputs/baseline_evaluation --target
+        inputs/target/evaluation --refs inputs/target/reference --root inputs/target/plan --out results/evaluation
+    - uses: actions/upload-artifact@v4
+      with:
+        name: physics-ml-high-source-v040
+        path: results/evaluation/
+        if-no-files-found: warn
+      if: always()
