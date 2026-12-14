@@ -1,0 +1,1106 @@
+{
+  "schema_version": "kiri.mountain_terrain_delivery_verification.v1",
+  "status": "verified",
+  "date_japan": "2026-12-14",
+  "scope": "Numerical and product/browser consistency; predictive mountain-fog accuracy remains unvalidated.",
+  "source_run_id": 49179663232,
+  "source_commit": "dd9cbd4d9b1d86d2d524bcd719915fb195a09e64",
+  "implementation_commit": "f21da89d6aec244798a217ae34521ede6450016f",
+  "source_code_sha256": {
+    "kiri/mountain_terrain.py": "9ed4aa3d92c42322f0f3364f1a4e2e4cde3e3f943280be38581028f13c538c81",
+    "scripts/analyze_mountain_terrain.py": "97ed560b033943af62c476648cf6fcabf2085222928a9a5743ae32038968c674",
+    "scripts/build_mountain_viewer.py": "c40a3b8305951f2270ad1bd06437ade39911642528e56ece3d3f7655aacc85a5",
+    "scripts/audit_terrain_height_aliasing.py": "525986e16ecde8ffdc047dcd50f67fb3e46c76f8c88c9f40c101b07621d21268",
+    "scripts/check_mountain_viewer_browser.py": "0e3c8f2bc46df0150b7d7fde41288506ab96181a09bfbcf20f10d5ab724521a2",
+    "scripts/build_archived_mountain_viewer.py": "e05f734e09406fe2b17e51f0999ae5aff62a69f43b67ea366f23851d4895a77c"
+  },
+  "source_period": {
+    "start_year": 2011,
+    "end_year": 2020
+  },
+  "output_counts": {
+    "existing_cloud_product_cogs": 42,
+    "new_terrain_cogs": 32,
+    "total_cogs": 74
+  },
+  "tests": {
+    "focused_local": {
+      "run": 33,
+      "passed": 33,
+      "skipped": 0,
+      "modules": [
+        "test_mountain_terrain",
+        "test_mountain_viewer",
+        "test_terrain_height_aliasing",
+        "test_product_export"
+      ]
+    },
+    "numerical_ci": {
+      "run_id": 49261527328,
+      "commit": "f21da89d6aec244798a217ae34521ede6450016f",
+      "url": "https://github.com/zuizui0223/kiri/actions/runs/49261527328",
+      "run": 296,
+      "passed": 294,
+      "skipped": 2,
+      "failed": 0,
+      "skips": "Two satellite grid tests require pyproj; the mountain and raster tests ran.",
+      "compileall": "passed"
+    }
+  },
+  "viewer": {
+    "delivery_filename": "kiri_mountain_viewer_2011_2020_20261214.html",
+    "sha256": "94596e4568b8260b166c2fdb1fb1f691bd7aa7efab9bc4a38fe33044986a7ce4",
+    "size_bytes": 10724839,
+    "rendering": "2.5D DSM mesh, exact retained source pixels, native-grid support-aware faces; not an atmospheric cloud volume",
+    "browser_run_id": 49261513418,
+    "browser_commit": "f21da89d6aec244798a217ae34521ede6450016f",
+    "browser_run_url": "https://github.com/zuizui0223/kiri/actions/runs/49261513418",
+    "browser_check": {
+      "status": "passed",
+      "html_name": "viewer.html",
+      "html_sha256": "73eb828e2cdfbcdf86a0a6688b98397bc0ce942f7d01b382881ac49dd6d58215",
+      "checks": [
+        {
+          "tile": 0,
+          "metric": "annual_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 5934
+        },
+        {
+          "tile": 0,
+          "metric": "monthly_model_cloud_fraction_06",
+          "point_value_matches": true,
+          "mesh_triangles": 5934
+        },
+        {
+          "tile": 0,
+          "metric": "night_minus_day_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 5934
+        },
+        {
+          "tile": 0,
+          "metric": "lowest_level_substitution_share",
+          "point_value_matches": true,
+          "mesh_triangles": 5934
+        },
+        {
+          "tile": 0,
+          "metric": "dsm_height_m",
+          "point_value_matches": true,
+          "mesh_triangles": 5934
+        },
+        {
+          "tile": 0,
+          "metric": "mountain_class",
+          "point_value_matches": true,
+          "mesh_triangles": 5934
+        },
+        {
+          "tile": 0,
+          "real_point_click_and_download": "passed",
+          "row": 998,
+          "col": 440
+        },
+        {
+          "tile": 0,
+          "mountain_toggle": "passed",
+          "vertical_exaggeration": 4
+        },
+        {
+          "tile": 1,
+          "metric": "annual_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 1674
+        },
+        {
+          "tile": 1,
+          "metric": "monthly_model_cloud_fraction_06",
+          "point_value_matches": true,
+          "mesh_triangles": 1674
+        },
+        {
+          "tile": 1,
+          "metric": "night_minus_day_model_cloud_fraction",
+          "point_value_matches": true,
+          "mesh_triangles": 1674
+        },
+        {
+          "tile": 1,
+          "metric": "lowest_level_substitution_share",
+          "point_value_matches": true,
+          "mesh_triangles": 1674
+        },
+        {
+          "tile": 1,
+          "metric": "dsm_height_m",
+          "point_value_matches": true,
+          "mesh_triangles": 1674
+        },
+        {
+          "tile": 1,
+          "metric": "mountain_class",
+          "point_value_matches": true,
+          "mesh_triangles": 1674
+        },
+        {
+          "tile": 1,
+          "real_point_click_and_download": "passed",
+          "row": 770,
+          "col": 635
+        },
+        {
+          "tile": 1,
+          "mountain_toggle": "passed",
+          "vertical_exaggeration": 4
+        }
+      ],
+      "payload": {
+        "tiles": [
+          {
+            "tile": "N38E138",
+            "vertices": 8735,
+            "cells": 8285
+          },
+          {
+            "tile": "N30E130",
+            "vertices": 2289,
+            "cells": 1981
+          }
+        ],
+        "metrics": 21,
+        "period": {
+          "start_year": 2011,
+          "end_year": 2020
+        }
+      },
+      "javascript_errors": [],
+      "remote_asset_requests": [],
+      "mobile_horizontal_overflow": false,
+      "browser_version": "158.0.8127.88",
+      "mobile_camera": {
+        "viewport_width": 390,
+        "chart_width": 368,
+        "eye": {
+          "x": 1.4,
+          "y": -1.8,
+          "z": 1.15
+        }
+      }
+    },
+    "renderer_template_identical": true,
+    "renderer_template_sha256": "2a6c89ce31b0d00622aa013f0f89779495fc8176f23eea440f06556959e39885",
+    "payload_comparison": [
+      {
+        "tile": "N38E138",
+        "all_data_and_geometry_equal": true,
+        "different_fields": [
+          "label",
+          "metadata",
+          "source_manifest_sha256"
+        ],
+        "difference_interpretation": "Local labels include tile IDs and provenance includes the prior replay audit."
+      },
+      {
+        "tile": "N30E130",
+        "all_data_and_geometry_equal": true,
+        "different_fields": [
+          "label",
+          "metadata",
+          "source_manifest_sha256"
+        ],
+        "difference_interpretation": "Local labels include tile IDs and provenance includes the prior replay audit."
+      }
+    ],
+    "visual_review": "Desktop views of both tiles and a 390-pixel mobile view inspected; Japanese text, terrain, axes and controls are legible."
+  },
+  "height_aliasing": {
+    "schema_version": "kiri.terrain_height_aliasing_summary.v1",
+    "source_commit": "dd9cbd4d9b1d86d2d524bcd719915fb195a09e64",
+    "source_core_sha256": "327d3d770f67fe281bbc8c33ba686b1683b73718950e9077d6970a0f22f28464",
+    "source_period": {
+      "start_year": 2011,
+      "end_year": 2020
+    },
+    "height_bin_m": 50,
+    "interpretation": "Order-dependent within-model height standardization; not a causal terrain effect or observed fog validation. See each tile report for exact support.",
+    "tiles": [
+      {
+        "tile": "N38E138",
+        "status": "computed",
+        "support": {
+          "base_low_high": {
+            "pixels": 5103,
+            "area_km2": 34.45926337425757
+          },
+          "original_complete_low_high": {
+            "pixels": 5103,
+            "area_km2": 34.45926337425757
+          },
+          "common_complete_low_high": {
+            "pixels": 5103,
+            "area_km2": 34.45926337425757
+          },
+          "lost_by_standardized_query": {
+            "pixels": 0,
+            "area_km2": 0.0
+          },
+          "matched_low_high": {
+            "pixels": 1041,
+            "area_km2": 7.031312856444447
+          },
+          "matched_low": {
+            "pixels": 625,
+            "area_km2": 4.2208105374608
+          },
+          "matched_high": {
+            "pixels": 416,
+            "area_km2": 2.810502318983647
+          },
+          "shared_strata": 6,
+          "shared_area_weight_km2": 1.6554883500948523,
+          "exact_original_support_preserved": true,
+          "terrain_candidate_low_high": {
+            "pixels": 5103,
+            "area_km2": 34.45926337425757
+          },
+          "lost_by_original_query": {
+            "pixels": 0,
+            "area_km2": 0.0
+          },
+          "exact_terrain_candidate_support_preserved": true
+        },
+        "annual": {
+          "metric": "annual_model_cloud_fraction",
+          "raw_high_minus_low": 0.00032206105969584945,
+          "standardized_high_minus_low": 8.395737319616746e-05,
+          "height_standardization_component": 0.00023810368649968203,
+          "decomposition_closure_error": -2.710505431213761e-20
+        },
+        "raw_matching_agreement_max_abs_error": 2.867714746224159e-17
+      },
+      {
+        "tile": "N30E130",
+        "status": "computed",
+        "support": {
+          "base_low_high": {
+            "pixels": 5163,
+            "area_km2": 38.25372285898318
+          },
+          "original_complete_low_high": {
+            "pixels": 5163,
+            "area_km2": 38.25372285898318
+          },
+          "common_complete_low_high": {
+            "pixels": 5163,
+            "area_km2": 38.25372285898318
+          },
+          "lost_by_standardized_query": {
+            "pixels": 0,
+            "area_km2": 0.0
+          },
+          "matched_low_high": {
+            "pixels": 2672,
+            "area_km2": 19.796415515866002
+          },
+          "matched_low": {
+            "pixels": 825,
+            "area_km2": 6.112815170375228
+          },
+          "matched_high": {
+            "pixels": 1847,
+            "area_km2": 13.683600345490774
+          },
+          "shared_strata": 32,
+          "shared_area_weight_km2": 4.786060951434841,
+          "exact_original_support_preserved": true,
+          "terrain_candidate_low_high": {
+            "pixels": 5163,
+            "area_km2": 38.25372285898318
+          },
+          "lost_by_original_query": {
+            "pixels": 0,
+            "area_km2": 0.0
+          },
+          "exact_terrain_candidate_support_preserved": true
+        },
+        "annual": {
+          "metric": "annual_model_cloud_fraction",
+          "raw_high_minus_low": 0.00014262546001933454,
+          "standardized_high_minus_low": -0.00018724611754566064,
+          "height_standardization_component": 0.00032987157756499515,
+          "decomposition_closure_error": 5.421010862427522e-20
+        },
+        "raw_matching_agreement_max_abs_error": 2.7972416050126014e-17
+      }
+    ]
+  },
+  "independent_terrain_audit": {
+    "schema_version": "kiri.terrain_independent_numerical_audit.v1",
+    "status": "passed",
+    "seed": 20261214,
+    "method": "Full-array class, gradient-support and analysis-domain checks; direct finite-neighbour area-weighted mean/SD calculations at a reproducible stratified sample of centres, independent of FFT convolution; independent scalar gradient/aspect replay and all class model means.",
+    "scope": "Numerical consistency only. Relative position is not observed wind exposure or a hydrological ridge/valley label.",
+    "tiles": [
+      {
+        "tile": "N38E138",
+        "status": "passed",
+        "full_array_class_mask_gradient_checks": "passed",
+        "selected_centres": 192,
+        "selection_counts_before_deduplication": {
+          "finite_dsm": 48,
+          "terrain_analysis": 48,
+          "tile_edge": 48,
+          "incomplete_land_neighbourhood": 48
+        },
+        "direct_neighbourhood_checks": 384,
+        "maximum_absolute_errors": {
+          "tpi_500m": 2.979815803882957e-06,
+          "tpi_z_500m": 5.539322467384977e-08,
+          "neighbourhood_sd_500m": 3.8123481544971582e-06,
+          "tpi_2000m": 5.245540705800522e-06,
+          "tpi_z_2000m": 5.809834369152611e-08,
+          "neighbourhood_sd_2000m": 7.463494000603532e-06,
+          "slope_deg": 1.8519440274644694e-06,
+          "aspect_deg": 1.4407521348402952e-05
+        },
+        "maximum_class_model_mean_error": 6.938893903907228e-18,
+        "terrain_report_sha256": "c3f7a4a8fe452cd78a2363dd7d788c01a41c1ffde5d124bd0d644cb30bc9b3ac",
+        "terrain_npz_sha256": "03ca821c4aadfc35fb25c1e0dd57fbf6f983bfcd1d704f7ffe553ca2a15d1f34"
+      },
+      {
+        "tile": "N30E130",
+        "status": "passed",
+        "full_array_class_mask_gradient_checks": "passed",
+        "selected_centres": 192,
+        "selection_counts_before_deduplication": {
+          "finite_dsm": 48,
+          "terrain_analysis": 48,
+          "tile_edge": 48,
+          "incomplete_land_neighbourhood": 48
+        },
+        "direct_neighbourhood_checks": 384,
+        "maximum_absolute_errors": {
+          "tpi_500m": 3.5857942748407368e-06,
+          "tpi_z_500m": 5.731171892620068e-08,
+          "neighbourhood_sd_500m": 4.894865980986651e-06,
+          "tpi_2000m": 1.0042335361504229e-05,
+          "tpi_z_2000m": 5.646625322874854e-08,
+          "neighbourhood_sd_2000m": 1.476166909242238e-05,
+          "slope_deg": 1.8830183066143036e-06,
+          "aspect_deg": 1.5234114300710644e-05
+        },
+        "maximum_class_model_mean_error": 2.7755575615628914e-17,
+        "terrain_report_sha256": "29f54b2068f771c8fb5ac8fffc196f2a45654745c9bc7431287aa427014838e1",
+        "terrain_npz_sha256": "df9e5f0261bfc6d74320c4c5eeb0acdde03cc48caf13bf443ff1787af3e1bcb3"
+      }
+    ]
+  },
+  "tiles": [
+    {
+      "tile": "N38E138",
+      "domain": {
+        "finite_dsm_pixels": 78885,
+        "mountain_pixels": 32073,
+        "mountain_common_pixels": 32073,
+        "terrain_analysis_pixels": 29458,
+        "mountain_common_area_km2": 216.58824792578565,
+        "terrain_analysis_area_km2": 198.92163528009215,
+        "retained_mountain_area_share": 0.9184322657628821,
+        "eligibility": "Kapos mountain class > 0; common finite cloud diagnostics; supported central gradient; complete tile windows and valid-neighbour coverage at every requested radius; finite standardized relative position."
+      },
+      "unmatched_high_minus_low": {
+        "mean_dsm_m": 337.59934208272466,
+        "mean_lon_deg": 0.042948460439930614,
+        "mean_lat_deg": 0.006652089742374301,
+        "annual_model_cloud_fraction": 0.027058653608105897,
+        "day_model_cloud_fraction": 0.029315715805357887,
+        "night_model_cloud_fraction": 0.024729026578018808,
+        "monthly_model_cloud_fraction_01": 0.050950997780973506,
+        "monthly_model_cloud_fraction_02": 0.04773544709420983,
+        "monthly_model_cloud_fraction_03": 0.033519840968306014,
+        "monthly_model_cloud_fraction_04": 0.007936698364612652,
+        "monthly_model_cloud_fraction_05": 0.013014264146548216,
+        "monthly_model_cloud_fraction_06": 0.018500260035127964,
+        "monthly_model_cloud_fraction_07": 0.017257122266197824,
+        "monthly_model_cloud_fraction_08": 0.019761482669089447,
+        "monthly_model_cloud_fraction_09": 0.026598873237652025,
+        "monthly_model_cloud_fraction_10": 0.013731450862601545,
+        "monthly_model_cloud_fraction_11": 0.02446312855080656,
+        "monthly_model_cloud_fraction_12": 0.05224378444522524,
+        "dry_weighted_model_cloud_fraction": 0.012609033043765403,
+        "lowest_level_substitution_share": 0.0
+      },
+      "matched_comparison": {
+        "strata": "Same four-corner ERA5 interpolation stencil and same left-closed 50 m DSM height bin.",
+        "height_bin_m": 50,
+        "metric_quantity": "model_cloud_fraction_diagnostic",
+        "standardization_weight": "For every shared bin b, w_b = min(area_high_b, area_low_b). For each group g, standardized_mean_g = sum(w_b * area_mean_gb) / sum(w_b).",
+        "interpretation": "Descriptive contrast of existing model values only. The source model uses longitude, latitude and DSM height; it has no local TPI, slope or aspect predictor. Exact DSM heights and interpolation weights still differ within matched bins. No causal terrain effect, independent pixel sample size, or p-value is inferred.",
+        "status": "computed",
+        "shared_bins": 6,
+        "shared_native_stencils": 1,
+        "total_high_area_km2": 30.238452836796768,
+        "total_low_area_km2": 4.2208105374608,
+        "high_retained_area_km2": 2.8105023189836476,
+        "low_retained_area_km2": 4.220810537460799,
+        "high_retained_area_share": 0.09294464680956113,
+        "low_retained_area_share": 0.9999999999999998,
+        "balanced_area_per_group_km2": 1.6554883500948527,
+        "high_balanced_area_share": 0.05474778617245626,
+        "low_balanced_area_share": 0.3922204835782037,
+        "within_bin_dsm_difference_m_range": [
+          -5.696886599967968,
+          24.207645047368942
+        ],
+        "metrics": {
+          "dsm_m": {
+            "high_standardized_mean": 412.6365006988967,
+            "low_standardized_mean": 409.7655435711054,
+            "high_minus_low": 2.870957127791314
+          },
+          "lon_deg": {
+            "high_standardized_mean": 138.33120214047628,
+            "low_standardized_mean": 138.36094657336818,
+            "high_minus_low": -0.02974443289190276
+          },
+          "lat_deg": {
+            "high_standardized_mean": 38.09386768757428,
+            "low_standardized_mean": 38.13858113826779,
+            "high_minus_low": -0.044713450693507184
+          },
+          "annual_model_cloud_fraction": {
+            "high_standardized_mean": 0.018799968482882092,
+            "low_standardized_mean": 0.018477907423186245,
+            "high_minus_low": 0.00032206105969584745
+          },
+          "day_model_cloud_fraction": {
+            "high_standardized_mean": 0.019142198703459033,
+            "low_standardized_mean": 0.01867119526026253,
+            "high_minus_low": 0.0004710034431965049
+          },
+          "night_model_cloud_fraction": {
+            "high_standardized_mean": 0.020328743246645985,
+            "low_standardized_mean": 0.020085912541548713,
+            "high_minus_low": 0.00024283070509727167
+          },
+          "monthly_model_cloud_fraction_01": {
+            "high_standardized_mean": 0.017444299887744784,
+            "low_standardized_mean": 0.016901910374096458,
+            "high_minus_low": 0.000542389513648326
+          },
+          "monthly_model_cloud_fraction_02": {
+            "high_standardized_mean": 0.01374115304578943,
+            "low_standardized_mean": 0.012840796418980525,
+            "high_minus_low": 0.0009003566268089049
+          },
+          "monthly_model_cloud_fraction_03": {
+            "high_standardized_mean": 0.020930486546634795,
+            "low_standardized_mean": 0.020528212957930777,
+            "high_minus_low": 0.0004022735887040177
+          },
+          "monthly_model_cloud_fraction_04": {
+            "high_standardized_mean": 0.04034190330911048,
+            "low_standardized_mean": 0.040062857079636194,
+            "high_minus_low": 0.00027904622947428487
+          },
+          "monthly_model_cloud_fraction_05": {
+            "high_standardized_mean": 0.04141942155580829,
+            "low_standardized_mean": 0.041553443699471164,
+            "high_minus_low": -0.0001340221436628708
+          },
+          "monthly_model_cloud_fraction_06": {
+            "high_standardized_mean": 0.023947869333652384,
+            "low_standardized_mean": 0.024540318952893627,
+            "high_minus_low": -0.0005924496192412435
+          },
+          "monthly_model_cloud_fraction_07": {
+            "high_standardized_mean": 0.023149889415194247,
+            "low_standardized_mean": 0.02198061372426463,
+            "high_minus_low": 0.0011692756909296165
+          },
+          "monthly_model_cloud_fraction_08": {
+            "high_standardized_mean": 0.014556306498628,
+            "low_standardized_mean": 0.013692654537449318,
+            "high_minus_low": 0.0008636519611786818
+          },
+          "monthly_model_cloud_fraction_09": {
+            "high_standardized_mean": 0.009409529177134671,
+            "low_standardized_mean": 0.00938639691131263,
+            "high_minus_low": 2.3132265822041823e-05
+          },
+          "monthly_model_cloud_fraction_10": {
+            "high_standardized_mean": 0.004834608656113134,
+            "low_standardized_mean": 0.005038223775070207,
+            "high_minus_low": -0.00020361511895707323
+          },
+          "monthly_model_cloud_fraction_11": {
+            "high_standardized_mean": 0.006516461007102571,
+            "low_standardized_mean": 0.006230793060984498,
+            "high_minus_low": 0.00028566794611807264
+          },
+          "monthly_model_cloud_fraction_12": {
+            "high_standardized_mean": 0.008979933221005518,
+            "low_standardized_mean": 0.008636648307077622,
+            "high_minus_low": 0.00034328491392789616
+          },
+          "dry_weighted_model_cloud_fraction": {
+            "high_standardized_mean": 0.007182861146474562,
+            "low_standardized_mean": 0.007120176700189644,
+            "high_minus_low": 6.268444628491823e-05
+          },
+          "lowest_level_substitution_share": {
+            "high_standardized_mean": 0.0,
+            "low_standardized_mean": 0.0,
+            "high_minus_low": 0.0
+          }
+        }
+      },
+      "terrain_cog_verification": {
+        "schema_version": "kiri.terrain_raster_verification.v1",
+        "status": "passed",
+        "tile": "N38E138",
+        "raster_count": 16,
+        "source_dsm_domain_pixels": 78885,
+        "comparison": "All in-domain values match terrain.npz exactly after float32 conversion; all outside-domain values are NaN. All units, CRS/transform, COG layout and static terrain quantity tags match.",
+        "rasters": [
+          {
+            "id": "slope_deg",
+            "status": "passed",
+            "sha256": "50802c5dbc55e92488fb1ea0df88b592559c8f2920ca1ae8b8787610ab069ab0",
+            "bytes": 402519
+          },
+          {
+            "id": "aspect_deg",
+            "status": "passed",
+            "sha256": "4724a279a47ae9d98ee13097c56de845adc4e9c2728371594554d04061ee710a",
+            "bytes": 401804
+          },
+          {
+            "id": "gradient_supported",
+            "status": "passed",
+            "sha256": "f2fe73ac29adde5af63773745606bb6ade978b0e4a0d2ed6de75b6d3e13d1c62",
+            "bytes": 37190
+          },
+          {
+            "id": "tpi_500m",
+            "status": "passed",
+            "sha256": "5b207d8c60b0f0c0a6a92c7cc7906dd982f69d4ebb5e9f944084584dbdcddd27",
+            "bytes": 393115
+          },
+          {
+            "id": "tpi_z_500m",
+            "status": "passed",
+            "sha256": "2760c40217dac9984137b22271895557f15cff5ccb9a2d2e740f39fcbfdad2cc",
+            "bytes": 390730
+          },
+          {
+            "id": "neighbourhood_sd_500m",
+            "status": "passed",
+            "sha256": "d06b84ff3d1b37b95cac76189dd3b8f392f2108a9d18c56a27082d1c562ee094",
+            "bytes": 372196
+          },
+          {
+            "id": "neighbourhood_coverage_500m",
+            "status": "passed",
+            "sha256": "fe6acb86e67e78899a2e90ecab52010d49bff071f32aa640b7ec60ae9855a6f8",
+            "bytes": 62506
+          },
+          {
+            "id": "tile_window_complete_500m",
+            "status": "passed",
+            "sha256": "ede802fe2139ca651334e88479f23624c680c5ca2e3dd2bc296c67794be84936",
+            "bytes": 36586
+          },
+          {
+            "id": "tpi_2000m",
+            "status": "passed",
+            "sha256": "137987f5c263fe7309996126088bee982bcabbfae8ede321a6dd03646f6a0afa",
+            "bytes": 291617
+          },
+          {
+            "id": "tpi_z_2000m",
+            "status": "passed",
+            "sha256": "6cb1263346f5adfada15db625d2542167d82ffe3247b5f32a924276948c3a443",
+            "bytes": 289795
+          },
+          {
+            "id": "neighbourhood_sd_2000m",
+            "status": "passed",
+            "sha256": "2a5e8f96944be09fd9e5a09addc746c8236d2026b31a4008551a9802a4254891",
+            "bytes": 274121
+          },
+          {
+            "id": "neighbourhood_coverage_2000m",
+            "status": "passed",
+            "sha256": "ad476ac092f70b3cfcc4dbe24b0d7ef1958c6a5d9599979f0f1e38373934bebf",
+            "bytes": 155675
+          },
+          {
+            "id": "tile_window_complete_2000m",
+            "status": "passed",
+            "sha256": "22bc0f8488141342f365454e47ab5f1d611ef83e05c8e0de5133fdadae371bd8",
+            "bytes": 36550
+          },
+          {
+            "id": "terrain_position_class",
+            "status": "passed",
+            "sha256": "6c88b85717106f814885677d62807001662c08acc1dec0a660fe25e35354bb3e",
+            "bytes": 39165
+          },
+          {
+            "id": "mountain_common_mask",
+            "status": "passed",
+            "sha256": "d6552b4b316a6750e91d366cda90c5aed2134e13f3fd60c0b671cefa065a1470",
+            "bytes": 40453
+          },
+          {
+            "id": "terrain_analysis_mask",
+            "status": "passed",
+            "sha256": "1ff3ca807cc267a9eed5648a60deace9d912741b7de309f92bd9fb156ad7f2d1",
+            "bytes": 39785
+          }
+        ]
+      },
+      "height_aliasing_report_sha256": "de9420fd8e474167f50914506901808f93ecde392754e915e9bee6c803f77f0b",
+      "source_requery": {
+        "annual_model_cloud_fraction": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 3.725290298461914e-09
+        },
+        "monthly_model_cloud_fraction_01": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_02": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_03": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_04": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_05": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_06": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_07": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_08": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_09": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_10": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_11": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_12": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "day_model_cloud_fraction": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "night_model_cloud_fraction": {
+          "compared_pixels": 5103,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 1.862645149230957e-09
+        }
+      },
+      "input_hashes": {
+        "product_manifest_sha256": "7bb0b7860792f26b48b23bf5b1e519fe025086bfd5a76fdb4cfcb2d75d25ab16",
+        "product_npz_sha256": "da354bcbfcf489e8a68cdafb2999aaf41d0ed85dc6ac904ecfc372d7aca3eb2d",
+        "terrain_report_sha256": "c3f7a4a8fe452cd78a2363dd7d788c01a41c1ffde5d124bd0d644cb30bc9b3ac",
+        "terrain_npz_sha256": "03ca821c4aadfc35fb25c1e0dd57fbf6f983bfcd1d704f7ffe553ca2a15d1f34"
+      }
+    },
+    {
+      "tile": "N30E130",
+      "domain": {
+        "finite_dsm_pixels": 112373,
+        "mountain_pixels": 48378,
+        "mountain_common_pixels": 48378,
+        "terrain_analysis_pixels": 46372,
+        "mountain_common_area_km2": 358.49437815799007,
+        "terrain_analysis_area_km2": 343.6432812099306,
+        "retained_mountain_area_share": 0.9585736964011342,
+        "eligibility": "Kapos mountain class > 0; common finite cloud diagnostics; supported central gradient; complete tile windows and valid-neighbour coverage at every requested radius; finite standardized relative position."
+      },
+      "unmatched_high_minus_low": {
+        "mean_dsm_m": 452.7149298542107,
+        "mean_lon_deg": -0.02858664410723577,
+        "mean_lat_deg": 0.005853296799635643,
+        "annual_model_cloud_fraction": 0.046202374605665265,
+        "day_model_cloud_fraction": 0.049524990139281036,
+        "night_model_cloud_fraction": 0.04232076417875559,
+        "monthly_model_cloud_fraction_01": 0.10957001969396454,
+        "monthly_model_cloud_fraction_02": 0.13877806204886295,
+        "monthly_model_cloud_fraction_03": 0.06506841301334258,
+        "monthly_model_cloud_fraction_04": 0.030574686353601527,
+        "monthly_model_cloud_fraction_05": 0.018979483650610862,
+        "monthly_model_cloud_fraction_06": 0.013894237844118862,
+        "monthly_model_cloud_fraction_07": -0.005598313871618195,
+        "monthly_model_cloud_fraction_08": 0.00018414963675326274,
+        "monthly_model_cloud_fraction_09": 0.011597218253708193,
+        "monthly_model_cloud_fraction_10": 0.027905537949468234,
+        "monthly_model_cloud_fraction_11": 0.03804786643079884,
+        "monthly_model_cloud_fraction_12": 0.11146041036942997,
+        "dry_weighted_model_cloud_fraction": 0.02904158294421446,
+        "lowest_level_substitution_share": 0.0
+      },
+      "matched_comparison": {
+        "strata": "Same four-corner ERA5 interpolation stencil and same left-closed 50 m DSM height bin.",
+        "height_bin_m": 50,
+        "metric_quantity": "model_cloud_fraction_diagnostic",
+        "standardization_weight": "For every shared bin b, w_b = min(area_high_b, area_low_b). For each group g, standardized_mean_g = sum(w_b * area_mean_gb) / sum(w_b).",
+        "interpretation": "Descriptive contrast of existing model values only. The source model uses longitude, latitude and DSM height; it has no local TPI, slope or aspect predictor. Exact DSM heights and interpolation weights still differ within matched bins. No causal terrain effect, independent pixel sample size, or p-value is inferred.",
+        "status": "computed",
+        "shared_bins": 32,
+        "shared_native_stencils": 2,
+        "total_high_area_km2": 31.814801134108123,
+        "total_low_area_km2": 6.438921724875053,
+        "high_retained_area_km2": 13.683600345490772,
+        "low_retained_area_km2": 6.112815170375229,
+        "high_retained_area_share": 0.4301017091953723,
+        "low_retained_area_share": 0.9493538563700815,
+        "balanced_area_per_group_km2": 4.786060951434841,
+        "high_balanced_area_share": 0.15043504220756496,
+        "low_balanced_area_share": 0.7433016203544103,
+        "within_bin_dsm_difference_m_range": [
+          -7.674927035046721,
+          24.843812876602556
+        ],
+        "metrics": {
+          "dsm_m": {
+            "high_standardized_mean": 747.2514788691249,
+            "low_standardized_mean": 744.069706070068,
+            "high_minus_low": 3.18177279905683
+          },
+          "lon_deg": {
+            "high_standardized_mean": 130.54833048860374,
+            "low_standardized_mean": 130.53680767015595,
+            "high_minus_low": 0.011522818447787131
+          },
+          "lat_deg": {
+            "high_standardized_mean": 30.37194169996943,
+            "low_standardized_mean": 30.349819980435292,
+            "high_minus_low": 0.02212171953413744
+          },
+          "annual_model_cloud_fraction": {
+            "high_standardized_mean": 0.0714337368342512,
+            "low_standardized_mean": 0.07129111137423186,
+            "high_minus_low": 0.00014262546001933551
+          },
+          "day_model_cloud_fraction": {
+            "high_standardized_mean": 0.07072854515026254,
+            "low_standardized_mean": 0.070533183237069,
+            "high_minus_low": 0.00019536191319353968
+          },
+          "night_model_cloud_fraction": {
+            "high_standardized_mean": 0.07193694762420406,
+            "low_standardized_mean": 0.07182049295946401,
+            "high_minus_low": 0.00011645466474005661
+          },
+          "monthly_model_cloud_fraction_01": {
+            "high_standardized_mean": 0.053368705964524074,
+            "low_standardized_mean": 0.052785470272653505,
+            "high_minus_low": 0.0005832356918705692
+          },
+          "monthly_model_cloud_fraction_02": {
+            "high_standardized_mean": 0.07604183532164176,
+            "low_standardized_mean": 0.07516600160635876,
+            "high_minus_low": 0.000875833715282992
+          },
+          "monthly_model_cloud_fraction_03": {
+            "high_standardized_mean": 0.08111065931006085,
+            "low_standardized_mean": 0.08053160372104495,
+            "high_minus_low": 0.0005790555890159005
+          },
+          "monthly_model_cloud_fraction_04": {
+            "high_standardized_mean": 0.09906808449563625,
+            "low_standardized_mean": 0.09910010392563798,
+            "high_minus_low": -3.2019430001722915e-05
+          },
+          "monthly_model_cloud_fraction_05": {
+            "high_standardized_mean": 0.09139539591498076,
+            "low_standardized_mean": 0.09144759342299073,
+            "high_minus_low": -5.219750800997125e-05
+          },
+          "monthly_model_cloud_fraction_06": {
+            "high_standardized_mean": 0.17230271430185248,
+            "low_standardized_mean": 0.17292400461250074,
+            "high_minus_low": -0.0006212903106482537
+          },
+          "monthly_model_cloud_fraction_07": {
+            "high_standardized_mean": 0.05376105578201434,
+            "low_standardized_mean": 0.05429751749018075,
+            "high_minus_low": -0.0005364617081664094
+          },
+          "monthly_model_cloud_fraction_08": {
+            "high_standardized_mean": 0.050205934602338034,
+            "low_standardized_mean": 0.050480962719435925,
+            "high_minus_low": -0.0002750281170978905
+          },
+          "monthly_model_cloud_fraction_09": {
+            "high_standardized_mean": 0.04748397889578554,
+            "low_standardized_mean": 0.047526461110970364,
+            "high_minus_low": -4.2482215184824756e-05
+          },
+          "monthly_model_cloud_fraction_10": {
+            "high_standardized_mean": 0.051279331898596237,
+            "low_standardized_mean": 0.050818490097512777,
+            "high_minus_low": 0.00046084180108346
+          },
+          "monthly_model_cloud_fraction_11": {
+            "high_standardized_mean": 0.03335031391976318,
+            "low_standardized_mean": 0.033450186878995945,
+            "high_minus_low": -9.987295923276351e-05
+          },
+          "monthly_model_cloud_fraction_12": {
+            "high_standardized_mean": 0.05042697328614316,
+            "low_standardized_mean": 0.04952819746929302,
+            "high_minus_low": 0.0008987758168501406
+          },
+          "dry_weighted_model_cloud_fraction": {
+            "high_standardized_mean": 0.02511120234838807,
+            "low_standardized_mean": 0.02480385304590149,
+            "high_minus_low": 0.00030734930248657935
+          },
+          "lowest_level_substitution_share": {
+            "high_standardized_mean": 0.0,
+            "low_standardized_mean": 0.0,
+            "high_minus_low": 0.0
+          }
+        }
+      },
+      "terrain_cog_verification": {
+        "schema_version": "kiri.terrain_raster_verification.v1",
+        "status": "passed",
+        "tile": "N30E130",
+        "raster_count": 16,
+        "source_dsm_domain_pixels": 112373,
+        "comparison": "All in-domain values match terrain.npz exactly after float32 conversion; all outside-domain values are NaN. All units, CRS/transform, COG layout and static terrain quantity tags match.",
+        "rasters": [
+          {
+            "id": "slope_deg",
+            "status": "passed",
+            "sha256": "52dc40b987a45ec6a6094245e38e2085d473a4c1a4a63a53aaf43d04015b28c2",
+            "bytes": 558121
+          },
+          {
+            "id": "aspect_deg",
+            "status": "passed",
+            "sha256": "f1c62d638191fb51df4c3738844cf1cf0dbc58f523cfa8325942a40bd905bcd6",
+            "bytes": 559429
+          },
+          {
+            "id": "gradient_supported",
+            "status": "passed",
+            "sha256": "4327f5b2a63bca46c524c5e14be9ee47081a514c9ac4b813403b969ac1786778",
+            "bytes": 41349
+          },
+          {
+            "id": "tpi_500m",
+            "status": "passed",
+            "sha256": "95c683423c14261d96920acc9c8cbaf1c087a9f4c11515b74386e3359097a6a0",
+            "bytes": 535313
+          },
+          {
+            "id": "tpi_z_500m",
+            "status": "passed",
+            "sha256": "f3fdf0aa40335367f8ddab78abb92d2d50b5159a9f8fc6ff0db82e113faad472",
+            "bytes": 534565
+          },
+          {
+            "id": "neighbourhood_sd_500m",
+            "status": "passed",
+            "sha256": "f4dfce7e6c7e19a2f73175f7b2a32c528a2da347b1d907b20b70e6cdc956b490",
+            "bytes": 503657
+          },
+          {
+            "id": "neighbourhood_coverage_500m",
+            "status": "passed",
+            "sha256": "6e6bd0003b45209b6e055efa29e84d28e8894ea156355ac9241c9e646b34211d",
+            "bytes": 86762
+          },
+          {
+            "id": "tile_window_complete_500m",
+            "status": "passed",
+            "sha256": "fc891653482eedb29dc25bb9d678ca9ec0b0146422417c743177fdf8c86f223e",
+            "bytes": 38959
+          },
+          {
+            "id": "tpi_2000m",
+            "status": "passed",
+            "sha256": "20283d44e727f436af086455e2609846b09368318e1eeeea5427347e8a47ea64",
+            "bytes": 388627
+          },
+          {
+            "id": "tpi_z_2000m",
+            "status": "passed",
+            "sha256": "c63dafde899263e100c670042595b787e39c8df395d66f606004491c22610f3c",
+            "bytes": 387938
+          },
+          {
+            "id": "neighbourhood_sd_2000m",
+            "status": "passed",
+            "sha256": "894d0476bfb8a06f6e579922603c3f4ff377161d77d0ecafe036e5049a6c49c2",
+            "bytes": 363778
+          },
+          {
+            "id": "neighbourhood_coverage_2000m",
+            "status": "passed",
+            "sha256": "93d19c4ed396f559cd65f3bf5797fb41caa34b9d4513755e78b2f5a58a2a5abe",
+            "bytes": 212610
+          },
+          {
+            "id": "tile_window_complete_2000m",
+            "status": "passed",
+            "sha256": "e2c05f57466c4b55bdc82bc63973ab5e2f2ad4a3feb2a6c0e053b19984448127",
+            "bytes": 38889
+          },
+          {
+            "id": "terrain_position_class",
+            "status": "passed",
+            "sha256": "b1996e30fc35ea76abd5ccae0fc67d4cf8aa2e376344dcf267557cb886e2d87b",
+            "bytes": 41581
+          },
+          {
+            "id": "mountain_common_mask",
+            "status": "passed",
+            "sha256": "b99227d546bc98ce68bdd641a7e7d61c07d8dc96c64565d953aae4913e3303d2",
+            "bytes": 41263
+          },
+          {
+            "id": "terrain_analysis_mask",
+            "status": "passed",
+            "sha256": "e49b28a18e0e223a716f4ac5a788acdb24ab77aed64ddead400c286232df835c",
+            "bytes": 40813
+          }
+        ]
+      },
+      "height_aliasing_report_sha256": "90faa896219bacdda6755bb877f0d1de3afddc3477778fcb0fb7d063e7539b4e",
+      "source_requery": {
+        "annual_model_cloud_fraction": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_01": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_02": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_03": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_04": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_05": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_06": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_07": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_08": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_09": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_10": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_11": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "monthly_model_cloud_fraction_12": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "day_model_cloud_fraction": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "night_model_cloud_fraction": {
+          "compared_pixels": 5163,
+          "replay_unresolved_or_partial_pixels": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "input_hashes": {
+        "product_manifest_sha256": "4313d0c781d46e1a8286118f31d0f47f2e13aef478032cd3463d1c034fc08da4",
+        "product_npz_sha256": "76550db66d310800dda66b94af22c30379e47992843d0ca404edf7eaf30dcfa6",
+        "terrain_report_sha256": "29f54b2068f771c8fb5ac8fffc196f2a45654745c9bc7431287aa427014838e1",
+        "terrain_npz_sha256": "df9e5f0261bfc6d74320c4c5eeb0acdde03cc48caf13bf443ff1787af3e1bcb3"
+      }
+    }
+  ],
+  "figure": {
+    "path": "docs/assets/mountain_terrain_2011_2020.png",
+    "sha256": "89e0f3a4e885358b24c1e3a08c89f3264858e8f1ef51cb70074a29f174c072e3",
+    "visual_review": "passed"
+  }
+}
