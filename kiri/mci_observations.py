@@ -33,6 +33,22 @@ LABEL_SCOPE = "visibility_and_present_weather_fog_proxy_not_canopy_truth"
 QC_PASS = frozenset({"0", "1", "4", "5"})
 QC_STRICT = frozenset({"1", "5"})
 ROUTINE_TYPES = frozenset({"FM-12", "FM-15"})
+# NOAA ISD format, printed pp. 31--33 (AW) and 105--107 (MW).
+# The AW table has gaps; a code's MW meaning must never fill an AW gap.
+# 99 is defined in both tables: AW tornado; MW heavy thunderstorm with hail.
+MW_VALID_CODES = frozenset(range(100))
+AW_VALID_CODES = frozenset({
+    0, 1, 2, 3, 4, 5, 7,
+    10, 11, 12, 18,
+    20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+    30, 31, 32, 33, 34, 35,
+    40, 41, 42, 43, 44, 45, 46, 47, 48,
+    50, 51, 52, 53, 54, 55, 56, 57, 58,
+    60, 61, 62, 63, 64, 65, 66, 67, 68,
+    70, 71, 72, 73, 74, 75, 76, 77, 78,
+    80, 81, 82, 83, 84, 85, 86, 87, 89,
+    90, 91, 92, 93, 94, 95, 96, 99,
+})
 MW_FOG = frozenset(range(42, 50))
 AW_FOG = frozenset({30, 32, 33, 34, 35})
 MW_AMBIGUOUS = frozenset({11, 12, 28, 40, 41})
@@ -113,16 +129,25 @@ def parse_temperature(raw, accepted_qc=QC_PASS) -> NumericField:
                           maximum=70, accepted_qc=accepted_qc)
 
 
-def parse_weather(raw, accepted_qc=QC_PASS) -> WeatherField:
+def parse_weather(raw, accepted_qc=QC_PASS, *, code_table="MW") -> WeatherField:
+    """Decode the named ISD table without inferring a different field type.
+
+    Empty fields are absent. Reported codes outside the official table, or
+    failing the caller's QC policy, remain reported but rejected. In particular,
+    99 has a severe-weather meaning in both tables, not a missing-value meaning.
+    """
+    if code_table not in {"MW", "AW"}:
+        raise ValueError("present-weather code_table must be MW or AW")
+    valid_codes = MW_VALID_CODES if code_table == "MW" else AW_VALID_CODES
     parts = _text(raw).split(",")
     token = parts[0]
     qc = parts[1].strip() if len(parts) > 1 else ""
-    if not token or token == "99":
+    if not token:
         return WeatherField(qc=qc)
     if not re.fullmatch(r"\d{1,2}", token):
         return WeatherField(qc=qc, reported=True, rejected=True)
     code = int(token)
-    rejected = qc not in accepted_qc or not 0 <= code < 99
+    rejected = qc not in accepted_qc or code not in valid_codes
     return WeatherField(None if rejected else code, qc, True, rejected)
 
 
@@ -276,8 +301,8 @@ def normalise_observations(raw: pd.DataFrame, *, region: str, years,
         vis = parse_visibility(row.get("VIS"), accepted_qc)
         temperature = parse_temperature(row.get("TMP"), accepted_qc)
         dewpoint = parse_temperature(row.get("DEW"), accepted_qc)
-        manual = [parse_weather(row.get(c), accepted_qc) for c in manual_fields]
-        automated = [parse_weather(row.get(c), accepted_qc) for c in automated_fields]
+        manual = [parse_weather(row.get(c), accepted_qc, code_table="MW") for c in manual_fields]
+        automated = [parse_weather(row.get(c), accepted_qc, code_table="AW") for c in automated_fields]
         mw = sorted({field.value for field in manual if field.value is not None})
         aw = sorted({field.value for field in automated if field.value is not None})
         weather_rejected = any(field.rejected for field in manual + automated)

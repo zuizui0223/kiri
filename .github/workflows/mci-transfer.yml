@@ -29,6 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: mci-transfer-environment, path: mci-environment.txt}
   observations:
+    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -52,6 +53,7 @@ jobs:
         if: always()
         with: {name: mci-transfer-observations, path: 'results/'}
   probe:
+    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20

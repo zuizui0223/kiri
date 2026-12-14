@@ -1,0 +1,144 @@
+name: MCI corrected observations and cached transfer
+on:
+  push:
+    branches: ['product/mountain-immersion-v1']
+    paths: ['kiri/mci_observations.py', 'scripts/mci_relabel_panel.py', 'tests/test_mci_observations.py', 'tests/test_mci_relabel_panel.py', 'docs/mci_transfer/audit_results.py', '.github/workflows/mci-relabel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mci-corrected-transfer
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m unittest discover -s tests -v
+  relabel-evaluate:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: 'pip', cache-dependency-path: 'requirements-mci.txt'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mci-transfer-environment
+          run-id: '49274262057'
+          github-token: ${{ github.token }}
+          path: data/source_environment
+      - run: pip install -r data/source_environment/mci-environment.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: mci-transfer-observations
+          run-id: '49274262057'
+          github-token: ${{ github.token }}
+          path: data/source_observations
+      - uses: actions/download-artifact@v4
+        with:
+          name: mci-transfer-results
+          run-id: '49274262057'
+          github-token: ${{ github.token }}
+          path: data/source_results
+      - name: Verify the complete original protocol
+        run: |
+          cmp config/mci_transfer_protocol.json data/source_observations/mci_transfer_protocol.json
+          cmp config/mci_transfer_protocol.json data/source_results/transfer/protocol.json
+      - name: Decode the same archived source files with the official weather tables
+        run: >-
+          python -m scripts.mci_station_inventory --years 1995 2005 2015 2018
+          --frozen-plan docs/mci_phase_c/observation_plan.json
+          --cache data/source_observations/observations/cache
+          --out results/observations
+      - name: Verify the full observation inventory and source ledger are unchanged
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          import pandas as pd
+          from scripts.mci_relabel_panel import REPLACEABLE
+          old_root = pathlib.Path('data/source_observations/observations')
+          new_root = pathlib.Path('results/observations')
+          source_summary = json.loads((old_root/'summary.json').read_text())
+          frozen_plan_hash = hashlib.sha256(pathlib.Path('docs/mci_phase_c/observation_plan.json').read_bytes()).hexdigest()
+          assert frozen_plan_hash == source_summary['source_history']['frozen_plan_sha256'], 'Frozen station plan changed'
+          def read(root, name):
+              return pd.read_csv(root/name, dtype=str, keep_default_na=False, low_memory=False)
+          old, new = read(old_root, 'observations.csv'), read(new_root, 'observations.csv')
+          assert list(old) == list(new), 'Observation schema changed'
+          keys = ['station_id', 'slot']
+          assert not old.duplicated(keys).any() and not new.duplicated(keys).any()
+          old, new = old.set_index(keys).sort_index(), new.set_index(keys).sort_index()
+          assert old.index.equals(new.index), 'Full routine observation keys changed'
+          fixed = [c for c in old if c not in REPLACEABLE]
+          assert old[fixed].equals(new[fixed]), 'Selected source reports or immutable fields changed'
+          ledger_keys = ['station_id', 'year']
+          columns = ['source_key', 'url', 'sha256', 'status']
+          old_ledger = read(old_root, 'download_ledger.csv').set_index(ledger_keys).sort_index()
+          new_ledger = read(new_root, 'download_ledger.csv').set_index(ledger_keys).sort_index()
+          assert old_ledger[columns].equals(new_ledger[columns]), 'Source files or availability changed'
+          evidence = {
+              'routine_rows': len(new), 'station_years': len(new_ledger),
+              'same_keys': True, 'same_reports_and_raw_evidence': True,
+              'same_source_urls_hashes_and_status': True,
+              'frozen_plan_sha256': frozen_plan_hash,
+              'weather_annotation_changed_rows': int(old[list(REPLACEABLE)].ne(new[list(REPLACEABLE)]).any(axis=1).sum()),
+              'original_observations_sha256': hashlib.sha256((old_root/'observations.csv').read_bytes()).hexdigest(),
+              'corrected_observations_sha256': hashlib.sha256((new_root/'observations.csv').read_bytes()).hexdigest(),
+          }
+          (new_root/'source_identity_audit.json').write_text(json.dumps(evidence, indent=2)+'\n')
+          PY
+      - name: Verify report identity and preserve every physical feature token
+        run: >-
+          python -m scripts.mci_relabel_panel
+          --panel data/source_results/panel/panel.csv.gz
+          --observations results/observations/observations.csv
+          --out results/panel
+      - name: Reevaluate the unchanged frozen protocol
+        run: >-
+          python -m scripts.mci_transfer --input results/panel/panel.csv.gz
+          --protocol config/mci_transfer_protocol.json --out results/transfer
+      - name: Independently reconstruct support, splits, scores and calendar bounds
+        run: >-
+          python docs/mci_transfer/audit_results.py
+          --panel results/panel/panel.csv.gz --transfer results/transfer
+          --coverage results/observations/coverage.csv
+          --observations results/observations/observations.csv --out results/audit
+      - name: Record source feature provenance and environment
+        run: |
+          cp data/source_results/panel/feature_summary.json results/panel/source_feature_summary.json
+          cp data/source_results/panel/thermodynamic_support.csv results/panel/source_thermodynamic_support.csv
+          pip freeze > results/environment.txt
+          python - <<'PY'
+          import json, os, pathlib
+          provenance = {
+              'source_run_id': 49274262057,
+              'source_commit': '174248303f313f18b304958c1d060bf244a900a1',
+              'expected_source_results_artifact_id': 16745995214,
+              'expected_source_results_archive_sha256': '9d57af55675702276f33f558d4a32421a83cc703759208289c17699fd1000245',
+              'expected_source_observations_artifact_id': 16743228883,
+              'expected_source_observations_archive_sha256': 'e29c12669669f510e50402f1aa1bb4ea85ac8716af94c1981d00c54df7f85d34',
+              'expected_source_environment_artifact_id': 16744068383,
+              'expected_source_environment_archive_sha256': '0ac728ef95e3e4be411265ce992d7f1080be47925ac16e7995a209466c5a2e76',
+              'dependencies_installed_from_source_environment': True,
+              'corrected_run_id': os.environ['GITHUB_RUN_ID'],
+              'corrected_commit': os.environ['GITHUB_SHA'],
+              'physical_features_reextracted': False,
+              'protocol_changed': False,
+              'release_ready': False,
+          }
+          pathlib.Path('results/source_provenance.json').write_text(json.dumps(provenance, indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-transfer-corrected-results, path: 'results/'}

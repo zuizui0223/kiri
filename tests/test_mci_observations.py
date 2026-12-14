@@ -67,7 +67,43 @@ class TestMCILabelSemantics(unittest.TestCase):
         self.assertIsNone(parse_weather("45,2").value)
         self.assertTrue(parse_weather("45,2").rejected)
         self.assertIsNone(parse_weather("99,9").value)
-        self.assertFalse(parse_weather("99,9").reported)
+        self.assertTrue(parse_weather("99,9").reported)
+        self.assertTrue(parse_weather("99,9").rejected)
+        self.assertFalse(parse_weather("").reported)
+
+    def test_weather_99_is_present_weather_and_still_requires_qc(self):
+        # NOAA ISD pp. 33/107: AW99 tornado; MW99 heavy thunderstorm with hail.
+        for table in ("MW", "AW"):
+            with self.subTest(table=table):
+                accepted = parse_weather("99,1", code_table=table)
+                self.assertEqual(accepted.value, 99)
+                self.assertTrue(accepted.reported)
+                self.assertFalse(accepted.rejected)
+                rejected = parse_weather("99,3", code_table=table)
+                self.assertIsNone(rejected.value)
+                self.assertTrue(rejected.reported)
+                self.assertTrue(rejected.rejected)
+                self.assertFalse(parse_weather(None, code_table=table).reported)
+                # The caller's strict QC policy remains effective for all codes.
+                self.assertTrue(parse_weather("99,0", {"1", "5"}, code_table=table).rejected)
+
+    def test_automated_code_gaps_are_not_manual_weather_codes(self):
+        # Gaps in the published AW table, not station/year-dependent exclusions.
+        undefined_aw = (6, 8, 9, 13, 14, 15, 16, 17, 19, 36, 37, 38,
+                        39, 49, 59, 69, 79, 88, 97, 98)
+        for code in undefined_aw:
+            with self.subTest(code=code):
+                aw = parse_weather(f"{code:02d},1", code_table="AW")
+                self.assertIsNone(aw.value)
+                self.assertTrue(aw.reported)
+                self.assertTrue(aw.rejected)
+                self.assertEqual(parse_weather(f"{code:02d},1", code_table="MW").value, code)
+        for code in (0, 7, 10, 12, 18, 20, 29, 30, 35, 40, 48, 50, 58,
+                     60, 68, 70, 78, 80, 87, 89, 90, 96, 99):
+            with self.subTest(defined_aw=code):
+                self.assertEqual(parse_weather(f"{code:02d},1", code_table="AW").value, code)
+        with self.assertRaises(ValueError):
+            parse_weather("45,1", code_table="unknown")
 
     def test_temperature_scaling_and_missing(self):
         self.assertAlmostEqual(parse_temperature("-0012,1").value, -1.2)
@@ -110,6 +146,35 @@ class TestMCIRoutineSampling(unittest.TestCase):
         self.assertEqual(len(obs), 2)
         self.assertEqual(obs.y.notna().sum(), 0)
         self.assertEqual(obs.weather_qc_rejected.tolist(), [False, True])
+
+    def test_normalisation_preserves_code_table_semantics_and_raw_evidence(self):
+        rows = [
+            record("2015-06-01T00:00:00", MW1="99,1"),
+            record("2015-06-01T03:00:00", MW1="", AW1="99,1"),
+            record("2015-06-01T06:00:00", MW1="", AW1="99,1", VIS="000400,1,N,1"),
+            record("2015-06-01T09:00:00", MW1="", AW1="49,1"),
+            record("2015-06-01T12:00:00", MW1="", AW1="45,1", VIS="000400,1,N,1"),
+            record("2015-06-01T15:00:00", MW1="", AW1="30,1", VIS="000400,1,N,1"),
+            record("2015-06-01T18:00:00", MW1="49,1", VIS="000400,1,N,1"),
+            record("2015-06-01T21:00:00", MW1="00,1", AW1="49,1"),
+        ]
+        obs, audit = normalise_observations(pd.DataFrame(rows), region="Alps", years=[2015])
+        self.assertEqual(obs.iloc[:2].y.tolist(), [0, 0])
+        self.assertTrue(obs.iloc[[2, 3, 4, 7]].y.isna().all())
+        self.assertEqual(obs.iloc[5:7].y.tolist(), [1, 1])
+        self.assertEqual(obs.iloc[0].manual_weather_codes, "99")
+        self.assertEqual(obs.iloc[1].automated_weather_codes, "99")
+        invalid = obs.iloc[3]
+        self.assertEqual(invalid.automated_weather_raw, "AW1=49,1")
+        self.assertEqual(invalid.automated_weather_codes, "")
+        self.assertTrue(invalid.weather_reported)
+        self.assertTrue(invalid.weather_qc_rejected)
+        self.assertFalse(invalid.weather_code_available)
+        self.assertEqual(invalid.label_reason, "rejected_present_weather")
+        self.assertEqual(obs.iloc[7].label_reason, "rejected_present_weather")
+        self.assertEqual(audit["positive_rows"], 2)
+        self.assertEqual(audit["negative_rows"], 2)
+        self.assertEqual(audit["unknown_rows"], 4)
 
     def test_three_hour_grid_and_year_boundary_are_explicit(self):
         rows = [record("2015-01-01T00:31:00"), record("2015-06-01T04:00:00"),

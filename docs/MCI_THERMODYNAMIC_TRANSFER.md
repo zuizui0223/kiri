@@ -117,8 +117,9 @@ No point is moved to a nearby DSM summit or chosen by prediction performance.
 `.github/workflows/mci-transfer.yml` tests, freezes the protocol hash before
 acquisition, prepares terrain, probes eight real thermal timestamps, extracts
 four years in 16 shards and evaluates models. Expensive frozen Phase C jobs
-are now manual-only; push-triggered regression tests remain. No global product
-publication is triggered.
+are now manual-only; push-triggered regression tests remain. After the first
+four-year physical extraction, the expensive transfer acquisition/extraction is
+also manual-only. No global product publication is triggered.
 
 ```sh
 python -m scripts.mci_station_inventory --years 1995 2005 2015 2018 \
@@ -138,6 +139,33 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m scripts.mci_transfer \
   --protocol config/mci_transfer_protocol.json --out results/transfer
 ```
 
+### Source-defined weather-code correction
+
+The original physical run is
+[49274262057](https://github.com/zuizui0223/kiri/actions/runs/49274262057),
+at commit `174248303f313f18b304958c1d060bf244a900a1`.
+An audit against the [NOAA ISD format](https://www.ncei.noaa.gov/pub/data/noaa/isd-format-document.pdf)
+identified two decoder errors: code 99 was treated as missing even though both
+MW and AW define it, and undefined gaps in the AW table were accepted as codes.
+The corrected decoder validates each named table and the existing QC policy.
+It does not reinterpret AW as MW or alter the fog-label thresholds.
+
+`.github/workflows/mci-relabel.yml` reruns decoding of the original archived
+station files and then the unchanged frozen evaluation. `scripts/mci_relabel_panel.py`
+requires identical station/slot keys, source reports, timestamps, coordinates,
+elevations and raw weather/visibility evidence. Only seven weather-derived
+annotations can change. Every physical/context field token is copied verbatim
+and checked again after serialization. A changed source report stops the replay.
+Input hashes, row-level changes and label transitions are retained. The complete
+protocol must match both original artifacts byte for byte; all routine reports
+and the source-file ledger must also match outside the permitted annotations.
+The replay installs the original run's archived dependency versions, separating
+parser effects from changes in numerical libraries. The protocol and
+hyperparameters remain unchanged; the corrected replay supersedes
+the original label-dependent metrics, while retaining the original feature
+provenance. `docs/mci_transfer/audit_results.py` independently reconstructs
+support, training splits, metrics and complete-calendar coverage from saved CSVs.
+
 ## Interpretation limits
 
 This evaluates ascertainable visibility/weather proxies, not unconditional
@@ -149,3 +177,8 @@ Acquisition failures remain explicit.
 Even favorable transfer scores would not establish 90 m effective skill, canopy
 droplet interception, fog-water deposition, cloud-base-height trends or a
 1991–2020 all-hour normal. These require additional independent evidence.
+
+A future calibrated climatology must calculate probabilities for each supported
+sampled time before temporal averaging. Applying a nonlinear hourly model to
+the old mean-CF rasters would be a different, unvalidated calculation. The
+station transfer code does not perform that global inference or map export.
