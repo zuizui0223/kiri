@@ -301,7 +301,8 @@ const el=id=>document.getElementById(id);
 const fontFamily=getComputedStyle(document.body).fontFamily;
 const tileSelect=el("tile-select"), metricSelect=el("metric-select");
 const config={responsive:true,displaylogo:false,scrollZoom:false,modeBarButtonsToRemove:["select2d","lasso2d"]};
-let selected=0,rendering=false,requested=false,renderVersion=0;
+let selected=0,rendering=false,requested=false,renderVersion=0,lastCameraView="";
+const mobileLayout=window.matchMedia("(max-width:500px)");
 const MONTHS=Array.from({length:12},(_,i)=>"monthly_model_cloud_fraction_"+String(i+1).padStart(2,"0"));
 const titles={
 annual_model_cloud_fraction:"年間平均のモデル雲量",day_model_cloud_fraction:"昼の平均モデル雲量",
@@ -423,7 +424,9 @@ async function draw(){
   const horizontal=Math.max(spanX,spanY,.001);
   // Move the initial camera closer without altering the physical axis scales.
   // Narrow panels need a little more distance to retain the terrain and axes.
-  const cameraDistance=el("terrain-chart").clientWidth<500?1.35:1;
+  const narrowPanel=mobileLayout.matches||el("terrain-chart").clientWidth<500;
+  const cameraDistance=narrowPanel?1.35:1;
+  const cameraView=p.tile_id+(narrowPanel?"|narrow":"|wide");
   const terrainLayout=Object.assign({},common,{margin:{l:5,r:5,t:0,b:10},scene:{
     xaxis:{title:{text:"東西 (km)"}},yaxis:{title:{text:"南北 (km)"}},
     zaxis:{title:{text:"DSM 高度 (km)"},range:[zmin,zmax]},
@@ -431,6 +434,12 @@ async function draw(){
     camera:{eye:{x:.9*cameraDistance,y:-1.15*cameraDistance,z:cameraDistance}},uirevision:p.tile_id}});
   await Promise.all([Plotly.react("map-chart",[trace(greyIndices,true),trace(colorIndices,false),marker2d()],mapLayout,config),
     Plotly.react("terrain-chart",[greyMesh,colourMesh,marker3d()],terrainLayout,config),pointPanel()]);
+  // Reset only when the tile or panel size class changes; metric changes keep a user's rotation.
+  // Plotly can retain an earlier camera across reactive layout changes, so set the new eye explicitly.
+  if(cameraView!==lastCameraView){
+    await Plotly.relayout("terrain-chart",{"scene.camera.eye":{x:.9*cameraDistance,y:-1.15*cameraDistance,z:cameraDistance}});
+    lastCameraView=cameraView;
+  }
   el("map-chart").removeAllListeners("plotly_click");el("map-chart").on("plotly_click",handleClick);
   el("terrain-chart").removeAllListeners("plotly_click");el("terrain-chart").on("plotly_click",handleClick);
 }
@@ -453,6 +462,7 @@ selected=product().initial_vertex;
 tileSelect.addEventListener("change",()=>{selected=product().initial_vertex;render();});
 metricSelect.addEventListener("change",render);el("mountains-only").addEventListener("change",render);
 el("vertical-scale").addEventListener("input",render);
+mobileLayout.addEventListener("change",render);
 el("download-point").addEventListener("click",()=>{
   const record=pointRecord(),blob=new Blob([JSON.stringify(record,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;

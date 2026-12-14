@@ -150,12 +150,20 @@ def run(html, output, browser_path=None):
             page.wait_for_function("document.documentElement.scrollWidth <= window.innerWidth + 2")
             assert page.locator("#tile-select").is_visible()
             assert page.locator("#metric-select").is_visible()
+            mobile_camera = page.evaluate("""() => ({
+                viewport_width:window.innerWidth,
+                chart_width:document.getElementById('terrain-chart').clientWidth,
+                eye:document.getElementById('terrain-chart')._fullLayout.scene.camera.eye
+            })""")
+            assert mobile_camera["viewport_width"] == 390
+            for axis, expected_eye in {"x": .9*1.35, "y": -1.15*1.35, "z": 1.35}.items():
+                assert abs(mobile_camera["eye"][axis] - expected_eye) < 1e-9, mobile_camera
             page.screenshot(path=str(output / "mobile.png"), full_page=True)
             assert not errors, errors
             assert not remote_requests, remote_requests
             receipt.update(status="passed", payload=payload_summary, javascript_errors=errors,
                            remote_asset_requests=remote_requests, mobile_horizontal_overflow=False,
-                           browser_version=browser.version)
+                           browser_version=browser.version, mobile_camera=mobile_camera)
             browser.close()
     except Exception as exc:
         receipt.update(status="failed", error=str(exc), javascript_errors=errors,
