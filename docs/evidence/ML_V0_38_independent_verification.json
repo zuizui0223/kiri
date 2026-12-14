@@ -1,0 +1,89 @@
+{
+  "verification": "passed",
+  "planned": 501,
+  "weather_supported": 501,
+  "groups": {
+    "all_source:all": {
+      "sites": 163,
+      "zones": 28,
+      "positive": 103,
+      "gate": true
+    },
+    "all_source:high1500": {
+      "sites": 54,
+      "zones": 12,
+      "positive": 28,
+      "gate": true
+    },
+    "all_source:mid500": {
+      "sites": 38,
+      "zones": 13,
+      "positive": 30,
+      "gate": true
+    },
+    "all_source:low500": {
+      "sites": 71,
+      "zones": 28,
+      "positive": 45,
+      "gate": true
+    },
+    "exclude_target_zone:all": {
+      "sites": 163,
+      "zones": 28,
+      "positive": 103,
+      "gate": true
+    },
+    "exclude_target_zone:high1500": {
+      "sites": 54,
+      "zones": 12,
+      "positive": 28,
+      "gate": true
+    },
+    "exclude_target_zone:mid500": {
+      "sites": 38,
+      "zones": 13,
+      "positive": 30,
+      "gate": true
+    },
+    "exclude_target_zone:low500": {
+      "sites": 71,
+      "zones": 28,
+      "positive": 45,
+      "gate": true
+    }
+  },
+  "primary_group": "all_source:high1500",
+  "primary_contrast": "sparse_offset_half_geometry_static__dense_offset_half_geometry_static",
+  "primary": {
+    "models": {
+      "sparse_offset_half_geometry_static": {
+        "mse": 0.004731398575493773,
+        "rmse": 0.06878516246614362,
+        "mae": 0.02067618524654686
+      },
+      "dense_offset_half_geometry_static": {
+        "mse": 0.004929238398325739,
+        "rmse": 0.07020853508175298,
+        "mae": 0.02085586333564234
+      }
+    },
+    "equal_site_MSE_reduction": -0.00019783982283196554,
+    "equal_zone_MSE_reduction": -3.773298398719987e-05,
+    "paired_zone_interval": [
+      -0.0006625447896150961,
+      6.051661041132955e-05
+    ],
+    "equal_zone_interval": [
+      -0.000333282968006801,
+      0.00017393659561067525
+    ],
+    "nominal_3h_slots": 62654,
+    "known_3h_slots": 57554,
+    "fog_3h_reports": 1175,
+    "actual_source_fit_station_overlap": 2,
+    "actual_source_fit_block_overlap": 8,
+    "above_source_fit_max_elevation": 3,
+    "minimum_elevation": 1503.0,
+    "maximum_elevation": 3968.0
+  }
+}

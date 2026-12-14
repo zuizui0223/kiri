@@ -1,0 +1,331 @@
+{
+  "version": "V0.38",
+  "protocol_code_commit": "5c671f033480446c08cda3e6929767d9d8f0fe01",
+  "protocol_tree": "135e2063b813cd1275bf01b6bb9f8391744bf252",
+  "run": {
+    "id": 49258079147,
+    "url": "https://github.com/zuizui0223/kiri/actions/runs/49258079147",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at_utc": "2026-12-14T09:48:17Z",
+    "finished_at_utc": "2026-12-14T10:06:56Z",
+    "started_at_jst": "2026-12-14T18:48:17+09:00",
+    "finished_at_jst": "2026-12-14T19:06:56+09:00",
+    "duration_seconds": 1119.0
+  },
+  "jobs": [
+    {
+      "id": 151544756071,
+      "name": "preflight",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151545229336,
+      "name": "target",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151545229380,
+      "name": "source (0)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151545229400,
+      "name": "source (1)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151545229413,
+      "name": "source (3)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151545229425,
+      "name": "source (2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151546368245,
+      "name": "freeze",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151546720388,
+      "name": "profiles (0)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151546720401,
+      "name": "profiles (1)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151546720424,
+      "name": "profiles (2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151546720480,
+      "name": "profiles (3)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151554161552,
+      "name": "surface",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151555728044,
+      "name": "evaluate",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16738355243,
+      "name": "three-hour-profiles-v038-0",
+      "bytes": 1104747,
+      "digest": "sha256:09ae8692a5032a06dadc596ad8770fb161282ae832f4b837cb052fe5e05d0429",
+      "expired": false,
+      "created_at": "2026-12-14T09:59:50Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737866064,
+      "name": "three-hour-profiles-v038-1",
+      "bytes": 820512,
+      "digest": "sha256:3c903635303aebff5ae0146e49621e4f7ec7d8c0b1b38b131db7e486afd5bea5",
+      "expired": false,
+      "created_at": "2026-12-14T09:58:20Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737853412,
+      "name": "three-hour-profiles-v038-3",
+      "bytes": 941964,
+      "digest": "sha256:f1d1b0fdb3d542c8362d39ccc2186c1eeee98c6d5b3b5a5a2706e579f630a070",
+      "expired": false,
+      "created_at": "2026-12-14T10:03:41Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737734646,
+      "name": "physics-ml-three-hour-v038",
+      "bytes": 848868,
+      "digest": "sha256:9b44c5b51f43a624b8f855ef2e5ac12faca1979808e5867870b916d2c15564a5",
+      "expired": false,
+      "created_at": "2026-12-14T10:06:54Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737598247,
+      "name": "three-hour-surface-v038",
+      "bytes": 6543489,
+      "digest": "sha256:8a3c97228c1f1025053719c64d680052fb1780b6d3fbe3a34218e9632e5a5a15",
+      "expired": false,
+      "created_at": "2026-12-14T10:06:13Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737416017,
+      "name": "three-hour-inputs-v038",
+      "bytes": 2395479,
+      "digest": "sha256:178ef30323524cd624b6b6b688fd434903e65a42792eaa9999be051359bf7c13",
+      "expired": false,
+      "created_at": "2026-12-14T09:49:00Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737401585,
+      "name": "three-hour-source-v038-3",
+      "bytes": 35646871,
+      "digest": "sha256:2a63601e7de6716559c97e5ef52f33b3848dc78124ea31d34a6db70a345711d0",
+      "expired": false,
+      "created_at": "2026-12-14T09:50:54Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737326182,
+      "name": "three-hour-frozen-v038",
+      "bytes": 235705,
+      "digest": "sha256:f2d35d070de7e694945df333294437c10d1f409201202789bcc4f4ed16b140ee",
+      "expired": false,
+      "created_at": "2026-12-14T09:51:29Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737164328,
+      "name": "three-hour-profiles-v038-2",
+      "bytes": 552615,
+      "digest": "sha256:9d33e5baa65e28274a2be814235c16f1528e116778775cc99a5d692fba3500f8",
+      "expired": false,
+      "created_at": "2026-12-14T09:58:31Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16737007869,
+      "name": "three-hour-source-v038-1",
+      "bytes": 27807120,
+      "digest": "sha256:94601e913c5e2c7a5c697f05461d5af707e14586c40acc98fe06b4c4228c96c2",
+      "expired": false,
+      "created_at": "2026-12-14T09:50:06Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16736696704,
+      "name": "three-hour-target-reference-v038",
+      "bytes": 216410,
+      "digest": "sha256:379bb75cc31eac2fd6131c5e0e0f0eeeb64ae62129d9cf46f7e2135b67183905",
+      "expired": false,
+      "created_at": "2026-12-14T09:49:50Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16736349792,
+      "name": "three-hour-source-v038-0",
+      "bytes": 29399621,
+      "digest": "sha256:5507582e9b180b1f46a38cf1a5c6add474876cdd953ab8a704df7aaff6be6f5c",
+      "expired": false,
+      "created_at": "2026-12-14T09:50:13Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    },
+    {
+      "id": 16735349929,
+      "name": "three-hour-source-v038-2",
+      "bytes": 35738325,
+      "digest": "sha256:69b38259dbdec4723fdd5ee53626e2d124f53a3818321519175d7687774ea35b",
+      "expired": false,
+      "created_at": "2026-12-14T09:49:58Z",
+      "expires_at": "2027-03-14T09:48:17Z"
+    }
+  ],
+  "focused_tests_passed": 23,
+  "source_planned": 520,
+  "source_replayed": 520,
+  "source_legacy_labels_replayed": 45019,
+  "source_fit": 157,
+  "source_fit_zones": 29,
+  "target_planned": 501,
+  "target_weather_supported": 501,
+  "target_reference_supported": 163,
+  "primary_sites": 54,
+  "primary_zones": 12,
+  "primary_positive_sites": 28,
+  "profile_times_planned": 192,
+  "profile_times_successful": 192,
+  "weather_queries_planned": 43680,
+  "weather_queries_retained": 43680,
+  "fixed_analysis_groups": 8,
+  "groups_passing_support": 8,
+  "primary_improvement_demonstrated": false,
+  "retrospective": true,
+  "target_labels_seen_before_cadence_selection": true,
+  "target_training_or_tuning": false,
+  "original_hourly_gate": false,
+  "preflight": {
+    "git_commit": "5c671f033480446c08cda3e6929767d9d8f0fe01",
+    "run_id": "49258079147",
+    "protocol_sha256": "d330db7fd5477937cfd4d3a709c05f36c8a78711802410ae101417c2327c27cc",
+    "source_input_sha256": {
+      "plan/2019/plan.json": "70afd5a682b06a6f3acec255f2dc440f14c4e448da0d7b774b2d903e8efe940a",
+      "plan/2019/predictors.csv.gz": "3a443415e5e4971ce6a779f4bf10a277ca3c1d8eec3e603154382ca721ca8635",
+      "plan/2019/sparse_labels.csv.gz": "5d55d5145a720a524779f929e4dc86a8da79f7e5658f3999547b199b56c8d280",
+      "frozen/source_reference.csv.gz": "a0ebc04477971f69f03b23f9a664d5b2fd21a13ebc925b2d72933a84046982da",
+      "frozen/summary.json": "1212980cbffecf72d6dd3d769ebf3bf455a1772b91af5823b1eac2ffc6211338",
+      "frozen/site_models.joblib": "67535b6d1e2a6bb41797ba5b87fc17b2d84f9aaa73290778dc1bfb1dae4738a7"
+    },
+    "target_plan_sha256": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+    "target_summary": {
+      "status": "prespecified_2025_ghcnh_temporal_transfer_plan",
+      "previous_block_candidates_before_pilot": 4189,
+      "candidates_after_pilot": 4166,
+      "planned": 501,
+      "zones": 34,
+      "high1500": 180,
+      "high_zones": 23,
+      "band_counts": {
+        "0": 181,
+        "2": 180,
+        "1": 140
+      },
+      "pilot_excluded_ids": 14,
+      "pilot_excluded_ghcn_ids": 14,
+      "pilot_excluded_blocks": 13,
+      "selected_prior_station_ids": 268,
+      "selected_with_metadata_alias_2024": 472,
+      "high_with_metadata_alias_2024": 170,
+      "night_queries": 43680,
+      "metadata_gate": true,
+      "global_exclusion_checks": {
+        "pilot_station_overlap": 0,
+        "pilot_ghcn_overlap": 0,
+        "pilot_block_overlap": 0,
+        "outside_prior_blocks": 0,
+        "duplicate_station_ids": 0,
+        "duplicate_ghcn_ids": 0,
+        "duplicate_blocks": 0
+      },
+      "observed_coverage_evaluated": false,
+      "model_evaluation": false,
+      "plan_sha256": "a056aaf9780a76b862208876782b8a8aa675ecaf761f003311b48235d631d09e",
+      "plan_csv_sha256": "ba0a5de7dbec5d36852a0156629ba92b01c361f1ac7ceeeeab46e30b370c0b15",
+      "queries_sha256": "2cf60ca9b5fcea05f4636b9a7d315ac53bde96af198967be2e6c0cb99270b4c8",
+      "warning": "Metadata support only. No fresh 2025 observations were inspected. A temporal test in prior blocks is not an independent spatial validation; coverage and model evaluation remain pending."
+    },
+    "new_source_observations_acquired": false,
+    "new_models_fitted": false,
+    "target_predictions_generated": false
+  },
+  "locally_verified_downloads": [
+    {
+      "artifact_id": 16737416017,
+      "bytes": 2395479,
+      "sha256": "178ef30323524cd624b6b6b688fd434903e65a42792eaa9999be051359bf7c13"
+    },
+    {
+      "artifact_id": 16736696704,
+      "bytes": 216410,
+      "sha256": "379bb75cc31eac2fd6131c5e0e0f0eeeb64ae62129d9cf46f7e2135b67183905"
+    },
+    {
+      "artifact_id": 16737326182,
+      "bytes": 235705,
+      "sha256": "f2d35d070de7e694945df333294437c10d1f409201202789bcc4f4ed16b140ee"
+    },
+    {
+      "artifact_id": 16737734646,
+      "bytes": 848868,
+      "sha256": "9b44c5b51f43a624b8f855ef2e5ac12faca1979808e5867870b916d2c15564a5"
+    }
+  ],
+  "evaluation_outputs": {
+    "summary.json": "9fdd2fc7820efde86f88d6179f8a7e9c8f643c1a2c2388632067cab107ea8d1e",
+    "weather_predictors.csv.gz": "533f188a6c87b5eea4a4fa0b0275c9073ac7c6d0ca39166b936aa64d6c92bac4",
+    "fixed_predictions.csv.gz": "63aa52e25dae241883aa752ed1ffc524c1014fe4725f072ca4ee53202ee06bdf"
+  },
+  "source_outputs": {
+    "source_reference.csv.gz": "84339182907ed9d7e57577c12bbfe8ea111c494c4c02daf402f800bfd0f94d9f",
+    "summary.json": "ca2989da849038d1979effe7f11834ca12ee1c281a6e4ea192b5d5ba172dd288",
+    "site_models.joblib": "635c7ba63af6336da9aed4efd29b10fbf1b3a4c3a8aea65019d526d7edc3d714"
+  },
+  "target_reference_outputs": {
+    "reference_sites.csv.gz": "44d16d944ded2ad4c79c5f735a96fabadb99113f96722aa74235d333d096b199",
+    "queries.csv.gz": "d2425a5b9a5d0650c29c0cf78d3a49ff5af0bd5ad9c2a214567d93e4fbd70492",
+    "summary.json": "40bc5654acec23092fe5a72652144226d754db0f99e20da76a2fefedd9a43593"
+  },
+  "independent_verification_file": "ML_V0_38_independent_verification.json"
+}
