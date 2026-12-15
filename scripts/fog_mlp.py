@@ -100,16 +100,19 @@ def run(regional,globaltrain,trainplan,regionaltest,globaltest,out):
         for scope, panel in [("regional", aa), ("augmented", subset(combined))]:
             tr, ca = panel[panel.split.eq("train")], panel[panel.split.eq("cal")]
             if not enough(tr,30) or not enough(ca,15):
-                raise ValueError("training support")
+                print("SKIP training", regime, scope, counts(tr), counts(ca))
+                continue
             if scope=="augmented" and not all(extra_support(gg[gg.split.eq(k)]) for k in ("train","cal")):
-                raise ValueError("additional support")
+                print("SKIP additional support", regime, [counts(gg[gg.split.eq(k)]) for k in ("train","cal")])
+                continue
             print("TRAIN", regime, scope, counts(tr), counts(ca), flush=True)
             bundle = fit_all(tr,ca)
             plain = neural(tr,ca,tests,bundle["prior"],False)
             hybrid = neural(tr,ca,tests,bundle["prior"],True)
             for i, (parent, te) in enumerate(zip([b,c],tests)):
                 if len(te)<.8*parent.nominal_illumination.eq(regime).sum() or not enough(te,30):
-                    raise ValueError("test support")
+                    print("SKIP test", regime, scope, i, counts(te))
+                    continue
                 predictions = predict_all(bundle,te)
                 predictions.update(mlp=plain[i], mlp_offset=hybrid[i])
                 name = f"{regime}/{scope}/{[2020,2023][i]}"
