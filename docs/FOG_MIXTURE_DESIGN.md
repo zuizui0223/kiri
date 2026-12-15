@@ -1,0 +1,7 @@
+# Conditional stacking pilot
+
+Use the prior regional training and calibration dates and fixed panels. All test panels were previously inspected. Shared physical prior and CNN margins enter three logistic experts, augmented respectively by windward predictors, calm/humidity/stability terms or cloud proximity terms. Calm stability is a proxy without a direct radiative cooling measurement. No mechanism labels. Use training standardization, clipping at three SD and 0.2 scaling for added predictors.
+
+Fit the mixture to leave-one-UTC-date-out expert predictions on calibration dates, then refit each expert on full calibration. Compare equal weights, a fixed softmax rule averaging pairs of standardized cues, constant learned weights and adaptive softmax weights. Both learned gates minimize summed Bernoulli loss plus twice the squared parameter norm. Cues in order are positive ascent times vapor density at 4050 m, rise beyond approximate LCL at 4050 m, calm times RH, calm times stability, proximity-weighted cloud cover and nearest-liquid proximity.
+
+Primary comparisons are adaptive versus same-run stack and learned constant on 2023 outside and 2024 extra nighttime Brier and site RMSE. Require consistent improvement before adoption. Secondary daytime, regional 2020 and preidentified station exclusions. Separate 2,000 spatial and day resamples conditional on fits. No product update.

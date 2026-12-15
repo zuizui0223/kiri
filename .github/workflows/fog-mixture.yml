@@ -1,0 +1,91 @@
+name: Kiri cross-fitted conditional mixture
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_mixture.py','.github/workflows/fog-mixture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt 'xgboost-cpu==3.0.4'
+      - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/regionaltest
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltest
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-conditions
+          run-id: 49453890053
+          github-token: ${{ github.token }}
+          path: archive
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-tensor-*
+          run-id: 49436382213
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: tensor
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wide-*
+          run-id: 49439075894
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: wide
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: extra-*
+          run-id: 49464591193
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: extra
+      - run: python -m scripts.fog_mixture ${{ matrix.regime }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-mixture-${{ matrix.regime }}
+          path: audit/
+          if-no-files-found: error
