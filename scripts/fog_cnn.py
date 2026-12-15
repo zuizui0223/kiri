@@ -166,7 +166,8 @@ def run():
         pred = predict_all(base,te)
         pred["mlp"] = neural(tr,ca,[te],base["prior"],False)[0]
         pred.update(train(tr,ca,te,v,patches))
-        te = te.assign(**pred)
+        # Use float64 throughout evaluation, including per-class sums and CSV replay.
+        te = te.assign(**{k:np.asarray(vv,dtype=np.float64) for k,vv in pred.items()})
         for key,frame in te.groupby("panel"):
             if len(frame)<.8*len(d[d.panel.eq(key)&d.nominal_illumination.eq(regime)]) or not enough(frame,30):
                 raise ValueError("test support")
