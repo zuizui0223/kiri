@@ -171,8 +171,8 @@ def main(regime,target):
     print("DIAG",json.dumps(r),flush=True)
     refs=pd.concat([pd.read_csv(f"annual/ref{i}.csv",dtype={"STATION":str}) for i in range(8)])
     sel=refs[(refs.regime==regime)&(refs.step==3)&refs.eligible.eq(True)&
-             refs.source.isin(["regional",{"outside":"globaltrain","extra":"globaltest"}[target]])&
-             refs.STATION.isin(expanded.STATION)].set_index("STATION",verify_integrity=True)
+             ((refs.source.eq("regional")&refs.STATION.isin(tr.STATION))|
+              (refs.source.eq({"outside":"globaltrain","extra":"globaltest"}[target])&refs.STATION.isin(donor.STATION)))].set_index("STATION",verify_integrity=True)
     assert not set(sel.index)&set(t.STATION)
     pred,meta=fit(expanded,ca,t,z,v,sel.events/sel.known,fixed_prior=prior)
     np.testing.assert_allclose(t.physical,pred["physical"],atol=1e-7)
