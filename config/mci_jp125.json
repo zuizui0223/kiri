@@ -1,0 +1,629 @@
+{
+ "tiles": [
+  {
+   "west": 129,
+   "south": 30,
+   "name": "N30E129"
+  },
+  {
+   "west": 131,
+   "south": 30,
+   "name": "N30E131"
+  },
+  {
+   "west": 140,
+   "south": 30,
+   "name": "N30E140"
+  },
+  {
+   "west": 129,
+   "south": 31,
+   "name": "N31E129"
+  },
+  {
+   "west": 131,
+   "south": 31,
+   "name": "N31E131"
+  },
+  {
+   "west": 139,
+   "south": 31,
+   "name": "N31E139"
+  },
+  {
+   "west": 140,
+   "south": 31,
+   "name": "N31E140"
+  },
+  {
+   "west": 129,
+   "south": 32,
+   "name": "N32E129"
+  },
+  {
+   "west": 130,
+   "south": 32,
+   "name": "N32E130"
+  },
+  {
+   "west": 131,
+   "south": 32,
+   "name": "N32E131"
+  },
+  {
+   "west": 132,
+   "south": 32,
+   "name": "N32E132"
+  },
+  {
+   "west": 133,
+   "south": 32,
+   "name": "N32E133"
+  },
+  {
+   "west": 139,
+   "south": 32,
+   "name": "N32E139"
+  },
+  {
+   "west": 129,
+   "south": 33,
+   "name": "N33E129"
+  },
+  {
+   "west": 130,
+   "south": 33,
+   "name": "N33E130"
+  },
+  {
+   "west": 131,
+   "south": 33,
+   "name": "N33E131"
+  },
+  {
+   "west": 132,
+   "south": 33,
+   "name": "N33E132"
+  },
+  {
+   "west": 133,
+   "south": 33,
+   "name": "N33E133"
+  },
+  {
+   "west": 134,
+   "south": 33,
+   "name": "N33E134"
+  },
+  {
+   "west": 135,
+   "south": 33,
+   "name": "N33E135"
+  },
+  {
+   "west": 136,
+   "south": 33,
+   "name": "N33E136"
+  },
+  {
+   "west": 138,
+   "south": 33,
+   "name": "N33E138"
+  },
+  {
+   "west": 139,
+   "south": 33,
+   "name": "N33E139"
+  },
+  {
+   "west": 129,
+   "south": 34,
+   "name": "N34E129"
+  },
+  {
+   "west": 130,
+   "south": 34,
+   "name": "N34E130"
+  },
+  {
+   "west": 131,
+   "south": 34,
+   "name": "N34E131"
+  },
+  {
+   "west": 132,
+   "south": 34,
+   "name": "N34E132"
+  },
+  {
+   "west": 133,
+   "south": 34,
+   "name": "N34E133"
+  },
+  {
+   "west": 134,
+   "south": 34,
+   "name": "N34E134"
+  },
+  {
+   "west": 135,
+   "south": 34,
+   "name": "N34E135"
+  },
+  {
+   "west": 136,
+   "south": 34,
+   "name": "N34E136"
+  },
+  {
+   "west": 137,
+   "south": 34,
+   "name": "N34E137"
+  },
+  {
+   "west": 138,
+   "south": 34,
+   "name": "N34E138"
+  },
+  {
+   "west": 139,
+   "south": 34,
+   "name": "N34E139"
+  },
+  {
+   "west": 129,
+   "south": 35,
+   "name": "N35E129"
+  },
+  {
+   "west": 132,
+   "south": 35,
+   "name": "N35E132"
+  },
+  {
+   "west": 133,
+   "south": 35,
+   "name": "N35E133"
+  },
+  {
+   "west": 134,
+   "south": 35,
+   "name": "N35E134"
+  },
+  {
+   "west": 135,
+   "south": 35,
+   "name": "N35E135"
+  },
+  {
+   "west": 136,
+   "south": 35,
+   "name": "N35E136"
+  },
+  {
+   "west": 137,
+   "south": 35,
+   "name": "N35E137"
+  },
+  {
+   "west": 139,
+   "south": 35,
+   "name": "N35E139"
+  },
+  {
+   "west": 140,
+   "south": 35,
+   "name": "N35E140"
+  },
+  {
+   "west": 129,
+   "south": 36,
+   "name": "N36E129"
+  },
+  {
+   "west": 132,
+   "south": 36,
+   "name": "N36E132"
+  },
+  {
+   "west": 133,
+   "south": 36,
+   "name": "N36E133"
+  },
+  {
+   "west": 135,
+   "south": 36,
+   "name": "N36E135"
+  },
+  {
+   "west": 136,
+   "south": 36,
+   "name": "N36E136"
+  },
+  {
+   "west": 139,
+   "south": 36,
+   "name": "N36E139"
+  },
+  {
+   "west": 140,
+   "south": 36,
+   "name": "N36E140"
+  },
+  {
+   "west": 129,
+   "south": 37,
+   "name": "N37E129"
+  },
+  {
+   "west": 130,
+   "south": 37,
+   "name": "N37E130"
+  },
+  {
+   "west": 131,
+   "south": 37,
+   "name": "N37E131"
+  },
+  {
+   "west": 136,
+   "south": 37,
+   "name": "N37E136"
+  },
+  {
+   "west": 137,
+   "south": 37,
+   "name": "N37E137"
+  },
+  {
+   "west": 138,
+   "south": 37,
+   "name": "N37E138"
+  },
+  {
+   "west": 139,
+   "south": 37,
+   "name": "N37E139"
+  },
+  {
+   "west": 140,
+   "south": 37,
+   "name": "N37E140"
+  },
+  {
+   "west": 141,
+   "south": 37,
+   "name": "N37E141"
+  },
+  {
+   "west": 139,
+   "south": 38,
+   "name": "N38E139"
+  },
+  {
+   "west": 141,
+   "south": 38,
+   "name": "N38E141"
+  },
+  {
+   "west": 139,
+   "south": 39,
+   "name": "N39E139"
+  },
+  {
+   "west": 140,
+   "south": 39,
+   "name": "N39E140"
+  },
+  {
+   "west": 141,
+   "south": 39,
+   "name": "N39E141"
+  },
+  {
+   "west": 142,
+   "south": 39,
+   "name": "N39E142"
+  },
+  {
+   "west": 129,
+   "south": 40,
+   "name": "N40E129"
+  },
+  {
+   "west": 139,
+   "south": 40,
+   "name": "N40E139"
+  },
+  {
+   "west": 140,
+   "south": 40,
+   "name": "N40E140"
+  },
+  {
+   "west": 141,
+   "south": 40,
+   "name": "N40E141"
+  },
+  {
+   "west": 129,
+   "south": 41,
+   "name": "N41E129"
+  },
+  {
+   "west": 130,
+   "south": 41,
+   "name": "N41E130"
+  },
+  {
+   "west": 139,
+   "south": 41,
+   "name": "N41E139"
+  },
+  {
+   "west": 140,
+   "south": 41,
+   "name": "N41E140"
+  },
+  {
+   "west": 141,
+   "south": 41,
+   "name": "N41E141"
+  },
+  {
+   "west": 143,
+   "south": 41,
+   "name": "N41E143"
+  },
+  {
+   "west": 129,
+   "south": 42,
+   "name": "N42E129"
+  },
+  {
+   "west": 130,
+   "south": 42,
+   "name": "N42E130"
+  },
+  {
+   "west": 131,
+   "south": 42,
+   "name": "N42E131"
+  },
+  {
+   "west": 132,
+   "south": 42,
+   "name": "N42E132"
+  },
+  {
+   "west": 133,
+   "south": 42,
+   "name": "N42E133"
+  },
+  {
+   "west": 134,
+   "south": 42,
+   "name": "N42E134"
+  },
+  {
+   "west": 139,
+   "south": 42,
+   "name": "N42E139"
+  },
+  {
+   "west": 140,
+   "south": 42,
+   "name": "N42E140"
+  },
+  {
+   "west": 141,
+   "south": 42,
+   "name": "N42E141"
+  },
+  {
+   "west": 142,
+   "south": 42,
+   "name": "N42E142"
+  },
+  {
+   "west": 143,
+   "south": 42,
+   "name": "N42E143"
+  },
+  {
+   "west": 144,
+   "south": 42,
+   "name": "N42E144"
+  },
+  {
+   "west": 145,
+   "south": 42,
+   "name": "N42E145"
+  },
+  {
+   "west": 129,
+   "south": 43,
+   "name": "N43E129"
+  },
+  {
+   "west": 130,
+   "south": 43,
+   "name": "N43E130"
+  },
+  {
+   "west": 131,
+   "south": 43,
+   "name": "N43E131"
+  },
+  {
+   "west": 132,
+   "south": 43,
+   "name": "N43E132"
+  },
+  {
+   "west": 133,
+   "south": 43,
+   "name": "N43E133"
+  },
+  {
+   "west": 134,
+   "south": 43,
+   "name": "N43E134"
+  },
+  {
+   "west": 135,
+   "south": 43,
+   "name": "N43E135"
+  },
+  {
+   "west": 140,
+   "south": 43,
+   "name": "N43E140"
+  },
+  {
+   "west": 141,
+   "south": 43,
+   "name": "N43E141"
+  },
+  {
+   "west": 143,
+   "south": 43,
+   "name": "N43E143"
+  },
+  {
+   "west": 144,
+   "south": 43,
+   "name": "N43E144"
+  },
+  {
+   "west": 145,
+   "south": 43,
+   "name": "N43E145"
+  },
+  {
+   "west": 129,
+   "south": 44,
+   "name": "N44E129"
+  },
+  {
+   "west": 130,
+   "south": 44,
+   "name": "N44E130"
+  },
+  {
+   "west": 131,
+   "south": 44,
+   "name": "N44E131"
+  },
+  {
+   "west": 132,
+   "south": 44,
+   "name": "N44E132"
+  },
+  {
+   "west": 133,
+   "south": 44,
+   "name": "N44E133"
+  },
+  {
+   "west": 134,
+   "south": 44,
+   "name": "N44E134"
+  },
+  {
+   "west": 135,
+   "south": 44,
+   "name": "N44E135"
+  },
+  {
+   "west": 136,
+   "south": 44,
+   "name": "N44E136"
+  },
+  {
+   "west": 141,
+   "south": 44,
+   "name": "N44E141"
+  },
+  {
+   "west": 142,
+   "south": 44,
+   "name": "N44E142"
+  },
+  {
+   "west": 143,
+   "south": 44,
+   "name": "N44E143"
+  },
+  {
+   "west": 144,
+   "south": 44,
+   "name": "N44E144"
+  },
+  {
+   "west": 145,
+   "south": 44,
+   "name": "N44E145"
+  },
+  {
+   "west": 129,
+   "south": 45,
+   "name": "N45E129"
+  },
+  {
+   "west": 130,
+   "south": 45,
+   "name": "N45E130"
+  },
+  {
+   "west": 131,
+   "south": 45,
+   "name": "N45E131"
+  },
+  {
+   "west": 132,
+   "south": 45,
+   "name": "N45E132"
+  },
+  {
+   "west": 133,
+   "south": 45,
+   "name": "N45E133"
+  },
+  {
+   "west": 134,
+   "south": 45,
+   "name": "N45E134"
+  },
+  {
+   "west": 135,
+   "south": 45,
+   "name": "N45E135"
+  },
+  {
+   "west": 136,
+   "south": 45,
+   "name": "N45E136"
+  },
+  {
+   "west": 137,
+   "south": 45,
+   "name": "N45E137"
+  },
+  {
+   "west": 140,
+   "south": 45,
+   "name": "N45E140"
+  },
+  {
+   "west": 141,
+   "south": 45,
+   "name": "N45E141"
+  },
+  {
+   "west": 142,
+   "south": 45,
+   "name": "N45E142"
+  }
+ ]
+}
