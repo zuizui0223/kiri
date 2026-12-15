@@ -83,10 +83,10 @@ def ordered_slots(years, month):
     return s[np.lexsort((s.hour, s.year, k))]
 
 
-def accumulate(columns_path, month, years, budget_min, out, allow_partial=False):
+def accumulate(columns_path, month, years, budget_min, out, allow_partial=False, accumulator_cls=mci.Accumulator):
     from scripts.mci_era5 import Source
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
-    cols = load_columns(columns_path); acc = mci.Accumulator(cols)
+    cols = load_columns(columns_path); acc = accumulator_cls(cols)
     src = Source(); plan = ordered_slots(range(years[0], years[1] + 1), month)
     ledger = []; start = time.perf_counter(); budget = budget_min * 60
     pre = ThreadPoolExecutor(1)
