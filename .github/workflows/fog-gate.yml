@@ -1,0 +1,66 @@
+name: Kiri profile gate
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_gate.py','.github/workflows/fog-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas scipy requests
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-tensor-*
+          run-id: 49436382213
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: tensor
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: extra-*
+          run-id: 49464591193
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: extra
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-annual-*
+          run-id: 49483210292
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: annual
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-joint-${{ matrix.regime }}-outside
+          run-id: 49667014012
+          github-token: ${{ github.token }}
+          path: outside
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-joint-${{ matrix.regime }}-extra
+          run-id: 49667014012
+          github-token: ${{ github.token }}
+          path: extra
+      - run: python -m scripts.fog_gate ${{ matrix.regime }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-gate-${{ matrix.regime }}
+          path: audit/
+          if-no-files-found: error
