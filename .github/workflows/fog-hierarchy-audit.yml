@@ -1,0 +1,43 @@
+name: Kiri station rank audit
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_hierarchy_audit.py','.github/workflows/fog-hierarchy-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-mixture-${{ matrix.regime }}
+          run-id: 49478674944
+          github-token: ${{ github.token }}
+          path: audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-hierarchy-${{ matrix.regime }}
+          run-id: 49479546198
+          github-token: ${{ github.token }}
+          path: current
+      - run: python -m scripts.fog_hierarchy_audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fog-hierarchy-audit-${{ matrix.regime }}
+          path: bounds.json
