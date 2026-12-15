@@ -1,0 +1,2 @@
+# Reciprocal CNN retraining
+Primary: paired Brier gain (local minus wide stack) for night in each reviewed external panel. Secondary day, ROC AUC, AP, sampled station RMSE and annual off-date RMSE. Hold physical offset and regional calibration rows fixed, refit preprocessing and CNN (17/39/71, 25 epochs), then refit stacking weights. Exclude test IDs and 2-degree cells. Use all available supported opposite-panel donors. 2023 labels now used for reverse-direction training only in this exploratory branch experiment. Not prospective or fresh validation. No deployment.

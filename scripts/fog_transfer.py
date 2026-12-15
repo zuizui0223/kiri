@@ -38,9 +38,9 @@ def overlap(images,v,width):
     return out
 
 
-def fit(tr,ca,te,z,v,return_inputs=False):
+def fit(tr,ca,te,z,v,return_inputs=False, fixed_prior=None):
     frames = pd.concat([tr,ca,te])
-    prior = monotone_prior(tr[PROXY],tr.fog)
+    prior = monotone_prior(tr[PROXY],tr.fog) if fixed_prior is None else fixed_prior
     offset = torch.tensor(prior_margin(frames,prior),dtype=torch.float32)
     scores0 = prior_margin(ca,prior)
     pred = {"physical":apply_cal(calibrator(scores0,ca.fog),prior_margin(te,prior))}
