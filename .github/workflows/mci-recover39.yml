@@ -1,0 +1,29 @@
+name: MCI 30y recover 39 layers
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-recover39.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: ['-17 28','-157 20','-85 10','9 47','120 23','37 -4','130 30','138 38']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49572238577, github-token: '${{ github.token }}', pattern: 'mci-acc-*', merge-multiple: true, path: data/acc}
+      - run: python -m scripts.mci_pilot render --acc data/acc --tile ${{ matrix.tile }} --out results/tiles
+      - run: python scripts/mci_normal_pack.py results/tiles
+      - id: name
+        run: echo "n=$(echo '${{ matrix.tile }}' | tr ' -' '_m')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: 'normal-${{ steps.name.outputs.n }}', path: 'results/tiles/*_1991_2020_*.tif', if-no-files-found: error}
