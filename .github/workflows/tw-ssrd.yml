@@ -1,0 +1,51 @@
+name: Taiwan surface solar radiation
+on:
+  push:
+    branches: [product/mci-tw-radiation-20261216]
+    paths: ['.github/workflows/tw-ssrd.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - run: pip install -q numpy xarray zarr gcsfs
+      - run: |
+          python - ${{ matrix.part }} <<'PY'
+          import xarray as xr,numpy as np,sys,time,json
+          from concurrent.futures import ThreadPoolExecutor
+          url='gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3'
+          ds=xr.open_zarr(url,chunks=None,storage_options={'token':'anon'})
+          part=int(sys.argv[1])
+          utc=np.datetime64('2020-06-01T00','h')+np.arange(part*184,(part+1)*184)
+          name='surface_solar_radiation_downwards'
+          print([n for n in ds if 'solar' in n],flush=True)
+          v=ds[name]
+          print(v.attrs,flush=True)
+          lat=np.arange(23,24.01,.25)
+          lon=np.arange(120,121.01,.25)
+          def fetch(t):
+           for attempt in range(5):
+            try:
+             a=v.sel(time=t,latitude=lat,longitude=lon).transpose('latitude','longitude').values
+             assert np.isfinite(a).all()
+             return a
+            except Exception:
+             if attempt==4:raise
+             time.sleep(2)
+          with ThreadPoolExecutor(max_workers=5) as pool:
+           a=np.array(list(pool.map(fetch,utc)))
+          print(a.shape,a.min(),a.max())
+          np.savez_compressed(f'ssrd_{part}.npz',utc=utc,lat=lat,lon=lon,ssrd=a,attrs=json.dumps(v.attrs,default=str))
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssrd-${{ matrix.part }}
+          path: ssrd_*.npz
+          if-no-files-found: error
