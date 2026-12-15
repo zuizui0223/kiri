@@ -1,0 +1,54 @@
+name: Fern transfer 2021-2025
+on:
+  push:
+    branches: [product/mci-july-replication-20261216]
+    paths: ['.github/workflows/fern-transfer.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: [2,4,5]
+    steps:
+      - run: pip install -q requests
+      - run: |
+          python - <<'PY'
+          import csv,io,os,sys,time,requests,json
+          from pathlib import Path
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
+          s=requests.Session()
+          s.mount("https://",HTTPAdapter(max_retries=Retry(total=2,backoff_factor=.5,status_forcelist=[429,502,503,504])))
+          out=Path("evidence")
+          out.mkdir(exist_ok=True)
+          def get(url,**kw):
+           r=s.get(url,timeout=35,params=kw)
+           r.raise_for_status()
+           return r
+          tiles=[(130,30),(138,38),(120,23),(9,47),(-85,10),(-17,28),(-157,20),(37,-4)]
+          def plants(x,y):
+           base='https://api.gbif.org/v1/'
+           for family in ['Hymenophyllaceae','Dryopteridaceae','Aspleniaceae','Polypodiaceae']:
+            try:
+             m=get(base+'species/match',name=family,rank='FAMILY').json()
+             assert m['matchType']=='EXACT' and m['rank']=='FAMILY'
+             for offset in range(0,30000,300):
+              r=get(base+'occurrence/search',taxonKey=m['usageKey'],decimalLatitude=f'{y},{y+1}',decimalLongitude=f'{x},{x+1}',year='2021,2025',hasCoordinate='true',hasGeospatialIssue='false',limit=300,offset=offset)
+              a=r.json()
+              assert all(v.get('family')==family for v in a['results'])
+              rows=[{k:v.get(k) for k in 'key datasetKey year decimalLatitude decimalLongitude family species coordinateUncertaintyInMeters basisOfRecord occurrenceStatus license'.split()} for v in a['results']]
+              (out/f'{x}_{y}_{family}_{offset}.json').write_text(json.dumps([r.url,a['count'],rows]))
+              if a['endOfRecords']: break
+              time.sleep(.2)
+            except Exception as e: print(family,e,flush=True)
+          
+          plants(*tiles[${{ matrix.tile }}])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fern-${{ matrix.tile }}
+          path: evidence/*.json
