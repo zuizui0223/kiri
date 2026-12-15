@@ -11,7 +11,7 @@ ids=["96207099999","60010099999","98328099999"]
 root=Path("audit")
 root.mkdir(exist_ok=True)
 features=["ELEVATION","lowest","surface_depression_K","wind10_ms","surface_t_K","contact"]
-models=["physical","local","equal","constant","gate"]
+models=["physical","local","equal","constant","gate","guard","wide","wide_guard"]
 
 
 def read(panel):
@@ -30,6 +30,9 @@ def read(panel):
     d["below"]=np.where(h<0,c,0).max(axis=1)
     d["near"]=np.where(abs(h)<=100,c,0).max(axis=1)
     d["base_proxy"]=np.where((h>=0)&(c>=.1),h,np.inf).min(axis=1)
+    d["trigger"]=(d.below>=.1)&(d.near<.1)
+    for src,out in [("local","guard"),("wide","wide_guard")]:
+        d[out]=np.where(d.trigger,d.physical,d[src])
     d["equal"]=(d.local+d.physical)/2
     if panel=="outside":
         m=d.STATION.isin(ids)
@@ -92,11 +95,23 @@ def evaluate(t,d,panel):
         diff=(t[k]-t.fog)**2-(t.gate-t.fog)**2
         ci=np.quantile(W@np.bincount(b,weights=diff)/(W@np.bincount(b)),[.025,.975])
         r[k]=[float(((t[k]-t.fog)**2).mean()),float(((other[k]-other.fog)**2).mean()),*ci.tolist()]
+    for base,key in [("local","guard"),("wide","wide_guard")]:
+        out=[]
+        for g in [t,other]:
+            delta=(g[base]-g.fog)**2-(g[key]-g.fog)**2
+            ix,groups=pd.factorize(g.transfer_block)
+            draws=np.random.default_rng(86).multinomial(len(groups),np.full(len(groups),1/len(groups)),size=2000)
+            ci=np.quantile(draws@np.bincount(ix,weights=delta)/(draws@np.bincount(ix)),[.025,.975])
+            out.append([int(g.trigger.sum()),int(g.loc[g.trigger,"fog"].sum()),float(delta.mean()),*ci.tolist()])
+        r[key+"_change"]=out
     for step in [3,1]:
         a=pd.read_csv(f"{panel}/annual{step}.csv",dtype={"STATION":str}).set_index("STATION")
         g=t.groupby("STATION")[models].mean().loc[a.index]
         np.testing.assert_allclose(g.local,a.local)
         r[str(step)]=[float(100*np.sqrt(((g[k]-a.rate)**2).mean())) for k in models]
+    for sid in ids:
+        h=t[t.STATION==sid]
+        if len(h):r["switch"+sid]=[int(h.trigger.sum()),float(h.guard.mean()),float(h.wide_guard.mean())]
     t.to_csv(root/(panel+".csv.gz"),index=False)
     return r
 
