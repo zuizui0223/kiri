@@ -1,0 +1,46 @@
+name: Kiri CNN input tensors
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_tensors.py','.github/workflows/fog-tensors.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray zarr gcsfs pyproj rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/regionaltest
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltest
+      - run: python -m scripts.fog_tensors ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fog-tensor-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: error
