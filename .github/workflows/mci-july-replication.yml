@@ -1,0 +1,46 @@
+name: July 2017-2019 hourly exposure replication
+on:
+  push:
+    branches: [product/mci-july-replication-20261216]
+    paths: ['.github/workflows/mci-july-replication.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2017,2018,2019]
+        part: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy xarray zarr gcsfs
+      - name: Extract eight tile columns for July 1-7 UTC
+        run: |
+          python - <<'PY'
+          import csv
+          with open('docs/vertical_shape/native_columns.csv','w') as f:
+              w=csv.writer(f)
+              w.writerow(['latitude','longitude','native_id'])
+              for lon,lat in [(120,23),(130,30),(138,38),(9,47),(-85,10),(-17,28),(-157,20),(37,-4)]:
+                  for y in range((lat+90)*4,(lat+90)*4+5):
+                      for x in range((lon%360)*4,(lon%360)*4+5):
+                          w.writerow([y/4-90,x/4,y*1440+x])
+          from pathlib import Path
+          p=Path('scripts/hourly_mountain.py')
+          code=p.read_text().replace('2020-', '${{ matrix.year }}-')
+          p.write_text(code)
+          PY
+          python -m scripts.hourly_mountain 7 ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: july-${{ matrix.year }}-${{ matrix.part }}
+          path: raw/*.npz
+          if-no-files-found: error
