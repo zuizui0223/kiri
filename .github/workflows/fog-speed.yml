@@ -1,0 +1,43 @@
+name: Kiri wind speed control
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_speed.py','.github/workflows/fog-speed.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-uplift-${{ matrix.regime }}
+          run-id: 49477484262
+          github-token: ${{ github.token }}
+          path: audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: raw
+      - run: python -m scripts.fog_speed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascent-check-${{ matrix.regime }}
+          path: check.json
