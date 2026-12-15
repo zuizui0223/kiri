@@ -1,0 +1,37 @@
+name: Kiri cadence and leverage
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_cadence.py','.github/workflows/fog-cadence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-supervision-${{ matrix.regime }}
+          run-id: 49483420694
+          github-token: ${{ github.token }}
+          path: data
+      - run: python -m scripts.fog_cadence ${{ matrix.regime }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cadence-${{ matrix.regime }}
+          path: audit.json
