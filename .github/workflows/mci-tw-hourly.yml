@@ -1,0 +1,41 @@
+name: Taiwan terrain cloud hourly pilot
+on:
+  push:
+    branches: [product/mci-taiwan-season-20261216]
+    paths: ['.github/workflows/mci-tw-hourly.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [2,7]
+        part: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy xarray zarr gcsfs
+      - name: Extract Taiwan columns for February and July 1-7 UTC
+        run: |
+          python - <<'PY'
+          import csv
+          with open('docs/vertical_shape/native_columns.csv','w') as f:
+              w=csv.writer(f)
+              w.writerow(['latitude','longitude','native_id'])
+              for y in range(452,457):
+                  for x in range(480,485):
+                      w.writerow([y/4-90,x/4,y*1440+x])
+          PY
+          python -m scripts.hourly_mountain ${{ matrix.month }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tw-${{ matrix.month }}-${{ matrix.part }}
+          path: raw/*.npz
+          if-no-files-found: error
