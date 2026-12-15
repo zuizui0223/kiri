@@ -18,8 +18,9 @@ def plants(x,y):
    m=get(base+'species/match',name=family,rank='FAMILY').json()
    assert m['matchType']=='EXACT' and m['rank']=='FAMILY'
    for offset in range(0,3000,300):
-    r=get(base+'occurrence/search',taxon_key=m['usageKey'],decimalLatitude=f'{y},{y+1}',decimalLongitude=f'{x},{x+1}',year='2011,2020',hasCoordinate='true',hasGeospatialIssue='false',limit=300,offset=offset)
+    r=get(base+'occurrence/search',taxonKey=m['usageKey'],decimalLatitude=f'{y},{y+1}',decimalLongitude=f'{x},{x+1}',year='2011,2020',hasCoordinate='true',hasGeospatialIssue='false',limit=300,offset=offset)
     a=r.json()
+    assert all(v.get('family')==family for v in a['results'])
     rows=[{k:v.get(k) for k in 'key datasetKey year decimalLatitude decimalLongitude family species coordinateUncertaintyInMeters basisOfRecord occurrenceStatus license'.split()} for v in a['results']]
     (out/f'{x}_{y}_{family}_{offset}.json').write_text(json.dumps([r.url,a['count'],rows]))
     if a['endOfRecords']: break
