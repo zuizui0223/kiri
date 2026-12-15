@@ -12,7 +12,7 @@ At 57776099999 the windward rise at 4050 m exceeded the approximate LCL for 15 f
 
 In JSON the within-site panel arrays contain mean site AUC, spatial lower and upper 95% bounds, count above 0.5 and count at 0.5. Each site with both classes contributes equally. Matched values count the fraction of fog versus nonfog pairs ranked correctly, ties given half credit. Event counts group positive excess first. No claim of independent validation.
 
-[Within-site calculations](https://github.com/zuizui0223/kiri/actions/runs/49477927125). At a 100 m LCL caliper (0.8 K dewpoint-depression difference) the ascent proxy ranked the fog observation higher in 62/69 night pairs and 40/52 day pairs counting ties as half. Night includes 19 distinct fog and 19 distinct nonfog records, day 17 and 18. The pattern persisted at 50 and 200 m. A speed-only control and independent mountain records are needed before attributing this to forced ascent.
+[Within-site calculations](https://github.com/zuizui0223/kiri/actions/runs/49477927125). At a 100 m LCL caliper (0.8 K dewpoint-depression difference) the ascent proxy ranked the fog observation higher in 62/69 night pairs and 40/52 day pairs counting ties as half. Night includes 19 distinct fog and 19 distinct nonfog records, day 17 and 18. The pattern persisted at 50 and 200 m. [Speed control](https://github.com/zuizui0223/kiri/actions/runs/49478070791) ranked the same pairs correctly in 58/69 and 41/52 respectively. Restricting speed differences to at most 0.5 m/s leaves only 19 night pairs (8 distinct fog records) and 3 day pairs. Directional specificity remains unresolved. In JSON speed check keys give LCL and wind speed calipers, grade is signed rise over 4050 m set to zero in calm conditions.
 
 ## Influential stations
 
