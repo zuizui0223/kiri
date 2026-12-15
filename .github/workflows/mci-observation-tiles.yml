@@ -1,0 +1,27 @@
+name: MCI pilot tile observations
+on:
+  push:
+    branches: [product/mci-independent-tiles-20261216]
+    paths: ['.github/workflows/mci-observation-tiles.yml', 'scripts/mci_tile_sources.py']
+permissions:
+  contents: read
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [stations, '0', '1']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install requests
+      - run: python scripts/mci_tile_sources.py ${{ matrix.source }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiles-${{ matrix.source }}
+          path: evidence
+          if-no-files-found: error
