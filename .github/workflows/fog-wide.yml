@@ -1,0 +1,50 @@
+name: Kiri wide terrain
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_wide.py','.github/workflows/fog-wide.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  terrain:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pyproj rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/regionaltest
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltest
+      - run: python -m scripts.fog_wide ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wide-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: error
