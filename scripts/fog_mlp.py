@@ -113,15 +113,38 @@ def run(regional,globaltrain,trainplan,regionaltest,globaltest,out):
                 predictions = predict_all(bundle,te)
                 predictions.update(mlp=plain[i], mlp_offset=hybrid[i])
                 name = f"{regime}/{scope}/{[2020,2023][i]}"
-                d = te[["STATION","slot","fog","ELEVATION","transfer_block"]].copy()
+                d = te[["STATION","slot","day","fog","ELEVATION","transfer_block"]].copy()
                 d = d.assign(**predictions, panel=name)
+                d["unseen_block"] = ~d.transfer_block.isin(panel.transfer_block)
                 rows.append(d)
-                fresh = ~d.transfer_block.isin(panel.transfer_block)
+                fresh = d.unseen_block
                 for group, frame in [("all",d),("ge500",d[d.ELEVATION>=500]),
                                      ("ge1500",d[d.ELEVATION>=1500]),("unseen_block",d[fresh])]:
                     if len(frame):
                         results.append(evaluate(frame, name+"/"+group, predictions))
     pd.concat(rows).to_csv(out/"predictions.csv.gz",index=False)
+    replay = pd.read_csv(out/"predictions.csv.gz", dtype={"STATION": str}, float_precision="round_trip")
+    if replay.duplicated(["panel", "STATION", "slot"]).any():
+        raise ValueError("duplicate predictions")
+    for r in results:
+        key, sub = r["group"].rsplit("/",1)
+        t = replay[replay.panel==key]
+        if sub.startswith("ge"):
+            t = t[t.ELEVATION>=int(sub[2:])]
+        if sub=="unseen_block":
+            t = t[t.unseen_block]
+        if counts(t) != {k:r[k] for k in counts(t)}:
+            raise ValueError("replay support")
+        for k, m in r["metrics"].items():
+            if not t[k].between(0,1).all():
+                raise ValueError("invalid probability")
+            np.testing.assert_allclose(np.mean(np.square(t.fog-t[k])),m["brier"],atol=1e-12)
+            if m["auc"] is not None:
+                p = t.fog.eq(1)
+                n = int(p.sum())
+                auc = (t[k].rank()[p].sum()-n*(n+1)/2)/(n*(len(t)-n))
+                np.testing.assert_allclose(auc, m["auc"], atol=1e-10)
+    print("Verified serialized AUC, Brier, counts", len(results))
     (out/"metrics.json").write_text(json.dumps(results,indent=2,allow_nan=False))
 
 
