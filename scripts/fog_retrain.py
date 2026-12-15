@@ -82,13 +82,16 @@ def main(regime,target):
     donor=purge(donor,ca)
     assert len(donor)>0
     expanded=pd.concat([tr,donor])
-    assert not set(expanded.STATION)&set(ca.STATION)
+    # Historical calibration holds out dates at the same regional sites.
+    assert not pd.concat([expanded,ca]).duplicated(["STATION","slot"]).any()
+    assert not set(donor.STATION)&set(ca.STATION)
     for x in [expanded,ca]:
         assert not set(x.STATION)&set(t.STATION)
         assert not set(x.transfer_block)&set(t.transfer_block)
     assert pd.concat([expanded,ca,t]).index.is_unique
     r={"counts":{k:[len(x),x.STATION.nunique(),x.transfer_block.nunique(),int(x.fog.sum())]
        for k,x in zip(["train","cal","donor","test"],[tr,ca,donor,t])}}
+    r["shared_cal_sites"]=len(set(tr.STATION)&set(ca.STATION))
     print("SPLIT",r,flush=True)
     from scripts.physics_ml_residual import monotone_prior,PROXY
     prior=monotone_prior(tr[PROXY],tr.fog)
