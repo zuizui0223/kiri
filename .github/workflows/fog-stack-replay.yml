@@ -1,0 +1,45 @@
+name: Kiri station stacking paired replay
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_stack_replay.py','.github/workflows/fog-stack-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-stack-${{ matrix.regime }}
+          run-id: 49459954942
+          github-token: ${{ github.token }}
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-contact-${{ matrix.regime }}
+          run-id: 49458857820
+          github-token: ${{ github.token }}
+          path: previous
+      - run: python -m scripts.fog_stack_replay ${{ matrix.regime }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-stack-replay-${{ matrix.regime }}
+          path: report.json
+          if-no-files-found: error
