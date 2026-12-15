@@ -1,0 +1,46 @@
+                   region                                name    n     obs  paired  lowest  all_slots  months
+station_id                                                                                                   
+06680099999          Alps                         SAENTIS, SZ  244  0.5287  0.2178  0.0656     0.1788      12
+06730099999          Alps                    JUNGFRAUJOCH, SZ  236  0.5042  0.1664  0.1251     0.1661      12
+42295099999      Himalaya                      DARJEELING, IN    4  0.0000  0.2636  0.4321     0.1881       4
+42516099999      Himalaya                        SHILLONG, IN  298  0.0101  0.0989  0.0896     0.0960      12
+46755099999        Taiwan                  MOUNT MORRISON, TW   72  0.5694  0.1024  0.3430     0.0962      12
+60010099999      Tenerife                           IZANA, SP  178  0.1798  0.0391  0.0285     0.0258      12
+72412003872  Appalachians   BECKLEY RALEIGH CO AIRPORT, WV US  323  0.0712  0.1488  0.0913     0.0701      12
+72412503859  Appalachians  BLUEFIELD MERCER CO AIRPORT, WV US  216  0.0463  0.2299  0.1239     0.0882      12
+85201099999         Andes           EL ALTO INTERNATIONAL, BL  344  0.0145  0.1248  0.1360     0.1555      12
+strict all y 1 9 6 -0.2 -0.067 -0.217 -0.464 -0.095
+strict all y 50 8 6 0.143 0.333 0.119 -0.143 0.429
+strict all y 100 7 5 0.357 0.321 -0.321 -0.1 0.7
+                   region                                name     n     obs  paired  lowest  all_slots  months
+station_id                                                                                                    
+06680099999          Alps                         SAENTIS, SZ   999  0.4114  0.1811  0.0712     0.1788      12
+06730099999          Alps                    JUNGFRAUJOCH, SZ   882  0.3798  0.1649  0.1516     0.1661      12
+42295099999      Himalaya                      DARJEELING, IN    43  0.0000  0.1881  0.1674     0.1881       8
+42516099999      Himalaya                        SHILLONG, IN   318  0.0189  0.0960  0.0865     0.0960      12
+46755099999        Taiwan                  MOUNT MORRISON, TW   217  0.3272  0.0962  0.2220     0.0962      12
+60010099999      Tenerife                           IZANA, SP   741  0.1080  0.0260  0.0274     0.0258      12
+72412003872  Appalachians   BECKLEY RALEIGH CO AIRPORT, WV US  1142  0.0236  0.0704  0.0416     0.0701      12
+72412503859  Appalachians  BLUEFIELD MERCER CO AIRPORT, WV US  1141  0.0088  0.0870  0.0479     0.0882      12
+85201099999         Andes           EL ALTO INTERNATIONAL, BL   871  0.0057  0.1553  0.1723     0.1555      12
+strict all lowvis 1 9 6 0.0 0.0 -0.167 -0.607 0.5
+strict all lowvis 50 8 6 0.429 0.429 0.024 -0.371 0.679
+strict all lowvis 100 8 6 0.429 0.429 0.024 -0.371 0.679
+strict 2005+2018 y 1 8 5 -0.048 -0.214 -0.548 -0.6 0.314
+strict 2005+2018 y 50 7 5 0.429 0.179 -0.321 -0.3 0.714
+strict 2005+2018 y 100 6 4 0.714 0.314 -0.314 0.4 1.0
+strict 2005+2018 lowvis 1 8 5 -0.238 -0.238 -0.476 -0.943 0.2
+strict 2005+2018 lowvis 50 7 5 0.143 0.143 -0.25 -0.9 0.486
+strict 2005+2018 lowvis 100 7 5 0.143 0.143 -0.25 -0.9 0.486
+surface all y 1 12 7 0.123 0.214 0.179 -0.061 0.345
+surface all y 50 11 7 0.418 0.536 0.482 0.233 0.617
+surface all y 100 10 7 0.479 0.503 0.309 0.19 0.643
+surface all lowvis 1 12 7 0.224 0.224 0.231 -0.091 0.648
+surface all lowvis 50 11 7 0.591 0.591 0.491 0.25 0.721
+surface all lowvis 100 11 7 0.591 0.591 0.491 0.25 0.721
+surface 2005+2018 y 1 10 6 0.219 0.134 0.061 -0.084 0.571
+surface 2005+2018 y 50 9 6 0.617 0.5 0.383 0.286 0.821
+surface 2005+2018 y 100 8 6 0.857 0.69 0.452 0.771 0.943
+surface 2005+2018 lowvis 1 10 6 0.103 0.103 0.055 -0.238 0.571
+surface 2005+2018 lowvis 50 9 6 0.517 0.517 0.4 0.143 0.69
+surface 2005+2018 lowvis 100 9 6 0.517 0.517 0.4 0.143 0.69
