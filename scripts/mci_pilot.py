@@ -59,12 +59,9 @@ def columns(tiles_path, out):
         z = dem_tile(w, s)
         if z is None:
             ledger.append(dict(tile=t["name"], status="no_dem")); continue
-        lon, lat = pixel_coords(w, s)
+        from scripts.mci_tile_bounds import tile_bounds
         ok = np.isfinite(z)
-        ids, _ = mci.bilinear_corners(lon[ok], lat[ok])
-        zz = z[ok]
-        for k in range(4):
-            frames.append(pd.DataFrame({"id": ids[k], "z": zz}).groupby("id").z.agg(["min", "max"]))
+        frames.append(tile_bounds(w, s, z))
         ledger.append(dict(tile=t["name"], status="ok", dem_pixels=int(ok.sum()), zmax=float(np.nanmax(z))))
     d = pd.concat(frames).groupby(level=0).agg({"min": "min", "max": "max"})
     cols = mci.Columns.from_minmax(d.index.values, d["min"].values, d["max"].values)
