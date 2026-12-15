@@ -1,0 +1,111 @@
+name: MCI 1991-2020 sampled normals batch 01
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-normal-01.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+  YEARS: '1991 2020'
+  BUDGET: '135'
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl -fsSL --retry 3 https://copernicus-dem-90m.s3.amazonaws.com/tileList.txt -o tiles.txt
+          python - <<'PY'
+          import re,csv
+          tiles=set()
+          for line in open('tiles.txt'):
+              m=re.search(r'([NS])(\d\d)_00_([EW])(\d\d\d)_00',line)
+              if not m: raise ValueError(line)
+              a,y,b,x=m.groups()
+              tiles.add((int(y)*(-1 if a=='S' else 1),int(x)*(-1 if b=='W' else 1)))
+          assert len(tiles)>10000
+          with open('dem_candidates.csv','w') as f:
+              c=csv.writer(f)
+              c.writerow(['south','west','block_south','block_west'])
+              for y,x in sorted(tiles): c.writerow([y,x,y//5*5,x//5*5])
+          print(len(tiles))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: dem-candidates, path: dem_candidates.csv}
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m unittest tests.test_mci -v
+  probe:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m scripts.mci_era5 --out results/probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mci-probe, path: results/probe/}
+  columns:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m scripts.mci_pilot columns --tiles config/mci_pilot_tiles.json --out results/columns
+      - uses: actions/upload-artifact@v4
+        with: {name: mci-columns, path: results/columns/}
+  accumulate:
+    needs: [probe, columns]
+    runs-on: ubuntu-latest
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-columns, path: data/columns}
+      - run: python -m scripts.mci_pilot accumulate --columns data/columns/columns.npz --month ${{ matrix.month }} --years $YEARS --budget-min $BUDGET --out results/acc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-acc-${{ matrix.month }}', path: results/acc/}
+  render:
+    needs: accumulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: ['-17 28','-157 20','-85 10','9 47','120 23','37 -4','130 30','138 38']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-acc-*', merge-multiple: true, path: data/acc}
+      - run: python -m scripts.mci_pilot render --acc data/acc --tile ${{ matrix.tile }} --out results/tiles
+      - run: python scripts/mci_normal_pack.py results/tiles
+      - id: name
+        run: echo "n=$(echo '${{ matrix.tile }}' | tr ' -' '_m')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'normal-${{ steps.name.outputs.n }}', path: 'results/tiles/*_1991_2020_*.tif', if-no-files-found: error}
