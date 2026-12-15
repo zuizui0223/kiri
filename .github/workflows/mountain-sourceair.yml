@@ -1,0 +1,31 @@
+name: Mountain upstream air
+on:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths: ['scripts/mountain_sourceair.py', '.github/workflows/mountain-sourceair.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  columns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [2,7]
+        part: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q numpy xarray zarr gcsfs
+      - run: python -m scripts.mountain_sourceair ${{ matrix.month }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sourceair-${{ matrix.month }}-${{ matrix.part }}
+          path: sourceair/
+          if-no-files-found: error
+
+
