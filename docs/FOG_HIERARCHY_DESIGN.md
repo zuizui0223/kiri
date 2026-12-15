@@ -1,0 +1,5 @@
+# Hierarchical site frequency adjustment
+
+Primary endpoint equal-site frequency RMSE on outside 2023 and extra 2024 nights. Check Brier, AUC, AP and daytime, regional 2020, exclusion of three influential stations. All panels previously inspected. Compare the same-run stack with a common intercept, linear correction and a two-hidden-layer neural correction using station summaries. Fit each correction to equal-site squared frequency errors on regional calibration dates with shrinkage. Inputs include terrain, station/ERA5 height mismatch and weather summaries. No station ID predictor. Site frequencies in calibration are sparse and the stack was calibrated on those same dates. Evaluation labels are held out. This is retrospective, using all covariate slots available for each site, not a real-time forecast.
+
+Adjust the mean probability in logit space (correction bounded by ±2 at prediction). Solve a separate constant logit shift for each site to restore that mean exactly while preserving the relative timing of the original CNN stack. Average three neural seeds. No production change.
