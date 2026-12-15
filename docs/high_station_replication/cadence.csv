@@ -1,0 +1,9 @@
+group,subset,sequences,single,span6,hit0,hit1,hit2
+all,all,1984,785,348,1421,1299,1315
+all,bracketed,436,238,38,264,245,246
+exclude_max,all,1469,653,209,1014,907,921
+exclude_max,bracketed,419,232,34,253,233,232
+both_designs,all,1950,764,348,1404,1282,1297
+both_designs,bracketed,429,234,38,261,241,242
+exclude_top4,all,610,378,38,394,288,292
+exclude_top4,bracketed,399,221,33,240,222,222
