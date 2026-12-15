@@ -1,0 +1,37 @@
+name: Kiri ascent within stations
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_ascent_check.py','.github/workflows/fog-ascent-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-uplift-${{ matrix.regime }}
+          run-id: 49477484262
+          github-token: ${{ github.token }}
+          path: audit
+      - run: python -m scripts.fog_ascent_check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascent-check-${{ matrix.regime }}
+          path: check.json
