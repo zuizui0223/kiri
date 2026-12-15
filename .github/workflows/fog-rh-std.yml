@@ -1,0 +1,28 @@
+name: Night class standardization
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_rh_standardized.py','.github/workflows/fog-rh-std.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-rh-gate-night
+          run-id: 49457949674
+          github-token: ${{ github.token }}
+          path: input
+      - run: python -m scripts.fog_rh_standardized
+      - uses: actions/upload-artifact@v4
+        with:
+          name: class-sensitivity
+          path: std/
