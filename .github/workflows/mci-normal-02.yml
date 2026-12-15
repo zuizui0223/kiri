@@ -1,0 +1,99 @@
+name: MCI 1991-2020 sampled normals batch 02
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-normal-02.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+  YEARS: '1991 2020'
+  BUDGET: '135'
+jobs:
+  columns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m scripts.mci_pilot columns --tiles config/mci_batch02.json --out results/columns
+      - run: |
+          python - <<'PY'
+          import json
+          d=json.load(open('results/columns/summary.json'))
+          assert len(d['tiles'])==25 and all(t['status']=='ok' for t in d['tiles'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: mci-columns, path: results/columns/}
+  accumulate:
+    needs: columns
+    runs-on: ubuntu-latest
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-columns, path: data/columns}
+      - run: python -m scripts.mci_pilot accumulate --columns data/columns/columns.npz --month ${{ matrix.month }} --years $YEARS --budget-min $BUDGET --out results/acc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'mci-acc-${{ matrix.month }}', path: results/acc/}
+  render:
+    needs: accumulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: ["120 23","121 23","120 22","121 22","120 24","121 24","121 25","120 21","137 36","138 36","138 35","140 38","142 43","130 31","8 46","10 47","-84 10","-79 -1","-73 -14","35 0","55 -22","85 27","101 3","145 -17","170 -44"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-acc-*', merge-multiple: true, path: data/acc}
+      - run: python -m scripts.mci_pilot render --acc data/acc --tile ${{ matrix.tile }} --out results/tiles
+      - run: python scripts/mci_normal_pack.py results/tiles
+      - run: |
+          python - <<'PY'
+          import rasterio as rio, hashlib, numpy as np, json
+          from pathlib import Path
+          p=Path('results/tiles')
+          f,=p.glob('*_strict.tif')
+          with rio.open(str(f).replace('_strict','_support')) as m:
+              mask=m.read(1)
+          with rio.open(f) as d:
+              assert d.count==39
+              h=hashlib.sha256()
+              means=[]
+              for i in d.indexes:
+                  v=d.read(i)
+                  assert np.array_equal(v!=65535,mask==1) and np.all(v[mask==1]<=50000)
+                  h.update(v.tobytes())
+                  means.append(float(v[mask==1].mean()/50000) if (mask==1).any() else None)
+              a=dict(tile=f.name[:7],counts=np.bincount(mask.ravel(),minlength=4).tolist(),means=dict(zip(d.descriptions,means)),strict=h.hexdigest(),support=hashlib.sha256(mask.tobytes()).hexdigest())
+              print(a)
+              (p/(f.name[:7]+'_qa.json')).write_text(json.dumps(a))
+              if a['tile']=='N23E120':
+                  assert a['strict']=='629a68ebcb9504d0797f82ac74d8505f304cc69d2fa8939eaded9792dd981f0c'
+                  assert a['support']=='ef3df12a2dcd4c4e16d2ae45bd9cb485b0b84bb5783dfddacabe354f26522c24'
+          PY
+      - id: name
+        run: echo "n=$(echo '${{ matrix.tile }}' | tr ' -' '_m')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: normal-${{ steps.name.outputs.n }}
+          path: |
+            results/tiles/*_1991_2020_*.tif
+            results/tiles/*_qa.json
+          if-no-files-found: error
