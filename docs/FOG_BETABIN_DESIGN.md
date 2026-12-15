@@ -1,0 +1,5 @@
+# Annual count correction and transfer distance
+
+Reuse exact archived stations, CNN means and annual off-date targets. Three-hour outside 2023 and extra 2024 nights are primary. Compare equal-station RMSE with the stack and preceding annual-trained neural adjustment, then beta-binomial intercept and penalized binomial controls. Fit beta-binomial regression with logit stack offset, common estimated precision, training-standardized 15 predictors clipped at three SD and scaled by 0.2, unit ridge penalty on slopes. Bound test adjustments to ±2 logits. Report nominal 95% predictive count coverage conditional on fitted coefficients and observed denominators.
+
+Calculate fifth-neighbor distance using unclipped standardized site summaries divided by the source leave-self-out 95th percentile. Compare all, terrain and weather distances with absolute errors using descriptive Spearman correlations. Secondary guard returns the stack above unit normalized distance. No test tuning. Previously inspected data. No product changes.

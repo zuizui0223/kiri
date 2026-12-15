@@ -1,0 +1,51 @@
+name: Kiri beta binomial transfer
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_betabin.py','.github/workflows/fog-betabin.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas scipy scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-annual-*
+          run-id: 49483210292
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: annual
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-frozen-${{ matrix.regime }}
+          run-id: 49483264357
+          github-token: ${{ github.token }}
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-supervision-${{ matrix.regime }}
+          run-id: 49483420694
+          github-token: ${{ github.token }}
+          path: prior
+      - run: python -m scripts.fog_betabin ${{ matrix.regime }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-betabin-${{ matrix.regime }}
+          path: report/
