@@ -1,0 +1,34 @@
+name: Kiri outside 2024 tensors
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_extra.py','.github/workflows/fog-extra.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray zarr gcsfs pyproj rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltrain
+      - run: python -m scripts.fog_extra ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extra-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: error

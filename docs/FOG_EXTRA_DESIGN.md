@@ -1,0 +1,3 @@
+# Additional station transfer test
+
+Use the archived global 2024 file for evaluation only. Its name globaltrain reflects older non-CNN studies. The CNN fits exclusively regional 2024 training and calibration records. Exclude regional stations, source blocks, old test stations and all stations inside the region. Check date overlap. This is additional spatial evidence within the source year, not independent temporal confirmation. Keep both hard and smooth rules fixed from the 2023 diagnostic. Report sample and threshold coverage before interpretation. Primary nighttime, physical and stack comparators. No tuning.
