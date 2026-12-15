@@ -1,0 +1,26 @@
+name: MCI shared read scaling test
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-sweep-check.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-columns, run-id: 49668750449, github-token: '${{ github.token }}', path: new}
+      - run: cc -shared -fPIC -O3 -ffp-contract=off scripts/mci_sweep.c -o scripts/mci_sweep_native.so
+      - run: python -m scripts.mci_sweep_check --real
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: sweep-check, path: result.json}
