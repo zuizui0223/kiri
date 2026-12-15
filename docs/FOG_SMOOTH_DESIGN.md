@@ -1,0 +1,3 @@
+# Continuous vertical mismatch weighting
+
+Primary probability mixture with stack weight expit((lowest level offset in m + 500)/100). Compare to the hard switch, physical and stack using paired Brier and station RMSE, secondary AUC and AP. Sensitivities: widths 50 and 200, removal of stations 98328099999 and 96207099999, refit stack. Hold center and scale fixed for subsequent transfer. Existing 2023/2020 panels are exploratory. No fitting or product update.
