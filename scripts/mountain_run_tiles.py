@@ -6,7 +6,7 @@ import numpy as np
 import rasterio as rio
 from scipy.ndimage import label
 
-def main():
+def main(visit=None):
     out=Path('hourly');out.mkdir(exist_ok=True)
     table=[]
     for tile in ['N30E130','N38E138']:
@@ -39,6 +39,9 @@ def main():
                                  for t in range(mi*168,(mi+1)*168)],dtype=np.float32)
             a=field(cf);b=field(lwc)*1e6
             assert ((a>=0)&(a<=1)).all() and ((b>=0)&(b<1e5)).all()
+            if visit is not None:
+                visit(tile,m,a,r[ok],c[ok],area[ok],dsm[ok],transform,lab.shape)
+                continue
             layers=dict(mean_cf=a.mean(0),mean_liquid_mgkg=b.mean(0))
             for cut in [25,50,75]:
                 active=a>=cut/100
@@ -61,5 +64,5 @@ def main():
                 for key,val in layers.items():
                     row[key]=np.average(val[mask[ok]],weights=area[ok&mask]) if row['valid'] else ''
                 table.append(row)
-    write(out/'terrain.csv',table)
+    if table:write(out/'terrain.csv',table)
 if __name__=='__main__':main()
