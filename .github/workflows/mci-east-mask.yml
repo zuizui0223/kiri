@@ -1,0 +1,44 @@
+name: Verify N30E140 terrain and land mask
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-east-mask.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: |
+          python - <<'PY'
+          from scripts.global_tile_pilot import urls,LAND_CLASSES
+          from scripts.mci_pilot import dem_tile,kapos_inputs,mci,tile_spec
+          import numpy as np,json,rasterio as rio
+          from affine import Affine
+          from rasterio.vrt import WarpedVRT
+          from rasterio.warp import Resampling
+          from rasterio.windows import from_bounds
+          z=dem_tile(140,30)
+          s,r,_=kapos_inputs(z,30.5)
+          mt=mci.kapos_classes(z,s,r)>0
+          y,x=np.where(mt)
+          out=dict(tile='N30E140',mountain=int(mt.sum()),peak=float(np.nanmax(z)),sources=urls(140,30))
+          with rio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_MAX_RETRY=3),rio.open(out['sources'][1]) as d:
+              out['bounds']=list(d.bounds)
+              with WarpedVRT(d,crs='EPSG:4326',transform=Affine(*tile_spec(140,30,3)['transform']),width=1200,height=1200,dtype='uint8',nodata=0,resampling=Resampling.mode) as v:
+                  a=v.read(1)
+                  out['mode_counts']={str(k):int(n) for k,n in zip(*np.unique(a,return_counts=True))}
+              raw=d.read(1,window=from_bounds(140,30,141,31,d.transform).round_offsets().round_lengths())
+              out['raw_counts']={str(k):int(n) for k,n in zip(*np.unique(raw,return_counts=True))}
+              out['raw_land']=int(np.isin(raw,LAND_CLASSES).sum())
+              out['modal_land']=int(np.isin(a,LAND_CLASSES).sum())
+          print(out)
+          open('mask.json','w').write(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: mask-audit, path: mask.json}
