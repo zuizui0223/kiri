@@ -1,0 +1,5 @@
+# Windward ascent pilot
+
+Compare paired outside 2023 and extra 2024 night Brier and equal-site RMSE against the unmodified stack. Require directional consistency against reversed wind and weather-only additions before attributing gain to windward relief. Regional 2020 and daytime are secondary. Repeat omitting three influential stations. All panels previously inspected.
+
+All stacks share CNN logits and regional 2024 calibration dates. Extras use training normalization, clipping at ±3 and scaling by 0.2. Weather adds approximate LCL from dewpoint depression and near-surface vapor density times speed. Directional terms at 540, 1620 and 4050 m use mean relief on three rays (0, ±15 degrees), positive ascent times vapor density, signed speed times grade and positive rise above approximate LCL. Reverse repeats with wind reversed. Directional terms vanish below 0.5 m/s. Surface meteorology is local. No new global product.

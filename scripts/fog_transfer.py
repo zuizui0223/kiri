@@ -38,7 +38,7 @@ def overlap(images,v,width):
     return out
 
 
-def fit(tr,ca,te,z,v):
+def fit(tr,ca,te,z,v,return_inputs=False):
     frames = pd.concat([tr,ca,te])
     prior = monotone_prior(tr[PROXY],tr.fog)
     offset = torch.tensor(prior_margin(frames,prior),dtype=torch.float32)
@@ -99,6 +99,8 @@ def fit(tr,ca,te,z,v):
     te["remote"] = dist[len(ca):]>cut
     pred["fallback"] = np.where(te.remote,pred["physical"],pred["stack_contact"])
     meta["cut"] = float(cut)
+    if return_inputs:
+        return pred,meta,inputs
     return pred,meta
 
 
