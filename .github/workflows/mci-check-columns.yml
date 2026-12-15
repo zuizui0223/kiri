@@ -1,0 +1,34 @@
+name: MCI check accelerated terrain windows
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-check-columns.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m tests.test_mci_tile_bounds && python -m unittest tests.test_mci
+      - run: python -m scripts.mci_pilot columns --tiles config/mci_batch02.json --out fast
+      - uses: actions/download-artifact@v4
+        with: {name: mci-columns, run-id: 49668750449, github-token: '${{ github.token }}', path: baseline}
+      - run: |
+          python - <<'PY'
+          import json,numpy as np
+          from pathlib import Path
+          a,b=[np.load(d+'/columns.npz') for d in ('baseline','fast')]
+          for k in ('ids','lo','hi'):
+              np.testing.assert_array_equal(a[k],b[k])
+          x,y=[json.load(open(d+'/summary.json')) for d in ('baseline','fast')]
+          assert x==y and len(x['tiles'])==25 and all(t['status']=='ok' for t in x['tiles'])
+          Path('fast/check.json').write_text(json.dumps(dict(matches=True,columns=x['columns'],entries=x['entries'],reference=49668750449)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: checked-columns, path: fast}
