@@ -1,0 +1,9 @@
+# Conditional transfer of Kiri station predictions
+
+Freeze these exploratory choices before inspecting stratified results. Reuse the predictions from run 49439273815, 2020 regional and 2023 outside. No fitting on either panel. The event is a station fog report. The weather proxies do not identify observed formation mechanisms.
+
+Primary test on outside nights compares multi-scale upwind versus north-up Brier reduction under humid upslope flow against humid nonascending flow. Require ERA5 surface RH ≥0.90 and 10 m speed ≥2 m/s for both. Estimate terrain gradient from a plane fit to valid GLO-90 cells within 1,440 m. Project wind onto gradient. Use positive projection ≥0.01 m/s for ascent and ≤0 for the reference, leaving weak positive cases out of the contrast. Check the direction-shuffled comparator and exclusion of ≥1,500 m stations.
+
+Also compare weak wind (<2 m/s), weak stable nights (lowest model temperature above 2 m temperature), humid weak stable nights, and ≥5 m/s. Stability is a simultaneous temperature contrast, not a cooling rate. Fixed candidate rule uses wind alignment under humid ascent, north-up otherwise. A second rule uses the same alignment in humid ascent, north-up under weak stable nights and calibrated physical proximity elsewhere. Compare on full panels with fixed baselines. No tuning of weights.
+
+Use paired resampling of two-degree blocks (2,000 draws), a UTC-date sensitivity check, and a within-station comparison of the two humid groups. A positive gain favors the second model. Intervals omit model fitting uncertainty, use finite replicates and are unadjusted. Flag groups with fewer than 30 positive or negative records or five positive dates or sites as descriptive. Report error separately by label. Mixed group contrasts require support on both sides. Secondary comparisons are exploratory. No product change.

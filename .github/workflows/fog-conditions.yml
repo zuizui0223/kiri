@@ -1,0 +1,49 @@
+name: Kiri conditional fog prediction audit
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_conditions.py','.github/workflows/fog-conditions.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'numpy>=2,<3' 'pandas>=2.2,<4'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-wind-*
+          run-id: 49439273815
+          github-token: ${{ github.token }}
+          path: predictions
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/regionaltest
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltest
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wide-*
+          run-id: 49439075894
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: wide
+      - run: python -m scripts.fog_conditions
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fog-conditions
+          path: audit/
+          if-no-files-found: error
