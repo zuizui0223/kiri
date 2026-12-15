@@ -1,0 +1,44 @@
+name: MCI source coverage
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-source-grid.yml']
+permissions: {}
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          python - <<'PY'
+          """Intersect GLO-90 and WorldCover source catalogues, without inferring mountain presence."""
+          import re,csv,xml.etree.ElementTree as ET
+          from urllib.request import urlopen
+          from urllib.parse import urlencode
+          def read(url):
+              with urlopen(url,timeout=60) as r:
+                  return r.read()
+          def xy(a,y,b,x):
+              return int(y)*(-1 if a=='S' else 1),int(x)*(-1 if b=='W' else 1)
+          dem=set(xy(*m) for m in re.findall(r'([NS])(\d\d)_00_([EW])(\d\d\d)_00',read('https://copernicus-dem-90m.s3.amazonaws.com/tileList.txt').decode()))
+          wc=set()
+          params={'list-type':'2','prefix':'v200/2021/map/ESA_WorldCover_10m_2021_v200_'}
+          while True:
+              tree=ET.fromstring(read('https://esa-worldcover.s3.eu-central-1.amazonaws.com/?'+urlencode(params)))
+              for key in tree.findall('.//{*}Key'):
+                  m=re.search(r'_([NS])(\d\d)([EW])(\d\d\d)_Map.tif$',key.text)
+                  if m: wc.add(xy(*m.groups()))
+              if tree.findtext('{*}IsTruncated')=='false': break
+              params['continuation-token']=tree.findtext('{*}NextContinuationToken')
+              assert params['continuation-token']
+          assert len(wc)>1000 and len(dem)>10000
+          with open('source_grid.csv','w') as f:
+              w=csv.writer(f)
+              w.writerow('south west wc_south wc_west wc_present'.split())
+              for y,x in sorted(dem):
+                  k=y//3*3,x//3*3
+                  w.writerow([y,x,*k,int(k in wc)])
+          print(len(dem),len(wc))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: source-grid, path: source_grid.csv}
