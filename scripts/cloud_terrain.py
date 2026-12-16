@@ -76,7 +76,7 @@ z=terrain(loc)
 print("DEM",z.shape,z.min(),z.max(),flush=True)
 avg=z.mean(axis=(1,2))
 geo=np.column_stack([avg,z.std(axis=(1,2)),z[:,8,8]-avg,z[:,8,-1]-z[:,8,0],z[:,0,8]-z[:,-1,8]])[idx]
-met=d[["total_cloud_cover","low_cloud_cover","2m_temperature","2m_dewpoint_temperature","10m_u_component_of_wind","10m_v_component_of_wind"]].to_numpy()
+met=d[["total_cloud_cover","low_cloud_cover","2m_temperature","2m_dewpoint_temperature","10m_u_component_of_wind","10m_v_component_of_wind"]].to_numpy(copy=True)
 met[:,3]=met[:,2]-met[:,3]
 tr=d.box.to_numpy()<2
 y=d.mask_value.to_numpy()
