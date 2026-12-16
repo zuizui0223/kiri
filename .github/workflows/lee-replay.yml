@@ -1,0 +1,89 @@
+name: Lee common air and two July weeks
+on:
+  workflow_dispatch:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths:
+      - '.github/workflows/lee-replay.yml'
+      - 'scripts/lee_year.py'
+      - 'scripts/lee_year_stats.py'
+      - 'scripts/lee_terrain.py'
+      - 'scripts/lee_common_air.py'
+      - 'scripts/lee_kernel.cpp'
+      - 'scripts/lee_model.py'
+      - 'lee_cross/air/*.npz'
+      - 'lee_cross/terrain/*.npz'
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  integrate:
+    strategy:
+      fail-fast: false
+      matrix:
+        day: [1, 2, 3, 4, 5, 6, 7]
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q numpy scipy rasterio
+      - name: Replay both mountain regions for each year
+        run: |
+          python -m scripts.lee_year 2020 ${{ matrix.day }}
+          python -m scripts.lee_year 2021 ${{ matrix.day }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parcel-day-${{ matrix.day }}
+          path: lee_cross/days/*.npz
+          if-no-files-found: error
+  forcing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q numpy scipy rasterio
+      - run: python -m scripts.lee_common_air --workers 2
+      - run: python -m unittest discover -s tests -p 'test_lee*.py'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: identical-forcing
+          path: lee_cross/common_*.csv
+          if-no-files-found: error
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [integrate, forcing]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q numpy scipy rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parcel-day-*
+          merge-multiple: true
+          path: lee_cross/days
+      - uses: actions/download-artifact@v4
+        with:
+          name: identical-forcing
+          path: lee_cross
+      - run: |
+          python -m scripts.lee_year_stats
+          cat lee_cross/year_qa.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kiri-Lee-two-July-weeks
+          path: |
+            lee_cross/year_*.csv
+            lee_cross/common_*.csv
+            lee_cross/days/*.npz
+            docs/LEE_*.md
+          if-no-files-found: error
