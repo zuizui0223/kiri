@@ -26,10 +26,7 @@ import zipfile,netCDF4,rasterio,numpy as np
 from collections import defaultdict
 ts={mesh(x['decimalLongitude'],x['decimalLatitude'])[:4] for x in data}
 with ThreadPoolExecutor(6) as pool:list(pool.map(climate,ts))
-swe=fetch('swe.nc','https://thredds.northwestknowledge.net/thredds/fileServer/TERRACLIMATE_ALL/climatology/TerraClimate_19912020_swe.nc','1f6a616824b94ec1d998fa90051eb17148d0862c5e764957bdf4e8bd02c12428')
-d=netCDF4.Dataset(str(swe))
-lat,lon=d['lat'][:].data,d['lon'][:].data
-s=d['swe'][:3,1000:1600,9200:9900].max(0).filled(np.nan)
+from stewartia_tc import swe as s, vy as lat, vx as lon
 packs={n:p for p in Path('inputs').glob('Kiri_MCI_N*.zip') for n in zipfile.ZipFile(p).namelist()}
 obs=defaultdict(list)
 for x in data:
@@ -67,7 +64,7 @@ for y,x in tiles:
         mask=np.all(np.isfinite(a),axis=0)&(H[sl]>0)
         if mask.sum()<15:continue
         v=a[:,mask].mean(1)
-        snow=s[np.argmin(abs(lat-Y))-1000,np.argmin(abs(lon-X))-9200]
+        snow=s[np.argmin(abs(lat-Y)),np.argmin(abs(lon-X))]
         env[k]=[X,Y,H[sl][mask].mean(),*met[k],snow,v[0],np.average(v[1:4],weights=[30,31,31]),v[4]]
 print('usable',len(env),len(set(obs)&set(env)))
 import pickle
