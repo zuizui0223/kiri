@@ -1,0 +1,112 @@
+name: Kiri cloud sequence CNN
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/fog_cloudseq.py','.github/workflows/fog-cloudseq.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        regime: [night,day]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt 'xgboost-cpu==3.0.4'
+      - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/regionaltest
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/globaltest
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-tensor-*
+          run-id: 49436382213
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: tensor
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wide-*
+          run-id: 49439075894
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: wide
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: extra-*
+          run-id: 49464591193
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: extra
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-annual-*
+          run-id: 49483210292
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: annual
+      - name: Check history shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..80}; do
+            state=$(gh api repos/${GITHUB_REPOSITORY}/actions/runs/49763150121 --jq '.conclusion // .status')
+            case "$state" in
+              success) exit 0 ;;
+              failure|cancelled|timed_out) exit 1 ;;
+            esac
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fog-past-*
+          run-id: 49763150121
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: history
+      - run: python -m scripts.fog_cloudseq ${{ matrix.regime }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-cloudseq-${{ matrix.regime }}
+          path: audit/
+          if-no-files-found: error
