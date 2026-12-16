@@ -1,0 +1,27 @@
+name: Kyushu historical partitions
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/parts.py','.github/workflows/kyushu-parts.yml']
+permissions:
+  contents: read
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        part: ["2372 0 2100","2368 0 4500","2373 0 3000","2373 3000 6000","2373 6000 9000","2373 9000 12000","2373 12000 14400","6625 0 2400"]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: python kyushu/parts.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-parts-${{ strategy.job-index }}
+          path: past_*.csv.gz
+          if-no-files-found: error
