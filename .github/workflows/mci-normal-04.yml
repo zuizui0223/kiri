@@ -1,0 +1,106 @@
+name: MCI 1991-2020 sampled normals batch 04 global sample
+on:
+  push:
+    branches: ['product/mci-normal-batch01-20261216']
+    paths: ['.github/workflows/mci-normal-04.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+  YEARS: '1991 2020'
+  BUDGET: '135'
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: python -m scripts.mci_screen_b04 ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'screen-${{ matrix.part }}', path: screen/}
+  columns:
+    needs: screen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'screen-*', path: terrain, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: mci-columns, run-id: 49572238577, github-token: '${{ github.token }}', path: reference}
+      - run: |
+          test "$(ls terrain/*.json | wc -l)" -eq 300
+          mkdir combined
+          python -m scripts.mci_share join combined/columns.npz reference/columns.npz terrain/*.npz
+      - uses: actions/upload-artifact@v4
+        with: {name: mci-columns, path: combined/}
+  accumulate:
+    needs: columns
+    runs-on: ubuntu-latest
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: mci-columns, path: data/columns}
+      - uses: actions/download-artifact@v4
+        with: {name: 'mci-acc-${{ matrix.month }}', run-id: 49572238577, github-token: '${{ github.token }}', path: ref}
+      - run: |
+          cc -shared -fPIC -O3 -ffp-contract=off scripts/mci_sweep.c -o scripts/mci_sweep_native.so
+          python - <<'PY'
+          from scripts.mci_sweep import Sweep
+          from scripts.mci_share import extract
+          from scripts.mci_pilot import accumulate
+          from kiri import mci
+          import numpy as np
+          m=${{ matrix.month }}
+          accumulate('data/columns/columns.npz',m,[1991,2020],135,'results/acc',accumulator_cls=Sweep)
+          ref=mci.Accumulator.load(f'ref/month_{m:02}.npz')
+          new=extract(mci.Accumulator.load(f'results/acc/month_{m:02}.npz'),ref.cols)
+          for k in ref.FIELDS:
+              np.testing.assert_array_equal(getattr(ref,k),getattr(new,k))
+          print('All seven reference arrays match for month',m)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: 'mci-acc-${{ matrix.month }}', path: results/acc/}
+
+  render:
+    needs: accumulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mci-acc-*', path: acc, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: 'screen-${{ matrix.part }}', path: terrain}
+      - run: python -m scripts.mci_render_b04 ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'stats-${{ matrix.part }}', path: stats/, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'maps-${{ matrix.part }}', path: out/maps/}
