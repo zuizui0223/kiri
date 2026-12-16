@@ -1,0 +1,47 @@
+name: Izana cloud top and inversion
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/izana_column.py','scripts/izana_slots.txt','.github/workflows/izana.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pandas numpy requests scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+      - run: python -m scripts.izana_column plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: izana-plan
+          path: plan.csv
+  columns:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: izana-plan
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.izana_column ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: izana-${{ matrix.k }}
+          path: column*.npz
