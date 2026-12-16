@@ -27,5 +27,7 @@ check(v,'weather',['ambient','cloud'])
 for (cut,w),u in e[e.n>0].groupby(['cut','window']):
  check(v.merge(u.groupby('site').mean(numeric_only=True).reset_index(),on='site'),f'cut{cut}_w{w}',['relief','hours30','load30','hours50','load50']+(['run30','run50'] if w==3 else []))
 r=pd.DataFrame(res,columns='scenario feature strata sources units cases mean_diff p_two'.split())
+from scipy.stats import false_discovery_control
+r['BH']=false_discovery_control(r.p_two)
 r.to_csv('source_check.csv',index=False)
 print(r)

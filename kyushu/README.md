@@ -6,11 +6,12 @@
 
 Python 3.12、numpy 2、pandas、scipy、scikit-learn、rasterio、requests。リポジトリの kyushu/ で実行。raw inputs are excluded from Git. GBIF results can change with database updates.
 
-1. [2011–2025](https://github.com/zuizui0223/kiri/actions/runs/49690197046) の ferns.csv.gz と [1970–2010](https://github.com/zuizui0223/kiri/actions/runs/49690444524) の historical.csv.gz、[地形](https://github.com/zuizui0223/kiri/actions/runs/49691401049) の Copernicus*.tif を展開。occ.py、historical.py、dem.py で再取得できる。GBIF APIの出典識別子・利用条件は各レコードのkey、datasetKey、licenseを参照。
+1. [2011–2025](https://github.com/zuizui0223/kiri/actions/runs/49690197046) の ferns.csv.gz と [1970–2010の3科](https://github.com/zuizui0223/kiri/actions/runs/49691996453) の past_2368、past_2372、past_6625 と [オシダ科](https://github.com/zuizui0223/kiri/actions/runs/49692336540) の dryo_*.csv.gz（4期間）、[地形](https://github.com/zuizui0223/kiri/actions/runs/49691401049) の Copernicus*.tif を展開。occ.py、historical.py、dem.py で再取得できる。GBIF APIの出典識別子・利用条件は各レコードのkey、datasetKey、licenseを参照。
 2. Kiri_MCI_N30_N34.zip（既存の1991–2020年ベータ版）を1階層上に置く。[7月気象](https://github.com/zuizui0223/kiri/actions/runs/49690340147) の8つの07_*.npzをkyushu/に展開。再取得にはリポジトリ直下で python -m scripts.kyushu_july 7 PART をPART=0〜7について実行する。xarray、zarr、gcsfsも必要。
 3. 次を実行する。
 
        export OPENBLAS_NUM_THREADS=1
+       python combine.py
        python extract.py
        python field.py
        python relief.py
@@ -33,3 +34,19 @@ weather.csv の risk は推定値が閾値以上の延べ地点時間、avoided 
 結果の単位は格子。気象指標は推定可能な地点ごとに窓平均、その後記録単位で格子平均。対象地点を限定した各解析では該当する記録だけから格子ラベルを作る。標高と二乗、主要な市民科学データ元の割合、座標と記録数（対数）の有無、ブロック幅0.2・0.5度の計8設定。気象モデルは最低層代用率を加え、緩和指標には雲中時間と雲なし推定VPDも加える。各ブロックを順に外し、訓練内標準化とL2ロジスティック回帰（C=1）。gainは対数損失の改善率%、betaは訓練係数中央値。8設定は独立反復ではない。intervals.csvは0.5度・座標と件数込みの評価区画の復元抽出。source_check.csv は同じ提供元・年代区分・0.5度区画・標高200 m帯で両群がある層のみで格子差を層間等重みで平均、層内置換9,999回、両側・未補正。transfer.py は過去と重複しない2021–25年の位置精度既知の格子へ転用可能かを点検する。
 
 Contains modified Copernicus DEM GLO-90, ESA WorldCover 2021 and Copernicus Climate Change Service ERA5 information.
+
+transfer.csv の split=2010 は1970–2010年に学習して2011–25年の新規格子で評価する。split=2020 は2021年以降の位置精度既知に限定し、陽性が2格子未満なら推定を省略。期間をまたいで同じ気象を用いるため、時間的な気象変化の予測ではない。全解析は探索的で、複数の候補・しきい値を比較した。
+
+python verify.py で件数・ID、VPD差、閾値通過方向、推定範囲、スコアを検査。python plot.py で要約図を再作成（matplotlib、Noto Sans CJK JP）。座標、気象生データ、個々の標本はリポジトリに含めない。
+
+## 結果の読み方
+
+![九州の比較](kyushu.png)
+
+全24,339件から北緯34度・東経132度の上限にかかる19件を除いた24,320件のIDを照合。主対象は九州本土。屋久島や他の島、近隣地域をこの件数に含む。異なる地域・年代で位置精度の記載状況は大きく違う。2020年以前の本土のコケシノブ科では座標不確実性1 km以内が明記された記録がなく、精度既知の記録だけでは学習できない。
+
+本土で出現時刻の推定VPD 0.205、再解析値0.138、差0.067 kPa（2,998件、1,695地点、22日）。3時間窓は別の1,220件、推定0.277、再解析0.142、差0.135 kPa。閾値0.5 kPaで延べ249地点時間、積算33.29 kPa hの差。1 kPa以上は3地点時間しかなく、強い乾燥の防止は未判定。
+
+年平均MCIを加えると本土964格子で対数損失の改善率中央値−0.029%。1時間緩和量は1,274格子（対象科234）で−0.021%、3時間緩和量は620格子（118）で−0.243%。1時間の記録群平均との差は+0.00157 kPa、提供元等を揃えると+0.00242 kPa（両側p=0.664）。3時間の0.5 kPa超過時間・連続時間の予測改善率はいずれも−0.65%、累積負荷は−0.28%。3時間内に超過が分断されない場合、連続時間と合計時間は同じ情報を持つ。高閾値のごく少数の例で改善率が正でも一般化しない。source_check.csv のBHは同表内の検定に対する多重比較補正。
+
+2011年以降のみの1時間緩和量の改善+1.10%は全年代で再現しない。1970–2010年に学習し新しい85格子（陽性6）に移したとき、AUC中央値は0.672から0.665、対数損失の改善率中央値は+0.006%。2021年以降かつ精度既知の非重複格子には本土の陽性が残らず独立判定不能。シダ記録を使った分布学習は可能だが、気象を正解付けするラベルには使えない。

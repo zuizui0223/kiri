@@ -1,7 +1,10 @@
 import pandas as pd,numpy as np
 d=pd.read_csv('points.csv.gz')
 assert d.key.is_unique
-assert len(d)==1563+1935+4408+14246+2187
+raw=pd.concat([pd.read_csv(f+".csv.gz") for f in ["ferns","historical"]])
+assert raw.key.is_unique and len(raw)==24339
+in_bounds=raw[(raw.decimalLatitude<34)&(raw.decimalLongitude<132)]
+assert set(in_bounds.key)==set(d.key) and len(d)==24320
 s=pd.read_csv('site_metrics.csv')
 assert not s.duplicated(['x','y']).any()
 w=pd.read_csv('weather.csv')
