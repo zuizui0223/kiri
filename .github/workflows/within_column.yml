@@ -1,0 +1,46 @@
+name: Within-column fog pairs
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/within_column.py','.github/workflows/within_column.yml']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.within_column plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pairs-plan
+          path: |
+            inventory.csv
+            counts.csv
+            stations.csv
+            events.csv
+  sample:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pairs-plan
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.within_column ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pairs-${{ matrix.part }}
+          path: 'part*.csv'
