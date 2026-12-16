@@ -1,0 +1,27 @@
+name: Recover 1970-89 Dryopteridaceae in four-year windows
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['.github/workflows/kyushu-early.yml']
+permissions:
+  contents: read
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        period: ['1970,1973','1974,1977','1978,1981','1982,1985','1986,1989']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install requests
+          python kyushu/external/by_year.py ${{ matrix.period }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dry-${{ matrix.period }}
+          path: 'dry-*.csv.gz'
+          if-no-files-found: error
