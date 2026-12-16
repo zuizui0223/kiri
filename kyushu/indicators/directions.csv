@@ -1,0 +1,26 @@
+panel,species,folds,mean_beta,positive
+all_years,Arachniodes cornu-cervi,24,-0.2720034323171116,0
+all_years,Cyrtomium fortunei,24,-0.14043841612179964,0
+all_years,Dryopteris dickinsii,18,-0.20330758236983168,0
+all_years,Dryopteris erythrosora,24,0.14817002357157855,24
+all_years,Dryopteris fuscipes,2,-0.3282414224292201,0
+all_years,Dryopteris lacera,24,-0.44276101021105324,0
+all_years,Dryopteris maximowicziana,24,0.29493941439227883,24
+all_years,Lepisorus microphyllus,24,0.5649031809680484,24
+all_years,Lepisorus thunbergianus,4,0.18064612026987806,4
+all_years,Polystichum polyblepharon,24,0.22233778503399004,24
+all_years,Polystichum pseudomakinoi,24,-0.42519036623917333,0
+all_years,Polystichum tagawanum,24,0.14159661474931814,24
+first_to_later,Arachniodes nipponica,22,0.30258919260285794,22
+first_to_later,Arachniodes rhomboidea,11,-0.05415387422291069,0
+first_to_later,Cyrtomium fortunei,21,-0.08973527726588897,0
+first_to_later,Dryopteris dickinsii,22,-0.06164920372923744,0
+first_to_later,Dryopteris erythrosora,22,-0.20547935442473111,0
+first_to_later,Dryopteris lacera,22,-0.1429509889724686,0
+first_to_later,Dryopteris nipponensis,1,-0.224371474795605,0
+first_to_later,Dryopteris sparsa,6,0.10383875085634953,6
+first_to_later,Lepisorus ensatus,15,-0.05023350801373567,1
+first_to_later,Lepisorus microphyllus,15,0.09121320280979124,15
+first_to_later,Polystichum ovatopaleaceum,21,-0.05115232624144302,0
+first_to_later,Polystichum pseudomakinoi,21,-0.15983250894277717,0
+first_to_later,Polystichum tagawanum,21,0.00910797322840968,17
