@@ -1,4 +1,5 @@
 """Crop WorldClim 2.1 (1970-2000) to Kyushu, 2.5 arc minutes."""
+import zipfile
 import hashlib
 import subprocess
 import sys
@@ -14,7 +15,9 @@ subprocess.run(['curl','-fSL','--retry','2',url,'-o','wc.zip'],check=True)
 sha=hashlib.sha256(Path('wc.zip').read_bytes()).hexdigest()
 data=[]
 for month in range(1,13):
-    with rasterio.open(f'zip://wc.zip!{stem}_{month:02d}.tif') as ds:
+    with zipfile.ZipFile('wc.zip') as z:
+        path=z.extract(f'{stem}_{month:02d}.tif')
+    with rasterio.open(path) as ds:
         assert np.allclose(ds.res,[1/24]*2)
         win=ds.window(129,30,132,34).round_offsets().round_lengths()
         assert np.allclose(ds.window_bounds(win),(129,30,132,34))
