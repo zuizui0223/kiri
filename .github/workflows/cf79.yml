@@ -1,0 +1,52 @@
+name: Kiri CFmin79 1991-2020 normals
+on:
+  push:
+    branches: [analysis/cfmin79-normal-20261217]
+    paths: [.github/workflows/cf79.yml]
+permissions:
+  contents: read
+env:
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+jobs:
+  months:
+    runs-on: ubuntu-latest
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - run: |
+          cc -shared -fPIC -O3 -ffp-contract=off scripts/mci_sweep.c -o scripts/mci_sweep_native.so
+          python - <<'PY'
+          import pandas as pd,numpy as np
+          from kiri import mci
+          from scripts.mci_sweep import Sweep
+          from scripts.mci_pilot import accumulate
+          d=pd.read_csv('cf79/sites.csv')
+          ids=np.unique(mci.bilinear_corners(d.lon,d.lat)[0])
+          assert len(ids)==271
+          c=mci.Columns.from_minmax(ids,np.zeros(len(ids)),np.full(len(ids),4000))
+          np.savez('columns.npz',ids=c.ids,lo=c.lo,hi=c.hi)
+          accumulate('columns.npz',${{ matrix.month }},[1991,2020],135,'acc',accumulator_cls=Sweep)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'cf79-m-${{ matrix.month }}', path: acc/, if-no-files-found: error}
+  evaluate:
+    needs: months
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'cf79-m-*', path: acc, merge-multiple: true}
+      - run: python -m cf79.evaluate acc output
+      - uses: actions/upload-artifact@v4
+        with: {name: cf79-normal-results, path: output/, if-no-files-found: error}
