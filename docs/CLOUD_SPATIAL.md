@@ -1,0 +1,2 @@
+# Native satellite downscaling pilot
+GOES-16 CONUS cloud mask, 18 UTC. Train on the first two Appalachian boxes on the 5th and 19th of each month in 2023. Test boxes three and four on the 12th of each month of 2024. Keep every scheduled scan. Compare ERA5-only, simple terrain model and a neural network using same-cell, same-time mixed-cloud pair ranking and Brier on all usable pixels. Report dates separately. This is a cloud-mask test at satellite resolution, not 90 m fog truth.
