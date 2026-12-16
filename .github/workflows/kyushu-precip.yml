@@ -1,0 +1,25 @@
+name: Kyushu hourly total precipitation
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/rain/precip.py','.github/workflows/kyushu-precip.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        part: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy xarray zarr gcsfs
+      - run: python kyushu/rain/precip.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-tp-${{ matrix.part }}
+          path: tp_*.npz
+          if-no-files-found: error
