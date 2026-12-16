@@ -1,0 +1,20 @@
+name: Audit filmy fern source names
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/traits/names.py','.github/workflows/kyushu-names.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: python kyushu/traits/names.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-names
+          path: names.csv.gz
