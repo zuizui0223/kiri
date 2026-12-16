@@ -1,0 +1,27 @@
+name: Kyushu Dryopteridaceae by decade
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/decade.py','.github/workflows/kyushu-decades.yml']
+permissions:
+  contents: read
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        part: ["1970,1979","1980,1989","1990,1999","2000,2010"]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: python kyushu/decade.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-decades-${{ strategy.job-index }}
+          path: dryo_*.csv.gz
+          if-no-files-found: error
