@@ -32,7 +32,7 @@ def fetch(k):
     import xarray as xr
     from scripts.era5_model_levels import URI
     ds=xr.open_zarr(URI,chunks=None,storage_options={'token':'anon'})
-    slots=pd.to_datetime(pd.read_csv('plan.csv').slot,utc=True).dt.tz_localize(None).unique().sort_values().to_numpy()[k::8]
+    slots=pd.to_datetime(pd.read_csv('plan.csv').slot,utc=True).dt.tz_localize(None).drop_duplicates().sort_values().to_numpy(dtype='datetime64[ns]')[k::8]
     levels=np.arange(85,138)
     names=['temperature','geopotential','fraction_of_cloud_cover']
     def one(t):
