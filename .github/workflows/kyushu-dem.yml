@@ -1,0 +1,22 @@
+name: Kyushu terrain independent
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/dem.py','.github/workflows/kyushu-dem.yml']
+permissions:
+  contents: read
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: python kyushu/dem.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-dem
+          path: '*.tif'
+          if-no-files-found: error
