@@ -1,0 +1,23 @@
+name: Kyushu sampling coverage
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['.github/workflows/kyushu-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: |
+          python - <<'PY'
+          import requests
+          for key in [2372,2368,2373,6625]:
+           r=requests.get('https://api.gbif.org/v1/occurrence/search',params=dict(taxonKey=key,year='1970,2010',decimalLatitude='30,34',decimalLongitude='129,132',country='JP',hasCoordinate='true',hasGeospatialIssue='false',limit=0),timeout=60)
+           print(key,r.json()['count'])
+          PY
