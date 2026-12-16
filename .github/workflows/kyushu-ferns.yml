@@ -1,0 +1,22 @@
+name: Kyushu fern records
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/occ.py','.github/workflows/kyushu-ferns.yml']
+permissions:
+  contents: read
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: python kyushu/occ.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-ferns
+          path: ferns.csv.gz
+          if-no-files-found: error
