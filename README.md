@@ -1,8 +1,9 @@
 # kiri — mountain fog at multiple scales (v0.1)
-Research goal: distinguish surface-contact fog from elevated low clouds, quantify occurrence, duration and conditional liquid-water path, and estimate calibrated fog probability. Start in Japan, especially mountainous Niigata and the central Honshu ranges; independent mountain observations are mandatory before transfer. No empirical performance or 20 m observation claim is made yet.
+The project aims to distinguish surface-contact fog from elevated low clouds, quantify occurrence, duration and conditional liquid-water path, and estimate calibrated fog probability. The initial focus is Japan, especially mountainous Niigata and the central Honshu ranges. The high-elevation station evaluation below tests fog discrimination. Map accuracy at 20 m and transfer to individual Japanese mountains still require independent observations.
 
 ## 山岳の雲水を地図と風向別に見る
 
+- [観測された霧と風上地形の検証](lee_obs/README.md)　2019年の他地点で学習し、2023年と2021年の高標高観測所で判別・発生・継続を比較。[結果の図](docs/assets/Kiri_Observed_Fog.png) と [再計算手順](lee_obs/REPRODUCE.md) を収録。
 - [風向を切り替える地図と断面](lee_cross/wind/README.md)　同じ山腹で16風向と湿度3条件を比較。[Kiri_Wind.zip](lee_cross/Kiri_Wind.zip?raw=true) にオフラインHTMLとGISデータを収録。
 - [風上の尾根と谷の順番を変える実験](docs/LEE_ORDER.md)と[学習と異なる山域・年での再形成予測](docs/LEE_TRANSFER.md)。物理モデルの再形成判定を検証した。
 - [地図と立体ビュー](lee/README.md)　屋久島と佐渡北部の2020年2月・7月各1〜7日。16指標を単一バンドのCOGで配布。[オフライン版を取得](https://github.com/zuizui0223/kiri/actions/runs/49681606330/artifacts/16946940991)
