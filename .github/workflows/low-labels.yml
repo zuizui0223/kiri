@@ -1,0 +1,32 @@
+name: Kiri low cloud labels
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/low_labels.py','.github/workflows/low-labels.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray zarr gcsfs pyproj netcdf4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-labels-${{ matrix.shard }}
+          run-id: 49836292869
+          github-token: ${{ github.token }}
+          path: data/
+      - run: python -m scripts.low_labels ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: low-labels-${{ matrix.shard }}
+          path: out/

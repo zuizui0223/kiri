@@ -1,0 +1,2 @@
+# Appalachian low liquid cloud pilot
+Same scans, splits and within-cell evaluation as CLOUD_SPATIAL. Use good BCM clear pixels as negatives. Require good cloudy BCM, good liquid or supercooled phase and good cloud top height 0–3000 m above sea level as positives. Drop other cloudy pixels, including high and unknown tops. Use a fixed altitude limit to avoid directly encoding terrain into labels. Evaluate the previous all-cloud CNN on the identical retained test pixels as a paired comparator. This is a conditional clear versus detected low liquid top test, not fog occurrence.
