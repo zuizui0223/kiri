@@ -1,0 +1,35 @@
+name: External fern climate and occurrences
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/external/occ.py','kyushu/external/dem.py','kyushu/external/climate.py','.github/workflows/kyushu-external.yml']
+permissions:
+  contents: read
+jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        input: [2372,2368,2373,6625,dem,vpd,ppt]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -e
+          pip install requests
+          case "${{ matrix.input }}" in
+            dem) python kyushu/external/dem.py ;;
+            vpd|ppt) pip install numpy xarray netcdf4 && python kyushu/external/climate.py ${{ matrix.input }} ;;
+            *) python kyushu/external/occ.py ${{ matrix.input }} ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-${{ matrix.input }}
+          path: |
+            *.npz
+            *.csv.gz
+            Copernicus*.tif
+          if-no-files-found: error
