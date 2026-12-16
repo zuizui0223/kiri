@@ -1,5 +1,7 @@
 # 雲水の再形成と風上地形
 
+[風向別の地図とオフライン版](wind/README.md)で地点を選び、[風上の地形を反転する試験](../docs/LEE_ORDER.md)と[別山域・別年の予測結果](../docs/LEE_TRANSFER.md)を読める。地図には同じ大気を与えた条件別の判定を収録した。
+
 [同一気象条件](../docs/LEE_COMMON_AIR.md)と[別年の再計算](../docs/LEE_CROSS_YEAR.md)を分けて扱う。[GitHub Actions](https://github.com/zuizui0223/kiri/actions/workflows/lee-replay.yml) で同梱の入力から両方を再計算できる。再計算には Linux、C++17、Python 3.11、numpy、scipy、rasterio が必要。リポジトリのルートから実行する。
 
     python -m scripts.lee_common_air --workers 2

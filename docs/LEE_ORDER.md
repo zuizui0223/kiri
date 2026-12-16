@@ -4,6 +4,12 @@
 
 一方、順番を入れ替えると途中の最大下降幅が変わる場合、下降幅が大きい順番のほうが再形成割合は3.67ポイント高かった。最大下降幅は、5 kmの断面上で先に通った地点の標高から、その後に通った地点の標高を引いた最大値である。高い尾根の後に深く下る配置では、先にできた雲水が消失し、次の上昇で再形成される余地がある。下降幅とともに谷の位置や下降にかかる時間も変わるので、下降幅の単独効果は切り分けていない。
 
+## 佐渡北部の南西風の例
+
+![同じ高さの分布で尾根と谷の順序を変えたときの雲水](assets/Kiri_Lee_Order.png)
+
+[地図](../lee_cross/wind/README.md)の初期表示と同じ地点で、風上から0.7〜2.6 kmの区間を反転した。元の順序では先に尾根を越え、谷へ下る間に液水が完全に消えた。液水ゼロの区間は1,005 m。逆順では空気が飽和高度を下回る距離が短く、液水が残った。終点の液水混合比はどちらも約0.392 g/kgだった。地図の風向切替では実地形を使って風上の経路を変える。この図では南西風を固定して経路内の地形を入れ替えた。
+
 ## 同じ経路の中で順番を変えた結果
 
 | 山域 | 両順序で終点条件に該当 | 元の順序のみ再形成 | 逆順のみ再形成 | 判定が変わった割合 | 最大下降幅が異なる組での差 |
@@ -36,6 +42,8 @@
     python -m scripts.lee_order --workers 2
     python -m scripts.lee_order --check
     python -m unittest discover -s tests -p 'test_lee_order.py'
+
+図は Matplotlib と Noto Sans CJK を追加し、`python -m scripts.lee_order_plot` で作成できる。[別の山域・別の年での判別性能](LEE_TRANSFER.md)も参照。
 
 [全体と山域別の集計](../lee_cross/order_summary.csv)・[条件別の件数](../lee_cross/order_forcing.csv)・[時間刻みの検査](../lee_cross/order_timestep.csv)・[断面例](../lee_cross/order_profiles.csv)
 

@@ -3,6 +3,8 @@ Research goal: distinguish surface-contact fog from elevated low clouds, quantif
 
 ## 山岳の雲水を地図と風向別に見る
 
+- [風向を切り替える地図と断面](lee_cross/wind/README.md)　同じ山腹で16風向と湿度3条件を比較。[Kiri_Wind.zip](lee_cross/Kiri_Wind.zip?raw=true) にオフラインHTMLとGISデータを収録。
+- [風上の尾根と谷の順番を変える実験](docs/LEE_ORDER.md)と[学習と異なる山域・年での再形成予測](docs/LEE_TRANSFER.md)。物理モデルの再形成判定を検証した。
 - [地図と立体ビュー](lee/README.md)　屋久島と佐渡北部の2020年2月・7月各1〜7日。16指標を単一バンドのCOGで配布。[オフライン版を取得](https://github.com/zuizui0223/kiri/actions/runs/49681606330/artifacts/16946940991)
 - [7月の2年比較と図](docs/LEE_CROSS_YEAR.md)　いったん消えた雲水が再び形成される割合を、標高・傾斜・斜面方位をそろえて比較。[同じ気象条件を与えた48通りの試験](docs/LEE_COMMON_AIR.md)と[入力・再計算手順](lee_cross/README.md)も収録。
 
