@@ -1,0 +1,15 @@
+scenario,region,grids,cases,species
+primary,Kyushu,3875,582,188
+primary,Yakushima,92,46,62
+small_blocks,Kyushu,3875,582,188
+small_blocks,Yakushima,92,46,62
+less_pooling,Kyushu,3875,582,188
+less_pooling,Yakushima,92,46,62
+more_pooling,Kyushu,3875,582,188
+more_pooling,Yakushima,92,46,62
+major_only,Kyushu,3321,504,167
+major_only,Yakushima,58,31,42
+other_source,Kyushu,3321,148,167
+other_source,Yakushima,58,19,42
+recent,Kyushu,426,28,116
+recent,Yakushima,17,2,18
