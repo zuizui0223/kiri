@@ -1,0 +1,13 @@
+scenario,region,n,units,single_species,taxa,family,without_barbatum,barbatum
+default,Kyushu,905,24,340,159,187,148,72
+default,Yakushima,39,39,15,53,22,22,8
+fine,Kyushu,905,72,340,159,187,148,72
+coarse,Kyushu,905,8,340,159,187,148,72
+pc5,Kyushu,905,24,340,159,187,148,72
+pc5,Yakushima,39,39,15,53,22,22,8
+pc50,Kyushu,905,24,340,159,187,148,72
+pc50,Yakushima,39,39,15,53,22,22,8
+rich3,Kyushu,397,23,0,153,127,104,48
+rich3,Yakushima,18,18,0,51,14,14,7
+historical,Kyushu,808,24,297,153,173,139,67
+historical,Yakushima,35,35,11,52,21,21,8
