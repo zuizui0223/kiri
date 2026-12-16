@@ -1,0 +1,65 @@
+path,metric,unit,definition,denominator,valid,min,max,sha256
+N30E130/20200201-07/eligible.tif,eligible,count,風上の空気が少雲かつ未飽和で判定可能な時点数,,46596,68.0,168.0,2db20c2f478b84b328acfd21c34c2f765b1e0adc1fc6dbcac90fd5020eb32f3f
+N30E130/20200201-07/ridge.tif,ridge,count,経路途中のみで平衡の飽和条件を満たす時点数,,46596,0.0,88.0,558c3164188489a471306d8055f56b28e72d852e7879e4876d0937c5f4e43b1d
+N30E130/20200201-07/warm_ridge.tif,warm_ridge,count,途中のみのうち経路の計算気温が常に0℃以上の時点数,,46596,0.0,51.0,def84a78a68f61d790d547e458660f5fac243c4ba7fa44d9a66b69f7d67d1230
+N30E130/20200201-07/net.tif,net,count,対象地点までの正味標高差で平衡の飽和条件を満たす時点数,,46596,0.0,124.0,9a2504375cb1aa706e026f77bd298b027c59ed8ebf0070b7a2aaa93ad4403c08
+N30E130/20200201-07/net_repeat.tif,net_repeat,count,net のうち飽和高度を複数回上向きに通過した時点数,,46596,0.0,56.0,d3f9d3231e3634904084d9855488ce7c6d0b833ed74fca1a74a3d491f162d938
+N30E130/20200201-07/net_end001.tif,net_end001,count,net のうち終点の液水混合比が0.01 g/kg乾燥空気以上の時点数,,46596,0.0,124.0,9564dd271ddc6de00df0407513f92190890a6e9fda2623fd3a22ce6fd8f8a548
+N30E130/20200201-07/reformed.tif,reformed,count,net_end001 のうち以前にも0.01 g/kg以上となり、液水ゼロが100 m以上続いた後に再形成した時点数,,46596,0.0,46.0,15c7983dda8d2d4a42484750131d0c3087e7a4c7d892b503ad678dce1a66bd6e
+N30E130/20200201-07/reformed_share.tif,reformed_share,1,reformed / net_end001,net_end001,40520,0.0,1.0,dc7d5fec12e7e0a13edcab42dda78e15151236b5c7179cb706e3f8c48658b96d
+N30E130/20200201-07/arrive_any.tif,arrive_any,count,ridge のうち終点に液水が残る時点数,,46596,0.0,13.0,4b5f2de8706e4d6731ed27a395c80af9a59845823c18ba91ac6d8bedf2b696fb
+N30E130/20200201-07/arrive_001.tif,arrive_001,count,ridge のうち終点で0.01 g/kg乾燥空気以上の時点数,,46596,0.0,9.0,a2321e01db4d5840dfe7cac9c19a952f034ff6973ca173259b62296bb68a46b4
+N30E130/20200201-07/after_m.tif,after_m,m,最後の下降通過から終点までの平均水平距離,ridge,38267,0.5169939398765564,4748.51318359375,a96a75a2e7cbd1921b894de49eaef7d76479f4ca038a17eee5a8a8cf25bb59f5
+N30E130/20200201-07/after_s.tif,after_s,s,最後の下降通過から終点までの平均移流時間,ridge,38267,0.04888484999537468,1714.3321533203125,251b77980ed5a0df7cbcae5cb93b7044916b9a8e31c0b895a48bfbbfe8b17bca
+N30E130/20200201-07/extra_m.tif,extra_m,m,最後の下降通過後、消失または終点までの平均水平距離,ridge,38267,0.0,242.05545043945312,d3987b6e8b475c0edda0c847548b80e1437b4924051113222c054bbcc65ee43a
+N30E130/20200201-07/peak_gkg.tif,peak_gkg,g/kg,途中のみの経路における最大液水混合比の平均,ridge,38267,0.0,0.8877378106117249,6a5da549e86c11f8ea375214c210358446ada87553df36b3d363023680c09b9a
+N30E130/20200201-07/end_gkg.tif,end_gkg,g/kg,途中のみの経路における終点液水混合比の平均,ridge,38267,0.0,0.04803086444735527,984811d9ed12ffa93f732f96bfb8425662faceaba3c970c2656db8a5c448629d
+N30E130/20200201-07/fraction_001.tif,fraction_001,1,arrive_001 / ridge。0〜1で表示,ridge,38267,0.0,1.0,1cc200a038e6e20f8a1f89aebbe4202d9797396d7d952d640c51ddfdc4ddeca9
+N30E130/20200701-07/eligible.tif,eligible,count,風上の空気が少雲かつ未飽和で判定可能な時点数,,46596,61.0,168.0,d896218a8a564f5f10b2811c1bca0c1134fea6a5cc8df2eb59f0df76f9e6dc79
+N30E130/20200701-07/ridge.tif,ridge,count,経路途中のみで平衡の飽和条件を満たす時点数,,46596,0.0,96.0,bafbffa3f97b02f95ec131a7a610922ff51c9d728bb52efaec6ca8dad372e346
+N30E130/20200701-07/warm_ridge.tif,warm_ridge,count,途中のみのうち経路の計算気温が常に0℃以上の時点数,,46596,0.0,96.0,ab2c42db6e5c620b3e6397874912672ada5ee8b04e72e0a545db6e7a66d987df
+N30E130/20200701-07/net.tif,net,count,対象地点までの正味標高差で平衡の飽和条件を満たす時点数,,46596,0.0,168.0,1314499ed988e457a53012b255c78ae23e8e0b7506aaf45d8848becb0956e1e1
+N30E130/20200701-07/net_repeat.tif,net_repeat,count,net のうち飽和高度を複数回上向きに通過した時点数,,46596,0.0,85.0,9852368f899161669492d6cdae4d15f6fe8e34d497caa601bfae0bd53576b259
+N30E130/20200701-07/net_end001.tif,net_end001,count,net のうち終点の液水混合比が0.01 g/kg乾燥空気以上の時点数,,46596,0.0,168.0,3e5e94db67e38dcc71ce2d106172dc44f562bbd18a080a88e7bafdf7f85e41a8
+N30E130/20200701-07/reformed.tif,reformed,count,net_end001 のうち以前にも0.01 g/kg以上となり、液水ゼロが100 m以上続いた後に再形成した時点数,,46596,0.0,65.0,85dd8657b9f824ea0268fa4b87c14331ee8885c61b03a5def2d1f59ad276c057
+N30E130/20200701-07/reformed_share.tif,reformed_share,1,reformed / net_end001,net_end001,36965,0.0,1.0,c378584e467263afc2f9286a9ea7bf0432c6f9f23ac7173ef8b4a00147657d5b
+N30E130/20200701-07/arrive_any.tif,arrive_any,count,ridge のうち終点に液水が残る時点数,,46596,0.0,34.0,b35e6968bdeeba2c72ce31e71b0a9dccfe9e2a21b8cf53146919e86952e307d5
+N30E130/20200701-07/arrive_001.tif,arrive_001,count,ridge のうち終点で0.01 g/kg乾燥空気以上の時点数,,46596,0.0,31.0,bc2e2a39380c10ee61a9faf37d23ea859799eaccde918a8acc2622c382ad8728
+N30E130/20200701-07/after_m.tif,after_m,m,最後の下降通過から終点までの平均水平距離,ridge,34535,0.41051340103149414,4791.96875,0124ad27f9586b3c33da94b07ef3fde67430dfe76118dd4e8a9bf510af488890
+N30E130/20200701-07/after_s.tif,after_s,s,最後の下降通過から終点までの平均移流時間,ridge,34535,0.02558501996099949,3048.1748046875,af0a35de8c8f32613a09d7c2c04661d3023de5eea202e7ebb19c5fb48ffe30d0
+N30E130/20200701-07/extra_m.tif,extra_m,m,最後の下降通過後、消失または終点までの平均水平距離,ridge,34535,0.0,376.59100341796875,bfe5f6f263ae7cccc83a3077e3edf10653101b369befaeba33d882ad67c79410
+N30E130/20200701-07/peak_gkg.tif,peak_gkg,g/kg,途中のみの経路における最大液水混合比の平均,ridge,34535,0.0,1.1257141828536987,92096c42354b3d11b94779b0b03936b0ee30fd74e4a207552242751bb2baa3a8
+N30E130/20200701-07/end_gkg.tif,end_gkg,g/kg,途中のみの経路における終点液水混合比の平均,ridge,34535,0.0,0.09910803288221359,05e9098f52139d551346797f50e95a49ff745140102bfa5589f4be8bf6fd8a0f
+N30E130/20200701-07/fraction_001.tif,fraction_001,1,arrive_001 / ridge。0〜1で表示,ridge,34535,0.0,1.0,8ec1aa17a92f990336eb9487176f118eeba406aa43a9590036fef1937d00686b
+N38E138/20200201-07/eligible.tif,eligible,count,風上の空気が少雲かつ未飽和で判定可能な時点数,,25555,112.0,164.0,9945b0b09c3679e51955de66d5cc26a3ad851d196c2960ef7c8c6e118fd20fab
+N38E138/20200201-07/ridge.tif,ridge,count,経路途中のみで平衡の飽和条件を満たす時点数,,25555,0.0,73.0,592dd4a4ce7132213fcc8f54b020c2e47d4fad2d6f04e809cb2a56a9c0041e77
+N38E138/20200201-07/warm_ridge.tif,warm_ridge,count,途中のみのうち経路の計算気温が常に0℃以上の時点数,,25555,0.0,16.0,e6dc1ed431688b86a60b7c3fb4fa8771c91d035fe3b4f642353ecb383151e4ce
+N38E138/20200201-07/net.tif,net,count,対象地点までの正味標高差で平衡の飽和条件を満たす時点数,,25555,0.0,107.0,afb79303cf28f20fd4b8e6d870a442040df79e01da2c193aae58c5f5749972ee
+N38E138/20200201-07/net_repeat.tif,net_repeat,count,net のうち飽和高度を複数回上向きに通過した時点数,,25555,0.0,48.0,73f6e00355729172d8abfc0aeee99152dde69aa5edaac04a0708f950d50cea21
+N38E138/20200201-07/net_end001.tif,net_end001,count,net のうち終点の液水混合比が0.01 g/kg乾燥空気以上の時点数,,25555,0.0,102.0,e7fc235acb12f5c50d7b94a6535319740bdd3e559e3c40d7ecd4214526d927e3
+N38E138/20200201-07/reformed.tif,reformed,count,net_end001 のうち以前にも0.01 g/kg以上となり、液水ゼロが100 m以上続いた後に再形成した時点数,,25555,0.0,41.0,a133de8e1e6ec1471f4fa2c5c3036f36b8f3258bae48fcde953e0e869325a170
+N38E138/20200201-07/reformed_share.tif,reformed_share,1,reformed / net_end001,net_end001,21397,0.0,1.0,fc7eb8161ba2578a04b3fc1164e08640b97d651f5cc14f6cfba979eabd5b3ea6
+N38E138/20200201-07/arrive_any.tif,arrive_any,count,ridge のうち終点に液水が残る時点数,,25555,0.0,13.0,437f6c7f45cd55cc9ac0d145181d36bf363f48f514ecea6c69656afd42fbf3dd
+N38E138/20200201-07/arrive_001.tif,arrive_001,count,ridge のうち終点で0.01 g/kg乾燥空気以上の時点数,,25555,0.0,8.0,d3ca1f11daf91d108b54d17c76f3b9b3bb334a1fe19f6d06747c6adb7fa2a105
+N38E138/20200201-07/after_m.tif,after_m,m,最後の下降通過から終点までの平均水平距離,ridge,21773,0.016606301069259644,4584.0263671875,c8fd7ec96bf793c36a84a14b6b5e1fcf362e9c8ee10c32155e305467506ad3c8
+N38E138/20200201-07/after_s.tif,after_s,s,最後の下降通過から終点までの平均移流時間,ridge,21773,0.0010855230502784252,541.519287109375,71a0083ca621e43a698c2ac36e840907957fffbbe1f82833f15ebbb6da9c701b
+N38E138/20200201-07/extra_m.tif,extra_m,m,最後の下降通過後、消失または終点までの平均水平距離,ridge,21773,0.0,198.30259704589844,b41a93b3a247c8dcb5c2c473ec66d47b7ca393d09a48f94641c5ae80e667bada
+N38E138/20200201-07/peak_gkg.tif,peak_gkg,g/kg,途中のみの経路における最大液水混合比の平均,ridge,21773,0.0,0.3828163743019104,e0a2c1001916309f8f7c5cb7f5b80e3edea3bac812e5f288ebda0675f83201c3
+N38E138/20200201-07/end_gkg.tif,end_gkg,g/kg,途中のみの経路における終点液水混合比の平均,ridge,21773,0.0,0.03653008118271828,afe394240f8e76163b9f42966d91ffd36fb2de451cf0607f415f3d31e1d890d5
+N38E138/20200201-07/fraction_001.tif,fraction_001,1,arrive_001 / ridge。0〜1で表示,ridge,21773,0.0,1.0,559b218f855aea686207855ef7be82f5f7781b91f025d42a469b6abab4c98419
+N38E138/20200701-07/eligible.tif,eligible,count,風上の空気が少雲かつ未飽和で判定可能な時点数,,25555,87.0,156.0,80c6a2e25ab19e9c7fabf52ef1d7f47b00f8352a24e163becfbfde952968d32a
+N38E138/20200701-07/ridge.tif,ridge,count,経路途中のみで平衡の飽和条件を満たす時点数,,25555,0.0,94.0,c57b7ceba8ee8c806ef2ae7079e959e021ca02c558c2282cfe8233ab630836fb
+N38E138/20200701-07/warm_ridge.tif,warm_ridge,count,途中のみのうち経路の計算気温が常に0℃以上の時点数,,25555,0.0,94.0,6fc4f25260721124ac052885e7850adf443739f14fd45efb3274743b02bf9ecb
+N38E138/20200701-07/net.tif,net,count,対象地点までの正味標高差で平衡の飽和条件を満たす時点数,,25555,9.0,149.0,1162b3522a0128e46035ff8877d25323a59159853828d6bab98acbb64a4d5e57
+N38E138/20200701-07/net_repeat.tif,net_repeat,count,net のうち飽和高度を複数回上向きに通過した時点数,,25555,0.0,89.0,66cc8a930ee5d9157dc78ef2bb8f93bb2c22c8e9941c313e5571aa83f094d314
+N38E138/20200701-07/net_end001.tif,net_end001,count,net のうち終点の液水混合比が0.01 g/kg乾燥空気以上の時点数,,25555,9.0,148.0,2e061612a8dac5422866ee06f5c132d0bdd23bae5810904bd751845bdf29ea4b
+N38E138/20200701-07/reformed.tif,reformed,count,net_end001 のうち以前にも0.01 g/kg以上となり、液水ゼロが100 m以上続いた後に再形成した時点数,,25555,0.0,85.0,bc72e316a02529fab20877a5703020b9d3baeee013a24ff0782b5795dfacb910
+N38E138/20200701-07/reformed_share.tif,reformed_share,1,reformed / net_end001,net_end001,25555,0.0,0.8453608155250549,a3f7bc0ac5908b4904003ba460b53ed167dde2cb1d801fb9ebb9415616a1e9b7
+N38E138/20200701-07/arrive_any.tif,arrive_any,count,ridge のうち終点に液水が残る時点数,,25555,0.0,19.0,4ec61ab04c6ddce9a7e9666e28feed836edb35934ad3f44fcef3d6837a37ac34
+N38E138/20200701-07/arrive_001.tif,arrive_001,count,ridge のうち終点で0.01 g/kg乾燥空気以上の時点数,,25555,0.0,15.0,b13e87d0e5867013608898931155fea555b4e2c3f58c7e6e0fd516bb265c0e09
+N38E138/20200701-07/after_m.tif,after_m,m,最後の下降通過から終点までの平均水平距離,ridge,24530,0.039421193301677704,4667.40771484375,b08389d6790fbe8a094d8d015cab7b95f1b5ec3bc65d585a88f5f9e539153769
+N38E138/20200701-07/after_s.tif,after_s,s,最後の下降通過から終点までの平均移流時間,ridge,24530,0.007975777611136436,4258.55810546875,6366579794141407a46f0120c94b563a5eba087793b3117f31e4b70066cddd5e
+N38E138/20200701-07/extra_m.tif,extra_m,m,最後の下降通過後、消失または終点までの平均水平距離,ridge,24530,0.039421193301677704,207.35523986816406,009f7831cbfc13c26c4f4055c62cf18489d064799fc2687d784671c757c11dc9
+N38E138/20200701-07/peak_gkg.tif,peak_gkg,g/kg,途中のみの経路における最大液水混合比の平均,ridge,24530,4.700765998677525e-09,0.7146918177604675,73fdca123bb6626b8a4ef78b94805aef69ed3ba3b6abd6eadad4519deff2ed37
+N38E138/20200701-07/end_gkg.tif,end_gkg,g/kg,途中のみの経路における終点液水混合比の平均,ridge,24530,0.0,0.03755463659763336,15ebcde9639a2ca1f9a91c182bce5cb29a5fc30c8d8a059a9ec03beac573bf7d
+N38E138/20200701-07/fraction_001.tif,fraction_001,1,arrive_001 / ridge。0〜1で表示,ridge,24530,0.0,1.0,ffd92704fa71e6fad439b1939796b563e2c4895a1e2ae9cdb25326933bf04c60

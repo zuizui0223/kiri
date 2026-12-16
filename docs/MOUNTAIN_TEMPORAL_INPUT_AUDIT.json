@@ -1,0 +1,1048 @@
+{
+  "schema": "kiri.mountain_temporal_input_audit.v1",
+  "audit_date_jst": "2026-12-14",
+  "repository": "zuizui0223/kiri",
+  "scope": "Read-only audit of existing files, source code and archived results; no new observation acquisition, CI dispatch or model fitting.",
+  "upstream_heads": {
+    "mci": "592468b41ad80d4a08771915a8855cf431898bee",
+    "physics_ml": "f6a1a8223d6d92ce40333d9a8ec6eac91f85525c",
+    "fog_probability": "c531a023bf6bd6b1dc1a51a72ce24a70cd959263"
+  },
+  "findings": {
+    "real_temporal_observations_exist": true,
+    "independent_mci_external_evaluation_exists": true,
+    "current_two_tile_probability_validated": false,
+    "current_two_tile_duration_recoverable_from_monthly_accumulators": false,
+    "no_calibration_anywhere_is_correct": false,
+    "continuous_physical_duration_established": false
+  },
+  "sources": [
+    {
+      "id": "current_two_tile_months",
+      "non_synthetic": true,
+      "verification": "Local NPZ, ledger and original/new core requery.",
+      "commit": "dd9cbd4d9b1d86d2d524bcd719915fb195a09e64",
+      "run_id": 49179663232,
+      "paths": [
+        "data/mci_source_months/month_{01..12}/month_MM.npz",
+        "data/mci_source_months/month_{01..12}/ledger_MM.json",
+        "data/mci_sampling_audit.json"
+      ],
+      "years": [
+        2011,
+        2020
+      ],
+      "sampled_instants": 3840,
+      "per_month": 320,
+      "native_columns": 200,
+      "cadence": "Four rotating days/month/year; eight UTC times 0,3,...21 per selected day.",
+      "height": "ERA5 0.25-degree native columns, model levels 88..137, 50 m absolute-height lookup, GLO-90 DSM + 0 m query.",
+      "stored": "Monthly sums/counts and acquisition ledger; no ordered per-instant CF at each height.",
+      "duration_recoverable": false,
+      "calibrated_probability": false
+    },
+    {
+      "id": "mci_corrected_transfer",
+      "non_synthetic": true,
+      "verification": "Pinned code, results and run/source manifests read; corrected ZIP not redownloaded here.",
+      "commit": "90bf7b936c0f9c5bc29e1e5d96ffe408a336f4e1",
+      "original_physical_run_id": 49274262057,
+      "run_id": 49279061416,
+      "artifact_id": 16748617909,
+      "path": "docs/mci_transfer/mci_transfer_corrected_results.zip",
+      "bytes": 7002718,
+      "sha256": "e2332cd7c3294167bd23e781fd8973034047de6fae3552717ae4958a1c6a0372",
+      "panel_path": "panel/panel.csv.gz",
+      "years": [
+        1995,
+        2005,
+        2015,
+        2018
+      ],
+      "planned_era5_instants": 1536,
+      "stations": 17,
+      "routine_rows": 115386,
+      "routine_known": 30422,
+      "panel_rows": 15206,
+      "panel_known": 4113,
+      "thermodynamic_known_common": 1915,
+      "development_common": 690,
+      "heldout_common": 1225,
+      "height": "Reported station metadata elevation for atmosphere; DSM separate terrain only. Thermodynamics below any contributing model-column surface unsupported.",
+      "target": "Ascertainable routine station fog/cloud report.",
+      "contiguous_atmosphere": false,
+      "current_two_tile_validation": false,
+      "final_global_refit": false,
+      "release_ready": false,
+      "decoder": "Corrected missing-weather code99; physical feature strings unchanged."
+    },
+    {
+      "id": "zeppelin",
+      "non_synthetic": true,
+      "verification": "Existing artifact downloaded in memory; exact byte/hash verified; full normalized CSV, matched panel and coverage rows read.",
+      "commit": "0ea7e26e0e968162b695121d8f431107c2060853",
+      "run_id": 49295477489,
+      "artifact_id": 16755607589,
+      "path": "docs/mci_external/mci_external_evaluation_results.zip",
+      "bytes": 4758073,
+      "sha256": "3867e41042a52c88755e2316738ba78396de8b4b23fc7cde4982be119c2c8b7d",
+      "doi": "10.17043/zeppelin-cloud-aerosol-1",
+      "input_paths": [
+        "source_inputs/zeppelin/zeppelin_scan_observations.csv.gz",
+        "source_inputs/zeppelin/zeppelin_netcdf_metadata.json",
+        "source_inputs/sample/sampling_coverage.csv",
+        "panel/panel.csv.gz",
+        "evaluation/protocol.json"
+      ],
+      "site": {
+        "station_id": "zeppelin_bolin_v1",
+        "region": "Svalbard",
+        "latitude": 78.90715,
+        "longitude": 11.88668,
+        "elevation_m": 480,
+        "height_reference": "Published GCVI inlet altitude; facility coordinates proxy for inlet horizontal position",
+        "facility_ground_m": 474,
+        "fm120_inferred_height_m": 475,
+        "coordinate_epoch_precision": "Facility proxy, not a surveyed 90m optical sampling volume"
+      },
+      "source_csv": {
+        "rows": 83755,
+        "columns": [
+          "time_utc",
+          "interval_start_utc",
+          "interval_end_utc",
+          "source_cloud_flag",
+          "visibility_mean_m",
+          "visibility_max_m",
+          "temperature_c",
+          "wind_direction_deg",
+          "wind_speed_ms",
+          "updraft_velocity_ms",
+          "fm120_finite_bins",
+          "fm120_positive_bins",
+          "interval_duration_s",
+          "source_row_id"
+        ],
+        "time_utc": {
+          "min": "2015-11-27T08:23:25Z",
+          "max": "2018-02-04T23:58:14Z"
+        },
+        "interval_start_utc": {
+          "min": "2015-11-27T08:20:13Z",
+          "max": "2018-02-04T23:54:44Z"
+        },
+        "interval_end_utc": {
+          "min": "2015-11-27T08:26:37Z",
+          "max": "2018-02-05T00:01:44Z"
+        },
+        "interval_duration_s": {
+          "min": "300.0",
+          "max": "420.0"
+        },
+        "source_cloud_flag_counts": {
+          "no": 66234,
+          "yes": 17521
+        }
+      },
+      "scan_summary": {
+        "source_rows": 83755,
+        "valid_visibility_mean_rows": 83755,
+        "valid_visibility_max_rows": 83755,
+        "valid_temperature_rows": 81255,
+        "interval_start_utc": "2015-11-27T08:20:13+00:00",
+        "interval_end_utc": "2018-02-05T00:01:44+00:00",
+        "calendar_days_with_observations": 536,
+        "total_scan_hours": 8651.349722222221,
+        "fraction_of_full_calendar_interval_with_published_scans": 0.450223169024286,
+        "cloud_yes_rows": 17521,
+        "cloud_no_rows": 66234,
+        "cloud_unknown_rows": 0,
+        "cloud_yes_scan_hours": 1699.5166666666667,
+        "cloud_no_scan_hours": 6951.833055555556,
+        "strict_visible_below_1km_5min_rows": 17518,
+        "source_yes_but_visibility_max_not_below_1km_rows": 3,
+        "cloud_flag_no_first": "2016-04-14T00:04:30+00:00",
+        "cloud_flag_yes_first": "2015-11-27T08:23:25+00:00",
+        "fm120_any_finite_rows": 17521,
+        "fm120_any_positive_rows": 17412,
+        "fm120_valid_all_zero_rows": 109,
+        "fm120_no_finite_rows": 66234,
+        "fm120_negative_cell_count": 0,
+        "warm_gt0_source_yes_rows": 8443,
+        "warm_gt0_source_no_rows": 21704,
+        "subzero_or_zero_source_yes_rows": 7978,
+        "subzero_or_zero_source_no_rows": 43130,
+        "no_instrument_status_series": true,
+        "missing_is_clear": false,
+        "external_model_validation_executed": false
+      },
+      "panel_rows": 387,
+      "panel_positive": 90,
+      "thermodynamic_supported": 387,
+      "planned_slots": 1536,
+      "outside_release": 696,
+      "unmatched": 453,
+      "primary2017": {
+        "planned": 384,
+        "matched": 197,
+        "positive": 31
+      },
+      "target": "Published screened GCVI inlet flag with concordant visibility; not independent particle truth.",
+      "full_calendar_truth": false,
+      "forest_truth": false,
+      "physical_continuity_established": false,
+      "normalized_csv_has_particle_size_distribution": false,
+      "particle_note": "Finite/positive-bin counts only; original NetCDF contains particle distributions. FM120 missing on 66,234 no-cloud scans is not zero concentration.",
+      "current_two_tile_validation": false
+    },
+    {
+      "id": "meteoswiss_daily",
+      "non_synthetic": true,
+      "verification": "Pinned upstream results/code and artifact listing; daily raw body not replayed here.",
+      "run_id": 49295477489,
+      "artifact_id": 16756340962,
+      "stations": [
+        "Jungfraujoch",
+        "Saentis"
+      ],
+      "years": [
+        1995,
+        2005,
+        2015,
+        2018
+      ],
+      "station_days": 2920,
+      "support": "Daily fog occurrence, not hourly timing or duration.",
+      "fog_days_1995": [
+        284,
+        289
+      ],
+      "noaa_positive_reports_1995": [
+        0,
+        0
+      ],
+      "saentis_last_fog_day": "2017-12-30",
+      "hourly_disaggregation_valid": false
+    },
+    {
+      "id": "ghcnh2025",
+      "non_synthetic": true,
+      "verification": "Pinned V0.37/V0.38 results, machine-readable summaries and original artifact receipts; ~154 MB raw shard ZIPs not redownloaded.",
+      "commit": "d0fc37a9b5318823436d40705fff539fb9c93a92",
+      "run_id": 49182455640,
+      "year": 2025,
+      "planned_and_acquired": 501,
+      "high1500": 180,
+      "nominal_hourly_rows": 4388760,
+      "complete_known_hourly_observations": false,
+      "reference_artifact": {
+        "id": 16705036701,
+        "bytes": 180291,
+        "sha256": "2140ae9d88f4f4a0b77434ed73f5b9c9b46880244538c05066360bb19551d321"
+      },
+      "raw_decoded_artifact_ids": [
+        16704063783,
+        16705135788,
+        16704897411,
+        16704554340
+      ],
+      "height": "Station/report metadata, with identity and geometry QC; not DSM+0 m.",
+      "hourly_qualified": {
+        "all": 107,
+        "high": 29,
+        "required_high": 30,
+        "gate": false
+      },
+      "retrospective_3h_qualified": {
+        "all": 163,
+        "high": 54,
+        "high_zones": 12,
+        "high_positive_sites": 28,
+        "original_hourly_gate": false
+      },
+      "definition": "Night solar elevation <= -5 degrees; actual report within ±20 min; dense reference excludes days1,8,15,22/month.",
+      "v038_run_id": 49258079147,
+      "v038_weather": "192 six-hour sparse nominal times; 43,680 station-time requests, all501 supported.",
+      "current_mci_validation": false
+    },
+    {
+      "id": "ghcnh2019_v039",
+      "non_synthetic": true,
+      "verification": "Pinned latest results; original raw decode audit reported upstream, not replayed here.",
+      "run_id": 49293778128,
+      "commit": "b4cd78da97baf7be9c373d25bb03d3dfcf45c681",
+      "original_ledger": 520,
+      "requested_and_retrieved": 292,
+      "paired_fit_sites": 74,
+      "paired_high_sites": 7,
+      "paired_high_positive_dense_sites": 3,
+      "nominal_hourly_ledger_rows": 4555200,
+      "target": "3-hour night report frequency; common cohort for legacy/documented sparse/dense endpoints.",
+      "predictors": "Unchanged six-hour192-slot weather, upstream2024 event models.",
+      "result": "Small fixed-cohort gain; regional intervals include zero; one zone supplies97.45% of positive zone-summed gain."
+    },
+    {
+      "id": "ghcnh2019_v040",
+      "non_synthetic": true,
+      "verification": "Latest code/results/receipts. Independently downloaded/hashed assembled reference and one raw+decoded shard; all12 decoded8760-row grids read; original PSV decoder not rerun.",
+      "run_id": 49303581044,
+      "commit": "54f244ec2cdc9b4da846263fd192faae9ee9f90a",
+      "year": 2019,
+      "planned_and_acquired": 48,
+      "minimum_elevation_m": 1500,
+      "nominal_hourly_rows": 420480,
+      "label_eligible_additions": 21,
+      "eligible_elevation_range_m": [
+        1503,
+        4273
+      ],
+      "potential_high_sites": 28,
+      "required_high_sites": 30,
+      "preweather_support_gate": false,
+      "new_weather_requested": false,
+      "new_models_fitted": 0,
+      "new_target_predictions": 0,
+      "reference_artifact": {
+        "id": 16760855488,
+        "bytes": 9424,
+        "sha256": "22ff2abbd60adfc2a11d75307fcc6b23dfc797865783d865fca4918eedd45a29"
+      },
+      "independently_read_shard": {
+        "id": 16761045295,
+        "bytes": 4232391,
+        "sha256": "a0edb52836e661bc6dd3246fd8e26c47b5bf6e44f7ef50c2dec07a30ac544ccd",
+        "entries": 44,
+        "decoded_files": [
+          {
+            "path": "decoded/13378099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 6035,
+              "0.0": 2330,
+              "1.0": 395
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 5741,
+              "known": 2725,
+              "fog_definition_unknown": 294
+            }
+          },
+          {
+            "path": "decoded/17095099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "fog_counts": {
+              "0.0": 8554,
+              "nan": 183,
+              "1.0": 23
+            },
+            "unknown_reason_counts": {
+              "known": 8577,
+              "undocumented_weather_token": 139,
+              "no_supported_routine_report": 36,
+              "fog_definition_unknown": 8
+            }
+          },
+          {
+            "path": "decoded/37609099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 7033,
+              "0.0": 1687,
+              "1.0": 40
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 7027,
+              "known": 1727,
+              "fog_definition_unknown": 3,
+              "undocumented_weather_token": 3
+            }
+          },
+          {
+            "path": "decoded/40942099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "nan",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 5618,
+              "0.0": 3142
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 5357,
+              "known": 3142,
+              "weather_quality": 241,
+              "fog_definition_unknown": 19,
+              "undocumented_weather_token": 1
+            }
+          },
+          {
+            "path": "decoded/40980099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "nan",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 8759,
+              "0.0": 1
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 8759,
+              "known": 1
+            }
+          },
+          {
+            "path": "decoded/56033099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 5882,
+              "0.0": 2874,
+              "1.0": 4
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 5860,
+              "known": 2878,
+              "undocumented_weather_token": 11,
+              "fog_definition_unknown": 11
+            }
+          },
+          {
+            "path": "decoded/44287099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 6336,
+              "0.0": 2424
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 6336,
+              "known": 2424
+            }
+          },
+          {
+            "path": "decoded/64328099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "nan",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 8732,
+              "0.0": 28
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 8732,
+              "known": 28
+            }
+          },
+          {
+            "path": "decoded/72486023154_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 22:53:00+00:00"
+            },
+            "fog_counts": {
+              "0.0": 8178,
+              "nan": 559,
+              "1.0": 23
+            },
+            "unknown_reason_counts": {
+              "known": 8201,
+              "no_supported_routine_report": 516,
+              "weather_provenance_conflict": 27,
+              "visibility_quality": 12,
+              "fog_definition_unknown": 4
+            }
+          },
+          {
+            "path": "decoded/72582524121_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "nan",
+              "last": "2019-12-31 22:56:00+00:00"
+            },
+            "fog_counts": {
+              "0.0": 8679,
+              "nan": 58,
+              "1.0": 23
+            },
+            "unknown_reason_counts": {
+              "known": 8702,
+              "visibility_quality": 25,
+              "weather_provenance_conflict": 23,
+              "no_supported_routine_report": 10
+            }
+          },
+          {
+            "path": "decoded/84600099999_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "nan",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 8760
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 8760
+            }
+          },
+          {
+            "path": "decoded/99999904140_2019.csv.gz",
+            "rows": 8760,
+            "columns": [
+              "slot",
+              "time",
+              "report_type",
+              "source_kind",
+              "visibility_m",
+              "mw",
+              "aw",
+              "wx_conflict",
+              "au_present",
+              "fog",
+              "offset",
+              "unknown_reason",
+              "duplicate_conflict",
+              "STATION",
+              "GHCN_ID",
+              "night",
+              "sparse3h",
+              "reference3h",
+              "year"
+            ],
+            "slot": {
+              "first": "2019-01-01 00:00:00+00:00",
+              "last": "2019-12-31 23:00:00+00:00"
+            },
+            "time": {
+              "first": "nan",
+              "last": "nan"
+            },
+            "fog_counts": {
+              "nan": 8760
+            },
+            "unknown_reason_counts": {
+              "no_supported_routine_report": 8760
+            }
+          },
+          {
+            "path": "reference_sites.csv.gz",
+            "rows": 12,
+            "columns": [
+              "STATION",
+              "GHCN_ID",
+              "year",
+              "block",
+              "zone",
+              "band",
+              "LONGITUDE",
+              "LATITUDE",
+              "ELEVATION",
+              "request",
+              "mapping_reason",
+              "cadence_hours",
+              "decoder",
+              "status",
+              "downloaded",
+              "acquisition_state",
+              "source_replay_ok",
+              "error",
+              "sparse_n",
+              "sparse_known",
+              "sparse_fog",
+              "sparse_rate",
+              "sparse_coverage",
+              "sparse_months",
+              "sparse_ok",
+              "sparse_lower",
+              "sparse_upper",
+              "ref_n",
+              "ref_known",
+              "ref_fog",
+              "ref_rate",
+              "ref_coverage",
+              "ref_months",
+              "ref_ok",
+              "ref_lower",
+              "ref_upper",
+              "label_eligible",
+              "raw_records",
+              "decoded_hourly_records",
+              "raw_source999_visibility",
+              "raw_au_present"
+            ]
+          }
+        ]
+      },
+      "other_raw_shard_ids": [
+        16760556929,
+        16760475591,
+        16760380848
+      ],
+      "compact_replay": {
+        "path": "docs/evidence/ML_V0_40_source_replay.zip",
+        "bytes": 1975898,
+        "sha256": "a6c7c2dc32ae434d9264d09734fce89897a9159a8a7cd16e4127478c533ed5d7",
+        "decoded_grids": 48,
+        "raw_psv_included": false
+      },
+      "full_calendar_known": false,
+      "scope": "3-hour night fog-report frequency; full nominal hourly arrays retain unknowns and actual report times."
+    },
+    {
+      "id": "legacy_persistence",
+      "non_synthetic": true,
+      "verification": "Local implementation and historical result docs; historical raw/model artifacts not redownloaded.",
+      "commit": "c531a023bf6bd6b1dc1a51a72ce24a70cd959263",
+      "paths": [
+        "kiri/fog_persistence.py",
+        "docs/V0_50_FOG_PERSISTENCE.md",
+        "docs/V0_52_FOG_RUN_PROBABILITY.md",
+        "docs/V0_55_EXTERNAL_ERA5_TRANSITIONS.md",
+        "docs/V0_59_STATION_TEMPORAL_EXPOSURE.md"
+      ],
+      "obs2021": {
+        "run_id": 48977944829,
+        "sites": 240,
+        "known_labels_reported": 1152639
+      },
+      "v051": {
+        "run_id": 49045713140,
+        "prediction_artifact_id": 16646868218,
+        "heldout_known": 44711,
+        "heldout_positive": 204
+      },
+      "definition": "Positive reports on adjacent nominal hours with actual30–90min spacing; unknowns/edges censor; clear reports bracket.",
+      "available": [
+        "positive_reports",
+        "positive_span_hours",
+        "observed_clear_bracket_hours",
+        "left_clear",
+        "right_clear"
+      ],
+      "physical_duration": false,
+      "current_mci_calibration": false,
+      "probability_scope": "Observed antecedent local weather/state; k-report windows use future-in-window weather, not advance forecasts."
+    }
+  ],
+  "calibration": {
+    "exists": true,
+    "current_two_tiles_validated": false,
+    "results": [
+      {
+        "id": "corrected_region_year_transfer",
+        "run_id": 49279061416,
+        "rows": 1225,
+        "regions": 5,
+        "raw_cf_brier": 0.13494,
+        "raw_cf_auc": 0.756792,
+        "height_logistic_brier": 0.089396,
+        "thermo_logistic_brier": 0.076619,
+        "thermo_logistic_auc": 0.778487
+      },
+      {
+        "id": "zeppelin2017",
+        "run_id": 49295477489,
+        "rows": 197,
+        "positive": 31,
+        "raw_cf_brier": 0.092214,
+        "raw_cf_auc": 0.918772,
+        "thermo_brier": 0.111733,
+        "thermo_auc": 0.902254,
+        "paired_thermo_minus_raw_brier": 0.019518,
+        "paired_day_interval": [
+          -0.031687,
+          0.069593
+        ]
+      }
+    ],
+    "verification": "Pinned upstream reported metrics; this audit verified source availability and actual external artifact, but did not recompute model scores.",
+    "transfer_blockers": [
+      "Different sites/heights/targets",
+      "Missing-report ascertainment and screened source support",
+      "No independently observed Sado/Yakushima mountain validation in audited panels",
+      "AUC does not establish calibration, continuous duration or 90 m spatial accuracy",
+      "No global final refit/release"
+    ]
+  },
+  "aggregation": {
+    "old_commit": "dd9cbd4d9b1d86d2d524bcd719915fb195a09e64",
+    "latest_commit": "592468b41ad80d4a08771915a8855cf431898bee",
+    "change_commit": "7f385bf1ddad18c33234fbf6aa6a9bb955c4b8cb",
+    "independent_same_input_requery": true,
+    "old_core_sha256": "327d3d770f67fe281bbc8c33ba686b1683b73718950e9077d6970a0f22f28464",
+    "latest_core_sha256": "a3cde60ecfb5190bbf67c8d1756a4f0afbaac517d0cb7542d5cfa74eca3c0153",
+    "unchanged_arrays": [
+      "f_all",
+      "f_dry",
+      "h_all",
+      "h_dry",
+      "below",
+      "n_all"
+    ],
+    "zero_diel_native_months": 0,
+    "affected": [
+      "day_model_cloud_fraction",
+      "night_model_cloud_fraction",
+      "night_minus_day_model_cloud_fraction"
+    ],
+    "unaffected": "All-sample annual/monthly CF, dry CF, lowest-level share and downstream indicators using only those arrays/terrain.",
+    "literal_upstream_change": "Annual month weights now include native day/night sample share, but query(conditional CF)*query(share) retains a spatial noncommutativity.",
+    "literal_upstream_comparison_mountain_means": [
+      {
+        "tile": "N38E138",
+        "day_old": 0.028839780986440466,
+        "day_upstream": 0.028638023677116767,
+        "night_old": 0.028760446965939372,
+        "night_upstream": 0.02715338192258622,
+        "contrast_old": -0.0000793340205010971,
+        "contrast_upstream": -0.001484641754530548
+      },
+      {
+        "tile": "N30E130",
+        "day_old": 0.08263591560675801,
+        "day_upstream": 0.08357779567819947,
+        "night_old": 0.08135213111289363,
+        "night_upstream": 0.08061820329872017,
+        "contrast_old": -0.0012837844938643863,
+        "contrast_upstream": -0.0029595923794793044
+      }
+    ],
+    "literal_upstream_comparison_is_final_product": false,
+    "corrected_product_source": "kiri/mci_diel_products.py and scripts/correct_mci_diel_product.py",
+    "final_v2_values": "Read each corrected tile's diel_reaggregation_audit.json; literal-upstream comparison above is historical audit only.",
+    "read_only_review": "No blocking issue for the two audited tiles. Same native joint contribution/share weights, full positive-corner/all-month vertical support, source hash binding and original pooled-CF replay gate are present.",
+    "future_polar_limitation": "For a zero annual stratum, NaN*0 in diagnostic recombination/comparison may need handling; no zero-diel month exists in these200 columns."
+  },
+  "next_metrics": {
+    "minimum": "Per-station fixed-cadence fog-report frequency with exact support/unknown bounds and height provenance.",
+    "frequency": "N_positive/N_known",
+    "binary_missing_bounds": [
+      "N_positive/N_expected",
+      "(N_positive+N_unknown)/N_expected"
+    ],
+    "required": [
+      "N_expected",
+      "N_known",
+      "N_positive",
+      "unknown_fraction",
+      "cadence",
+      "actual_timestamp_tolerance",
+      "station_height",
+      "decoder_version"
+    ],
+    "run_scope": "Observed adjacent positive report runs and censoring only; hourly30–90min edges must not be silently reused for a3-hour grid.",
+    "current_mci_missing": [
+      "Ordered per-time height-specific CF/state, expected time calendar and gap mask",
+      "Consistent vertical and spatial support at each time",
+      "Prespecified event state/threshold and cadence",
+      "Co-located independent observation support for physical duration validation"
+    ],
+    "water_density": "Current2tile accumulators have CF only. Sparse upstream thermodynamic panels contain model liquid-water mixing ratio; no validated continuous90m density/deposition product."
+  },
+  "semantic_discrepancies": [
+    "Local freeze lags live branches; no-calibration-anywhere is false.",
+    "Earlier PhaseC/Luquillo/baseline notes are historical; later corrected/external work exists.",
+    "V037 successful acquisition does not pass hourly support; V0383h is a retrospective changed endpoint.",
+    "V040 fit_ids are potential screened cohort, not fitted models; five downstream jobs skipped.",
+    "Zeppelin sampler-stage external_model_evaluation_executed=false does not negate later evaluation directory/run.",
+    "Full nominal hourly inventory includes unknowns; it is not continuous observation uptime."
+  ]
+}

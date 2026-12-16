@@ -1,0 +1,41 @@
+name: High elevation wind and fog observation inputs
+on:
+  workflow_dispatch:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths:
+      - '.github/workflows/lee-obs-inputs.yml'
+      - 'scripts/lee_obs_reports.py'
+      - 'scripts/lee_obs_terrain.py'
+      - 'lee_obs/plan_*.csv'
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy 'pandas>=2.2,<3' scipy rasterio pyproj requests
+      - run: python -m unittest discover -s tests -p 'test_lee_obs_*.py' -v
+      - name: Read original GLO-90 rasters and routine reports for the two disjoint panels
+        run: |
+          for y in 2019 2023; do
+            python -m scripts.lee_obs_terrain lee_obs/plan_${y}.csv results/terrain/${y} --nshards 12 --shard ${{ matrix.shard }}
+            python -m scripts.lee_obs_reports lee_obs/plan_${y}.csv results/reports/${y} --nshards 12 --shard ${{ matrix.shard }} --year ${y}
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obs-inputs-${{ matrix.shard }}
+          path: results/
+          if-no-files-found: error

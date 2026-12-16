@@ -1,0 +1,2 @@
+-r requirements-product.txt
+plotly>=6,<8

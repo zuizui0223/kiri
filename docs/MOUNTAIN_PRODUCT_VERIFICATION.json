@@ -1,0 +1,29 @@
+{
+  "status": "prototype_interface_verified_not_empirical_fog_validation",
+  "base_commit": "c531a023bf6bd6b1dc1a51a72ce24a70cd959263",
+  "verification_date_jst": "2026-12-14",
+  "unit_and_integration_tests": {
+    "total": 33,
+    "passed": 33,
+    "skipped": 0,
+    "scope": [
+      "test_products",
+      "test_product_export",
+      "test_global_field",
+      "test_core"
+    ]
+  },
+  "synthetic_demo": {
+    "heights_m": [
+      0.2,
+      30.0
+    ],
+    "indicator_count_each": 12,
+    "cog_count": 24,
+    "cog_values_and_provenance_readback": "passed",
+    "window_hours": 6,
+    "supported_hours": 4,
+    "missing_hours": 2
+  },
+  "interpretation": "Tests verify arithmetic, support semantics and exports. They do not establish mountain fog calibration, continuous-event duration, visibility, liquid water or deposition skill."
+}

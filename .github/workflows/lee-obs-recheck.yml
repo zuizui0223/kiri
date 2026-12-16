@@ -1,0 +1,29 @@
+name: Same high stations in 2021
+on:
+  workflow_dispatch:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths:
+      - '.github/workflows/lee-obs-recheck.yml'
+permissions:
+  contents: read
+jobs:
+  reports:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy 'pandas>=2.2,<3' scipy requests
+      - run: python -m scripts.lee_obs_reports lee_obs/plan_2023.csv results/reports/2021 --nshards 8 --shard ${{ matrix.shard }} --year 2021
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obs-repeat-${{ matrix.shard }}
+          path: results/
+          if-no-files-found: error

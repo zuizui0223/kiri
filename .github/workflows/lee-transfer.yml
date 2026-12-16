@@ -1,0 +1,44 @@
+name: Lee terrain transfer across mountains and years
+on:
+  workflow_dispatch:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths:
+      - '.github/workflows/lee-transfer.yml'
+      - 'scripts/lee_transfer*.py'
+      - 'scripts/lee_year.py'
+      - 'scripts/lee_model.py'
+      - 'scripts/lee_kernel.cpp'
+      - 'scripts/lee_terrain.py'
+      - 'lee_cross/air/*.npz'
+      - 'lee_cross/terrain/*.npz'
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '2'
+jobs:
+  transfer:
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [0,1]
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy==2.3.5 scipy rasterio scikit-learn==1.8.0
+      - name: Extract dry terrain inputs and matched model outcomes
+        run: python -m scripts.lee_transfer_data --workers 3 --route ${{ matrix.route }}
+      - name: Train on one mountain in 2020 and evaluate on the other in 2021
+        run: |
+          rm -f lee_cross/transfer_*.csv
+          python -m scripts.lee_transfer --route ${{ matrix.route }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kiri-terrain-transfer-${{ matrix.route }}
+          path: lee_cross/transfer_*.csv
+          if-no-files-found: error

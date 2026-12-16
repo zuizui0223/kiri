@@ -1,0 +1,30 @@
+name: Lee July 2021 atmospheric inputs
+on:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths:
+      - 'scripts/lee_year_air.py'
+      - '.github/workflows/lee-year.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        day: [1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q numpy xarray zarr gcsfs
+      - run: python -m scripts.lee_year_air 2021 ${{ matrix.day }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lee-2021070${{ matrix.day }}
+          path: lee_cross/air/*.npz
+          if-no-files-found: error
