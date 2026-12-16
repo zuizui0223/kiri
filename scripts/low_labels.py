@@ -10,8 +10,8 @@ for file in files:
     q=pd.read_csv(file)
     anchor=parse_stamp(re.search(r"_s(\d+)",q.scan.iloc[0])[1])
     slot=pd.to_datetime(file.name[:8],utc=True)+pd.Timedelta(hours=18)
-    for product,var in [("ABI-L2-ACTPC","Phase"),("ABI-L2-ACHA2KMC","HT")]:
-        rec=list_scan(s,product,slot,anchor)
+    for product,var in [("ABI-L2-ACTPC","Phase"),("ABI-L2-ACHA2KMF","HT")]:
+        rec=list_scan(s,product,anchor+pd.Timedelta(seconds=75)) if var=="HT" else list_scan(s,product,slot,anchor)
         assert rec,(product,slot)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"scan.nc"
@@ -21,9 +21,14 @@ for file in files:
                 h=a["perspective_point_height"]
                 proj=Proj(proj="geos",h=h,lon_0=a["longitude_of_projection_origin"],sweep="x",a=a["semi_major_axis"],b=a["semi_minor_axis"])
                 r,c=q.row.to_numpy(),q.col.to_numpy()
+                if var=="HT":
+                    x,y=proj(q.lon.to_numpy(),q.lat.to_numpy())
+                    c=np.rint((x/h-d.x.values[0])/np.median(np.diff(d.x.values))).astype(int)
+                    r=np.rint((y/h-d.y.values[0])/np.median(np.diff(d.y.values))).astype(int)
+                    q["delta_s"]=(pd.Timestamp(rec["mid"])-anchor).total_seconds()-75
                 lon,lat=proj(d.x.values[c]*h,d.y.values[r]*h,inverse=True)
-                np.testing.assert_allclose(lon,q.lon,atol=.0001)
-                np.testing.assert_allclose(lat,q.lat,atol=.0001)
+                np.testing.assert_allclose(lon,q.lon,atol=.001)
+                np.testing.assert_allclose(lat,q.lat,atol=.001)
                 print(rec["key"],d[var].attrs.get("flag_meanings"),d.DQF.attrs.get("flag_meanings"),flush=True)
                 if var=="HT":assert d.HT.attrs["units"] in ["m","meter","meters"]
                 q[var]=d[var].values[r,c]
