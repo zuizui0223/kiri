@@ -1,0 +1,26 @@
+name: Kyushu monthly water stress 1991-2020
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/season/fetch.py','.github/workflows/kyushu-season.yml']
+permissions:
+  contents: read
+jobs:
+  subset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        field: [vpd, ppt]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy requests xarray netcdf4
+      - run: python kyushu/season/fetch.py ${{ matrix.field }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-${{ matrix.field }}
+          path: '*.npz'
+          if-no-files-found: error
