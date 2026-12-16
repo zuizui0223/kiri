@@ -1,0 +1,27 @@
+name: Preserve Kiri MCI source artifacts in an unpublished draft
+on:
+  push:
+    branches: [product/mci-beta-freeze-20261217]
+    paths: [.github/workflows/mci-beta-preserve.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: mkdir backup && cd backup && python ../beta/archive.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preservation-index
+          path: |
+            backup/inventory.json
+            backup/SHA256SUMS
