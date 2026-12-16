@@ -71,6 +71,9 @@ i{display:inline-block;width:12px;height:12px;border-radius:3px}
 #chart{display:block;width:100%;height:214px}
 #example{font-size:12px;background:#ebe6f7;color:#503575;padding:6px 10px}
 #example:disabled{opacity:.45;cursor:default}
+.compare{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:14px;background:#f1f5f3;padding:9px;border-radius:9px}
+.compare button{font-size:12px;padding:6px 8px}
+#comparePoint{border:1px solid #b6cdc3}
 #status{color:white;display:inline-block;border-radius:6px;padding:4px 10px;font-weight:bold;font-size:13px}
 #coords{font-size:13px;color:#425e64}
 #readouts{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0;margin:10px 0;background:#f2f6f4;border-radius:8px}
@@ -113,6 +116,8 @@ details p{margin-top:10px}footer{margin:12px 0;overflow-wrap:anywhere}
 <h2>この地点の全 48 条件</h2>
 <div id="matrix"></div>
 <p class="muted">列は風向、行は飽和までの上昇量（m）。マスを選ぶと地図と断面が切り替わります。● は再形成あり、色は地図と共通です。</p>
+<div class="compare"><button id="comparePoint">比較地点へ移動</button><div id="pair" class="seg"><button>南西風</button><button>北西風</button></div></div>
+<p id="pairText" class="muted" aria-live="polite"></p>
 </section>
 </div>
 <details><summary>判定方法・データと解釈の範囲</summary>
@@ -248,6 +253,8 @@ function update(){
   let total=0,ref=0;
   for(let i=0;i<t.n;i++){const k=code(t,i);total+=k>0;ref+=k===2}
   $('example').disabled=!ref;
+  [...$('pair').children].forEach((e,i)=>e.setAttribute('aria-pressed',wind===[10,14][i]));
+  $('pairText').textContent='同じ地点での判定　南西風は'+states[code(t,point,10)]+'、北西風は'+states[code(t,point,14)]+'。';
   $('count').textContent='対象 '+pct(t.n)+' 画素のうち終点条件に該当 '+pct(total)+' 画素、うち再形成 '+pct(ref)+' 画素。';
   matrix();diagram();section();
 }
@@ -259,6 +266,18 @@ function choose(next=false){
     }
   }
 }
+function comparison(){
+  const t=data[region],a=region?10:14,b=region?14:10;
+  // The default Sado example coincides with the profile in the order experiment.
+  const start=region===1&&level===1?6136:Math.floor(t.n*.47);
+  for(let j=0;j<t.n;j++){
+    const i=(start+j)%t.n;
+    if(code(t,i,a)===2&&code(t,i,b)===1){point=i;wind=a;update();return}
+  }
+  choose();update();
+}
+$('comparePoint').onclick=comparison;
+[...$('pair').children].forEach((el,i)=>el.onclick=()=>{wind=[10,14][i];update()});
 $('example').onclick=()=>{choose(true);update()};
 [...$('sites').children].forEach((el,i)=>el.onclick=()=>{if(region!==i){region=i;choose();update()}});
 [...$('levels').children].forEach((el,i)=>el.onclick=()=>{level=i;update()});
@@ -266,7 +285,7 @@ dirs.forEach((s,i)=>$('wind').add(new Option(s+'　'+22.5*i+'°',i)));
 $('wind').onchange=e=>{wind=e.target.selectedIndex;update()};
 $('prev').onclick=()=>{wind=(wind+15)%16;update()};
 $('next').onclick=()=>{wind=(wind+1)%16;update()};
-map.onclick=e=>{
+function pick(e){
   const rect=map.getBoundingClientRect(),t=data[region];
   const a=rect.width/t.cols,b=rect.height/t.rows;
   let best=12**2,idx=-1;
@@ -275,6 +294,14 @@ map.onclick=e=>{
     if(dist<best){idx=i;best=dist}
   });
   if(idx>=0){point=idx;update()}
+}
+// Retain fractional coordinates for dense cells on touch screens and in Chrome.
+let down=null;
+map.onpointerdown=e=>{if(e.isPrimary&&e.button===0)down=[e.clientX,e.clientY]};
+map.onpointercancel=()=>{down=null};
+map.onpointerup=e=>{
+  if(down&&e.isPrimary&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<10)pick(e);
+  down=null;
 };
 map.onkeydown=e=>{
   const delta={ArrowUp:[0,-1],ArrowRight:[1,0],ArrowDown:[0,1],ArrowLeft:[-1,0]}[e.key];
@@ -287,7 +314,7 @@ map.onkeydown=e=>{
   });
   if(idx>=0){point=idx;update()}
 };
-choose();update();
+comparison();
 window.addEventListener('resize',()=>{diagram();section()});
 </script></html>'''
 

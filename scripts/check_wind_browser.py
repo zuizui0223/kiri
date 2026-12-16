@@ -16,6 +16,7 @@ def check(page):
     page.goto(Path('dist/Kiri_Wind.html').resolve().as_uri())
     assert not errors, errors
     page.wait_for_function('document.getElementById("status").textContent.length>0')
+    assert page.evaluate('[region,wind,level,point]')==[1,10,1,6136]
     page.evaluate('document.fonts.ready.then(() => true)')
     out = Path('work/preview')
     out.mkdir(parents=True, exist_ok=True)
@@ -24,6 +25,11 @@ def check(page):
         page.evaluate('() => {diagram(); section()}')
         assert page.evaluate('document.documentElement.scrollWidth') <= width, label
         page.screenshot(path=str(out / (label+'.png')), full_page=True)
+        page.locator('#pair button').nth(1).click()
+        assert page.evaluate('[point,wind,code(data[region],point)]')==[6136,14,1]
+        page.locator('#pair button').nth(0).click()
+        assert page.evaluate('[point,wind,code(data[region],point)]')==[6136,10,2]
+        page.evaluate('window.scrollTo(0,0)')
     page.set_viewport_size({'width': 1250, 'height': 980})
     page.evaluate('() => {diagram(); section()}')
     for n, tile in enumerate(TILES):
@@ -74,8 +80,11 @@ def check(page):
             const p=path(data[region],1200,wind),t=data[region],rect=map.getBoundingClientRect();
             return [rect.left+(p.x+.5)/t.cols*rect.width,rect.top+(p.y+.5)/t.rows*rect.height];
         }""")
+        # The center is an integer screen position at desktop resolution after rounding.
+        page.mouse.click(round(xx),round(yy))
+        assert page.evaluate('point') == 1200,(xx,yy,page.evaluate('point'))
         page.mouse.click(xx, yy)
-        assert page.evaluate('point') == 1200
+        assert page.evaluate('point') == 1200,(xx,yy,page.evaluate('point'))
         page.locator('#map').press('ArrowLeft')
         assert page.evaluate('point') != 1200
         print(tile, a.size, 'codes and', len(idx)*16, 'profiles verified in Chrome')
