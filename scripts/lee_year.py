@@ -45,7 +45,7 @@ def endpoint(T,p,q,rise):
     """Predict saturation under dry reference pressure and temperature."""
     td=T-(9.80665/1004)*rise
     return np.log(p*q/(.622+.378*q))+(1004/287.05)*np.log(td/T)>=bolton_logsat(td)
-def compute(s,a):
+def compute(s,a,on_end=None):
     h,w=s['h'],s['w']
     stats=np.zeros((len(COUNTS),len(h)),np.uint8)
     sectors=np.zeros((16,len(COUNTS)))
@@ -83,6 +83,11 @@ def compute(s,a):
         end=out['end_gkg']>=.01;repeat=out['episodes']>=2
         ref=[end&(out['maxgap_m']>=gap-1.e-7) for gap in [100,250,500]]
         assert not np.any(ref[0]&~repeat)
+        if on_end is not None and end.any():
+            idx=j[end]
+            src=zidx[end]
+            on_end(t,idx,z[end],angle[idx],spd[idx],T[src],p[src],q[src],D[src],
+                   repeat[end],ref[0][end])
         for k,sel in enumerate([ii[valid],ii[eligible],j,j[repeat],j[end],*[j[flag] for flag in ref]]):
             stats[k,sel]+=1
             sectors[:,k]+=np.bincount(sec[sel],weights=w[sel],minlength=16)
