@@ -1,0 +1,26 @@
+name: Summit 2024 vertical support transfer
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/summit_sites.csv','scripts/summit24_columns.py','.github/workflows/summit24.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [labels,0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.summit24_columns ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: summit24-${{ matrix.part }}
+          path: '*.npz'
+          if-no-files-found: error
