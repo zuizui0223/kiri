@@ -1,0 +1,39 @@
+name: Kiri low cloud terrain CNN
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/low_terrain.py','.github/workflows/low-terrain.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: low-labels-*
+          run-id: 49935511665
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-terrain
+          run-id: 49837120356
+          github-token: ${{ github.token }}
+          path: prior
+      - run: python -m scripts.low_terrain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: low-terrain
+          path: out/
