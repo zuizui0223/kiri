@@ -1,0 +1,23 @@
+name: Kyushu WorldClim baseline
+on:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths: ['.github/workflows/kyushu-climate.yml','lee_obs/normals/climate.py']
+permissions:
+  contents: read
+jobs:
+  subset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        var: [tavg, prec, vapr]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install rasterio numpy
+      - run: python lee_obs/normals/climate.py ${{ matrix.var }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-${{ matrix.var }}
+          path: '*.npz'
