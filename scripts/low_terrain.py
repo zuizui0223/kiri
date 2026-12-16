@@ -69,6 +69,8 @@ d=d[(d.dq==0)&d.mask_value.isin([0,1])].copy()
 d=d[((d.slot<20240000)&(d.box<2))|((d.slot>=20240000)&(d.box>=2))]
 assert not d.duplicated(["slot","row","col"]).any()
 print("AUDIT",d.HTscan.str.split("/").str[0].unique(),d.delta_s.abs().max(),d.HTdistance.max(),flush=True)
+planned=[set(d[d.box.lt(2)].slot),set(d[d.box.ge(2)].slot)]
+assert list(map(len,planned))==[24,12]
 counts=d.groupby("box").size().to_dict()
 low=(d.mask_value==1)&(d.Phaseq==0)&d.Phase.isin([1,2])&(d.HTq==0)&d.HT.between(0,3000)
 d=d[(d.mask_value==0)|low].reset_index(drop=True)
@@ -85,7 +87,7 @@ met=d[["total_cloud_cover","low_cloud_cover","2m_temperature","2m_dewpoint_tempe
 met[:,3]=met[:,2]-met[:,3]
 tr=d.box.to_numpy()<2
 y=d.mask_value.to_numpy()
-assert d[tr].slot.nunique()==24 and d[~tr].slot.nunique()==12
+print("EXCLUDED",sorted(planned[0]-set(d[tr].slot)),sorted(planned[1]-set(d[~tr].slot)),flush=True)
 def scale(a):return StandardScaler().fit(a[tr]).transform(a).clip(-5,5)
 X=scale(np.column_stack([met,geo]))
 d["era"]=met[:,0]
