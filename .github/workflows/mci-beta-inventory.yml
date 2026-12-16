@@ -1,0 +1,16 @@
+name: MCI beta source map inventory
+on:
+  push:
+    branches: [product/mci-beta-freeze-20261217]
+    paths: [.github/workflows/mci-beta-inventory.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?branch=product%2Fmci-normal-batch01-20261216&per_page=100" --jq '.workflow_runs[] | [.id,.name,.conclusion,.head_sha] | @tsv'
