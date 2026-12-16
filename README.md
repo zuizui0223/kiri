@@ -1,6 +1,11 @@
 # kiri — mountain fog at multiple scales (v0.1)
 Research goal: distinguish surface-contact fog from elevated low clouds, quantify occurrence, duration and conditional liquid-water path, and estimate calibrated fog probability. Start in Japan, especially mountainous Niigata and the central Honshu ranges; independent mountain observations are mandatory before transfer. No empirical performance or 20 m observation claim is made yet.
 
+## 山岳の雲水を地図と風向別に見る
+
+- [地図と立体ビュー](lee/README.md)　屋久島と佐渡北部の2020年2月・7月各1〜7日。16指標を単一バンドのCOGで配布。[オフライン版を取得](https://github.com/zuizui0223/kiri/actions/runs/49681606330/artifacts/16946940991)
+- [7月の2年比較と図](docs/LEE_CROSS_YEAR.md)　いったん消えた雲水が再び形成される割合を、標高・傾斜・斜面方位をそろえて比較。[同じ気象条件を与えた48通りの試験](docs/LEE_COMMON_AIR.md)と[入力・再計算手順](lee_cross/README.md)も収録。
+
 ## Observation and inference layers
 - Sentinel-2 Level-1C TOA (10 m visible/NIR, 20 m SWIR, 60 m cirrus). Do not cloud-mask the phenomenon of interest. Export per overpass, not a median composite. Daytime only. Landsat thermal information is complementary, not native 30 m thermal data.
 - Himawari-8/9 AHI open HSD: 10-minute scans, nominal sub-satellite 0.5–2 km, coarser away from nadir. Read calibrated reflectances/brightness temperatures; daytime 3.9 μm includes solar signal. Correct parallax before pixel-level fusion.
