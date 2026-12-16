@@ -1,0 +1,1504 @@
+{
+ "tiles": [
+  {
+   "name": "S06E016",
+   "west": 16,
+   "south": -6
+  },
+  {
+   "name": "N57E062",
+   "west": 62,
+   "south": 57
+  },
+  {
+   "name": "S27E142",
+   "west": 142,
+   "south": -27
+  },
+  {
+   "name": "N30E042",
+   "west": 42,
+   "south": 30
+  },
+  {
+   "name": "N11E072",
+   "west": 72,
+   "south": 11
+  },
+  {
+   "name": "N09E044",
+   "west": 44,
+   "south": 9
+  },
+  {
+   "name": "N54E109",
+   "west": 109,
+   "south": 54
+  },
+  {
+   "name": "S02E149",
+   "west": 149,
+   "south": -2
+  },
+  {
+   "name": "S04E101",
+   "west": 101,
+   "south": -4
+  },
+  {
+   "name": "S16E166",
+   "west": 166,
+   "south": -16
+  },
+  {
+   "name": "N21E108",
+   "west": 108,
+   "south": 21
+  },
+  {
+   "name": "N41E013",
+   "west": 13,
+   "south": 41
+  },
+  {
+   "name": "S18E030",
+   "west": 30,
+   "south": -18
+  },
+  {
+   "name": "N57E115",
+   "west": 115,
+   "south": 57
+  },
+  {
+   "name": "N27E051",
+   "west": 51,
+   "south": 27
+  },
+  {
+   "name": "N38E117",
+   "west": 117,
+   "south": 38
+  },
+  {
+   "name": "N28E107",
+   "west": 107,
+   "south": 28
+  },
+  {
+   "name": "N37W105",
+   "west": -105,
+   "south": 37
+  },
+  {
+   "name": "S46E170",
+   "west": 170,
+   "south": -46
+  },
+  {
+   "name": "N51W129",
+   "west": -129,
+   "south": 51
+  },
+  {
+   "name": "N44E086",
+   "west": 86,
+   "south": 44
+  },
+  {
+   "name": "N28E037",
+   "west": 37,
+   "south": 28
+  },
+  {
+   "name": "N37E103",
+   "west": 103,
+   "south": 37
+  },
+  {
+   "name": "S41E172",
+   "west": 172,
+   "south": -41
+  },
+  {
+   "name": "S28E128",
+   "west": 128,
+   "south": -28
+  },
+  {
+   "name": "S18E020",
+   "west": 20,
+   "south": -18
+  },
+  {
+   "name": "N16E030",
+   "west": 30,
+   "south": 16
+  },
+  {
+   "name": "N14E022",
+   "west": 22,
+   "south": 14
+  },
+  {
+   "name": "N46W082",
+   "west": -82,
+   "south": 46
+  },
+  {
+   "name": "N44E098",
+   "west": 98,
+   "south": 44
+  },
+  {
+   "name": "N08E048",
+   "west": 48,
+   "south": 8
+  },
+  {
+   "name": "N15E024",
+   "west": 24,
+   "south": 15
+  },
+  {
+   "name": "N24W109",
+   "west": -109,
+   "south": 24
+  },
+  {
+   "name": "N52E156",
+   "west": 156,
+   "south": 52
+  },
+  {
+   "name": "N41W099",
+   "west": -99,
+   "south": 41
+  },
+  {
+   "name": "N48E081",
+   "west": 81,
+   "south": 48
+  },
+  {
+   "name": "N25E017",
+   "west": 17,
+   "south": 25
+  },
+  {
+   "name": "N38E048",
+   "west": 48,
+   "south": 38
+  },
+  {
+   "name": "N08E041",
+   "west": 41,
+   "south": 8
+  },
+  {
+   "name": "N25E039",
+   "west": 39,
+   "south": 25
+  },
+  {
+   "name": "N04E021",
+   "west": 21,
+   "south": 4
+  },
+  {
+   "name": "N41E040",
+   "west": 40,
+   "south": 41
+  },
+  {
+   "name": "N00E022",
+   "west": 22,
+   "south": 0
+  },
+  {
+   "name": "N26E112",
+   "west": 112,
+   "south": 26
+  },
+  {
+   "name": "N43E110",
+   "west": 110,
+   "south": 43
+  },
+  {
+   "name": "S24E124",
+   "west": 124,
+   "south": -24
+  },
+  {
+   "name": "N40E047",
+   "west": 47,
+   "south": 40
+  },
+  {
+   "name": "S27E114",
+   "west": 114,
+   "south": -27
+  },
+  {
+   "name": "S02E012",
+   "west": 12,
+   "south": -2
+  },
+  {
+   "name": "N36W095",
+   "west": -95,
+   "south": 36
+  },
+  {
+   "name": "N27E089",
+   "west": 89,
+   "south": 27
+  },
+  {
+   "name": "N57W002",
+   "west": -2,
+   "south": 57
+  },
+  {
+   "name": "S09E116",
+   "west": 116,
+   "south": -9
+  },
+  {
+   "name": "S12E039",
+   "west": 39,
+   "south": -12
+  },
+  {
+   "name": "N29W081",
+   "west": -81,
+   "south": 29
+  },
+  {
+   "name": "N43E093",
+   "west": 93,
+   "south": 43
+  },
+  {
+   "name": "N38E086",
+   "west": 86,
+   "south": 38
+  },
+  {
+   "name": "N54W162",
+   "west": -162,
+   "south": 54
+  },
+  {
+   "name": "S14W058",
+   "west": -58,
+   "south": -14
+  },
+  {
+   "name": "S27W067",
+   "west": -67,
+   "south": -27
+  },
+  {
+   "name": "S13W046",
+   "west": -46,
+   "south": -13
+  },
+  {
+   "name": "N56W160",
+   "west": -160,
+   "south": 56
+  },
+  {
+   "name": "N53W056",
+   "west": -56,
+   "south": 53
+  },
+  {
+   "name": "N14E075",
+   "west": 75,
+   "south": 14
+  },
+  {
+   "name": "S08E144",
+   "west": 144,
+   "south": -8
+  },
+  {
+   "name": "S01W091",
+   "west": -91,
+   "south": -1
+  },
+  {
+   "name": "N04E008",
+   "west": 8,
+   "south": 4
+  },
+  {
+   "name": "N46E062",
+   "west": 62,
+   "south": 46
+  },
+  {
+   "name": "S17E027",
+   "west": 27,
+   "south": -17
+  },
+  {
+   "name": "S54W071",
+   "west": -71,
+   "south": -54
+  },
+  {
+   "name": "N43W076",
+   "west": -76,
+   "south": 43
+  },
+  {
+   "name": "N54E060",
+   "west": 60,
+   "south": 54
+  },
+  {
+   "name": "N13E079",
+   "west": 79,
+   "south": 13
+  },
+  {
+   "name": "N41E062",
+   "west": 62,
+   "south": 41
+  },
+  {
+   "name": "S27W054",
+   "west": -54,
+   "south": -27
+  },
+  {
+   "name": "N51E000",
+   "west": 0,
+   "south": 51
+  },
+  {
+   "name": "N47E153",
+   "west": 153,
+   "south": 47
+  },
+  {
+   "name": "N40E070",
+   "west": 70,
+   "south": 40
+  },
+  {
+   "name": "N15E016",
+   "west": 16,
+   "south": 15
+  },
+  {
+   "name": "N57E068",
+   "west": 68,
+   "south": 57
+  },
+  {
+   "name": "N02W060",
+   "west": -60,
+   "south": 2
+  },
+  {
+   "name": "N29E063",
+   "west": 63,
+   "south": 29
+  },
+  {
+   "name": "N32E107",
+   "west": 107,
+   "south": 32
+  },
+  {
+   "name": "N53W060",
+   "west": -60,
+   "south": 53
+  },
+  {
+   "name": "S31E128",
+   "west": 128,
+   "south": -31
+  },
+  {
+   "name": "N37E077",
+   "west": 77,
+   "south": 37
+  },
+  {
+   "name": "N46E014",
+   "west": 14,
+   "south": 46
+  },
+  {
+   "name": "N36E037",
+   "west": 37,
+   "south": 36
+  },
+  {
+   "name": "N28E051",
+   "west": 51,
+   "south": 28
+  },
+  {
+   "name": "N41W097",
+   "west": -97,
+   "south": 41
+  },
+  {
+   "name": "N21E082",
+   "west": 82,
+   "south": 21
+  },
+  {
+   "name": "S02E039",
+   "west": 39,
+   "south": -2
+  },
+  {
+   "name": "N21E010",
+   "west": 10,
+   "south": 21
+  },
+  {
+   "name": "N59W125",
+   "west": -125,
+   "south": 59
+  },
+  {
+   "name": "N54W111",
+   "west": -111,
+   "south": 54
+  },
+  {
+   "name": "S13W066",
+   "west": -66,
+   "south": -13
+  },
+  {
+   "name": "N41W124",
+   "west": -124,
+   "south": 41
+  },
+  {
+   "name": "N59E007",
+   "west": 7,
+   "south": 59
+  },
+  {
+   "name": "N57E099",
+   "west": 99,
+   "south": 57
+  },
+  {
+   "name": "N47W121",
+   "west": -121,
+   "south": 47
+  },
+  {
+   "name": "N29E053",
+   "west": 53,
+   "south": 29
+  },
+  {
+   "name": "S15E047",
+   "west": 47,
+   "south": -15
+  },
+  {
+   "name": "S01E022",
+   "west": 22,
+   "south": -1
+  },
+  {
+   "name": "S55W069",
+   "west": -69,
+   "south": -55
+  },
+  {
+   "name": "N17E004",
+   "west": 4,
+   "south": 17
+  },
+  {
+   "name": "S18E047",
+   "west": 47,
+   "south": -18
+  },
+  {
+   "name": "S32W051",
+   "west": -51,
+   "south": -32
+  },
+  {
+   "name": "N38E064",
+   "west": 64,
+   "south": 38
+  },
+  {
+   "name": "N39E094",
+   "west": 94,
+   "south": 39
+  },
+  {
+   "name": "N07W005",
+   "west": -5,
+   "south": 7
+  },
+  {
+   "name": "S23E132",
+   "west": 132,
+   "south": -23
+  },
+  {
+   "name": "N24E093",
+   "west": 93,
+   "south": 24
+  },
+  {
+   "name": "S10E150",
+   "west": 150,
+   "south": -10
+  },
+  {
+   "name": "S03E176",
+   "west": 176,
+   "south": -3
+  },
+  {
+   "name": "N47E048",
+   "west": 48,
+   "south": 47
+  },
+  {
+   "name": "N30E057",
+   "west": 57,
+   "south": 30
+  },
+  {
+   "name": "N40E021",
+   "west": 21,
+   "south": 40
+  },
+  {
+   "name": "N57E027",
+   "west": 27,
+   "south": 57
+  },
+  {
+   "name": "N26E094",
+   "west": 94,
+   "south": 26
+  },
+  {
+   "name": "S47W069",
+   "west": -69,
+   "south": -47
+  },
+  {
+   "name": "N43E127",
+   "west": 127,
+   "south": 43
+  },
+  {
+   "name": "N56E041",
+   "west": 41,
+   "south": 56
+  },
+  {
+   "name": "N18E007",
+   "west": 7,
+   "south": 18
+  },
+  {
+   "name": "N46E031",
+   "west": 31,
+   "south": 46
+  },
+  {
+   "name": "N41E111",
+   "west": 111,
+   "south": 41
+  },
+  {
+   "name": "N37E069",
+   "west": 69,
+   "south": 37
+  },
+  {
+   "name": "N29E031",
+   "west": 31,
+   "south": 29
+  },
+  {
+   "name": "N09E040",
+   "west": 40,
+   "south": 9
+  },
+  {
+   "name": "N14E010",
+   "west": 10,
+   "south": 14
+  },
+  {
+   "name": "S08E031",
+   "west": 31,
+   "south": -8
+  },
+  {
+   "name": "N06E100",
+   "west": 100,
+   "south": 6
+  },
+  {
+   "name": "N06E000",
+   "west": 0,
+   "south": 6
+  },
+  {
+   "name": "N25W010",
+   "west": -10,
+   "south": 25
+  },
+  {
+   "name": "S16W059",
+   "west": -59,
+   "south": -16
+  },
+  {
+   "name": "N55E117",
+   "west": 117,
+   "south": 55
+  },
+  {
+   "name": "N24E041",
+   "west": 41,
+   "south": 24
+  },
+  {
+   "name": "N38W118",
+   "west": -118,
+   "south": 38
+  },
+  {
+   "name": "N04E047",
+   "west": 47,
+   "south": 4
+  },
+  {
+   "name": "S32E150",
+   "west": 150,
+   "south": -32
+  },
+  {
+   "name": "N23W082",
+   "west": -82,
+   "south": 23
+  },
+  {
+   "name": "N33E106",
+   "west": 106,
+   "south": 33
+  },
+  {
+   "name": "S14W061",
+   "west": -61,
+   "south": -14
+  },
+  {
+   "name": "N17W009",
+   "west": -9,
+   "south": 17
+  },
+  {
+   "name": "S28W065",
+   "west": -65,
+   "south": -28
+  },
+  {
+   "name": "N21W004",
+   "west": -4,
+   "south": 21
+  },
+  {
+   "name": "N09E123",
+   "west": 123,
+   "south": 9
+  },
+  {
+   "name": "N56W159",
+   "west": -159,
+   "south": 56
+  },
+  {
+   "name": "N30E122",
+   "west": 122,
+   "south": 30
+  },
+  {
+   "name": "N10E004",
+   "west": 4,
+   "south": 10
+  },
+  {
+   "name": "N45E110",
+   "west": 110,
+   "south": 45
+  },
+  {
+   "name": "N59E056",
+   "west": 56,
+   "south": 59
+  },
+  {
+   "name": "N59W119",
+   "west": -119,
+   "south": 59
+  },
+  {
+   "name": "N38E073",
+   "west": 73,
+   "south": 38
+  },
+  {
+   "name": "N42W006",
+   "west": -6,
+   "south": 42
+  },
+  {
+   "name": "S04W080",
+   "west": -80,
+   "south": -4
+  },
+  {
+   "name": "N42W007",
+   "west": -7,
+   "south": 42
+  },
+  {
+   "name": "S14W173",
+   "west": -173,
+   "south": -14
+  },
+  {
+   "name": "N15E033",
+   "west": 33,
+   "south": 15
+  },
+  {
+   "name": "N49E134",
+   "west": 134,
+   "south": 49
+  },
+  {
+   "name": "S05E134",
+   "west": 134,
+   "south": -5
+  },
+  {
+   "name": "N35E073",
+   "west": 73,
+   "south": 35
+  },
+  {
+   "name": "N44E063",
+   "west": 63,
+   "south": 44
+  },
+  {
+   "name": "N31E075",
+   "west": 75,
+   "south": 31
+  },
+  {
+   "name": "N58E150",
+   "west": 150,
+   "south": 58
+  },
+  {
+   "name": "N20E099",
+   "west": 99,
+   "south": 20
+  },
+  {
+   "name": "N40E038",
+   "west": 38,
+   "south": 40
+  },
+  {
+   "name": "N47E016",
+   "west": 16,
+   "south": 47
+  },
+  {
+   "name": "N04E012",
+   "west": 12,
+   "south": 4
+  },
+  {
+   "name": "N51W100",
+   "west": -100,
+   "south": 51
+  },
+  {
+   "name": "N52E102",
+   "west": 102,
+   "south": 52
+  },
+  {
+   "name": "N15E041",
+   "west": 41,
+   "south": 15
+  },
+  {
+   "name": "N00E032",
+   "west": 32,
+   "south": 0
+  },
+  {
+   "name": "N39W110",
+   "west": -110,
+   "south": 39
+  },
+  {
+   "name": "N07W072",
+   "west": -72,
+   "south": 7
+  },
+  {
+   "name": "N42W102",
+   "west": -102,
+   "south": 42
+  },
+  {
+   "name": "N31W101",
+   "west": -101,
+   "south": 31
+  },
+  {
+   "name": "N47W096",
+   "west": -96,
+   "south": 47
+  },
+  {
+   "name": "S12W053",
+   "west": -53,
+   "south": -12
+  },
+  {
+   "name": "S16E036",
+   "west": 36,
+   "south": -16
+  },
+  {
+   "name": "S24W062",
+   "west": -62,
+   "south": -24
+  },
+  {
+   "name": "N33E056",
+   "west": 56,
+   "south": 33
+  },
+  {
+   "name": "N14E031",
+   "west": 31,
+   "south": 14
+  },
+  {
+   "name": "S09E015",
+   "west": 15,
+   "south": -9
+  },
+  {
+   "name": "N06E073",
+   "west": 73,
+   "south": 6
+  },
+  {
+   "name": "N16E008",
+   "west": 8,
+   "south": 16
+  },
+  {
+   "name": "N10E076",
+   "west": 76,
+   "south": 10
+  },
+  {
+   "name": "N11E001",
+   "west": 1,
+   "south": 11
+  },
+  {
+   "name": "N17E001",
+   "west": 1,
+   "south": 17
+  },
+  {
+   "name": "N52W098",
+   "west": -98,
+   "south": 52
+  },
+  {
+   "name": "S11E033",
+   "west": 33,
+   "south": -11
+  },
+  {
+   "name": "N57W112",
+   "west": -112,
+   "south": 57
+  },
+  {
+   "name": "N00E099",
+   "west": 99,
+   "south": 0
+  },
+  {
+   "name": "N06W059",
+   "west": -59,
+   "south": 6
+  },
+  {
+   "name": "S25E118",
+   "west": 118,
+   "south": -25
+  },
+  {
+   "name": "S25E120",
+   "west": 120,
+   "south": -25
+  },
+  {
+   "name": "S25E023",
+   "west": 23,
+   "south": -25
+  },
+  {
+   "name": "S12W046",
+   "west": -46,
+   "south": -12
+  },
+  {
+   "name": "N59E102",
+   "west": 102,
+   "south": 59
+  },
+  {
+   "name": "N14W092",
+   "west": -92,
+   "south": 14
+  },
+  {
+   "name": "N44E114",
+   "west": 114,
+   "south": 44
+  },
+  {
+   "name": "N35E076",
+   "west": 76,
+   "south": 35
+  },
+  {
+   "name": "N45E019",
+   "west": 19,
+   "south": 45
+  },
+  {
+   "name": "S48W072",
+   "west": -72,
+   "south": -48
+  },
+  {
+   "name": "N16E074",
+   "west": 74,
+   "south": 16
+  },
+  {
+   "name": "N58E033",
+   "west": 33,
+   "south": 58
+  },
+  {
+   "name": "S22E128",
+   "west": 128,
+   "south": -22
+  },
+  {
+   "name": "N52E174",
+   "west": 174,
+   "south": 52
+  },
+  {
+   "name": "S32E119",
+   "west": 119,
+   "south": -32
+  },
+  {
+   "name": "S31W072",
+   "west": -72,
+   "south": -31
+  },
+  {
+   "name": "S26E151",
+   "west": 151,
+   "south": -26
+  },
+  {
+   "name": "N56E127",
+   "west": 127,
+   "south": 56
+  },
+  {
+   "name": "N01E032",
+   "west": 32,
+   "south": 1
+  },
+  {
+   "name": "N45E036",
+   "west": 36,
+   "south": 45
+  },
+  {
+   "name": "S17W050",
+   "west": -50,
+   "south": -17
+  },
+  {
+   "name": "N40E003",
+   "west": 3,
+   "south": 40
+  },
+  {
+   "name": "N52E110",
+   "west": 110,
+   "south": 52
+  },
+  {
+   "name": "N36W080",
+   "west": -80,
+   "south": 36
+  },
+  {
+   "name": "N39E078",
+   "west": 78,
+   "south": 39
+  },
+  {
+   "name": "S02E036",
+   "west": 36,
+   "south": -2
+  },
+  {
+   "name": "S23E144",
+   "west": 144,
+   "south": -23
+  },
+  {
+   "name": "N03E022",
+   "west": 22,
+   "south": 3
+  },
+  {
+   "name": "N50W092",
+   "west": -92,
+   "south": 50
+  },
+  {
+   "name": "N36E084",
+   "west": 84,
+   "south": 36
+  },
+  {
+   "name": "N57W077",
+   "west": -77,
+   "south": 57
+  },
+  {
+   "name": "S29W068",
+   "west": -68,
+   "south": -29
+  },
+  {
+   "name": "N31W010",
+   "west": -10,
+   "south": 31
+  },
+  {
+   "name": "N53E140",
+   "west": 140,
+   "south": 53
+  },
+  {
+   "name": "N09W064",
+   "west": -64,
+   "south": 9
+  },
+  {
+   "name": "N49E128",
+   "west": 128,
+   "south": 49
+  },
+  {
+   "name": "S31E023",
+   "west": 23,
+   "south": -31
+  },
+  {
+   "name": "N47W075",
+   "west": -75,
+   "south": 47
+  },
+  {
+   "name": "N39E091",
+   "west": 91,
+   "south": 39
+  },
+  {
+   "name": "S20W054",
+   "west": -54,
+   "south": -20
+  },
+  {
+   "name": "N39W095",
+   "west": -95,
+   "south": 39
+  },
+  {
+   "name": "N16E041",
+   "west": 41,
+   "south": 16
+  },
+  {
+   "name": "N55E093",
+   "west": 93,
+   "south": 55
+  },
+  {
+   "name": "S33E141",
+   "west": 141,
+   "south": -33
+  },
+  {
+   "name": "N32E099",
+   "west": 99,
+   "south": 32
+  },
+  {
+   "name": "N25E048",
+   "west": 48,
+   "south": 25
+  },
+  {
+   "name": "S02W076",
+   "west": -76,
+   "south": -2
+  },
+  {
+   "name": "N51E023",
+   "west": 23,
+   "south": 51
+  },
+  {
+   "name": "N26E026",
+   "west": 26,
+   "south": 26
+  },
+  {
+   "name": "S25E140",
+   "west": 140,
+   "south": -25
+  },
+  {
+   "name": "S40W072",
+   "west": -72,
+   "south": -40
+  },
+  {
+   "name": "N41E009",
+   "west": 9,
+   "south": 41
+  },
+  {
+   "name": "N40E048",
+   "west": 48,
+   "south": 40
+  },
+  {
+   "name": "N38W006",
+   "west": -6,
+   "south": 38
+  },
+  {
+   "name": "N18E106",
+   "west": 106,
+   "south": 18
+  },
+  {
+   "name": "N30E028",
+   "west": 28,
+   "south": 30
+  },
+  {
+   "name": "S18E119",
+   "west": 119,
+   "south": -18
+  },
+  {
+   "name": "S05W058",
+   "west": -58,
+   "south": -5
+  },
+  {
+   "name": "N37W099",
+   "west": -99,
+   "south": 37
+  },
+  {
+   "name": "N45E102",
+   "west": 102,
+   "south": 45
+  },
+  {
+   "name": "N33E071",
+   "west": 71,
+   "south": 33
+  },
+  {
+   "name": "S06W036",
+   "west": -36,
+   "south": -6
+  },
+  {
+   "name": "N38E102",
+   "west": 102,
+   "south": 38
+  },
+  {
+   "name": "N19W105",
+   "west": -105,
+   "south": 19
+  },
+  {
+   "name": "N24E072",
+   "west": 72,
+   "south": 24
+  },
+  {
+   "name": "S17W006",
+   "west": -6,
+   "south": -17
+  },
+  {
+   "name": "S13W064",
+   "west": -64,
+   "south": -13
+  },
+  {
+   "name": "N42E023",
+   "west": 23,
+   "south": 42
+  },
+  {
+   "name": "N44E003",
+   "west": 3,
+   "south": 44
+  },
+  {
+   "name": "S35E018",
+   "west": 18,
+   "south": -35
+  },
+  {
+   "name": "N06E008",
+   "west": 8,
+   "south": 6
+  },
+  {
+   "name": "N04E120",
+   "west": 120,
+   "south": 4
+  },
+  {
+   "name": "S09E112",
+   "west": 112,
+   "south": -9
+  },
+  {
+   "name": "N47W053",
+   "west": -53,
+   "south": 47
+  },
+  {
+   "name": "N59E048",
+   "west": 48,
+   "south": 59
+  },
+  {
+   "name": "N24W082",
+   "west": -82,
+   "south": 24
+  },
+  {
+   "name": "N32E106",
+   "west": 106,
+   "south": 32
+  },
+  {
+   "name": "S18E130",
+   "west": 130,
+   "south": -18
+  },
+  {
+   "name": "S13E048",
+   "west": 48,
+   "south": -13
+  },
+  {
+   "name": "S23E027",
+   "west": 27,
+   "south": -23
+  },
+  {
+   "name": "N08W062",
+   "west": -62,
+   "south": 8
+  },
+  {
+   "name": "S23E134",
+   "west": 134,
+   "south": -23
+  },
+  {
+   "name": "S24W045",
+   "west": -45,
+   "south": -24
+  },
+  {
+   "name": "N58E079",
+   "west": 79,
+   "south": 58
+  },
+  {
+   "name": "S30E132",
+   "west": 132,
+   "south": -30
+  },
+  {
+   "name": "N55E055",
+   "west": 55,
+   "south": 55
+  },
+  {
+   "name": "N22E050",
+   "west": 50,
+   "south": 22
+  },
+  {
+   "name": "N52W088",
+   "west": -88,
+   "south": 52
+  },
+  {
+   "name": "N31E054",
+   "west": 54,
+   "south": 31
+  },
+  {
+   "name": "S23W041",
+   "west": -41,
+   "south": -23
+  },
+  {
+   "name": "N17E046",
+   "west": 46,
+   "south": 17
+  },
+  {
+   "name": "N18E076",
+   "west": 76,
+   "south": 18
+  },
+  {
+   "name": "N56W158",
+   "west": -158,
+   "south": 56
+  },
+  {
+   "name": "N21E114",
+   "west": 114,
+   "south": 21
+  },
+  {
+   "name": "N23E038",
+   "west": 38,
+   "south": 23
+  },
+  {
+   "name": "N24E015",
+   "west": 15,
+   "south": 24
+  },
+  {
+   "name": "N19W082",
+   "west": -82,
+   "south": 19
+  },
+  {
+   "name": "N34E106",
+   "west": 106,
+   "south": 34
+  },
+  {
+   "name": "N21E009",
+   "west": 9,
+   "south": 21
+  },
+  {
+   "name": "S12W067",
+   "west": -67,
+   "south": -12
+  },
+  {
+   "name": "N33W008",
+   "west": -8,
+   "south": 33
+  },
+  {
+   "name": "S26W062",
+   "west": -62,
+   "south": -26
+  },
+  {
+   "name": "N45E058",
+   "west": 58,
+   "south": 45
+  },
+  {
+   "name": "N32E004",
+   "west": 4,
+   "south": 32
+  },
+  {
+   "name": "N55E015",
+   "west": 15,
+   "south": 55
+  },
+  {
+   "name": "N53E080",
+   "west": 80,
+   "south": 53
+  },
+  {
+   "name": "N43E023",
+   "west": 23,
+   "south": 43
+  }
+ ]
+}
