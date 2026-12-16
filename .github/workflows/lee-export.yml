@@ -1,0 +1,37 @@
+name: Kiri Lee maps and offline viewer
+on:
+  workflow_dispatch:
+  push:
+    branches: [product/mountain-indicators-v0-1]
+    paths:
+      - '.github/workflows/lee-export.yml'
+      - 'scripts/lee_export.py'
+      - 'scripts/lee_view.py'
+      - 'scripts/lee_plot.py'
+      - 'scripts/lee_compare.py'
+      - 'lee/layers/**'
+      - 'layers/*/static/*dsm_height_m.tif'
+      - 'lee/profiles.csv'
+      - 'lee/terrain_strata.csv'
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          python -m pip install -q numpy rasterio matplotlib
+      - run: python -m scripts.lee_export
+      - run: cd dist && sha256sum -c Kiri_Lee_Release.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kiri-Lee-2020
+          path: dist/
+          if-no-files-found: error
