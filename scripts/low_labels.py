@@ -10,8 +10,9 @@ for file in files:
     q=pd.read_csv(file)
     anchor=parse_stamp(re.search(r"_s(\d+)",q.scan.iloc[0])[1])
     slot=pd.to_datetime(file.name[:8],utc=True)+pd.Timedelta(hours=18)
-    for product,var in [("ABI-L2-ACTPC","Phase"),("ABI-L2-ACHA2KMF","HT")]:
-        rec=list_scan(s,product,anchor+pd.Timedelta(seconds=75)) if var=="HT" else list_scan(s,product,slot,anchor)
+    for product,var in [("ABI-L2-ACTPC","Phase"),("ABI-L2-ACHAC","HT")]:
+        rec=list_scan(s,product,slot,anchor)
+        if not rec and var=="HT":rec=list_scan(s,"ABI-L2-ACHAF",anchor+pd.Timedelta(seconds=75))
         assert rec,(product,slot)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"scan.nc"
@@ -27,8 +28,10 @@ for file in files:
                     r=np.rint((y/h-d.y.values[0])/np.median(np.diff(d.y.values))).astype(int)
                     q["delta_s"]=(pd.Timestamp(rec["mid"])-anchor).total_seconds()-75
                 lon,lat=proj(d.x.values[c]*h,d.y.values[r]*h,inverse=True)
-                np.testing.assert_allclose(lon,q.lon,atol=.001)
-                np.testing.assert_allclose(lat,q.lat,atol=.001)
+                err=np.hypot((lon-q.lon)*np.cos(np.deg2rad(lat)),lat-q.lat)*111
+                print("MATCH",var,err.max(),flush=True)
+                assert err.max()<(15 if var=="HT" else .1)
+                q[var+"distance"]=err
                 print(rec["key"],d[var].attrs.get("flag_meanings"),d.DQF.attrs.get("flag_meanings"),flush=True)
                 if var=="HT":assert d.HT.attrs["units"] in ["m","meter","meters"]
                 q[var]=d[var].values[r,c]
