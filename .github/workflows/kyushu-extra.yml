@@ -1,0 +1,28 @@
+name: Kyushu DEM and historical ferns
+on:
+  push:
+    branches: [analysis/kyushu-fern-vpd]
+    paths: ['kyushu/historical.py','.github/workflows/kyushu-extra.yml']
+permissions:
+  contents: read
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: python kyushu/historical.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-extra
+          path: historical.csv.gz
+          if-no-files-found: error
+      - run: python kyushu/dem.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-dem
+          path: '*.tif'
+          if-no-files-found: error
