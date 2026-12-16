@@ -17,6 +17,7 @@ def climate(q):
     v=np.maximum(0,.6108*np.exp(17.27*t/(t+237.3))-e)
     for k,a in zip(CLIM,[t.mean(0),t.min(0),p.sum(0),p.min(0),v.mean(0),v.max(0)]):
         q[k]=a
+    return v
 
 def evaluate(tag,q,labels,width=.5,alt=0,C=.1):
     surveyed=labels[(labels.target==0)&labels.species.notna()].unit

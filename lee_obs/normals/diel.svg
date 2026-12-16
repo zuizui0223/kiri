@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="695" viewBox="0 0 940 695">
+<rect width="940" height="695" fill="#fafbf8"/>
+<g font-family="sans-serif" fill="#183844">
+<text x="42" y="39" font-size="15" font-weight="700" text-anchor="start" fill="#00766c">KIRI     /     九州本土    ≥ 750 m     ·     1991–2020 年の雲中指数</text>
+<text x="42" y="82" font-size="26" font-weight="700" text-anchor="start" fill="#183844">雲中指数を加えるとシダの記録を予測しやすくなるか</text>
+<text x="42" y="116" font-size="16" font-weight="400" text-anchor="start" fill="#183844">対数損失の改善率（%）。右ほど改善。線は地理区画を再抽出した中央95%の範囲。</text>
+<text x="42" y="158" font-size="19" font-weight="700" text-anchor="start" fill="#183844">A   コケシノブ科の記録を予測した場合（255 格子）</text>
+<path d="M284 178 L284 364" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="284" y="383" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">-2</text>
+<path d="M387 178 L387 364" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="387" y="383" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">-1</text>
+<path d="M490 178 L490 364" stroke="#738c92" stroke-width="1.7" stroke-linecap="round"/>
+<text x="490" y="383" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">0</text>
+<path d="M593 178 L593 364" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="593" y="383" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">1</text>
+<path d="M696 178 L696 364" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="696" y="383" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">2</text>
+<path d="M799 178 L799 364" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="799" y="383" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">3</text>
+<text x="43" y="198" font-size="16" font-weight="400" text-anchor="start" fill="#183844">日中</text>
+<path d="M392.4681773 193 L518.4348598 193" stroke="#506b80" stroke-width="3" stroke-linecap="round"/>
+<circle cx="456.9087265" cy="193" r="7" fill="#506b80" stroke="white" stroke-width="2"/>
+<text x="891" y="198" font-size="16" font-weight="700" text-anchor="end" fill="#506b80">-0.32%</text>
+<text x="43" y="237" font-size="16" font-weight="400" text-anchor="start" fill="#183844">夜間</text>
+<path d="M341.10091339999997 232 L546.9770353 232" stroke="#506b80" stroke-width="3" stroke-linecap="round"/>
+<circle cx="466.0782397" cy="232" r="7" fill="#506b80" stroke="white" stroke-width="2"/>
+<text x="891" y="237" font-size="16" font-weight="700" text-anchor="end" fill="#506b80">-0.23%</text>
+<text x="43" y="276" font-size="16" font-weight="400" text-anchor="start" fill="#183844">昼夜の平均</text>
+<path d="M333.40901759999997 271 L463.7820607 271" stroke="#506b80" stroke-width="3" stroke-linecap="round"/>
+<circle cx="416.457176" cy="271" r="7" fill="#506b80" stroke="white" stroke-width="2"/>
+<text x="891" y="276" font-size="16" font-weight="700" text-anchor="end" fill="#506b80">-0.71%</text>
+<text x="43" y="315" font-size="16" font-weight="400" text-anchor="start" fill="#183844">昼 − 夜</text>
+<path d="M483.1497893 310 L768.839643 310" stroke="#00776c" stroke-width="3" stroke-linecap="round"/>
+<circle cx="638.2532972" cy="310" r="7" fill="#00776c" stroke="white" stroke-width="2"/>
+<text x="891" y="315" font-size="16" font-weight="700" text-anchor="end" fill="#00776c">+1.44%</text>
+<text x="43" y="354" font-size="16" font-weight="400" text-anchor="start" fill="#183844">高VPDの3か月・日中</text>
+<path d="M442.344166 349 L665.9691655 349" stroke="#506b80" stroke-width="3" stroke-linecap="round"/>
+<circle cx="546.1587312" cy="349" r="7" fill="#506b80" stroke="white" stroke-width="2"/>
+<text x="891" y="354" font-size="16" font-weight="700" text-anchor="end" fill="#506b80">+0.55%</text>
+<text x="42" y="418" font-size="19" font-weight="700" text-anchor="start" fill="#183844">B   昼夜差を加えた場合の科別比較</text>
+<path d="M284 438 L284 585" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="284" y="604" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">-2</text>
+<path d="M387 438 L387 585" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="387" y="604" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">-1</text>
+<path d="M490 438 L490 585" stroke="#738c92" stroke-width="1.7" stroke-linecap="round"/>
+<text x="490" y="604" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">0</text>
+<path d="M593 438 L593 585" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="593" y="604" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">1</text>
+<path d="M696 438 L696 585" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="696" y="604" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">2</text>
+<path d="M799 438 L799 585" stroke="#dce5e4" stroke-width="1" stroke-linecap="round"/>
+<text x="799" y="604" font-size="13" font-weight="400" text-anchor="middle" fill="#183844">3</text>
+<text x="43" y="458" font-size="16" font-weight="400" text-anchor="start" fill="#183844">コケシノブ科   n = 255</text>
+<path d="M483.1497893 453 L768.839643 453" stroke="#00776c" stroke-width="3" stroke-linecap="round"/>
+<circle cx="638.2532972" cy="453" r="7" fill="#00776c" stroke="white" stroke-width="2"/>
+<text x="891" y="458" font-size="16" font-weight="700" text-anchor="end" fill="#00776c">+1.44%</text>
+<text x="43" y="497" font-size="16" font-weight="400" text-anchor="start" fill="#183844">ウラボシ科   n = 259</text>
+<path d="M438.5317137 492 L661.2167455 492" stroke="#506b80" stroke-width="3" stroke-linecap="round"/>
+<circle cx="549.708688" cy="492" r="7" fill="#506b80" stroke="white" stroke-width="2"/>
+<text x="891" y="497" font-size="16" font-weight="700" text-anchor="end" fill="#506b80">+0.58%</text>
+<text x="43" y="536" font-size="16" font-weight="400" text-anchor="start" fill="#183844">チャセンシダ科   n = 267</text>
+<path d="M387.384396 531 L528.7828063 531" stroke="#506b80" stroke-width="3" stroke-linecap="round"/>
+<circle cx="458.9788411" cy="531" r="7" fill="#506b80" stroke="white" stroke-width="2"/>
+<text x="891" y="536" font-size="16" font-weight="700" text-anchor="end" fill="#506b80">-0.30%</text>
+<text x="43" y="575" font-size="16" font-weight="400" text-anchor="start" fill="#183844">オシダ科   n = 164</text>
+<path d="M439.6393654 570 L481.68172 570" stroke="#506b80" stroke-width="3" stroke-linecap="round"/>
+<circle cx="463.7597715" cy="570" r="7" fill="#506b80" stroke="white" stroke-width="2"/>
+<text x="891" y="575" font-size="16" font-weight="700" text-anchor="end" fill="#506b80">-0.25%</text>
+<text x="42" y="651" font-size="14" font-weight="400" text-anchor="start" fill="#183844">各科を除く3科の記録から格子を選定。科別に対象格子が異なる。</text>
+<text x="42" y="675" font-size="14" font-weight="400" text-anchor="start" fill="#183844">基準モデルは地形・位置・記録努力・気温・降水量・飽差。AとBのコケシノブ科の昼夜差は同じ推定値。</text>
+</g></svg>

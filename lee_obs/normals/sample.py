@@ -6,10 +6,11 @@ import pandas as pd
 import rasterio
 from scipy.ndimage import minimum_filter,maximum_filter
 
-def assemble():
+def assemble(all_families=False):
     p=pd.read_csv('kyushu/points.csv.gz').query("region!='other' and quality!='coarse'")
-    q=p[(p.target==0)&p.species.notna()].copy()
-    assert not q.family.eq('Hymenophyllaceae').any()
+    q=p[p.species.notna()].copy()
+    if not all_families:
+        q=q[q.target==0].copy()
     dem=np.zeros((4800,3600),np.float32)
     for fn in Path('kyushu').glob('Copernicus*.tif'):
         with rasterio.open(fn) as a:
@@ -27,7 +28,7 @@ def assemble():
             with rasterio.MemoryFile(z.read(fn)) as m,m.open() as a:
                 i,j=rasterio.transform.rowcol(a.transform,g.x,g.y)
                 i,j=np.clip(i,0,1199),np.clip(j,0,1199)
-                for b in range(1,16):
+                for b in range(1,40 if all_families else 16):
                     v=a.read(b)[i,j].astype(float)
                     v[v==a.nodata]=np.nan
                     q.loc[g.index,a.descriptions[b-1]]=v*a.scales[b-1]
@@ -38,7 +39,7 @@ def assemble():
     q['season2']=q.spring-q.autumn
     q['season3']=q.summer+q.winter-q.spring-q.autumn
     print(q.groupby('region').annual.agg(['size','count','min','max']))
-    q.to_csv('sample_private.csv.gz',index=False)
+    q.to_csv('families_private.csv.gz' if all_families else 'sample_private.csv.gz',index=False)
 
 if __name__=='__main__':
     assemble()
