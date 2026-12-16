@@ -1,0 +1,30 @@
+name: Kyushu three high-VPD August profiles
+on:
+  push:
+    branches: ['analysis/kyushu-fern-vpd']
+    paths: ['scripts/kyushu_august.py', '.github/workflows/kyushu-dry-august.yml']
+permissions:
+  contents: read
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        year: [2016, 2001, 2013]
+        part: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy xarray zarr gcsfs
+      - run: python -m scripts.kyushu_august ${{ matrix.year }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-aug-${{ matrix.year }}-${{ matrix.part }}
+          path: thermo/*.npz
+          if-no-files-found: error
+          retention-days: 7
