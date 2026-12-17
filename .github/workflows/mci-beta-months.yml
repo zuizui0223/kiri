@@ -1,0 +1,53 @@
+name: Kiri MCI beta global 1991-2020 accumulation and reference equality
+on:
+  push:
+    branches: [product/mci-beta-freeze-20261217]
+    paths: [.github/workflows/mci-beta-months.yml]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT: 'false'
+jobs:
+  accumulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 235
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: global-terrain, run-id: 49936637012, github-token: '${{ github.token }}', path: global}
+      - uses: actions/download-artifact@v4
+        with: {name: 'mci-acc-${{ matrix.month }}', run-id: 49572238577, github-token: '${{ github.token }}', path: ref}
+      - uses: actions/download-artifact@v4
+        with: {name: 'mci-acc-${{ matrix.month }}', run-id: 49687378890, github-token: '${{ github.token }}', path: control}
+      - run: |
+          cc -shared -fPIC -O3 -ffp-contract=off scripts/mci_sweep.c -o scripts/mci_sweep_native.so
+          python -u -m scripts.mci_beta_month ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'global-month-${{ matrix.month }}', path: acc/, if-no-files-found: error, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: 'diagnostic-${{ matrix.month }}', path: 'acc/*.json'}
+  verify:
+    needs: accumulate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'global-month-*', path: acc, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: stats-4, run-id: 49687378890, github-token: '${{ github.token }}', path: reference}
+      - run: python -u -m scripts.mci_beta_readback
+      - uses: actions/upload-artifact@v4
+        with: {name: global-checks, path: checks/, if-no-files-found: error}
