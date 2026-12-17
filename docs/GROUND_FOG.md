@@ -1,0 +1,3 @@
+# Ground test
+
+Evaluate unchanged MCI sampling physics at the station DSM, 2023 and 2024, scheduled days at 12 UTC and first two scheduled days per month at 09 and 18 UTC. Compare to NOAA ISD routine reports with strict fog code and visibility <1000 m, plus visibility only sensitivity. Primary endpoint station-year frequency MAE on these hours for jointly corrected vs equally calibrated MCI. Also assess fixed transfer of out-of-fold cloud distribution adjustments without retraining. Leave both year and region out for ground fitting. Pilot, no production map update.

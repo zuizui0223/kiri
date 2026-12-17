@@ -1,0 +1,58 @@
+name: Kiri ground fog validation
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/ground_fog_test.py','.github/workflows/ground-fog-test.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: pip install rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          name: ground-fog
+          run-id: 50025262686
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: obs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ground-mci-*
+          run-id: 50025633343
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-fusion-inputs
+          run-id: 50012912833
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: features
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloud-fusion-*
+          run-id: 50013098680
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: cnn
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-fusion-linear
+          run-id: 50013201971
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: linear
+      - run: python -m scripts.ground_fog_test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ground-fog-test
+          path: out/
