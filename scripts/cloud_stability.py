@@ -36,6 +36,8 @@ def sample(lat,lon):
 
 
 from scipy.stats import rankdata
+from scipy.spatial import cKDTree
+shift=[]
 from scipy.sparse import csr_matrix
 files=sorted(Path("data").glob("*.npz"))
 out=Path("out")
@@ -49,10 +51,20 @@ for i,f in enumerate(files):
         if not i:
             pid=z["pid"]
             meta=z["meta"]
-        assert np.array_equal(pid,z["pid"]) and np.allclose(meta,z["meta"],atol=1e-5)
-        ys.append(z["y"])
+        cur=z["meta"]
+        if np.array_equal(pid,z["pid"]) and np.allclose(meta,cur,rtol=0,atol=1e-5):
+            ys.append(z["y"])
+        else:
+            dist,idx=cKDTree(cur[:,3:]*[111.2,86.]).query(meta[:,3:]*[111.2,86.])
+            keep=(dist<.35)&(cur[idx,0]==meta[:,0])
+            print("GRID",f.stem,len(cur),keep.sum(),np.quantile(dist,[0,.5,1]),flush=True)
+            if keep.mean()<.99:continue
+            assert np.unique(idx[keep]).size==keep.sum()
+            shift.append([f.stem,int(keep.sum()),float(dist[keep].max())])
+            ys.append(np.where(keep,z["y"][idx],-1))
         scans[f.stem]=z["scans"].tolist()
 (out/"scans.json").write_text(json.dumps(scans,indent=2))
+dates=pd.DatetimeIndex([pd.Timestamp(k) for k in scans])
 y=np.stack(ys,axis=1)
 valid=(y>=0).all(axis=1)
 print("CALENDAR",len(files),len(y),valid.sum(),flush=True)
@@ -106,6 +118,8 @@ def assess(b,v):
     r["mae"]=np.abs(v[:,::2]-v[:,1::2]).mean(axis=0)
     return r
 results={}
+audit=dict(n=len(dates),pixels=len(d),shift=shift,excluded=[p.stem for p in files if p.stem not in scans])
+print("RESULT","audit",json.dumps(audit,separators=(",",":")))
 def run(name,w):
     v=y@w
     if name=="full":
