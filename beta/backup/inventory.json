@@ -1,0 +1,3325 @@
+[
+ {
+  "run": 49572238577,
+  "id": 16900810059,
+  "name": "mci-acc-12",
+  "size_in_bytes": 144055,
+  "digest": "sha256:5f3274ce5cdfcb3dd25605b446931bfce24af2d575088d41e5ee9d4c0344527f",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16899641227,
+  "name": "mci-acc-2",
+  "size_in_bytes": 145040,
+  "digest": "sha256:17d5e340ecdd7c1d32cd128564177e18f14189c9176865560938950abccb65d2",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16899585483,
+  "name": "mci-acc-10",
+  "size_in_bytes": 143478,
+  "digest": "sha256:13977363ba1eb4ef3c9bfd2ed38f13fea7c0266432eec2438d4621053046d217",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16899150767,
+  "name": "mci-acc-5",
+  "size_in_bytes": 144236,
+  "digest": "sha256:96fd5c3b8acefea20cc25e832550438bd1f5f8b76220cedb333a1c03ba22f533",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16898863127,
+  "name": "mci-acc-9",
+  "size_in_bytes": 142498,
+  "digest": "sha256:a467bdee94a739466c22505ee1f392b8b0d7885e150b3359e9848b6689fa1b1f",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16898198436,
+  "name": "mci-acc-1",
+  "size_in_bytes": 144625,
+  "digest": "sha256:f8460037205c38c6bd48eaaad7ffb7e9cf300b57f36236e6b8d5a69f2d677561",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16898148058,
+  "name": "mci-acc-3",
+  "size_in_bytes": 144748,
+  "digest": "sha256:bf67b0497ebed66927fc8f47eaa35764ff93aec6fe7d51f432df17e442c43ad0",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16898072839,
+  "name": "mci-acc-11",
+  "size_in_bytes": 143700,
+  "digest": "sha256:c8f9239dd0385e2690f7b59a6e88bab0674ff085bc83dff61795994e79fa668a",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16897804528,
+  "name": "mci-acc-6",
+  "size_in_bytes": 142803,
+  "digest": "sha256:17ad43733cd5d17223bedd5d47dcc0226e116eb2c5f598933b08a20abb1813d7",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16897623188,
+  "name": "mci-acc-4",
+  "size_in_bytes": 144386,
+  "digest": "sha256:4acf6f8b7694748a1cd7608b173ac190c1e7dcc9de70f1d689c5ce899ed73b86",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16897479344,
+  "name": "mci-acc-7",
+  "size_in_bytes": 142107,
+  "digest": "sha256:ce2f4aa11d67792cec122813ff29d0ad29c5814f76e77abfce8254e2c8c45cb8",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16897469315,
+  "name": "mci-acc-8",
+  "size_in_bytes": 141580,
+  "digest": "sha256:3866c6df05d65068836e1f36545fc301f0d3a162e9994b8d3f0b6b41a3aa8f01",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16897045069,
+  "name": "mci-probe",
+  "size_in_bytes": 2559,
+  "digest": "sha256:cb28cf210c4129b30c28525c8f45ea335f6308c9dfe7b96ef2c74ae7c8c44065",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16896655650,
+  "name": "mci-columns",
+  "size_in_bytes": 1720,
+  "digest": "sha256:87c67b301c3f1267f55bd1fbb158c2d27b7a57049c7b99b6da848f4835256105",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49572238577,
+  "id": 16895703247,
+  "name": "dem-candidates",
+  "size_in_bytes": 69825,
+  "digest": "sha256:6beba070ce8aaf6603b9cc3b9efec0a6abbd0ade4311f59b80aea0db6c840f19",
+  "expires_at": "2027-03-15T15:10:09Z",
+  "tifs": [],
+  "archive": "kiri-49572238577-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16940325123,
+  "name": "normal-130_30",
+  "size_in_bytes": 4516673,
+  "digest": "sha256:5d37de8e7255b8fcf3832a7abcc88ece554166dbadcdcd11e40aa07ce43d1e55",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "N30E130_1991_2020_strict.tif",
+   "N30E130_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16940110556,
+  "name": "normal-m157_20",
+  "size_in_bytes": 13758920,
+  "digest": "sha256:5303bfaab02d7c8f3e7875ba89c5cea93a524036808381a3023bb5d2ca53faef",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "N20W157_1991_2020_strict.tif",
+   "N20W157_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16940060746,
+  "name": "normal-m85_10",
+  "size_in_bytes": 23938102,
+  "digest": "sha256:9b9fd5f386761723a5b7004bec783f353b037153e419f795bdfe8b852d96bf3a",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "N10W085_1991_2020_strict.tif",
+   "N10W085_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16939426460,
+  "name": "normal-m17_28",
+  "size_in_bytes": 12003007,
+  "digest": "sha256:bca6f80ebfeb9fe67fdea535d2854150b7cbcfb1d7ba5c305cd1a2dcefe44547",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "N28W017_1991_2020_strict.tif",
+   "N28W017_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16939352017,
+  "name": "normal-37_m4",
+  "size_in_bytes": 23086894,
+  "digest": "sha256:c97427144beed8d6e7650fb774d6f680cbdff12661e6c6fba2fb6d188e008a75",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "S04E037_1991_2020_strict.tif",
+   "S04E037_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16939121820,
+  "name": "normal-120_23",
+  "size_in_bytes": 14535437,
+  "digest": "sha256:0e1b35baca095912bb0d613b23c4b020c591ebc70559a463de0f2a67f227727c",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "N23E120_1991_2020_strict.tif",
+   "N23E120_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16938952451,
+  "name": "normal-9_47",
+  "size_in_bytes": 17778462,
+  "digest": "sha256:20bb5507f269bd8fe0c067d169b889c7ea10e6a4d1c22417c8e0be7501114a62",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "N47E009_1991_2020_strict.tif",
+   "N47E009_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49666788275,
+  "id": 16938517633,
+  "name": "normal-138_38",
+  "size_in_bytes": 2878702,
+  "digest": "sha256:5daf0bc36a03b7b3a3669dc9a9af55225a586ca01b86c2c69b19f0c63955876b",
+  "expires_at": "2027-03-15T22:46:44Z",
+  "tifs": [
+   "N38E138_1991_2020_strict.tif",
+   "N38E138_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49666788275-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16943555103,
+  "name": "normal-121_22",
+  "size_in_bytes": 901355,
+  "digest": "sha256:eb4d1ac748fcc796d1c82a7227f96e893fb1b13d460841cd225bb029b9d4365c",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N22E121_1991_2020_strict.tif",
+   "N22E121_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16943270683,
+  "name": "normal-130_31",
+  "size_in_bytes": 16645702,
+  "digest": "sha256:b35aa211f2af00dfb47fa7b9e77bce50ef91141bb70df0fd40c8df1dc0244c9c",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N31E130_1991_2020_support.tif",
+   "N31E130_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16943235876,
+  "name": "normal-121_24",
+  "size_in_bytes": 28814638,
+  "digest": "sha256:76fe062fec09ea1780afba165a35470e58abb015c7762e38253ebd37420f9dde",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N24E121_1991_2020_strict.tif",
+   "N24E121_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16943185646,
+  "name": "mci-acc-10",
+  "size_in_bytes": 428322,
+  "digest": "sha256:3975e53021815592e120bbaf83f87af93a906f47fca183a66d1a22139e3d13ad",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16943045994,
+  "name": "normal-35_0",
+  "size_in_bytes": 18132351,
+  "digest": "sha256:46652b694ff253d11391469407ac301f14605a9003e206b78643ff64d5316d26",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N00E035_1991_2020_strict.tif",
+   "N00E035_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16943006142,
+  "name": "normal-140_38",
+  "size_in_bytes": 36860748,
+  "digest": "sha256:e90608b5da3423ae880075014c9de645efc665167ebd999f1f0e24852fd430a3",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N38E140_1991_2020_strict.tif",
+   "N38E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942951316,
+  "name": "normal-85_27",
+  "size_in_bytes": 18133496,
+  "digest": "sha256:c311b148a2dc56eb02c8e020c29a91d3d159517250be6558a1c093a47a90842e",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N27E085_1991_2020_strict.tif",
+   "N27E085_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942946590,
+  "name": "normal-120_24",
+  "size_in_bytes": 1398877,
+  "digest": "sha256:cb9e93f527b30899ef1ced6359f5b5a4de50edf9f235762efec3ff353ad9a93f",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N24E120_1991_2020_strict.tif",
+   "N24E120_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942881397,
+  "name": "normal-138_35",
+  "size_in_bytes": 49954211,
+  "digest": "sha256:83bfc393e58800a96a8070e608f093f979522176672be2ecb8891d441a57c9f4",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N35E138_1991_2020_support.tif",
+   "N35E138_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942822958,
+  "name": "normal-120_22",
+  "size_in_bytes": 21527581,
+  "digest": "sha256:1903fbd92aac0054f8ee4ec7f6bc7584a0022b7b0b860b6dc46a67687580f3aa",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N22E120_1991_2020_support.tif",
+   "N22E120_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942817957,
+  "name": "normal-145_m17",
+  "size_in_bytes": 19788554,
+  "digest": "sha256:8e7372df500d578ad9b50ce797f3c16b60bed9103d0e23b66e6db040c6a0739c",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "S17E145_1991_2020_strict.tif",
+   "S17E145_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942803030,
+  "name": "normal-101_3",
+  "size_in_bytes": 20307512,
+  "digest": "sha256:8a4782a4e99ba58102e33fcd0cca8655070093bb660d05138a35da816959778d",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N03E101_1991_2020_strict.tif",
+   "N03E101_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942743232,
+  "name": "normal-138_36",
+  "size_in_bytes": 42521609,
+  "digest": "sha256:aadf5689af679340883983d2599929ba1d7cd0d237696b54744a488bf6b42473",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N36E138_1991_2020_support.tif",
+   "N36E138_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942738371,
+  "name": "normal-121_23",
+  "size_in_bytes": 22360664,
+  "digest": "sha256:f56a1affaed38db607ea3be569839c87a71f1666d234c3f75ca0c42bc35b2d08",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N23E121_1991_2020_strict.tif",
+   "N23E121_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942711044,
+  "name": "mci-acc-3",
+  "size_in_bytes": 428795,
+  "digest": "sha256:5929a6741d5e3a4fdb63e1978574d6ca46d65ed0045a223124429af28ef16eba",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942691649,
+  "name": "normal-m79_m1",
+  "size_in_bytes": 42828462,
+  "digest": "sha256:fd2869802b5aa7d034c95b2d0bdf9ebc66b53d4622067c300d14f7b6d5df9c72",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "S01W079_1991_2020_strict.tif",
+   "S01W079_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942318688,
+  "name": "mci-acc-11",
+  "size_in_bytes": 428658,
+  "digest": "sha256:c948e90579d189963c901666d93fbcbe6b341043795bc98d87e5930161a4a928",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942151223,
+  "name": "mci-acc-6",
+  "size_in_bytes": 425102,
+  "digest": "sha256:315d0c2b4f891161567c2d04ef44410df8cbf580fd5fbcc528a9bf821c04d45b",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942142096,
+  "name": "normal-10_47",
+  "size_in_bytes": 25657977,
+  "digest": "sha256:e76763af8a2063dcdcf5bc84244467e30347fd4c19685fef032067bc28c22423",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N47E010_1991_2020_strict.tif",
+   "N47E010_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16942098346,
+  "name": "mci-acc-9",
+  "size_in_bytes": 425848,
+  "digest": "sha256:aceb96b91a5129b856102aaab0ae659f0ab9ea761e31dce61b343be58bc21d93",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941891158,
+  "name": "mci-acc-8",
+  "size_in_bytes": 424191,
+  "digest": "sha256:504dc2e91fd83d3cc9dda34f259a8222ff67bf3c62c7c4d34baba7d651a53284",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941863391,
+  "name": "normal-121_25",
+  "size_in_bytes": 2890988,
+  "digest": "sha256:30110919b372746f369d9de5b6009fe01fe635c1f724de7bc1f315379091cbda",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N25E121_1991_2020_strict.tif",
+   "N25E121_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941798532,
+  "name": "normal-120_21",
+  "size_in_bytes": 12596,
+  "digest": "sha256:639abd79d14757a261476755550f3f7e6f3a3f571a3fecaae9c3237c84930822",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N21E120_1991_2020_support.tif",
+   "N21E120_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941723611,
+  "name": "normal-8_46",
+  "size_in_bytes": 39117148,
+  "digest": "sha256:71ab96d546785b168b3f99bc887d37ba5e1cdb4e8b868a3fe22dab9d0beb1001",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N46E008_1991_2020_strict.tif",
+   "N46E008_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941723563,
+  "name": "normal-120_23",
+  "size_in_bytes": 14536205,
+  "digest": "sha256:60cac27408711e30f55cfa2e9cfa5b9c9a09ec16e4fbf7233ee6a2039362f1ce",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N23E120_1991_2020_support.tif",
+   "N23E120_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941693216,
+  "name": "normal-137_36",
+  "size_in_bytes": 37915217,
+  "digest": "sha256:62cfd6f9f51ee72709adee00a8922aeff377a7a121c3cd49cfb425a8a8c89d34",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N36E137_1991_2020_strict.tif",
+   "N36E137_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941628795,
+  "name": "normal-m73_m14",
+  "size_in_bytes": 61300711,
+  "digest": "sha256:28169b2cc536377082052ef33d18bbce8ab3acad5738c880a4a8e4def0de9a09",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "S14W073_1991_2020_strict.tif",
+   "S14W073_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941588351,
+  "name": "normal-170_m44",
+  "size_in_bytes": 45029440,
+  "digest": "sha256:1d4a2e1fdc242f7eae7a29caf71e834d29de0574fbcb960f74da26290413412f",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "S44E170_1991_2020_strict.tif",
+   "S44E170_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941538046,
+  "name": "mci-acc-5",
+  "size_in_bytes": 425662,
+  "digest": "sha256:e06d50e50263d1295553f6dc95fe5b8a6554f8ce77c8dd3cb88d786101857f53",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941463489,
+  "name": "normal-55_m22",
+  "size_in_bytes": 13306679,
+  "digest": "sha256:f2c238fb3139f623ab37eb8e1b7fd5bf9cfaf3b8d0ee8a9e0ae588403664f4b2",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "S22E055_1991_2020_strict.tif",
+   "S22E055_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941443416,
+  "name": "mci-acc-12",
+  "size_in_bytes": 428921,
+  "digest": "sha256:45af9fe5588a48bb3ff038aa74b2b55175752abdaa493ba1c770074300ffeb0a",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941438547,
+  "name": "normal-142_43",
+  "size_in_bytes": 36553022,
+  "digest": "sha256:f3bc2529a972cdeee4dcc2c87b31aa65a794c92c9ef541f6ed7c5b00e87eb35e",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N43E142_1991_2020_strict.tif",
+   "N43E142_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16941177682,
+  "name": "mci-acc-4",
+  "size_in_bytes": 428266,
+  "digest": "sha256:1278bfde6594468b530e2ad7471b5e8f1ef0d3d20ae638af89800755967aab88",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16940544741,
+  "name": "normal-m84_10",
+  "size_in_bytes": 2834657,
+  "digest": "sha256:2c1a026fa5a25d43251fc99e9f9ef0a49a6cd572a23009125bd6cf2ccdd9643c",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [
+   "N10W084_1991_2020_strict.tif",
+   "N10W084_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16940244884,
+  "name": "mci-acc-2",
+  "size_in_bytes": 429595,
+  "digest": "sha256:2083bf4ace54040effda38cdfafb5cee9125ddb7124c3c62be1acf3ceadd76fd",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16940024293,
+  "name": "mci-acc-1",
+  "size_in_bytes": 429293,
+  "digest": "sha256:c74bf9d1993cb62310bb1f32a8446e0ffe8f36661180a329bc5cc44c5c6ef6a9",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16939989843,
+  "name": "mci-acc-7",
+  "size_in_bytes": 424633,
+  "digest": "sha256:f86aa83b575c91f4f29d54c259d2f034f6c5d2e69d6493331fc40bda1c30c100",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49668750449,
+  "id": 16938909080,
+  "name": "mci-columns",
+  "size_in_bytes": 3219,
+  "digest": "sha256:c4807437b089fb9d13f2ad87a4b5d5236cfe4aa8d6c1db98b6eaf161deeb6443",
+  "expires_at": "2027-03-15T22:57:49Z",
+  "tifs": [],
+  "archive": "kiri-49668750449-01.zip"
+ },
+ {
+  "run": 49671308623,
+  "id": 16942170979,
+  "name": "screen-0",
+  "size_in_bytes": 16126,
+  "digest": "sha256:d174c8631e1e44510a9fbb2b2730d47478502b0058dc64fdb9e73cdf7ba3faea",
+  "expires_at": "2027-03-15T23:12:17Z",
+  "tifs": [],
+  "archive": "kiri-49671308623-01.zip"
+ },
+ {
+  "run": 49671308623,
+  "id": 16942075663,
+  "name": "screen-2",
+  "size_in_bytes": 16095,
+  "digest": "sha256:f16740838f7d96e36c248e8ebbe24bc5c312f4287e45eb83066783929e5d4c45",
+  "expires_at": "2027-03-15T23:12:17Z",
+  "tifs": [],
+  "archive": "kiri-49671308623-01.zip"
+ },
+ {
+  "run": 49671308623,
+  "id": 16942001358,
+  "name": "screen-1",
+  "size_in_bytes": 15084,
+  "digest": "sha256:e222031101ee86f061510f1e210f4d34097589f72b7d06d1f44366e6e6c1cfa8",
+  "expires_at": "2027-03-15T23:12:17Z",
+  "tifs": [],
+  "archive": "kiri-49671308623-01.zip"
+ },
+ {
+  "run": 49671308623,
+  "id": 16941880758,
+  "name": "screen-3",
+  "size_in_bytes": 16666,
+  "digest": "sha256:db3b2c58c53f6220e24338cfbb1ed0e0bfb87210814979d9eeae63382eeae504",
+  "expires_at": "2027-03-15T23:12:17Z",
+  "tifs": [],
+  "archive": "kiri-49671308623-01.zip"
+ },
+ {
+  "run": 49671308623,
+  "id": 16941596127,
+  "name": "screen-4",
+  "size_in_bytes": 16172,
+  "digest": "sha256:0855bf038dc6c3ce894bf18124eeb2d69d8c0217a2cefe4e104ea2427da64497",
+  "expires_at": "2027-03-15T23:12:17Z",
+  "tifs": [],
+  "archive": "kiri-49671308623-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16944885182,
+  "name": "mci-acc-9",
+  "size_in_bytes": 923226,
+  "digest": "sha256:56ed5ac5c951b6925afd21dc8aef233343d0423b79d4a3925f830ce9d7de36b9",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16944795103,
+  "name": "mci-acc-10",
+  "size_in_bytes": 923367,
+  "digest": "sha256:d7ebc9841af79fb08b7563571d45f62233b375118a61b6c105fef88e98706610",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16944481066,
+  "name": "mci-acc-11",
+  "size_in_bytes": 929782,
+  "digest": "sha256:073b3d6f4c755b08a8ac3375edfc1d36ebce0bec6ab1f65fb1a58be109788e5f",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16944405472,
+  "name": "mci-acc-8",
+  "size_in_bytes": 923314,
+  "digest": "sha256:717104fb587e2d3190518ec6dc3cc1668cd3b66d8bd0cbe7e02855599d29c686",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16944320774,
+  "name": "mci-acc-3",
+  "size_in_bytes": 935692,
+  "digest": "sha256:cfeca25aa3a425e1f52608ef3d5a948317ad53ef9f29b322649c9d797d5fa017",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16943766564,
+  "name": "mci-acc-1",
+  "size_in_bytes": 936120,
+  "digest": "sha256:fb6fdad79dea02b534cd40cd90b33caf86baaaf588465c191e36eaf82db7cad2",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16943447808,
+  "name": "mci-acc-4",
+  "size_in_bytes": 930404,
+  "digest": "sha256:c25b6b3887143fe1152af0b3dbbe0b5c3e5b89e41304efa481536128c0edb14e",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16943246098,
+  "name": "mci-acc-2",
+  "size_in_bytes": 940535,
+  "digest": "sha256:e9853ecff835dfb2f7f3a651ecc36216117c9b781abf09892bceb52dd9720dce",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16943087419,
+  "name": "mci-acc-12",
+  "size_in_bytes": 936574,
+  "digest": "sha256:3e8c5afef6eacb04659efb6a1187422813f32f083ad3f54627633268d0ca941b",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16942987784,
+  "name": "mci-acc-7",
+  "size_in_bytes": 934694,
+  "digest": "sha256:73e2476022f6f818a9cd1f98a51f1d00ec24a689912b59907d76380cca35eb3b",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16942698629,
+  "name": "mci-acc-5",
+  "size_in_bytes": 925744,
+  "digest": "sha256:ec1e625f4ea0f97fa5ebe217949417cce7095a17a6980685121da82713fc004e",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16942296074,
+  "name": "mci-columns",
+  "size_in_bytes": 6112,
+  "digest": "sha256:c4993341f0702d5031c932970dec2064d7921622a58dce97d42e3277bb0261fd",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49671755730,
+  "id": 16942107422,
+  "name": "mci-acc-6",
+  "size_in_bytes": 933939,
+  "digest": "sha256:459c378e3cd094501b846ac75eb813b6b3b5e89bf9d9a0ca1a9f928816d608f0",
+  "expires_at": "2027-03-15T23:14:52Z",
+  "tifs": [],
+  "archive": "kiri-49671755730-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945670161,
+  "name": "east-9-4",
+  "size_in_bytes": 18391085,
+  "digest": "sha256:1e217a0a4a166b030169f658c5e8419d8cc67dc8ec0a2ddfa639df911641b07e",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E141_1991_2020_strict.tif",
+   "N43E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945590337,
+  "name": "east-1-3",
+  "size_in_bytes": 3982278,
+  "digest": "sha256:896012eec5615851b5bcafdb1d134e3f9a3fa4323b62c1c700989cc9d42bdf31",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N40E129_1991_2020_strict.tif",
+   "N40E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945590227,
+  "name": "east-8-1",
+  "size_in_bytes": 2640584,
+  "digest": "sha256:45a366a16f90c0932c9b6f0cc57ba79730cceebe91d9aae1de02aa9a66cac8f5",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E137_1991_2020_strict.tif",
+   "N34E137_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945585248,
+  "name": "east-8-2",
+  "size_in_bytes": 530025,
+  "digest": "sha256:3973a29752732a5e2eecbf2cdd7553b8f3313b6fbe0f2d735f9a2df5b5eb5d25",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N37E130_1991_2020_support.tif",
+   "N37E130_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945580435,
+  "name": "east-3-2",
+  "size_in_bytes": 18216,
+  "digest": "sha256:d304d2f1c197ec68850637427c37065204c4c835703a51e071113a54932e955a",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N36E135_1991_2020_strict.tif",
+   "N36E135_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945450775,
+  "name": "east-1-4",
+  "size_in_bytes": 44200187,
+  "digest": "sha256:b67fb4a3be5986d0cf147a8658a14b19bdbcf035cab2118c2aa1a1f402fce3d9",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E129_1991_2020_support.tif",
+   "N43E129_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945435006,
+  "name": "east-7-2",
+  "size_in_bytes": 6365188,
+  "digest": "sha256:18b6cb248f10d6241756e93c3836cda6d3cce6bd6836c4f21c47306ed22347cd",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N37E129_1991_2020_strict.tif",
+   "N37E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945415842,
+  "name": "east-3-5",
+  "size_in_bytes": 35143852,
+  "digest": "sha256:cb72bba5f0126b8df74f976d5903fb68df710518a4d2d878fe17e95dec5f3583",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E142_1991_2020_support.tif",
+   "N44E142_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945410006,
+  "name": "east-18-3",
+  "size_in_bytes": 30492343,
+  "digest": "sha256:6c836121d8223dfb8067c2a871907213fab034b4ab6be101b47d0e7676c16e22",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E142_1991_2020_strict.tif",
+   "N42E142_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945380084,
+  "name": "east-0-5",
+  "size_in_bytes": 34649292,
+  "digest": "sha256:619d7c03a02b59d225f43293059f7425214ed3497ab6604d576784d170ddb1af",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E135_1991_2020_support.tif",
+   "N44E135_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945365112,
+  "name": "east-5-3",
+  "size_in_bytes": 24296526,
+  "digest": "sha256:65ba375511a85d98b074ad3eeca950272ada4e324a0ab6c3e112796bb768bdfd",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N41E129_1991_2020_strict.tif",
+   "N41E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945355206,
+  "name": "east-14-1",
+  "size_in_bytes": 23769621,
+  "digest": "sha256:c65816dc49de81b2b2f78c0916ce4e1ee8f5fedb35f8628517c4c938ee269def",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E134_1991_2020_strict.tif",
+   "N35E134_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945305213,
+  "name": "east-6-2",
+  "size_in_bytes": 12531752,
+  "digest": "sha256:87367be3457520a88c27dfc8b286240dae44c039828e62aa71aaf17b65d0eb3f",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N36E140_1991_2020_strict.tif",
+   "N36E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945300277,
+  "name": "east-7-5",
+  "size_in_bytes": 46538360,
+  "digest": "sha256:930fe034351b93990796444046415666d0ca3b271179272fd6031a2b6872c76c",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E129_1991_2020_support.tif",
+   "N45E129_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945275340,
+  "name": "east-10-3",
+  "size_in_bytes": 11119675,
+  "digest": "sha256:a805a19675bcc14ddb3b9c5028a69cf1fbfd64888cc4fd70e06e57ef492ec0cd",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E130_1991_2020_strict.tif",
+   "N42E130_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945270323,
+  "name": "east-6-0",
+  "size_in_bytes": 32412726,
+  "digest": "sha256:184c0dbc269a879d865696740aa522d11f9f76f46a15c0049ce2b1ab236e0db6",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N32E131_1991_2020_strict.tif",
+   "N32E131_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945265335,
+  "name": "east-14-5",
+  "size_in_bytes": 35123280,
+  "digest": "sha256:43238063f22ee517bda7ed6134b53be93886e9511740e62780e34598e3ae6273",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E136_1991_2020_strict.tif",
+   "N45E136_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945250419,
+  "name": "east-17-2",
+  "size_in_bytes": 44453456,
+  "digest": "sha256:96d738bda01ab8c789109856bfcab7c92585aa61d0c7bff47d34a688bed712c2",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N39E140_1991_2020_strict.tif",
+   "N39E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945210520,
+  "name": "east-7-3",
+  "size_in_bytes": 20898699,
+  "digest": "sha256:195f5b31c5e38519308300842855a48d05f63ab9ec8b80fce54a51ff95b1df81",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N41E140_1991_2020_support.tif",
+   "N41E140_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945195787,
+  "name": "east-14-0",
+  "size_in_bytes": 33027451,
+  "digest": "sha256:a5c51efdf9ab6483a70550093a8f665243896fb626c3a4080e950c817eceae4a",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E133_1991_2020_strict.tif",
+   "N33E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945150713,
+  "name": "east-16-5",
+  "size_in_bytes": 11928,
+  "digest": "sha256:bd97e417bfe7ddf74e3359865a5556510981a9bf37f8d381a20b6b3e0013e8e4",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E140_1991_2020_strict.tif",
+   "N45E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945120762,
+  "name": "east-13-1",
+  "size_in_bytes": 20574865,
+  "digest": "sha256:e2b64700b8ae76462381aedc3f9aed1bb5f49f377a3b42c0d5824499a29c4770",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E133_1991_2020_support.tif",
+   "N35E133_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945056316,
+  "name": "east-10-0",
+  "size_in_bytes": 2258334,
+  "digest": "sha256:7c5a627fbcad780db97d0f1893c04e099cce5b1de14e6781fca24f508f5ff10d",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E129_1991_2020_strict.tif",
+   "N33E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945056311,
+  "name": "east-7-0",
+  "size_in_bytes": 1631159,
+  "digest": "sha256:6d6f65995523fb7e7ba93ef699622ce35b137a0c92c0ec3e59ff2a69a4de26a3",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N32E132_1991_2020_strict.tif",
+   "N32E132_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945053047,
+  "name": "east-0-1",
+  "size_in_bytes": 478947,
+  "digest": "sha256:f277e71a4650272265a033afd23c78e9a2b84887f2b720fd45103dd447ba6721",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E129_1991_2020_strict.tif",
+   "N34E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945036899,
+  "name": "east-12-1",
+  "size_in_bytes": 5145073,
+  "digest": "sha256:313d11d497f801b3f98e10e0b4a5bc132a02d97c3172efbfcac8f7bea950a5fb",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E132_1991_2020_support.tif",
+   "N35E132_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945016802,
+  "name": "east-4-2",
+  "size_in_bytes": 16210429,
+  "digest": "sha256:4f29387603694c5c08e719cc3ee804a9fd86634b12257d2bef04f8ec25623766",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N36E136_1991_2020_strict.tif",
+   "N36E136_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16945006963,
+  "name": "east-14-3",
+  "size_in_bytes": 146342,
+  "digest": "sha256:a40e058a49dd7361e62bdcfc74acb1887d22bd93b27c7910d167eefeaea03b60",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E134_1991_2020_strict.tif",
+   "N42E134_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944916599,
+  "name": "east-13-0",
+  "size_in_bytes": 22661185,
+  "digest": "sha256:d7f5e3961df61decdb92b3d327dafd6b26d25a2f24fb63e88af147f92478ebb9",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E132_1991_2020_strict.tif",
+   "N33E132_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944902122,
+  "name": "east-0-0",
+  "size_in_bytes": 86141,
+  "digest": "sha256:893baabbf2b9f2d7a79a033bd132048de4aebd52b8f3742b2d623021a7b8e3f8",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N30E129_1991_2020_strict.tif",
+   "N30E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944872205,
+  "name": "east-14-4",
+  "size_in_bytes": 34786177,
+  "digest": "sha256:ce02d7125f2d486b54ae1135ca3494ebd343f4937ec2fcf59021f10622ec6b81",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E130_1991_2020_strict.tif",
+   "N44E130_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944862324,
+  "name": "east-0-3",
+  "size_in_bytes": 163156,
+  "digest": "sha256:2cc298b27a73adaeeeaeaf7acb65552def72c1c77b31b655be934e142afebf21",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N39E142_1991_2020_strict.tif",
+   "N39E142_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944802345,
+  "name": "east-6-4",
+  "size_in_bytes": 30010245,
+  "digest": "sha256:ede3c505640531f685ef9591a2c04d2ea3f97ab6d1ba2539828d15163533547f",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E134_1991_2020_strict.tif",
+   "N43E134_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944757303,
+  "name": "east-12-0",
+  "size_in_bytes": 16467339,
+  "digest": "sha256:1c94b3716e2deac0deaf1d8f39ebd8612a9ac3d0c298c205c0c0bfdb33de50e4",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E131_1991_2020_support.tif",
+   "N33E131_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944738969,
+  "name": "east-3-4",
+  "size_in_bytes": 13940319,
+  "digest": "sha256:84f9fd7d2cc9e5a1b58727041a1d17e4eac8ddbd85b0a560b8a349b7d9394f1e",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E131_1991_2020_support.tif",
+   "N43E131_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944738927,
+  "name": "east-3-0",
+  "size_in_bytes": 6655019,
+  "digest": "sha256:7dcf149e69a529f73b7ebc9069d84768039f5c747894d44e2014c9d507f7b2ab",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N31E131_1991_2020_strict.tif",
+   "N31E131_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944731764,
+  "name": "east-16-0",
+  "size_in_bytes": 13365525,
+  "digest": "sha256:61ed77435c80dce15af547d705e332022aae3e2720834ddf38c72fb787e2d3d8",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E135_1991_2020_strict.tif",
+   "N33E135_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944712344,
+  "name": "east-11-5",
+  "size_in_bytes": 6904345,
+  "digest": "sha256:bbbfdde5bb8d5755657240a5f5d4e6dc96e81ee9fcb8aeaeaab3cf670c7344af",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E133_1991_2020_strict.tif",
+   "N45E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944712256,
+  "name": "east-4-4",
+  "size_in_bytes": 25582968,
+  "digest": "sha256:7cdba732f4669b490c8a4c6cdc574f8769cd266961a584b9af703b9b4470589c",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E132_1991_2020_strict.tif",
+   "N43E132_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944698965,
+  "name": "east-12-5",
+  "size_in_bytes": 18903831,
+  "digest": "sha256:d3dd1b50c65e0f3a583fcbbbd56763d94854d76c5259e9c092bb62ef174a03be",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E134_1991_2020_strict.tif",
+   "N45E134_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944682305,
+  "name": "east-12-3",
+  "size_in_bytes": 825467,
+  "digest": "sha256:dd6933b7d5779dc838d77f13b4201e064cf35728208e9b3813ddf8efa9363b64",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E132_1991_2020_strict.tif",
+   "N42E132_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944603903,
+  "name": "east-4-1",
+  "size_in_bytes": 10563916,
+  "digest": "sha256:8364c3b8efd4bec255f38b05ff87eec40ceaf50ae5d84349f0c3043cf471ee7f",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E133_1991_2020_strict.tif",
+   "N34E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944587455,
+  "name": "east-11-3",
+  "size_in_bytes": 747679,
+  "digest": "sha256:f5b2a2f9bc72382c41b44fd6f899814117a3e7306ce1b13e67457271b7162db5",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E131_1991_2020_strict.tif",
+   "N42E131_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944587387,
+  "name": "east-4-5",
+  "size_in_bytes": 1815130,
+  "digest": "sha256:d319beb575420bb26c36d7bc33fa0dbdb380839b7f6614a8c30c9ea75dbbfe54",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E143_1991_2020_support.tif",
+   "N44E143_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944577631,
+  "name": "east-9-3",
+  "size_in_bytes": 28434609,
+  "digest": "sha256:efe7f9e957fe4d4dd7ac82f96ba9b07aad17190cc96476e2cbd9773074e031c1",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E129_1991_2020_strict.tif",
+   "N42E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944447767,
+  "name": "east-3-3",
+  "size_in_bytes": 40304749,
+  "digest": "sha256:0fd38d86d36ae617dc33030ad2a5f3a1e99361f4c029f3f043a59445840e9f56",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N40E140_1991_2020_support.tif",
+   "N40E140_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944442674,
+  "name": "east-1-2",
+  "size_in_bytes": 19908417,
+  "digest": "sha256:7dc63eaf2f83f9f049a0a988e4770988321aeea28e68130a513f2376851ed7ef",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N36E129_1991_2020_strict.tif",
+   "N36E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944392496,
+  "name": "east-6-5",
+  "size_in_bytes": 5587948,
+  "digest": "sha256:160f33495a9e68266d2dd554512cf48eca545f88bd2a2305be5c06fcbae7a9fe",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E145_1991_2020_strict.tif",
+   "N44E145_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944372643,
+  "name": "east-8-5",
+  "size_in_bytes": 28645876,
+  "digest": "sha256:5068581b75938f92fb5074fa9f650213eee1a751d4aafa64c4f897c116141a9e",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E130_1991_2020_strict.tif",
+   "N45E130_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944369109,
+  "name": "east-4-3",
+  "size_in_bytes": 9681783,
+  "digest": "sha256:ac3f82a88336f464e30005cb0ac704a8ba9140c375563bfa561c0cd757bc348b",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N40E141_1991_2020_strict.tif",
+   "N40E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944327739,
+  "name": "east-2-2",
+  "size_in_bytes": 428470,
+  "digest": "sha256:97a1daff7b2a04411d7d12f19f3af78c02fb11549007e8cc6aa0a14ee276af95",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N36E133_1991_2020_strict.tif",
+   "N36E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944299406,
+  "name": "east-11-2",
+  "size_in_bytes": 3880319,
+  "digest": "sha256:d3d80729218671db54b79cfa9df5aec21ec3ca8a6225ec56be1e9fb91b8a80c9",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N37E138_1991_2020_support.tif",
+   "N37E138_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944269266,
+  "name": "east-4-0",
+  "size_in_bytes": 1063121,
+  "digest": "sha256:d1121f23e2cbabb10c8da172c215f3f13c48a590322cb98cb6bf9aa682f3254d",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N32E129_1991_2020_strict.tif",
+   "N32E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944227601,
+  "name": "east-12-4",
+  "size_in_bytes": 1436559,
+  "digest": "sha256:4df62f6001cf81090f86d3abbe24ab3515f4b2631e771ddc3171207a4bb8de22",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E145_1991_2020_strict.tif",
+   "N43E145_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944212803,
+  "name": "east-2-1",
+  "size_in_bytes": 18468766,
+  "digest": "sha256:83a7de340fc667106fd2116103776f660f9c389a8b52549d592e920cd1c34dc9",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E131_1991_2020_strict.tif",
+   "N34E131_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944207063,
+  "name": "east-7-4",
+  "size_in_bytes": 2882780,
+  "digest": "sha256:851a5c83619e954ff32cb5ced1384d8793ef10700fd49b3e7e11f4769cbcc94c",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E135_1991_2020_strict.tif",
+   "N43E135_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944207016,
+  "name": "east-15-5",
+  "size_in_bytes": 10514042,
+  "digest": "sha256:9b5e2a4e3a84fbcd8525673d9ecf2982284bab36e9a1aa7dc408c5d21c95be66",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E137_1991_2020_support.tif",
+   "N45E137_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944177694,
+  "name": "east-5-4",
+  "size_in_bytes": 43380916,
+  "digest": "sha256:3af9ee487221f9014aef7773cad1913891edbfad8d3627a0efb10c1c3bbfe575",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E133_1991_2020_strict.tif",
+   "N43E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944149421,
+  "name": "east-8-3",
+  "size_in_bytes": 3240050,
+  "digest": "sha256:0df66b39850800b660a4014a739572f0ade3faa1313ccfa2e65ccd69dc15162d",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N41E141_1991_2020_strict.tif",
+   "N41E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944144581,
+  "name": "east-14-2",
+  "size_in_bytes": 17281592,
+  "digest": "sha256:f58ccc3e87b55c02b3268b88ff3bdb222c3b16b3de9f6b4861bc4ed37448ad7f",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N38E139_1991_2020_strict.tif",
+   "N38E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944144529,
+  "name": "east-12-2",
+  "size_in_bytes": 33034776,
+  "digest": "sha256:b32e688eb43a25b41ee4e6b12febb6a84e9f11ddfdc9a2e901f99724f3bc7122",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N37E139_1991_2020_strict.tif",
+   "N37E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944129570,
+  "name": "east-1-1",
+  "size_in_bytes": 420754,
+  "digest": "sha256:2a9826b3099c002211f17593730b37f2a3369f8fe736d4e20220fde546e63452",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E130_1991_2020_strict.tif",
+   "N34E130_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944129501,
+  "name": "east-8-4",
+  "size_in_bytes": 7428083,
+  "digest": "sha256:bf88e1eb291a0b1419dcdc4c035b412be6c06e33eed73669ea89fb0b8ede825f",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E140_1991_2020_strict.tif",
+   "N43E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-01.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944117615,
+  "name": "east-11-0",
+  "size_in_bytes": 23609356,
+  "digest": "sha256:c3d416295edf0cb943b0fb33579f43c87dc2f6b1d1a5849c16b9d9ea70a5b003",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E130_1991_2020_support.tif",
+   "N33E130_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944082983,
+  "name": "east-9-5",
+  "size_in_bytes": 16661310,
+  "digest": "sha256:4c5317549cd5057f4aaa077d7a629d9e8c7f09dcc289e53d3669e0919956ef8e",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E131_1991_2020_strict.tif",
+   "N45E131_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944053027,
+  "name": "east-3-1",
+  "size_in_bytes": 27737974,
+  "digest": "sha256:9dc2e050572406b958599e9cf1c0aaf87afa74da2b13f3338ba4e91e00db3ba8",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E132_1991_2020_strict.tif",
+   "N34E132_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944047964,
+  "name": "east-0-2",
+  "size_in_bytes": 100316,
+  "digest": "sha256:cb31d4b7d20b531b09e131fcc880799a5ab482a33dbb351782b0e2b2e22e637b",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E140_1991_2020_strict.tif",
+   "N35E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16944009728,
+  "name": "east-9-1",
+  "size_in_bytes": 6624475,
+  "digest": "sha256:59dd861734c8d45a1d7ab6221e1c311c20544dc4102160297199173bf9ee6d0e",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E138_1991_2020_support.tif",
+   "N34E138_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943984718,
+  "name": "east-5-5",
+  "size_in_bytes": 222708,
+  "digest": "sha256:a4857e1eac4cbf149816a818bebf338beaf760f5ab5237fe9d9daf40149be135",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E144_1991_2020_strict.tif",
+   "N44E144_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943974806,
+  "name": "east-9-2",
+  "size_in_bytes": 786195,
+  "digest": "sha256:0bc4eb61d93462cc914b955abaeb444c60b7e90823aeae7c07b25ed89fd7b5d1",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N37E136_1991_2020_strict.tif",
+   "N37E136_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943974776,
+  "name": "east-2-4",
+  "size_in_bytes": 46679350,
+  "digest": "sha256:4c9bfbaf298e9e999ba52d9c443f1c9c901699b561d8e4e611a417639ae261d3",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E130_1991_2020_strict.tif",
+   "N43E130_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943962797,
+  "name": "east-11-1",
+  "size_in_bytes": 9960767,
+  "digest": "sha256:e8532e12501858664fbc6a781b94ca75ef802dfb5ab4957be77b68eb2230fa9b",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E129_1991_2020_strict.tif",
+   "N35E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943954830,
+  "name": "east-1-5",
+  "size_in_bytes": 4871398,
+  "digest": "sha256:81526cf22388bbb2af5e6748a2c078e5fd2bf65161e5231fdb7c053f8ce55df0",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E136_1991_2020_strict.tif",
+   "N44E136_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943939897,
+  "name": "east-2-5",
+  "size_in_bytes": 3687129,
+  "digest": "sha256:565785ffdd60a5257fa8b5bc0b64d2e77cfb38589a64e10ea8bbfc3f953bae99",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E141_1991_2020_strict.tif",
+   "N44E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943909960,
+  "name": "east-11-4",
+  "size_in_bytes": 26203932,
+  "digest": "sha256:691461e30dff14d729b2aa7ddd5639f0f248240a2bba54597c9b97002ffe995b",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E144_1991_2020_support.tif",
+   "N43E144_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943879961,
+  "name": "east-9-0",
+  "size_in_bytes": 16379,
+  "digest": "sha256:f63ccc3658faba4287610d781d2e60591da22d950664e2a965f2f19ffc59800c",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N32E139_1991_2020_strict.tif",
+   "N32E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943879931,
+  "name": "east-2-0",
+  "size_in_bytes": 212813,
+  "digest": "sha256:abd4643b0ec95f358008a76df014621c7deeaaba1c35d70537901915f143062d",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N31E129_1991_2020_strict.tif",
+   "N31E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943869848,
+  "name": "east-2-3",
+  "size_in_bytes": 618276,
+  "digest": "sha256:e14842306a6d482062951245d2ae317012a1341ab008d9c5e786cfc139a71d7e",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N40E139_1991_2020_strict.tif",
+   "N40E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943859880,
+  "name": "east-8-0",
+  "size_in_bytes": 27205,
+  "digest": "sha256:bddaa67bb0a28a3fcc485cdec20ee0a9bca1c949b75667202ee6fdd34cb3f855",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N32E133_1991_2020_strict.tif",
+   "N32E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943838044,
+  "name": "east-6-3",
+  "size_in_bytes": 80698,
+  "digest": "sha256:cfbbd3d9855c20aa290cd04ddc699a0855a79da98ac5ab905bd0971c1bbebcc7",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N41E139_1991_2020_strict.tif",
+   "N41E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943642975,
+  "name": "east-15-4",
+  "size_in_bytes": 19376269,
+  "digest": "sha256:4f7bb7c750ff7c1ec424c72a8dc92ed44c3f39fe20334fd48a7555b7405e8647",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E131_1991_2020_strict.tif",
+   "N44E131_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943628232,
+  "name": "east-13-4",
+  "size_in_bytes": 23347487,
+  "digest": "sha256:c96c79e6ca0b79420a1cb3f89f33ba4e90aeacc7cc8c41f701c30053ee64918b",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E129_1991_2020_strict.tif",
+   "N44E129_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943598266,
+  "name": "east-10-4",
+  "size_in_bytes": 23113758,
+  "digest": "sha256:8e2e0623a3bc6cce961e21f81575d47966bdc2c6999170e3cd35477d210e3737",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N43E143_1991_2020_strict.tif",
+   "N43E143_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943598206,
+  "name": "east-15-2",
+  "size_in_bytes": 2930511,
+  "digest": "sha256:ccf85661bb44558f8de9d44a9036e1a3a00ee793e0b7efdfda411b65257d70af",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N38E141_1991_2020_strict.tif",
+   "N38E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943583402,
+  "name": "east-7-1",
+  "size_in_bytes": 23395728,
+  "digest": "sha256:f984e9b1bfd5947128160b971bf1a02d5f686cf790bc579861fd0e18b864f162",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E136_1991_2020_strict.tif",
+   "N34E136_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943563409,
+  "name": "east-18-5",
+  "size_in_bytes": 672901,
+  "digest": "sha256:440da944eae7160fd6b7d6538ebaf65186af8645164be9e345c8fd4fd53a30e1",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E142_1991_2020_strict.tif",
+   "N45E142_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943563360,
+  "name": "east-0-4",
+  "size_in_bytes": 8861939,
+  "digest": "sha256:bfe76f9a3f53f5939877b27401da605059f020741191272d101d27a63cda2a69",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E143_1991_2020_strict.tif",
+   "N42E143_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943548533,
+  "name": "east-6-1",
+  "size_in_bytes": 28914505,
+  "digest": "sha256:a673678517f067613835c6e7ff58daee0022f1ff557b34a5b851de8fe14a9e72",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E135_1991_2020_strict.tif",
+   "N34E135_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943538647,
+  "name": "east-16-3",
+  "size_in_bytes": 27663933,
+  "digest": "sha256:64a57e7101009ff27873a1276dd46904b5c36a1683617fe3abceec9dd26fc327",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E140_1991_2020_strict.tif",
+   "N42E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943528683,
+  "name": "east-13-3",
+  "size_in_bytes": 4952069,
+  "digest": "sha256:a078ed91ddf007ab64855c6ec9b870413cec1c5319a3d9a6f0a2a59d263f893c",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E133_1991_2020_strict.tif",
+   "N42E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943503640,
+  "name": "east-15-0",
+  "size_in_bytes": 16573624,
+  "digest": "sha256:7229e0efc4f0216e742bf5723ad961f0e78f35e938e0586745a2c9ad028670c2",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E134_1991_2020_support.tif",
+   "N33E134_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943493769,
+  "name": "east-17-1",
+  "size_in_bytes": 28746195,
+  "digest": "sha256:4c119267bb8abf32f90592d31889a8e8e122b938923bcde91a88d576eb69f8e2",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E137_1991_2020_strict.tif",
+   "N35E137_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943453855,
+  "name": "east-13-2",
+  "size_in_bytes": 44053646,
+  "digest": "sha256:fc4468b353526b79e7d83f8deb831f7bb7dc2f8335b15cbfe910d9774c1da332",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N37E140_1991_2020_strict.tif",
+   "N37E140_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943398961,
+  "name": "east-16-4",
+  "size_in_bytes": 4781237,
+  "digest": "sha256:69f6f4d18373a03487c0b306da82fe154c7f8401a75278b59d7775ee646cb084",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E132_1991_2020_strict.tif",
+   "N44E132_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943354004,
+  "name": "east-16-2",
+  "size_in_bytes": 1383430,
+  "digest": "sha256:b36710e6c371ec980102161b5b386f0b17c3503a2afce7cb997467c4151397a4",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N39E139_1991_2020_strict.tif",
+   "N39E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943354000,
+  "name": "east-16-1",
+  "size_in_bytes": 26643311,
+  "digest": "sha256:080498fea107b0ce9b6369813f194e426d1af7dc53a882af294a2a54a8bda461",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E136_1991_2020_strict.tif",
+   "N35E136_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943239502,
+  "name": "east-17-5",
+  "size_in_bytes": 1001514,
+  "digest": "sha256:dfa37d8875088ad60402a79bfd482a75ed0171e49b2936aafeb0087bef47842f",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E141_1991_2020_strict.tif",
+   "N45E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943224234,
+  "name": "east-5-2",
+  "size_in_bytes": 22377513,
+  "digest": "sha256:b00ba36d527ab5249db625b55a4fff8d6f679c7a164ea1e025f5682347046b4e",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N36E139_1991_2020_strict.tif",
+   "N36E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943219379,
+  "name": "east-18-0",
+  "size_in_bytes": 450749,
+  "digest": "sha256:ca4eda33ddbabebccb8ddbe8241f5f585d6613748ac61691f705ea759db565bc",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E139_1991_2020_strict.tif",
+   "N33E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943149281,
+  "name": "east-13-5",
+  "size_in_bytes": 36331598,
+  "digest": "sha256:1d5b3a744e97776d2ce3010071f311eafe02708760851d0a495d30773c116a41",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E135_1991_2020_support.tif",
+   "N45E135_1991_2020_strict.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943134636,
+  "name": "east-5-0",
+  "size_in_bytes": 22160092,
+  "digest": "sha256:49a1fcee0ec2a6efed457d70398962ef887257ec1cd8f41d32a9472ad4efce95",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N32E130_1991_2020_strict.tif",
+   "N32E130_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943099578,
+  "name": "east-18-1",
+  "size_in_bytes": 7509253,
+  "digest": "sha256:62d7fcff37308a392035f42f587ac469e2355741a831ae8328e526e6b135ae84",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E139_1991_2020_strict.tif",
+   "N35E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943044405,
+  "name": "east-5-1",
+  "size_in_bytes": 6878897,
+  "digest": "sha256:d7369ba54ff324011595a55290d90046ba2e4be89dd38f0378c2ac4f47783286",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E134_1991_2020_strict.tif",
+   "N34E134_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943024438,
+  "name": "east-10-2",
+  "size_in_bytes": 383574,
+  "digest": "sha256:75c6fba84cb523122b25c5f65aac1e0152ef6edca4f43a45eac8f04ba775d461",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N37E137_1991_2020_strict.tif",
+   "N37E137_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943014460,
+  "name": "east-10-1",
+  "size_in_bytes": 2569473,
+  "digest": "sha256:84eff3c5a5d8c454fde58fb2fa4150ea9dba17a9611e7b7432f71e8f5c993306",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N34E139_1991_2020_strict.tif",
+   "N34E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16943009471,
+  "name": "east-17-0",
+  "size_in_bytes": 531117,
+  "digest": "sha256:d7fdfbcebb8fa468943be2cd4f2d03d7d4fa265cb8d758ce4fcbc34e6803b0a5",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N33E136_1991_2020_strict.tif",
+   "N33E136_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16942994651,
+  "name": "east-15-1",
+  "size_in_bytes": 24970326,
+  "digest": "sha256:9d7fda4cd7b165433c6e9cdb51acde215773f84edb744ee9ac38a1374a0cdf19",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N35E135_1991_2020_strict.tif",
+   "N35E135_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16942979884,
+  "name": "east-10-5",
+  "size_in_bytes": 5492427,
+  "digest": "sha256:dda41844f1e2f2c9deda5da8ef25f733826fbe03d6c5a423df09e71a6b5e59e7",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N45E132_1991_2020_strict.tif",
+   "N45E132_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16942969816,
+  "name": "east-18-4",
+  "size_in_bytes": 35625991,
+  "digest": "sha256:61722df893cce920237af6c3c9a58a80ad9cc5409ac4c44bad4a8e06b2c14b1a",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E134_1991_2020_strict.tif",
+   "N44E134_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16942964836,
+  "name": "east-18-2",
+  "size_in_bytes": 41693517,
+  "digest": "sha256:9a3cbbbe9a5e15e14085abf728b4dd3b43b5bbc2148f697d751026bbabd0be43",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N39E141_1991_2020_strict.tif",
+   "N39E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16942954875,
+  "name": "east-17-4",
+  "size_in_bytes": 19440158,
+  "digest": "sha256:8e02a6f40ba49d59060edce75fcd03b45c625f770d725e17b6fc0a03875e8377",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N44E133_1991_2020_strict.tif",
+   "N44E133_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16942939844,
+  "name": "east-15-3",
+  "size_in_bytes": 5017056,
+  "digest": "sha256:4f36e3b8afa232fd4a24120dece981fd3e2349761bff9b881b10693a1d78e83b",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E139_1991_2020_strict.tif",
+   "N42E139_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49678210143,
+  "id": 16942789750,
+  "name": "east-17-3",
+  "size_in_bytes": 16233284,
+  "digest": "sha256:4b704a8f9712e7b25939bef16ddad147c8c6938e883f56f498e723fa90cd6756",
+  "expires_at": "2027-03-15T23:53:48Z",
+  "tifs": [
+   "N42E141_1991_2020_strict.tif",
+   "N42E141_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49678210143-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952915004,
+  "name": "maps-7",
+  "size_in_bytes": 225866939,
+  "digest": "sha256:ceae131daa5e5b4921f46abeeb06cfe45937da256a25eabf84530b1256eabc3f",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N09E040_1991_2020_support.tif",
+   "N09E040_1991_2020_strict.tif",
+   "N18E106_1991_2020_strict.tif",
+   "N18E106_1991_2020_support.tif",
+   "N32E107_1991_2020_strict.tif",
+   "N32E107_1991_2020_support.tif",
+   "N37E103_1991_2020_strict.tif",
+   "N37E103_1991_2020_support.tif",
+   "N38E048_1991_2020_strict.tif",
+   "N38E048_1991_2020_support.tif",
+   "N39E078_1991_2020_strict.tif",
+   "N39E078_1991_2020_support.tif",
+   "N39W110_1991_2020_strict.tif",
+   "N39W110_1991_2020_support.tif",
+   "N59E007_1991_2020_strict.tif",
+   "N59E007_1991_2020_support.tif",
+   "S02E149_1991_2020_strict.tif",
+   "S02E149_1991_2020_support.tif",
+   "S09E116_1991_2020_strict.tif",
+   "S09E116_1991_2020_support.tif",
+   "S10E150_1991_2020_strict.tif",
+   "S10E150_1991_2020_support.tif",
+   "S20W054_1991_2020_strict.tif",
+   "S20W054_1991_2020_support.tif",
+   "S35E018_1991_2020_strict.tif",
+   "S35E018_1991_2020_support.tif",
+   "S48W072_1991_2020_strict.tif",
+   "S48W072_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952900039,
+  "name": "maps-11",
+  "size_in_bytes": 185947616,
+  "digest": "sha256:1fe779c53ae012233001cba22e9a4195ea6559f79f1f83945d43fa0dc5f3d53a",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N00E099_1991_2020_strict.tif",
+   "N00E099_1991_2020_support.tif",
+   "N06E000_1991_2020_strict.tif",
+   "N06E000_1991_2020_support.tif",
+   "N31E054_1991_2020_strict.tif",
+   "N31E054_1991_2020_support.tif",
+   "N38E086_1991_2020_strict.tif",
+   "N38E086_1991_2020_support.tif",
+   "N40E021_1991_2020_strict.tif",
+   "N40E021_1991_2020_support.tif",
+   "N41E013_1991_2020_strict.tif",
+   "N41E013_1991_2020_support.tif",
+   "N41E040_1991_2020_strict.tif",
+   "N41E040_1991_2020_support.tif",
+   "N46E014_1991_2020_strict.tif",
+   "N46E014_1991_2020_support.tif",
+   "N56W159_1991_2020_strict.tif",
+   "N56W159_1991_2020_support.tif",
+   "S15E047_1991_2020_strict.tif",
+   "S15E047_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952840329,
+  "name": "maps-3",
+  "size_in_bytes": 195488168,
+  "digest": "sha256:0f42eb0948502c13ae777f109ec7593a151ea15f25907c4b51130c4afcb8e101",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N08W062_1991_2020_strict.tif",
+   "N08W062_1991_2020_support.tif",
+   "N14E075_1991_2020_strict.tif",
+   "N14E075_1991_2020_support.tif",
+   "N14W092_1991_2020_strict.tif",
+   "N14W092_1991_2020_support.tif",
+   "N39E094_1991_2020_strict.tif",
+   "N39E094_1991_2020_support.tif",
+   "N42W006_1991_2020_strict.tif",
+   "N42W006_1991_2020_support.tif",
+   "N52E156_1991_2020_strict.tif",
+   "N52E156_1991_2020_support.tif",
+   "N59W125_1991_2020_strict.tif",
+   "N59W125_1991_2020_support.tif",
+   "S02E012_1991_2020_strict.tif",
+   "S02E012_1991_2020_support.tif",
+   "S17W006_1991_2020_strict.tif",
+   "S17W006_1991_2020_support.tif",
+   "S17W050_1991_2020_strict.tif",
+   "S17W050_1991_2020_support.tif",
+   "S32E150_1991_2020_strict.tif",
+   "S32E150_1991_2020_support.tif",
+   "S40W072_1991_2020_strict.tif",
+   "S40W072_1991_2020_support.tif",
+   "S46E170_1991_2020_strict.tif",
+   "S46E170_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952790075,
+  "name": "stats-12",
+  "size_in_bytes": 10800,
+  "digest": "sha256:69653e940ed42c8a59dfc91b111a375e0c8ea32bd43e8c9a36295a9963889c03",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952746285,
+  "name": "stats-13",
+  "size_in_bytes": 12780,
+  "digest": "sha256:6d15204db7b2321e6ba8ef700353c3e49106bf8693ec351bc5b2f785811e348b",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952746212,
+  "name": "stats-4",
+  "size_in_bytes": 11384,
+  "digest": "sha256:1bd670c73c2a606a07e04dcae0760eeb4220376c6dcd6234834da3078f4f4b99",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952730393,
+  "name": "maps-9",
+  "size_in_bytes": 106283067,
+  "digest": "sha256:0f7976fb99e59d1adcc17f20332c68c321f4a47bfd8c03432cdad3cd94579de4",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N25E039_1991_2020_strict.tif",
+   "N25E039_1991_2020_support.tif",
+   "N47W121_1991_2020_strict.tif",
+   "N47W121_1991_2020_support.tif",
+   "S05E134_1991_2020_strict.tif",
+   "S05E134_1991_2020_support.tif",
+   "S08E031_1991_2020_strict.tif",
+   "S08E031_1991_2020_support.tif",
+   "S11E033_1991_2020_strict.tif",
+   "S11E033_1991_2020_support.tif",
+   "S16E166_1991_2020_strict.tif",
+   "S16E166_1991_2020_support.tif",
+   "S54W071_1991_2020_strict.tif",
+   "S54W071_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952700606,
+  "name": "stats-3",
+  "size_in_bytes": 12876,
+  "digest": "sha256:f70579a46b295a63954af00fb78d9a3f4f1e84d55d4c0297513e4db91a184ef2",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-01.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952696581,
+  "name": "maps-5",
+  "size_in_bytes": 351479214,
+  "digest": "sha256:bacfafbbac249f5b00aee8fdc507ae2823469e3727c310e3c452b2333bec39c3",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N02W060_1991_2020_strict.tif",
+   "N02W060_1991_2020_support.tif",
+   "N09E044_1991_2020_strict.tif",
+   "N09E044_1991_2020_support.tif",
+   "N10E076_1991_2020_strict.tif",
+   "N10E076_1991_2020_support.tif",
+   "N27E089_1991_2020_strict.tif",
+   "N27E089_1991_2020_support.tif",
+   "N33E106_1991_2020_strict.tif",
+   "N33E106_1991_2020_support.tif",
+   "N34E106_1991_2020_strict.tif",
+   "N34E106_1991_2020_support.tif",
+   "N35E076_1991_2020_strict.tif",
+   "N35E076_1991_2020_support.tif",
+   "N37E069_1991_2020_strict.tif",
+   "N37E069_1991_2020_support.tif",
+   "N40E048_1991_2020_strict.tif",
+   "N40E048_1991_2020_support.tif",
+   "N42E023_1991_2020_strict.tif",
+   "N42E023_1991_2020_support.tif",
+   "N42W007_1991_2020_strict.tif",
+   "N42W007_1991_2020_support.tif",
+   "N44E086_1991_2020_strict.tif",
+   "N44E086_1991_2020_support.tif",
+   "N48E081_1991_2020_strict.tif",
+   "N48E081_1991_2020_support.tif",
+   "N52E110_1991_2020_strict.tif",
+   "N52E110_1991_2020_support.tif",
+   "S01W091_1991_2020_support.tif",
+   "S01W091_1991_2020_strict.tif",
+   "S23E132_1991_2020_strict.tif",
+   "S23E132_1991_2020_support.tif",
+   "S24W045_1991_2020_strict.tif",
+   "S24W045_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952640608,
+  "name": "maps-13",
+  "size_in_bytes": 175639405,
+  "digest": "sha256:256181f5ee47241c86a3a0cf5f3fe604870cbc1df44c09ea01dabf922a000be5",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N10E004_1991_2020_support.tif",
+   "N10E004_1991_2020_strict.tif",
+   "N26E094_1991_2020_strict.tif",
+   "N26E094_1991_2020_support.tif",
+   "N26E112_1991_2020_strict.tif",
+   "N26E112_1991_2020_support.tif",
+   "N28E051_1991_2020_strict.tif",
+   "N28E051_1991_2020_support.tif",
+   "N33E071_1991_2020_strict.tif",
+   "N33E071_1991_2020_support.tif",
+   "N46W082_1991_2020_strict.tif",
+   "N46W082_1991_2020_support.tif",
+   "N57E115_1991_2020_strict.tif",
+   "N57E115_1991_2020_support.tif",
+   "N57W077_1991_2020_strict.tif",
+   "N57W077_1991_2020_support.tif",
+   "S16E036_1991_2020_strict.tif",
+   "S16E036_1991_2020_support.tif",
+   "S16W059_1991_2020_strict.tif",
+   "S16W059_1991_2020_support.tif",
+   "S25E118_1991_2020_strict.tif",
+   "S25E118_1991_2020_support.tif",
+   "S31W072_1991_2020_strict.tif",
+   "S31W072_1991_2020_support.tif",
+   "S55W069_1991_2020_strict.tif",
+   "S55W069_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952640429,
+  "name": "stats-9",
+  "size_in_bytes": 8949,
+  "digest": "sha256:90826ffb967baf8e99d5ae92c80919b9503474a01757555261a5ef175627c03a",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952545469,
+  "name": "maps-12",
+  "size_in_bytes": 102577764,
+  "digest": "sha256:5b6824e383dc7c5392197b6a079bcefdc28abbdb529732a10fb3bea8881f3b42",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N06W059_1991_2020_strict.tif",
+   "N06W059_1991_2020_support.tif",
+   "N13E079_1991_2020_strict.tif",
+   "N13E079_1991_2020_support.tif",
+   "N14E022_1991_2020_strict.tif",
+   "N14E022_1991_2020_support.tif",
+   "N30E122_1991_2020_strict.tif",
+   "N30E122_1991_2020_support.tif",
+   "N31E075_1991_2020_strict.tif",
+   "N31E075_1991_2020_support.tif",
+   "N32E099_1991_2020_strict.tif",
+   "N32E099_1991_2020_support.tif",
+   "N36E037_1991_2020_strict.tif",
+   "N36E037_1991_2020_support.tif",
+   "N36E084_1991_2020_strict.tif",
+   "N36E084_1991_2020_support.tif",
+   "N45E102_1991_2020_strict.tif",
+   "N45E102_1991_2020_support.tif",
+   "S18E030_1991_2020_strict.tif",
+   "S18E030_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952407504,
+  "name": "stats-5",
+  "size_in_bytes": 15525,
+  "digest": "sha256:715c261e4ecd54334fb965e59df0039bf4dac84d52e359904fe44cfe3a522301",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952407351,
+  "name": "stats-11",
+  "size_in_bytes": 10726,
+  "digest": "sha256:4a0f6af6f691df4860dddc17186497cf84da0fbdcb52f6f2c41aecc7b4741297",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952360810,
+  "name": "maps-2",
+  "size_in_bytes": 92470336,
+  "digest": "sha256:05d856b130ce3d87ed6d39fb3fd8b70db3da1fb09b828f41993d4fa48805da10",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N04E012_1991_2020_strict.tif",
+   "N04E012_1991_2020_support.tif",
+   "N09W064_1991_2020_strict.tif",
+   "N09W064_1991_2020_support.tif",
+   "N18E007_1991_2020_strict.tif",
+   "N18E007_1991_2020_support.tif",
+   "N23E038_1991_2020_strict.tif",
+   "N23E038_1991_2020_support.tif",
+   "N24E072_1991_2020_strict.tif",
+   "N24E072_1991_2020_support.tif",
+   "N37W105_1991_2020_strict.tif",
+   "N37W105_1991_2020_support.tif",
+   "N38E073_1991_2020_strict.tif",
+   "N38E073_1991_2020_support.tif",
+   "N40E070_1991_2020_strict.tif",
+   "N40E070_1991_2020_support.tif",
+   "N59E102_1991_2020_strict.tif",
+   "N59E102_1991_2020_support.tif",
+   "S09E015_1991_2020_strict.tif",
+   "S09E015_1991_2020_support.tif",
+   "S23E027_1991_2020_strict.tif",
+   "S23E027_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952326463,
+  "name": "maps-8",
+  "size_in_bytes": 99019004,
+  "digest": "sha256:d21c2138e99f6ebf5b17b18f9b7f6acdd9a02ca7e24b336549ab4aa4938f549c",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N06E008_1991_2020_strict.tif",
+   "N06E008_1991_2020_support.tif",
+   "N07W072_1991_2020_strict.tif",
+   "N07W072_1991_2020_support.tif",
+   "N08E041_1991_2020_strict.tif",
+   "N08E041_1991_2020_support.tif",
+   "N16E074_1991_2020_strict.tif",
+   "N16E074_1991_2020_support.tif",
+   "N33W008_1991_2020_support.tif",
+   "N33W008_1991_2020_strict.tif",
+   "N49E134_1991_2020_strict.tif",
+   "N49E134_1991_2020_support.tif",
+   "N53W060_1991_2020_strict.tif",
+   "N53W060_1991_2020_support.tif",
+   "S02E036_1991_2020_strict.tif",
+   "S02E036_1991_2020_support.tif",
+   "S04E101_1991_2020_strict.tif",
+   "S04E101_1991_2020_support.tif",
+   "S12E039_1991_2020_strict.tif",
+   "S12E039_1991_2020_support.tif",
+   "S17E027_1991_2020_strict.tif",
+   "S17E027_1991_2020_support.tif",
+   "S28W065_1991_2020_strict.tif",
+   "S28W065_1991_2020_support.tif",
+   "S41E172_1991_2020_strict.tif",
+   "S41E172_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-02.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952290974,
+  "name": "maps-6",
+  "size_in_bytes": 207810110,
+  "digest": "sha256:3db645494d3e6676f578256418420e43c1cb6f7bea67ab15102085fd39a9cace",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N00E032_1991_2020_strict.tif",
+   "N00E032_1991_2020_support.tif",
+   "N04E008_1991_2020_strict.tif",
+   "N04E008_1991_2020_support.tif",
+   "N24E093_1991_2020_strict.tif",
+   "N24E093_1991_2020_support.tif",
+   "N28E037_1991_2020_strict.tif",
+   "N28E037_1991_2020_support.tif",
+   "N29E031_1991_2020_strict.tif",
+   "N29E031_1991_2020_support.tif",
+   "N29E063_1991_2020_strict.tif",
+   "N29E063_1991_2020_support.tif",
+   "N36W080_1991_2020_strict.tif",
+   "N36W080_1991_2020_support.tif",
+   "N38W006_1991_2020_strict.tif",
+   "N38W006_1991_2020_support.tif",
+   "N39E091_1991_2020_strict.tif",
+   "N39E091_1991_2020_support.tif",
+   "N41W124_1991_2020_strict.tif",
+   "N41W124_1991_2020_support.tif",
+   "N44E003_1991_2020_strict.tif",
+   "N44E003_1991_2020_support.tif",
+   "N45E019_1991_2020_strict.tif",
+   "N45E019_1991_2020_support.tif",
+   "N54E109_1991_2020_strict.tif",
+   "N54E109_1991_2020_support.tif",
+   "S14W061_1991_2020_strict.tif",
+   "S14W061_1991_2020_support.tif",
+   "S14W173_1991_2020_strict.tif",
+   "S14W173_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952201895,
+  "name": "mci-acc-2",
+  "size_in_bytes": 1989050,
+  "digest": "sha256:6620b27ff04d3bf06ef67413522d0721fa701ca35f4f4b030d8960ea324bc2db",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952166128,
+  "name": "stats-0",
+  "size_in_bytes": 12086,
+  "digest": "sha256:e77670cf08c6b83db27fdf9f3c46e3841907c389610ca15836023f154fbc76fe",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952108589,
+  "name": "stats-7",
+  "size_in_bytes": 13456,
+  "digest": "sha256:d6fd14d29453e9258a54d397fd0932a3f5ccb2f84fc50f04ea6e0750046aebc8",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16952103348,
+  "name": "maps-4",
+  "size_in_bytes": 85069980,
+  "digest": "sha256:b2f644678e65be060bf712dd2695c990ca9414c6bba716d2e1dd6f3ae77ef8e8",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N07W005_1991_2020_support.tif",
+   "N07W005_1991_2020_strict.tif",
+   "N23W082_1991_2020_strict.tif",
+   "N23W082_1991_2020_support.tif",
+   "N41E009_1991_2020_strict.tif",
+   "N41E009_1991_2020_support.tif",
+   "N41E111_1991_2020_strict.tif",
+   "N41E111_1991_2020_support.tif",
+   "N44E114_1991_2020_strict.tif",
+   "N44E114_1991_2020_support.tif",
+   "N51W129_1991_2020_strict.tif",
+   "N51W129_1991_2020_support.tif",
+   "N52E102_1991_2020_strict.tif",
+   "N52E102_1991_2020_support.tif",
+   "S04W080_1991_2020_strict.tif",
+   "S04W080_1991_2020_support.tif",
+   "S08E144_1991_2020_strict.tif",
+   "S08E144_1991_2020_support.tif",
+   "S13W064_1991_2020_strict.tif",
+   "S13W064_1991_2020_support.tif",
+   "S31E023_1991_2020_strict.tif",
+   "S31E023_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951856670,
+  "name": "maps-0",
+  "size_in_bytes": 219596848,
+  "digest": "sha256:c5605d7930268dad56249aa97871abd4bab0ac8efa0e3581866d2a6d87633fac",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N08E048_1991_2020_strict.tif",
+   "N08E048_1991_2020_support.tif",
+   "N21E082_1991_2020_strict.tif",
+   "N21E082_1991_2020_support.tif",
+   "N31W010_1991_2020_strict.tif",
+   "N31W010_1991_2020_support.tif",
+   "N33E056_1991_2020_strict.tif",
+   "N33E056_1991_2020_support.tif",
+   "N38E102_1991_2020_strict.tif",
+   "N38E102_1991_2020_support.tif",
+   "N40E038_1991_2020_strict.tif",
+   "N40E038_1991_2020_support.tif",
+   "N43E127_1991_2020_strict.tif",
+   "N43E127_1991_2020_support.tif",
+   "N56E127_1991_2020_strict.tif",
+   "N56E127_1991_2020_support.tif",
+   "N56W158_1991_2020_strict.tif",
+   "N56W158_1991_2020_support.tif",
+   "S06E016_1991_2020_strict.tif",
+   "S06E016_1991_2020_support.tif",
+   "S13W046_1991_2020_strict.tif",
+   "S13W046_1991_2020_support.tif",
+   "S18E047_1991_2020_strict.tif",
+   "S18E047_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951849515,
+  "name": "stats-8",
+  "size_in_bytes": 12364,
+  "digest": "sha256:8431b3714080a3811d7fabe1329d4d7ceab1a52677faf9f59fe074ebfb62b287",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951762244,
+  "name": "maps-10",
+  "size_in_bytes": 197913045,
+  "digest": "sha256:750b62473cf961369154b4a1e84d6e6de974e1d3b52073005f2f15fac65fd4fc",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N06E100_1991_2020_strict.tif",
+   "N06E100_1991_2020_support.tif",
+   "N09E123_1991_2020_strict.tif",
+   "N09E123_1991_2020_support.tif",
+   "N21E108_1991_2020_strict.tif",
+   "N21E108_1991_2020_support.tif",
+   "N29E053_1991_2020_strict.tif",
+   "N29E053_1991_2020_support.tif",
+   "N30E057_1991_2020_strict.tif",
+   "N30E057_1991_2020_support.tif",
+   "N35E073_1991_2020_strict.tif",
+   "N35E073_1991_2020_support.tif",
+   "N37E077_1991_2020_strict.tif",
+   "N37E077_1991_2020_support.tif",
+   "N43E093_1991_2020_strict.tif",
+   "N43E093_1991_2020_support.tif",
+   "N43W076_1991_2020_strict.tif",
+   "N43W076_1991_2020_support.tif",
+   "N55E093_1991_2020_strict.tif",
+   "N55E093_1991_2020_support.tif",
+   "N57W112_1991_2020_strict.tif",
+   "N57W112_1991_2020_support.tif",
+   "S09E112_1991_2020_strict.tif",
+   "S09E112_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951607706,
+  "name": "stats-10",
+  "size_in_bytes": 12293,
+  "digest": "sha256:268831b5020917df6353fbf8463b85f17c52fbd75eed5e6cd28dcec5679480e9",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951488260,
+  "name": "stats-6",
+  "size_in_bytes": 14038,
+  "digest": "sha256:8340256229f64b43b23454c79d74ac63ea8fae6ed216539a92ea89b592296d05",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951393162,
+  "name": "maps-1",
+  "size_in_bytes": 139858146,
+  "digest": "sha256:babd6fa422bdbc215b1a34b5adafa50b065a555a14ad63378b519c3e5806c903",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N01E032_1991_2020_strict.tif",
+   "N01E032_1991_2020_support.tif",
+   "N19W105_1991_2020_strict.tif",
+   "N19W105_1991_2020_support.tif",
+   "N21E114_1991_2020_strict.tif",
+   "N21E114_1991_2020_support.tif",
+   "N28E107_1991_2020_strict.tif",
+   "N28E107_1991_2020_support.tif",
+   "N38W118_1991_2020_strict.tif",
+   "N38W118_1991_2020_support.tif",
+   "N40E047_1991_2020_strict.tif",
+   "N40E047_1991_2020_support.tif",
+   "N47E016_1991_2020_strict.tif",
+   "N47E016_1991_2020_support.tif",
+   "N47E153_1991_2020_strict.tif",
+   "N47E153_1991_2020_support.tif",
+   "N53E140_1991_2020_strict.tif",
+   "N53E140_1991_2020_support.tif",
+   "N56W160_1991_2020_strict.tif",
+   "N56W160_1991_2020_support.tif",
+   "N59W119_1991_2020_strict.tif",
+   "N59W119_1991_2020_support.tif",
+   "S12W046_1991_2020_strict.tif",
+   "S13E048_1991_2020_strict.tif",
+   "S12W046_1991_2020_support.tif",
+   "S13E048_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951233523,
+  "name": "stats-1",
+  "size_in_bytes": 12677,
+  "digest": "sha256:88de94f62b9758f422368b582666e5ddf64d1fd87f68d2ab95d940f47f72e757",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951230177,
+  "name": "mci-acc-8",
+  "size_in_bytes": 1802399,
+  "digest": "sha256:35c6289c6265f9805e51d64f5ecb8044f4791b61b87be655b2693566ef79c215",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16951072057,
+  "name": "mci-acc-4",
+  "size_in_bytes": 1942078,
+  "digest": "sha256:6b2d2684941260c975b0647b81533ce7c9567d0ab428e623dca4e73e682b1462",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950923480,
+  "name": "stats-14",
+  "size_in_bytes": 13295,
+  "digest": "sha256:16acf373f46921267139daabbdc03c4eff3d05850f3dc5ed949ea4ca9cab642f",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950798596,
+  "name": "stats-2",
+  "size_in_bytes": 11306,
+  "digest": "sha256:909fb53824f9e169326a006805fa0e7ec22f6d2ac3e5f7eeb49985d780e104bb",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950721859,
+  "name": "mci-acc-12",
+  "size_in_bytes": 1981240,
+  "digest": "sha256:6a15b7e48b7c91874390038dbde2b2d0121c9db0ae269fd94bf662ce69076150",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-03.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950658887,
+  "name": "maps-14",
+  "size_in_bytes": 229769364,
+  "digest": "sha256:23edf33afdaa25b503c87d2a8bfa4a5220398d6e005ad4f0b0c7115b8ce9c191",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [
+   "N20E099_1991_2020_strict.tif",
+   "N20E099_1991_2020_support.tif",
+   "N27E051_1991_2020_strict.tif",
+   "N27E051_1991_2020_support.tif",
+   "N32E106_1991_2020_strict.tif",
+   "N32E106_1991_2020_support.tif",
+   "N43E023_1991_2020_strict.tif",
+   "N43E023_1991_2020_support.tif",
+   "N43E110_1991_2020_strict.tif",
+   "N43E110_1991_2020_support.tif",
+   "N44E098_1991_2020_strict.tif",
+   "N44E098_1991_2020_support.tif",
+   "N55E117_1991_2020_strict.tif",
+   "N55E117_1991_2020_support.tif",
+   "S06W036_1991_2020_strict.tif",
+   "S06W036_1991_2020_support.tif",
+   "S25E120_1991_2020_strict.tif",
+   "S25E120_1991_2020_support.tif",
+   "S26E151_1991_2020_strict.tif",
+   "S26E151_1991_2020_support.tif",
+   "S27W054_1991_2020_strict.tif",
+   "S27W054_1991_2020_support.tif",
+   "S27W067_1991_2020_strict.tif",
+   "S27W067_1991_2020_support.tif",
+   "S29W068_1991_2020_strict.tif",
+   "S29W068_1991_2020_support.tif",
+   "S47W069_1991_2020_strict.tif",
+   "S47W069_1991_2020_support.tif"
+  ],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950626506,
+  "name": "mci-acc-10",
+  "size_in_bytes": 1911197,
+  "digest": "sha256:0eb05cd755943b46d34fdacc6bacc44d0fcd633dced0feae8904ac4cb47ab314",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950498185,
+  "name": "mci-acc-7",
+  "size_in_bytes": 1803204,
+  "digest": "sha256:1fff93c99e94e06013a53f1e18258d3a630bf77dd2f3dc8f7d2368680aa30024",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950492460,
+  "name": "mci-acc-1",
+  "size_in_bytes": 1988674,
+  "digest": "sha256:e3ac578b7c73cf8b711706a0a333037b6f3b73469e17c75a35e86ab9c6b7dcaf",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950268114,
+  "name": "mci-acc-6",
+  "size_in_bytes": 1814381,
+  "digest": "sha256:31dc6fb236a6c9e37b014a5ff8b10fb3a57f342b368b0c0a838e2630bcacd2d4",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950204731,
+  "name": "mci-acc-11",
+  "size_in_bytes": 1972267,
+  "digest": "sha256:04cf431639fde8a84d7b1152ec8bc901e23b8c4c021a0ecf80d81367dcb95518",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16950000715,
+  "name": "screen-7",
+  "size_in_bytes": 10941,
+  "digest": "sha256:cbbddcb50c1acb73c34a2e1c4b66d5acafdc252142c7d28d3a4144b6dca988e4",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949896166,
+  "name": "screen-6",
+  "size_in_bytes": 11411,
+  "digest": "sha256:d36c76030fa215998c2006d061520015d9035df39423585b93eb3a47be81b9a4",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949645641,
+  "name": "screen-4",
+  "size_in_bytes": 9438,
+  "digest": "sha256:2e2af744386ff669c779f3cf7472416d65b3a42d1650ea15acbc2ba097b79242",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949562471,
+  "name": "screen-12",
+  "size_in_bytes": 9036,
+  "digest": "sha256:c37bf0eb7629744773fd6564f41a87b9bcab62eb129ea60db8c40436d22dd27b",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949439553,
+  "name": "mci-acc-9",
+  "size_in_bytes": 1832316,
+  "digest": "sha256:836baa5ae15b2b673552654874bd69e44f3b9f37c7803598c425e3385cdd3ad2",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949419360,
+  "name": "mci-acc-5",
+  "size_in_bytes": 1878773,
+  "digest": "sha256:2df47ed9a306e3d470dce9fdf1939a3f4af127d2cb0bc7d283e513298118042f",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949371558,
+  "name": "screen-0",
+  "size_in_bytes": 10007,
+  "digest": "sha256:fc68cffdbd050ad21ca9c19c89749651d74139a4d13e0082ec7d18c410036c04",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949268059,
+  "name": "screen-14",
+  "size_in_bytes": 10963,
+  "digest": "sha256:c9cee29e74290606fd462c815b9ec792a6f7c5181acffbdef9b6cb3220aeb759",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949211723,
+  "name": "screen-5",
+  "size_in_bytes": 12503,
+  "digest": "sha256:2e06ae4cda0e7075f7dd6977073c4118e83448c1ac059d31e107abf405906a36",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949196133,
+  "name": "mci-columns",
+  "size_in_bytes": 14416,
+  "digest": "sha256:048a1329cb4815ff8c5900c5543d895da2bfca8c04971185a61744cebd2c93ec",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949154838,
+  "name": "mci-acc-3",
+  "size_in_bytes": 1973561,
+  "digest": "sha256:77e28304e587710c631841ffd1bcae509713162ced7881078935fd04f712e8da",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949118323,
+  "name": "screen-11",
+  "size_in_bytes": 9024,
+  "digest": "sha256:bae831f717bd0c47482c3bc24ce38067b2d766bee083fe211a4a02365f1b9399",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16949103278,
+  "name": "screen-2",
+  "size_in_bytes": 9545,
+  "digest": "sha256:e3c3ee2b8d7c9ef4e097a04a7bda476db58ac02f88f1426e31a6edc8cb55d061",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16948983463,
+  "name": "screen-1",
+  "size_in_bytes": 10387,
+  "digest": "sha256:85006a1730736f522e1483eedc190abec28c991aa45b39fa05e481c41bf428d4",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16948821497,
+  "name": "screen-3",
+  "size_in_bytes": 10501,
+  "digest": "sha256:67c95d75a1924f46e7bab3e1df05cbf056036a2cd113c8ad89eb3cf32c05049f",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16948821478,
+  "name": "screen-13",
+  "size_in_bytes": 10443,
+  "digest": "sha256:84e96b74797bf12e1c240e026ffa8d232ed16d95c6c32432bc33aac99afa8638",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16948588010,
+  "name": "screen-10",
+  "size_in_bytes": 10035,
+  "digest": "sha256:dce5f15339b62cc30fd31356f317e9e1d80a763f8727f1370e0d2cc0e338df97",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16947864329,
+  "name": "screen-9",
+  "size_in_bytes": 7593,
+  "digest": "sha256:0975a1c57338800d3caccad2e16706ab346f442b4cb185202c4f48f052aa310e",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ },
+ {
+  "run": 49687378890,
+  "id": 16947858188,
+  "name": "screen-8",
+  "size_in_bytes": 10468,
+  "digest": "sha256:a95d6f74597cc249e11a1ddb351c663106319b402f3dce36c725f9e8662ae1ee",
+  "expires_at": "2027-03-16T00:51:39Z",
+  "tifs": [],
+  "archive": "kiri-49687378890-04.zip"
+ }
+]
