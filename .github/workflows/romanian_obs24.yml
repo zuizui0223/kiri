@@ -1,0 +1,23 @@
+name: Romanian weather audit 2024
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/romanian_obs24.py','.github/workflows/romanian_obs24.yml']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.romanian_obs24
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obs24
+          path: |
+            counts.csv
+            events.csv
