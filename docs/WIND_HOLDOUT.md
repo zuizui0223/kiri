@@ -1,0 +1,3 @@
+# Temporal replication – freeze before inspecting labels
+
+Same four Appalachian boxes and 18 UTC. 2024 days 3, 21 and 27 of every month. Original dates excluded. Preserve all original WIND_PATH reversal criteria and weights. Primary endpoint 10 km two-date assignment accuracy among actual switches, vs 0.5. Secondary 5 km and rotation controls. Report all reversals separately. Repeat with a descent penalty at 10 km (rise minus cumulative downhill steps between lowest sample and target), and compare to unpenalized assignment on identical switches. Diagnostic only. Date jackknife as before. No geographic extrapolation or fog inference.
