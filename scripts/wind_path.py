@@ -4,11 +4,6 @@ import numpy as np,pandas as pd,json
 from rasterio.io import MemoryFile
 from scripts.global_visibility import session,get
 
-
-
-
-
-
 s=session()
 
 def terrain(d):
@@ -61,8 +56,6 @@ low=(d.mask_value==1)&(d.Phaseq==0)&d.Phase.isin([1,2])&(d.HTq==0)&d.HT.between(
 d["visible"]=low|d.mask_value.eq(0)
 d["lowcontext"]=(d.HTq==0)&d.HT.between(0,3000)
 Path("out").mkdir(exist_ok=True)
-
-
 
 d=d[d.visible & (d.speed>=2)].reset_index(drop=True)
 d["lcl"]=125*(d["2m_temperature"]-d["2m_dewpoint_temperature"]).clip(lower=0)
@@ -124,6 +117,7 @@ for kind in ["rise","excess"]:
             z=scores[key+"_"+direction]
             a,b=contrast(z,""),contrast(z,"2")
             t[direction]=(hit(a)+hit(b))/2
+            t[direction+"_order"]=hit(a+b)
             if direction=="up":
                 t["active"]=((a!=0)*1.+(b!=0)*1.)/2
                 t["order"]=hit(a+b)
@@ -135,6 +129,22 @@ for kind in ["rise","excess"]:
         r={"all":summarize(t),"switched":summarize(t[t.flip])}
         for label,group in t[t.decisive].groupby('predswitch'):
             r['predict_switch' if label else 'predict_stay']=[len(group),float(group.flip.mean())]
+        if kind=="rise":
+            c=t[t.flip].copy()
+            c["acc"]=c.up_order
+            c["down"]=c.down_order
+            c["cross"]=(c.left_order+c.right_order)/2
+            c["gain"]=c.acc-c.down
+            c["order"]=c.acc-c.cross
+            r["ordering"]=summarize(c)
+            def mean_order(v):
+                return v.groupby(["slot","slot2","cell"]).acc.mean().groupby(level=[0,1]).mean().mean()
+            r["omit_day"]={str(i):mean_order(c[(c.slot!=i)&(c.slot2!=i)]) for i in np.union1d(c.slot,c.slot2)}
+            r["omit_box"]={str(i):mean_order(c[c.box!=i]) for i in c.box.unique()}
+            r["pair_equal"]=float(c.groupby("pair").acc.mean().mean())
+            r["cell_equal"]=float(c.groupby("cell").acc.mean().mean())
+            r["raw"]=float(c.acc.mean())
+            r["year"]={str(i):[len(v),mean_order(v)] for i,v in c[c.slot//10000==c.slot2//10000].groupby(c.slot//10000)}
         if km==10:
             for name,g in [('south',t[t.box<2]),('north',t[t.box>=2]),('strict',t[t.turn>=150])]:
                 r[name]=summarize(g[g.flip])
