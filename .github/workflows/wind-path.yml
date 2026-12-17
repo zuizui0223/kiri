@@ -1,0 +1,32 @@
+name: Kiri upstream terrain
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/wind_path.py','.github/workflows/wind-path.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: low-labels-*
+          run-id: 49935511665
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: data
+      - run: python -m scripts.wind_path
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wind-path
+          path: out/
