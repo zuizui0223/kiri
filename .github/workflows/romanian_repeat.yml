@@ -1,0 +1,44 @@
+name: Romanian fog pair replication
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/romanian_repeat.py','.github/workflows/romanian_repeat.yml']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.romanian_repeat plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repeat-plan
+          path: |
+            counts.csv
+            events.csv
+  sample:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: repeat-plan
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.romanian_repeat ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repeat-${{ matrix.part }}
+          path: 'part*.csv'
