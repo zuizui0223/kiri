@@ -1,0 +1,22 @@
+name: Kiri MCI beta WorldCover source coverage
+on:
+  push:
+    branches: [product/mci-beta-freeze-20261217]
+    paths: [.github/workflows/mci-beta-cover.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: global-terrain, run-id: 49936637012, github-token: '${{ github.token }}', path: global}
+      - run: python -m scripts.mci_beta_cover
+      - uses: actions/upload-artifact@v4
+        with: {name: worldcover-availability, path: cover.json, if-no-files-found: error}
