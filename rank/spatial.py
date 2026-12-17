@@ -43,7 +43,7 @@ def data(src,k,augment=None):
     out.append(x)
  return pd.concat(out).reset_index()
 features=cols+[c+'_sd' for c in cols[2:-2]]
-def nn(X,y,T,rank,seed):
+def nn(X,y,T,rank,seed,mask=None):
  rng=np.random.default_rng(seed)
  p=[rng.normal(size=(i,j))*np.sqrt(2/(i+j)) if i else np.zeros(j) for i,j in [(X.shape[1],24),(0,24),(24,12),(0,12),(12,1),(0,1)]]
  m=[0]*6;v=[0]*6
@@ -51,6 +51,10 @@ def nn(X,y,T,rank,seed):
     h=np.tanh(x@p[0]+p[1]);z=np.tanh(h@p[2]+p[3])
     return h,z,(z@p[4]+p[5]).ravel()
  i,j=np.where(y[:,None]>y[None,:])
+ if mask is not None:
+    keep=mask[i,j]
+    i,j=i[keep],j[keep]
+    assert len(i)>0
  for step in range(1,101):
     h,z,f=forward(X)
     grad=(f-y)/len(y)
