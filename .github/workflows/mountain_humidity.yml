@@ -1,0 +1,25 @@
+name: Mountain humidity transfer
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/mountain_humidity.py','.github/workflows/mountain_humidity.yml','docs/within_column/humidity/hours.csv']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas xarray gcsfs zarr
+      - run: python -m scripts.mountain_humidity ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: humidity-${{ matrix.part }}
+          path: 'humidity*.csv'
