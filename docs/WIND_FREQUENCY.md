@@ -1,0 +1,3 @@
+# Spatial frequency test
+
+Hold out one entire box and a disjoint 36-date panel. Primary test panel 1 (2024 days 3, 21, 27), panel 0 as reverse sensitivity. Compare site MAE of mean detection probability to observed frequency for at least 30 valid binary masks. Weight boxes equally. Target is satellite detection of low liquid with good phase and top <=3000 m, among all good binary masks. Obscuration or missing retrieval counts as no detection, not proof of absence. Also test cell-centered variation and within-cell equal-height pairs (<=50 m, full calendar, differing observed frequency, ties half). Logistic regression with wind relief and two matched 32/16 MLPs with and without wind relief. Keep the existing map unchanged.
