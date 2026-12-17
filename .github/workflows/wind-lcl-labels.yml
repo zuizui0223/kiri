@@ -1,0 +1,25 @@
+name: Kiri wind geographic LCL labels
+on:
+  push:
+    branches: ['analysis/wind-lcl-20261217']
+    paths: ['scripts/wind_lcl_labels.py','.github/workflows/wind-lcl-labels.yml']
+permissions:
+  contents: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray zarr gcsfs pyproj netcdf4
+      - run: python -m scripts.wind_lcl_labels ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wind-lcl-labels-${{ matrix.shard }}
+          path: out/
