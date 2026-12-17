@@ -1,0 +1,25 @@
+name: Romanian height weather transfer
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/romanian_met.py','.github/workflows/romanian_met.yml','docs/within_column/transfer/hours.csv']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas requests xarray gcsfs zarr
+      - run: python -m scripts.romanian_met ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: met-${{ matrix.part }}
+          path: 'met*.csv'
