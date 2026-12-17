@@ -1,0 +1,37 @@
+name: Kiri wind geographic LCL test
+on:
+  push:
+    branches: ['analysis/wind-lcl-20261217']
+    paths: ['scripts/wind_lcl.py','.github/workflows/wind-lcl.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wind-lcl-labels-*
+          run-id: 49987299062
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: data
+      - run: |
+          python - <<'PY'
+          import scripts.wind_lcl as w
+          w.pd.DataFrame(w.scores).join(w.q[['lcl','speed','slot','cell']]).to_csv('out/inputs.csv.gz')
+          w.t[['pos','neg','pos2','neg2','pair','cell','box','slot','slot2','flip']].to_csv('out/pairs.csv.gz',index=False)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wind-lcl
+          path: out/
