@@ -1,0 +1,11 @@
+subset,baseline,alternative,log_loss_reduction_percent,lower,upper
+all,height_calendar,current,17.44304,4.60151,27.91706
+all,cloud,current,16.49443,3.6759,27.11846
+all,temp_dew_wind,current,2.39018,0.53682,4.0634
+all,current,history,2.77425,-2.80354,7.76816
+all,history,history_MLP,-103.88151,-307.51958,-2.94425
+high,height_calendar,current,7.5267,-4.65441,16.11797
+high,cloud,current,6.01821,-7.30188,14.80514
+high,temp_dew_wind,current,1.56742,-0.04703,2.6172
+high,current,history,-1.48496,-6.91693,2.16601
+high,history,history_MLP,-164.14575,-452.23234,-2.82375
