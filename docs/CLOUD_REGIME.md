@@ -1,0 +1,3 @@
+# Weather-dependent terrain test
+
+Use all 356 previous GOES dates, aligned to 18 UTC ERA5. Leave one of four boxes and one year out together. Estimate cell-centered low-liquid detection frequency, never using observed test frequencies as predictors. Primary metric annual site MAE averaged equally over eight folds. Secondary matched-site accuracy and conditional errors. Compare static terrain with varying terrain responses to wind direction and near-surface moisture (temperature minus dewpoint). Include wind-only and moisture-only ablations and a regularized linear baseline. This is an exploratory test in the original study area. No map change.
