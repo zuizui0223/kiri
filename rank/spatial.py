@@ -19,7 +19,7 @@ refs=pd.concat([read(p) for p in sorted(glob.glob('input/*/ref*.csv'))])
 old=read('input/16839292018/joined.csv.gz')
 old.slot=pd.to_datetime(old.slot,utc=True)
 cols=['ELEVATION','height_offset_m','surface_t_K','surface_depression_K','surface_rh_water','wind10_ms','stability_proxy_K','era5_lowest_cloud_fraction','era5_lowest_rh_water','era5_cloud_fraction_near','era5_max_rh_near','era5_lowest_lwc','era5_max_lwc_near','wet','stillwet']
-def data(src,k):
+def data(src,k,augment=None):
  d=read(f'input/{k}/surface_route_pairs.csv.gz')
  d.slot=pd.to_datetime(d.slot,utc=True)
  a=solar_elevation(pd.DatetimeIndex(d.slot),d.LONGITUDE,d.LATITUDE)
@@ -34,6 +34,7 @@ def data(src,k):
     g=v.groupby('STATION')
     x=g[cols].mean().join(g[cols[2:-2]].std().add_suffix('_sd'))
     x=x.join(g[['LATITUDE','LONGITUDE']].median()).assign(n=g.size(),regime=reg)
+    if augment is not None: x=x.join(augment(v))
     if src.endswith('test'):
         x=x.join(g[['north','tab','physics_calibrated','wind']].mean()).join(g.transfer_block.first())
     r=refs.query('source==@src and regime==@reg and step==3 and eligible==True').set_index('STATION')
@@ -62,30 +63,31 @@ def nn(X,y,T,rank,seed):
         m[k]=.9*m[k]+.1*g;v[k]=.999*v[k]+.001*g*g
         p[k]-=.005*m[k]/(1-.9**step)/(np.sqrt(v[k]/(1-.999**step))+1e-8)
  return forward(T)[2]
-train=data('regional',16618562655)
-pred=[]
-for src,k in [('regionaltest',16620115927),('globaltest',16611130362)]:
- test=data(src,k)
- coord=lambda f:np.radians(f[['LATITUDE','LONGITUDE']].values)
- dist=haversine_distances(coord(train),coord(test)).min(1)*6371
- pool=train[(dist>=100)&~train.STATION.isin(test.STATION)]
- for reg in ['day','night']:
-    tr=pool[pool.regime==reg];te=test[test.regime==reg].copy()
-    print(src,reg,len(tr),len(te),te.transfer_block.nunique(),(te.ELEVATION>=500).sum(),flush=True)
-    assert len(tr)>60 and not set(tr.STATION)&set(te.STATION)
-    med=tr[features].median()
-    scale=StandardScaler().fit(tr[features].fillna(med))
-    X,T=[scale.transform(u[features].fillna(med)).clip(-4,4) for u in (tr,te)]
-    y=np.log(tr.obs.to_numpy()+.001)
-    z=(y-y.mean())/y.std()
-    te['panel']=src;te['train_n']=len(tr)
-    for name,model in [('ridge',Ridge(alpha=30)),('trees',ExtraTreesRegressor(n_estimators=250,min_samples_leaf=5,random_state=7))]:
-        te[name]=model.fit(X,z).predict(T)
-    for rank,name in enumerate(['mlp','pair']):
-        te[name]=np.mean([nn(X,z,T,rank,s) for s in range(8)],0)
-    pred.append(te)
-df=pd.concat(pred,ignore_index=True)
-models=['physics_calibrated','north','wind','tab','ridge','trees','mlp','pair']
-df[['panel','regime','STATION','transfer_block','n','train_n','ELEVATION','known','events','obs']+models].to_csv('predictions.csv',index=False)
-for key,d in df.groupby(['panel','regime']):
- print(key,[round(spearmanr(d.obs,d[m]).statistic,3) for m in models])
+if __name__=='__main__':
+ train=data('regional',16618562655)
+ pred=[]
+ for src,k in [('regionaltest',16620115927),('globaltest',16611130362)]:
+  test=data(src,k)
+  coord=lambda f:np.radians(f[['LATITUDE','LONGITUDE']].values)
+  dist=haversine_distances(coord(train),coord(test)).min(1)*6371
+  pool=train[(dist>=100)&~train.STATION.isin(test.STATION)]
+  for reg in ['day','night']:
+     tr=pool[pool.regime==reg];te=test[test.regime==reg].copy()
+     print(src,reg,len(tr),len(te),te.transfer_block.nunique(),(te.ELEVATION>=500).sum(),flush=True)
+     assert len(tr)>60 and not set(tr.STATION)&set(te.STATION)
+     med=tr[features].median()
+     scale=StandardScaler().fit(tr[features].fillna(med))
+     X,T=[scale.transform(u[features].fillna(med)).clip(-4,4) for u in (tr,te)]
+     y=np.log(tr.obs.to_numpy()+.001)
+     z=(y-y.mean())/y.std()
+     te['panel']=src;te['train_n']=len(tr)
+     for name,model in [('ridge',Ridge(alpha=30)),('trees',ExtraTreesRegressor(n_estimators=250,min_samples_leaf=5,random_state=7))]:
+         te[name]=model.fit(X,z).predict(T)
+     for rank,name in enumerate(['mlp','pair']):
+         te[name]=np.mean([nn(X,z,T,rank,s) for s in range(8)],0)
+     pred.append(te)
+ df=pd.concat(pred,ignore_index=True)
+ models=['physics_calibrated','north','wind','tab','ridge','trees','mlp','pair']
+ df[['panel','regime','STATION','transfer_block','n','train_n','ELEVATION','known','events','obs']+models].to_csv('predictions.csv',index=False)
+ for key,d in df.groupby(['panel','regime']):
+  print(key,[round(spearmanr(d.obs,d[m]).statistic,3) for m in models])
