@@ -1,6 +1,6 @@
 # Kiri MCI v1.0.0-beta.1 — 研究用・未較正の山岳雲中指数
 
-[検証ノートとデータの読み方](validation.md) ｜ [全球地形判定](https://github.com/zuizui0223/kiri/actions/runs/49936637012)
+[検証ノートとデータの読み方](validation.md) ｜ [全球地形判定](https://github.com/zuizui0223/kiri/actions/runs/49936637012) ｜ [全球入力台帳と地図](global/README.md)
 
 **手法と出力仕様を固定。全球収録と公開は未完了。** 確率や実測の霧日数への換算は避ける。現段階の用途は山域スケールの環境比較と、独立した空間検証を伴う研究。新しい診断や機械学習による較正は別版で扱う。
 
