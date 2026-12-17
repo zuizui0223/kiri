@@ -1,0 +1,30 @@
+name: Kiri spatial frequency MLP
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/cloud_spatial_mlp.py','.github/workflows/cloud-spatial-mlp.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-stability
+          run-id: 49987611315
+          github-token: ${{ github.token }}
+          path: data
+      - run: python -m scripts.cloud_spatial_mlp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-spatial-mlp
+          path: out/
