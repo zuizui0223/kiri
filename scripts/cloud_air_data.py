@@ -13,7 +13,8 @@ np.testing.assert_allclose(ds.longitude.values[ix],360+d.ilon/4)
 Path("out").mkdir(exist_ok=True)
 levels=[925,850,700]
 cc=next((v for v in ["fraction_of_cloud_cover","cloud_cover","cloud_fraction"] if v in ds and "level" in ds[v].dims),None)
-keys=["relative_humidity",cc or "low_cloud_cover","surface_pressure"]
+keys=["specific_humidity","temperature",cc or "low_cloud_cover","surface_pressure"]
+print("CLOUD_FIELDS",[v for v in ds if "cloud" in v],flush=True)
 print("PROFILE",keys,[(ds[k].dims,ds[k].attrs.get("units"),ds[k].encoding.get("chunks")) for k in keys],flush=True)
 def extract(k,ts):
     z=ds[k].sel(time=ts)
