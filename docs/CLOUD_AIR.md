@@ -1,0 +1,3 @@
+# Continuous weather response
+
+356 retained dates and 4 Appalachian boxes. Test annual within-cell MAE on other year and unseen box. Condition terrain coefficients on continuous 2 m dewpoint depression, then add pressure-level humidity at 925/850/700 hPa and cloud cover. Mask below-ground levels by ERA5 pressure. Compare daily, annual and near-equal-height ranks. All comparisons are exploratory. No change to production.
