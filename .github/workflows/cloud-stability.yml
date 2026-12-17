@@ -1,0 +1,31 @@
+name: Kiri cloud frequency stability
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/cloud_stability.py','.github/workflows/cloud-stability.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloud-calendar-*
+          run-id: 49987258308
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: data
+      - run: python -m scripts.cloud_stability
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-stability
+          path: out/
