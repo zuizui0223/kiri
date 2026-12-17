@@ -1,0 +1,3 @@
+# Two-year repeatability
+
+Plan 15 daytime GOES scans per month per year for 2023 and 2024 (18 UTC), including the previous 72 observations. Compare independent years, subsample within month at 1, 3, 6, 10 and 15 dates/month. Report missing dates. Compare pixel, spatial aggregation and within-cell elevation-matched agreement. Equal box weights. Satellite detection only. These are not independent confirmations of previous data.
