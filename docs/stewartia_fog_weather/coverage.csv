@@ -1,0 +1,4 @@
+species,global_rows,JP_rows,JP_coordinates,matched_rows,unique_mesh,median_predicted_report_rate
+Stewartia monadelpha,1257,1114,864,863,273,0.021565904581455915
+Stewartia pseudocamellia,3461,1287,834,832,501,0.02003397468964337
+Stewartia serrata,442,304,211,211,96,0.03817131154580053
