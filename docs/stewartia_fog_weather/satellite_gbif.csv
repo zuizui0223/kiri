@@ -1,0 +1,13 @@
+frame,taxon,rows,meshes,median_excess_pp
+all,pseudocamellia,834,503,-1.8104479550526242
+all,monadelpha,864,274,-0.29272851395726607
+all,serrata,211,96,-0.07911488978762649
+specimen,pseudocamellia,432,311,-1.806624730360895
+specimen,monadelpha,304,191,-0.3118706404987237
+specimen,serrata,179,81,0.20131301538213742
+known_10km,pseudocamellia,121,86,-2.067062624210114
+known_10km,monadelpha,90,56,-0.7058631427481393
+known_10km,serrata,23,17,-1.6185822463325283
+known_1km,pseudocamellia,20,18,-0.2993634805065565
+known_1km,monadelpha,19,16,-0.23929829774523015
+known_1km,serrata,11,10,-3.883913342490203
