@@ -1,0 +1,13 @@
+# Moist mountain Froude sensitivity
+
+We find no consistent external improvement over the prior wind comparator. Equal-year AUC for the Alps was .8104 (wind), .8093 (dry Fr), .7918 (moist switch). For the Sudetes it was .9403, .9325 and .9420. The moist switch improved over wind in one of four years in each region. Balanced accuracy dropped from .714 to .702 and .855 to .833. Adding ascent terms to the moist split gave .7505 and .9451 AUC, below the dry split with ascent (.7730 and .9542).
+
+## Approximation and limitations
+
+This exploratory reanalysis uses the [dry study](../froude/README.md) ridge geometry, models, paired date bootstrap and splits. The outcome is the side reporting fog conditional on exactly one fog report, not unconditional incidence or mapped normals. The two test pairs were previously screened. Training excludes target year and pair and uses Romania 2021–23 only. Check folds.csv for yearly results and contrasts.csv for paired differences. No production changes.
+
+Use Fr = absolute ridge-normal lower wind / (N times upwind relief). For mean estimated RH across both heights ≥90%, substitute a warm saturated bulk approximation. Otherwise keep dry stability. RH uses ERA5 specific humidity, standard pressure at height and saturation over liquid water. This threshold is an analysis choice. We approximate saturated N squared by g times [ (1 + L rs / Rd T) (dT/dz + moist pseudoadiabatic lapse rate) / T minus the vertical gradient of vapor mixing ratio ]. T and saturation mixing ratio rs are evaluated at the layer midpoint. Vapor approximates total water. Ice, cloud water loading and partial saturation within the layer are unresolved. See [moist Fr context](https://acp.copernicus.org/articles/26/15179/2026/), whose mixed-phase calculation differs from our approximation. Nonpositive stability is unclassified, never assumed to cross. No direct observation of blocking.
+
+The switch applied to 31/247 Alpine and 60/200 Sudetes reports. The Romanian training pool had 15 crossing-favorable and 14 unclassified cases out of 452. Sparse support limits inference. Sensitivities include 80/95 percent, both levels ≥90%, saturated everywhere, omission of water gradient, continuous Fr and ascent interactions. The humid-only refits used four evaluable Alpine and three Sudetes years and gave lower mean AUC than wind in both. Stable-only gain was −.0056 and +.0026 respectively.
+
+Restore the same input directories as in the dry study. Run python evaluate.py here with NumPy, pandas and scikit-learn. The script checks prior baseline, dry, continuous and lift AUCs. A = Alps, S = Sudetes, C = Cuntu–Tarcu, P = Predeal–Varfu Omu. Data derived from NOAA ISD, Copernicus DEM and modified ERA5 via ARCO.
