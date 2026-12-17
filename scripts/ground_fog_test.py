@@ -78,6 +78,13 @@ for year in [2023,2024]:
 d=d.merge(pd.concat(pred),on=["pid","year"],validate="many_to_one")
 print("SITES",len(d),d.STATION.nunique(),d.dist.max(),abs(d.z-d.dem).median(),flush=True)
 ids,w=mci.bilinear_corners(d.lon.values,d.lat.values)
+with np.load(sorted(Path("profiles").glob("*.npz"))[0]) as ref:
+    inside=np.isin(ids,ref["ids"])
+    ok=np.all(inside|(w<1e-10),axis=0)
+    print("EXCLUDED",d.loc[~ok,["STATION","year","lat","lon"]].to_dict("records"),flush=True)
+    d=d[ok].reset_index(drop=True)
+    ids=np.where(inside[:,ok],ids[:,ok],ref["ids"][0])
+    w=w[:,ok]
 def score(f,z):
     rows=np.searchsorted(f["ids"],ids)
     assert np.array_equal(f["ids"][rows],ids)
