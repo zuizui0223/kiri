@@ -1,0 +1,44 @@
+name: Kiri paired fusion audit
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/cloud_fusion_audit.py','.github/workflows/cloud-fusion-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-fusion-inputs
+          run-id: 50012912833
+          github-token: ${{ github.token }}
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cloud-fusion-*
+          run-id: 50013098680
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: cnn
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-fusion-linear
+          run-id: 50013201971
+          github-token: ${{ github.token }}
+          path: linear
+      - run: python -m scripts.cloud_fusion_audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-fusion-audit
+          path: out/
