@@ -1,0 +1,44 @@
+name: Mountain external test
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/mountain_external.py','.github/workflows/mountain_external.yml']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.mountain_external plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-plan
+          path: |
+            counts.csv
+            events.csv
+  sample:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-plan
+      - run: pip install numpy pandas requests scikit-learn xarray gcsfs zarr
+      - run: python -m scripts.mountain_external ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-${{ matrix.part }}
+          path: 'met*.csv'
