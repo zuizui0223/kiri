@@ -1,0 +1,3 @@
+# Independent historical satellite context for a multiscale terrain network
+
+Use 2022 satellite context only, before the 2023 and 2024 target years. Exclude target pixel from neighborhood features. Train on one target year and three boxes and evaluate on the other year and remaining box. Primary outcome is mean annual site MAE of within-cell low-liquid detection anomalies over eight folds. Assess matched-site order, daily RMSE, and ablations of 2022 map context, pressure-level cloud and multiscale terrain. Existing MCI unchanged.

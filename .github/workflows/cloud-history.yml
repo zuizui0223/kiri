@@ -1,0 +1,25 @@
+name: Kiri prior-year cloud maps
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/cloud_history.py','.github/workflows/cloud-history.yml']
+permissions:
+  contents: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray zarr gcsfs pyproj netcdf4
+      - run: python -m scripts.cloud_history ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-history-${{ matrix.shard }}
+          path: out/
