@@ -1,0 +1,26 @@
+name: Kiri MCI ground alignment
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/ground_mci.py','.github/workflows/ground-mci.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt xarray zarr gcsfs
+      - run: python -m scripts.ground_mci ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ground-mci-${{ matrix.part }}
+          path: out/
