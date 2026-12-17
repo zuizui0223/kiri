@@ -1,0 +1,22 @@
+name: Kiri ground fog observations
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/ground_fog.py','.github/workflows/ground-fog.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.ground_fog
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ground-fog
+          path: out/
