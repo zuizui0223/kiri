@@ -2,7 +2,10 @@ import numpy as np,pandas as pd,xarray as xr,sys,time
 from pathlib import Path
 from scripts import ground_core as mci
 from scripts.era5_model_levels import URI
-from scripts.era5_temporal_pilot import select_unique
+from scripts.era5_model_levels import ALIASES
+def select_unique(ds,key):
+    [name]=[k for k in ALIASES[key] if k in ds]
+    return name
 from concurrent.futures import ThreadPoolExecutor
 ds=xr.open_zarr(URI,chunks=None,storage_options={"token":"anon"})
 geo=select_unique(ds,"geopotential_m2_s2")
