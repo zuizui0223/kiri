@@ -1,0 +1,17 @@
+version,p,level,lat,lon,move_m,z,dem,error,source
+catalog,C,l,45.300000,22.517000,0.000000,1450.000000,1665.228271,215.228271,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+reference,C,l,45.300480,22.501490,1214.291630,1450.000000,1463.616821,13.616821,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+catalog,C,h,45.283000,22.533000,0.000000,2186.000000,2059.970459,-126.029541,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+reference,C,h,45.281005,22.532722,222.921012,2186.000000,2168.421875,-17.578125,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+catalog,P,l,45.500000,25.583000,0.000000,1093.000000,1086.472534,-6.527466,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+reference,P,l,45.506285,25.583506,699.949235,1093.000000,1085.170898,-7.829102,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+catalog,P,h,45.450000,25.450000,0.000000,2509.000000,2343.682373,-165.317627,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+reference,P,h,45.445793,25.456691,700.972962,2509.000000,2500.516357,-8.483643,https://wmo.int/sites/default/files/OBSERVATION_REQUIREMENTS_FOR_THE_SEE-MHEWS-A_FINAL.pdf
+catalog,A,l,46.600000,13.667000,0.000000,2160.000000,1923.514893,-236.485107,https://www.zamg.ac.at/gemwetter/villacheralpe/villacheralpe.htm
+reference,A,l,46.603611,13.672778,596.737413,2160.000000,2124.980469,-35.019531,https://www.zamg.ac.at/gemwetter/villacheralpe/villacheralpe.htm
+catalog,A,h,46.383000,13.850000,0.000000,2515.000000,2341.447021,-173.552979,https://www.pogodaiklimat.ru/station/14008.htm
+reference,A,h,46.378600,13.848900,496.503919,2515.000000,2456.470459,-58.529541,https://www.pogodaiklimat.ru/station/14008.htm
+catalog,S,l,50.700000,15.733000,0.000000,820.600000,899.677490,79.077490,https://www.pogodaiklimat.ru/station/11643.htm
+reference,S,l,50.691700,15.728900,967.095329,820.600000,808.936401,-11.663599,https://www.pogodaiklimat.ru/station/11643.htm
+catalog,S,h,50.733000,15.733000,0.000000,1613.000000,1271.753174,-341.246826,https://dane.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_meteorologiczne/mapa_zawartosci_synop.pdf
+reference,S,h,50.736111,15.739444,570.428350,1613.000000,1597.440674,-15.559326,https://dane.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_meteorologiczne/mapa_zawartosci_synop.pdf
