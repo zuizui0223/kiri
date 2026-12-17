@@ -1,0 +1,36 @@
+name: Kiri multiscale fusion CNN
+on:
+  push:
+    branches: ['analysis/fog-mlp-pilot']
+    paths: ['scripts/cloud_fusion.py','.github/workflows/cloud-fusion.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  labels:
+    strategy:
+      fail-fast: false
+      matrix:
+        box: [0,1,2,3]
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-fusion-inputs
+          run-id: 50012912833
+          github-token: ${{ github.token }}
+          path: data
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m scripts.cloud_fusion ${{ matrix.box }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-fusion-${{ matrix.box }}
+          path: out/
