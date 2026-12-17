@@ -1,0 +1,26 @@
+name: Taiwan mountain station collocation
+on:
+  push:
+    branches: ['analysis/himawari-fusion-20261217']
+    paths: ['.github/workflows/tw-surface.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy h5py requests numcodecs
+      - run: python scripts/collocate.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tw-${{ matrix.part }}
+          path: matched/
+          if-no-files-found: error
