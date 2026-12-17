@@ -1,0 +1,21 @@
+name: Romanian terrain geometry
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/romanian_terrain.py','.github/workflows/romanian_terrain.yml']
+permissions:
+  contents: read
+jobs:
+  terrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install numpy pandas requests rasterio
+      - run: python scripts/romanian_terrain.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain
+          path: terrain.csv
