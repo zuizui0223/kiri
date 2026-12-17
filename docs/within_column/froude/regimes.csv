@@ -1,0 +1,10 @@
+p,group,n,dates,upper,median_Fr
+A,blocked,243,186,115,0.183360
+A,over,4,4,4,1.216523
+C,blocked,376,233,249,0.258753
+C,over,10,9,8,1.186549
+C,unknown,1,1,1,
+P,blocked,353,211,283,0.061133
+S,blocked,172,122,101,0.383766
+S,over,27,26,26,1.198750
+S,unknown,1,1,1,
