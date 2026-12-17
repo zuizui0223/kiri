@@ -119,7 +119,7 @@ raw.to_csv(out/"aligned.csv.gz",index=False)
 terrain_cols=["rel0","rel1","rel2","rel3","sd0","sd1","sd2","sd3"]
 sat=["sat","satdiff"]
 base=["mci","root","season","h9","h18"]
-models={"base":[],"terrain":terrain_cols,"satellite":sat,"joint":terrain_cols+sat,"cnn":["full"],"ridge":["linear"],"joint_no_MCI":terrain_cols+sat}
+models={"mci_only":[],"base":[],"terrain":terrain_cols,"satellite":sat,"joint":terrain_cols+sat,"cnn":["full"],"ridge":["linear"],"joint_no_MCI":terrain_cols+sat}
 def train(label):
     q=raw.dropna(subset=[label]).copy()
     q["y"]=q[label]
@@ -129,7 +129,7 @@ def train(label):
             te=q[(q.year==year)&(q.box==box)]
             assert not set(tr.STATION)&set(te.STATION)
             for m,extra in models.items():
-                cols=(base[2:] if m=="joint_no_MCI" else base)+extra
+                cols=(base[:2] if m=="mci_only" else base[2:] if m=="joint_no_MCI" else base)+extra
                 sc=StandardScaler().fit(tr[cols])
                 fit=LogisticRegression(C=.05,max_iter=500).fit(sc.transform(tr[cols]),tr.y)
                 q.loc[te.index,m]=fit.predict_proba(sc.transform(te[cols]))[:,1]
@@ -155,6 +155,26 @@ def summarize(q):
 results={}
 q=train("fog")
 q.to_csv(out/"probabilities.csv.gz",index=False)
+print("UNLABELLED",set(d.STATION)-set(q.STATION))
+def diagnostics(q):
+    t=q.groupby(["STATION","year","box"])[["y","mci"]+list(models)].mean().reset_index()
+    r={}
+    for b,m in [("base","terrain"),("base","joint"),("terrain","joint"),("mci_only","joint")]:
+        delta=100*(abs(t.y-t[b])-abs(t.y-t[m]))
+        u=delta.groupby(t.STATION).mean()
+        bs=np.random.default_rng(920).choice(u.values,(10000,len(u))).mean(1)
+        omit=[delta[t.box!=k].mean() for k in range(4)]
+        r[b+"_"+m]=[u.mean(),*np.quantile(bs,[.025,.975]),int((u>0).sum()),float(u.max()),float(u.drop(u.idxmax()).mean()),*omit]
+    long=obs.dropna(subset=["fog"]).groupby(["STATION","year","hour"]).fog.agg(["mean","size"]).reset_index()
+    broad=q.groupby(["STATION","year","hour"]).size().reset_index(name="n").merge(long,on=["STATION","year","hour"])
+    broad["pos"]=broad["mean"]*broad.n
+    agg=broad.groupby(["STATION","year"])[["pos","n"]].sum()
+    joined=t.merge((agg.pos/agg.n).rename("long"),on=["STATION","year"])
+    r["calendar"]={m:[100*abs(joined.long-joined[m]).mean(),spearmanr(joined.long,joined[m]).statistic] for m in ["mci_only","base","terrain","satellite","joint"]}
+    r["long_n"]=int(broad["size"].sum())
+    return r
+results["diagnostics"]=diagnostics(q)
+print("RESULT","diagnostics",json.dumps(results["diagnostics"],separators=(",",":")),flush=True)
 for key,x in [("main",q),("vis",train("lowvis")),("am9",q[q.hour==9]),("am12",q[q.hour==12]),("pm18",q[q.hour==18]),("high",q[q.z>=500]),("y23",q[q.year==2023]),("y24",q[q.year==2024]),("aligned",q[abs(q.z-q.dem)<=30])]:
     if len(x)<10:continue
     r=summarize(x)
