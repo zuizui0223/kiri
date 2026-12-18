@@ -1,0 +1,27 @@
+name: Rank validation of moist upslope flow
+on:
+  push:
+    paths: [.github/workflows/fetch_fit.yml, lag/fetch_fit.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scipy
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50268660360
+          github-token: ${{ github.token }}
+          name: fetch-path
+          path: flow_out
+      - run: python lag/fetch_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: transport-validation, path: flow_out/}
