@@ -1,0 +1,36 @@
+name: Taiwan frozen satellite model vs visibility
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-vis-fixed.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: surface-*
+          merge-multiple: true
+          run-id: 50214233809
+          github-token: ${{ github.token }}
+          path: surface
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: obsir-*
+          merge-multiple: true
+          run-id: 50218059607
+          github-token: ${{ github.token }}
+          path: obsir
+      - run: pip install numpy pandas scikit-learn
+      - run: python lag/vis_eval.py
+      - uses: actions/upload-artifact@v4
+        with: {name: vis_eval-results, path: vis_results/, if-no-files-found: error}
