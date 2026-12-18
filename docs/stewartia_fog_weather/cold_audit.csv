@@ -1,0 +1,7 @@
+test,unit,n,positive,min_delta,median_delta,max_delta
+future,block,26,25,-0.0026956,0.0150441,0.0201296
+future,year,3,2,-0.0011613,0.0177458,0.0234046
+future,positive,54,53,-0.0013826,0.0150916,0.0155484
+new_region,block,26,25,-0.0013673,0.0161136,0.0213191
+new_region,year,3,2,-0.0004431,0.0188117,0.024588
+new_region,positive,54,53,-0.0007105,0.0161799,0.0163488
