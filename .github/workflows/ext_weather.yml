@@ -1,0 +1,36 @@
+name: External mountain weather
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/ext_dem.py','scripts/ext_weather.py','.github/workflows/ext_weather.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ext-obs
+          run-id: 50212844314
+          github-token: ${{ github.token }}
+      - run: pip install -r requirements.txt netCDF4 pyproj xarray zarr gcsfs rasterio
+      - run: |
+          if [ "${{ matrix.part }}" = "16" ]; then
+            python -m scripts.ext_dem
+          else
+            python -m scripts.ext_weather ${{ matrix.part }}
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-${{ matrix.part }}
+          path: 'flow*.npz'
