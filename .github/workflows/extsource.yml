@@ -1,0 +1,27 @@
+name: Inspect mountain data sources
+on:
+  push:
+    paths: [.github/workflows/extsource.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 50025633343 $(gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17188821146 --jq .workflow_run.id); do
+            sha=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq .head_sha)
+            echo "$id $sha" >> sources.txt
+            mkdir -p source/$sha
+            gh api repos/$GITHUB_REPOSITORY/tarball/$sha | tar xz -C source/$sha --strip-components=1 --wildcards '*/scripts/*.py' '*/kiri/*.py' '*/.github/workflows/*.yml'
+          done
+          tar czf src.tgz source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: src
+          path: |
+            src.tgz
+            sources.txt
