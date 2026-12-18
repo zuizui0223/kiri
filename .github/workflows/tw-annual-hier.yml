@@ -1,0 +1,21 @@
+name: Annual mountain hierarchical comparison
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-annual-hier.yml, lag/annual_hier.py, lag/annual_ref.csv, lag/moe_part*.txt]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scikit-learn
+      - run: python lag/annual_hier.py
+      - uses: actions/upload-artifact@v4
+        with: {name: annual-hier-validation, path: annual_out/, if-no-files-found: error}
