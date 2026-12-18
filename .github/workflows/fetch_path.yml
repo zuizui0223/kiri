@@ -1,0 +1,58 @@
+name: Windward water exposure
+on:
+  push:
+    paths: [.github/workflows/fetch_path.yml, lag/fetch_path.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 415edd1d05341d9fc43b4084fbe49b5fe65201f3, path: old, sparse-checkout: scripts}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas shapely pyproj requests pyshp
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50261787218
+          github-token: ${{ github.token }}
+          pattern: era-*
+          path: prior
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50261862107
+          github-token: ${{ github.token }}
+          pattern: obs-*
+          path: prior
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50263716816
+          github-token: ${{ github.token }}
+          pattern: era-*
+          path: new
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50263724442
+          github-token: ${{ github.token }}
+          pattern: obs-*
+          path: new
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50265842479
+          github-token: ${{ github.token }}
+          pattern: inversion-*
+          path: inv
+          merge-multiple: true
+      - run: PYTHONPATH=old python lag/fetch_path.py
+      - uses: actions/upload-artifact@v4
+        with: {name: fetch-path, path: flow_out/, if-no-files-found: error}
