@@ -1,0 +1,10 @@
+sample,taxon,total,japan,jp_xy,unique,valid_surface,valid_band
+all,pseudocamellia,3461,1287,834,503,503,369
+all,monadelpha,1257,1114,864,274,274,180
+all,serrata,442,304,211,96,96,56
+specimens,pseudocamellia,2294,876,432,311,311,229
+specimens,monadelpha,635,542,304,191,191,125
+specimens,serrata,341,266,179,81,81,44
+precision10km,pseudocamellia,192,121,121,86,86,65
+precision10km,monadelpha,113,92,90,56,56,46
+precision10km,serrata,58,23,23,17,17,11
