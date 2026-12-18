@@ -1,0 +1,27 @@
+name: Independent frequency reference
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/dense_ground.py','.github/workflows/dense_ground.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ext-obs
+          run-id: 50212844314
+          github-token: ${{ github.token }}
+      - run: pip install "pandas<3" numpy requests
+      - run: python -m scripts.dense_ground
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dense-reference
+          path: dense.csv.gz
