@@ -1,0 +1,17 @@
+name: Ocean fraction around fog stations
+on:
+  push:
+    paths: [.github/workflows/inv_coast.yml, lag/inv_coast.py]
+permissions:
+  contents: read
+jobs:
+  coast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pyproj pyshp shapely pandas requests numpy
+      - run: python lag/inv_coast.py
+      - uses: actions/upload-artifact@v4
+        with: {name: ocean, path: coast/}
