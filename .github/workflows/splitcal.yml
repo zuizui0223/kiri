@@ -1,0 +1,20 @@
+name: Separate spatial ranking and frequency calibration
+on:
+  push:
+    paths: [.github/workflows/splitcal.yml, lag/splitcal.py]
+permissions:
+  contents: read
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install numpy scipy pandas scikit-learn
+          mkdir split_out
+          OPENBLAS_NUM_THREADS=1 python lag/splitcal.py | tee split_out/intervals.txt
+          test -s split_out/summary.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: split-calibration, path: split_out/}
