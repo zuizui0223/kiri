@@ -1,0 +1,7 @@
+test,mechanism,hours,events,mean_weight,event_weight
+future,radiation,89221,173,0.44678664,0.45030203
+future,advection,120012,33,0.41729146,0.20917006
+future,mountain,5304,97,0.13592185,0.34052792
+new_region,radiation,80685,179,0.43362677,0.47220725
+new_region,advection,127991,40,0.4334492,0.21776779
+new_region,mountain,5861,84,0.132924,0.31002495
