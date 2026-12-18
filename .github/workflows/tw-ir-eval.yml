@@ -1,0 +1,42 @@
+name: Taiwan B13 and upstream cloud validation
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-ir-eval.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: lag-results
+          run-id: 50212251663
+          github-token: ${{ github.token }}
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: surface-*
+          merge-multiple: true
+          run-id: 50214233809
+          github-token: ${{ github.token }}
+          path: surface
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ir-*
+          merge-multiple: true
+          run-id: 50216507977
+          github-token: ${{ github.token }}
+          path: ir
+      - run: pip install numpy pandas scikit-learn
+      - run: python lag/ir_eval.py
+      - uses: actions/upload-artifact@v4
+        with: {name: ir_eval-results, path: ir_results/, if-no-files-found: error}
