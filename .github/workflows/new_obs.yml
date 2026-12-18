@@ -1,0 +1,24 @@
+name: External ridge stations 2024
+on:
+  push:
+    paths: [.github/workflows/new_obs.yml]
+permissions:
+  contents: read
+jobs:
+  era:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 415edd1d05341d9fc43b4084fbe49b5fe65201f3, path: old, sparse-checkout: scripts}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas xarray requests rasterio
+      - run: PYTHONPATH=old python lag/new_obs.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'obs-${{ matrix.part }}', path: out/, if-no-files-found: error, retention-days: 7}
