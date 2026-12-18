@@ -1,0 +1,25 @@
+name: Taiwan local low-cloud transitions
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-transition.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  transitions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: lag-results
+          run-id: 50212251663
+          github-token: ${{ github.token }}
+          path: results
+      - run: pip install numpy pandas scipy
+      - run: OPENBLAS_NUM_THREADS=1 python lag/local.py
+      - uses: actions/upload-artifact@v4
+        with: {name: local-transitions, path: local_results/, if-no-files-found: error}
