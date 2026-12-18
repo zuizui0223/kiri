@@ -1,0 +1,28 @@
+name: Taiwan paired station transfer
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-cal-pairs.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: saturation-results
+          run-id: 50253422129
+          github-token: ${{ github.token }}
+          path: gh_sat
+      - run: pip install numpy pandas scikit-learn
+      - run: python lag/cal_pairs.py
+      - uses: actions/upload-artifact@v4
+        with: {name: paircal-results, path: paircal_out/, if-no-files-found: error}
