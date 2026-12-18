@@ -1,0 +1,11 @@
+subset,n,fog,stations,dates
+all,8166,440.0,46,95
+Hpositive,5332,308.0,46,95
+lift,4101,224.0,38,95
+moist_adjusted,489,112.0,43,84
+modified_product,273,88.0,30,76
+mount,602,87.0,17,95
+wet,209,62.0,13,76
+switch,9,8.0,3,8
+blocked,172,48.0,11,80
+sector_difference,1914,108.0,46,93
