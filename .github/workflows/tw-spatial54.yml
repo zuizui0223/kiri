@@ -1,0 +1,21 @@
+name: Mountain station frequency spatial transfer
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-spatial54.yml, lag/spatial.py, lag/spatial_input.csv]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scikit-learn
+      - run: python lag/spatial.py
+      - uses: actions/upload-artifact@v4
+        with: {name: spatial54-validation, path: spatial_out/, if-no-files-found: error}
