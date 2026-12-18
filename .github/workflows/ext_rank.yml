@@ -1,0 +1,21 @@
+name: Diagnose rank loss at zero
+on:
+  push:
+    paths: [.github/workflows/ext_rank.yml, lag/ext_rank.py]
+permissions:
+  contents: read
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install numpy scipy pandas
+          mkdir ext_out
+          cp lag/ext_sites.csv ext_out/sites.csv
+          python lag/ext_rank.py | tee ext_out/intervals.txt
+          test -s ext_out/rank.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: rank-check, path: ext_out/}
