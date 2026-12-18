@@ -1,0 +1,21 @@
+name: Inversion region deletion
+on:
+  push:
+    paths: [.github/workflows/inv_robust.yml, lag/inv_robust.py]
+permissions:
+  contents: read
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install numpy scipy pandas
+          mkdir inv_out
+          cp lag/inv_features.csv inv_out/features.csv
+          python lag/inv_robust.py | tee inv_out/intervals.txt
+          test -s inv_out/robust.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: inv-robust, path: inv_out/}
