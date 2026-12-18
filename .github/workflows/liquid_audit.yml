@@ -1,0 +1,21 @@
+name: Cloud physics sensitivity
+on:
+  push:
+    paths: [.github/workflows/liquid_audit.yml, lag/liquid_sensitivity.py]
+permissions:
+  contents: read
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install numpy scipy pandas
+          mkdir liq_out
+          cp lag/liquid_features.csv liq_out/features.csv
+          python lag/liquid_sensitivity.py | tee liq_out/intervals.txt
+          test -s liq_out/sensitivity.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: liquid-audit, path: liq_out/}
