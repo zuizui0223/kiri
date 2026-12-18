@@ -1,0 +1,31 @@
+name: Synchronous satellite ground test
+on:
+  push:
+    branches: [analysis/fog-mlp-pilot]
+    paths: ['scripts/sync_ground.py','.github/workflows/sync_ground.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ground-fog-test
+          run-id: 50026307816
+          github-token: ${{ github.token }}
+      - run: pip install numpy pandas requests netCDF4 pyproj
+      - run: python -m scripts.sync_ground ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sync-${{ matrix.part }}
+          path: 'scan*.csv'
