@@ -1,0 +1,32 @@
+name: Inversion and ocean exposure
+on:
+  push:
+    paths: [.github/workflows/inv_run.yml, lag/inv_layers.py, lag/inv_fit.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 415edd1d05341d9fc43b4084fbe49b5fe65201f3, path: old, sparse-checkout: scripts}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scipy scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50264772714
+          github-token: ${{ github.token }}
+          pattern: liq-*
+          path: inputs
+          merge-multiple: true
+      - run: |
+          PYTHONPATH=old python lag/inv_layers.py
+          python lag/inv_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: inversion-check, path: inv_out/, if-no-files-found: error}
