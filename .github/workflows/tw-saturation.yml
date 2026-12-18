@@ -1,0 +1,36 @@
+name: Taiwan surface saturation and visibility
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-saturation.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: surface-*
+          merge-multiple: true
+          run-id: 50214233809
+          github-token: ${{ github.token }}
+          path: surface
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: antecedent-*
+          merge-multiple: true
+          run-id: 50253174934
+          github-token: ${{ github.token }}
+          path: antecedent
+      - run: pip install numpy pandas scikit-learn
+      - run: python lag/saturation.py
+      - uses: actions/upload-artifact@v4
+        with: {name: saturation-results, path: sat_out/, if-no-files-found: error}
