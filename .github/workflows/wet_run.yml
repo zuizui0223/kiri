@@ -1,0 +1,44 @@
+name: Humidity dependent calibration
+on:
+  push:
+    paths: [.github/workflows/wet_run.yml, lag/wet_fit.py, lag/wet_cal.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 415edd1d05341d9fc43b4084fbe49b5fe65201f3, path: old, sparse-checkout: scripts}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scipy scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50263716816
+          github-token: ${{ github.token }}
+          pattern: era-*
+          path: inputs
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50263724442
+          github-token: ${{ github.token }}
+          pattern: obs-*
+          path: inputs
+          merge-multiple: true
+      - run: |
+          test $(ls inputs/p*.npz | wc -l) -eq 96
+          test $(ls inputs/*.csv | wc -l) -eq 6
+          mkdir ext_out
+          PYTHONPATH=old python lag/ext_build.py
+          python lag/wet_fit.py
+          python lag/wet_cal.py
+          python lag/wet_check.py
+      - uses: actions/upload-artifact@v4
+        with: {name: humidity-calibration, path: ext_out/, if-no-files-found: error}
