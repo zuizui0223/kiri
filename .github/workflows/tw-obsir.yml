@@ -1,0 +1,23 @@
+name: Taiwan station B13
+on:
+  push:
+    branches: [analysis/himawari-fusion-20261217]
+    paths: [.github/workflows/tw-obsir.yml]
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy requests
+      - run: python lag/vis_fetch.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'obsir-${{ matrix.part }}', path: obsir/, if-no-files-found: error}
