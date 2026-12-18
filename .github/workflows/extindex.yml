@@ -1,0 +1,22 @@
+name: Inspect regional input pipeline
+on:
+  push:
+    paths: [.github/workflows/extindex.yml]
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 05e704ba85b9ac83249449e433d9fa726e9f6022
+      - run: |
+          git ls-files > inventory.txt
+          tar czf scripts.tgz $(find rank -name '*.py') .github/workflows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inputs
+          path: |
+            inventory.txt
+            scripts.tgz
