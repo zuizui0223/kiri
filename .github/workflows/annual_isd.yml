@@ -1,0 +1,21 @@
+name: annual_isd
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['annual_isd.py','.github/workflows/annual_isd.yml','RUN_annual_isd']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas requests
+      - run: python -u annual_isd.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jpobs
+          path: out
