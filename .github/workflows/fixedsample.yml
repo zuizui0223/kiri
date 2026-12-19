@@ -1,0 +1,28 @@
+name: fixedsample
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/fixedsample.yml','fixedsample.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447753700
+          name: contact-evaluation
+          path: ref
+      - run: pip install -q numpy pandas scipy
+      - run: python fixedsample.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: same
+          path: out
