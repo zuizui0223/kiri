@@ -1,0 +1,32 @@
+name: Kyushu cloud and fern inputs
+on:
+  push:
+    branches: [analysis/kyushu-s2-fern-20261219]
+    paths: ['.github/workflows/kyushu-input.yml','scripts/fern_map.py','scripts/fern_data.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio pyproj
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50447376415, github-token: '${{ github.token }}', pattern: 's2-cog-*', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49691401049, github-token: '${{ github.token }}', pattern: 'kyushu-dem', path: ., merge-multiple: true}
+      - run: |
+          for lat in 30 33; do
+            curl -fL --retry 4 "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N${lat}E129_Map.tif" -o N$lat.tif
+          done
+          python -u scripts/fern_map.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyushu20, path: product/, compression-level: 0}
