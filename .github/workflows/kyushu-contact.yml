@@ -1,0 +1,37 @@
+name: Kyushu contact validation
+on:
+  push:
+    branches: [analysis/kyushu-s2-contact-20261219]
+    paths: ['.github/workflows/kyushu-contact.yml','scripts/fern_contact.py','scripts/fern_weight.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio pyproj scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450151325, github-token: '${{ github.token }}', pattern: 'kyushu20', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450313550, github-token: '${{ github.token }}', pattern: 'fern-weather', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450339739, github-token: '${{ github.token }}', pattern: 'climate', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50451229793, github-token: '${{ github.token }}', pattern: 'profile-*', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50451191385, github-token: '${{ github.token }}', pattern: 'matched-*', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49691401049, github-token: '${{ github.token }}', pattern: 'kyushu-dem', path: ., merge-multiple: true}
+      - run: python -u scripts/fern_weight.py
+      - run: python -u scripts/fern_contact.py
+      - uses: actions/upload-artifact@v4
+        with: {name: contact-validation, path: results/contact/}
