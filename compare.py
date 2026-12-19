@@ -6,6 +6,7 @@ t=pd.read_csv('era/passlist/index.csv',dtype={'key':str},parse_dates=['utc'])
 assert set(t.utc.unique())==set(db)
 base=pd.concat([pd.read_csv(k+'/baseline.csv',dtype={'key':str}) for k in ['base','alp']])
 sites=pd.read_csv('era/passlist/sites.csv',dtype={'key':str})
+base=base[base.key.isin(sites.key)]
 d=sites.merge(base[['key','strict','cif_day','cif_annual','below_lowest_level_share']],on='key',validate='one_to_one')
 assert len(d)==25
 events=[]
@@ -62,7 +63,7 @@ for tag,a in [('strict',d[(d.area=='Alps')&d.strict]),('alps_all',d[d.area=='Alp
     vals=scores(a,target,feature,split)
     row=[tag,target,int(split),feature,len(a),*np.round(vals,5)]
     rows.append(row)
-    if tag=='strict' or (not split and target=='humid' and feature in ('cif_day','gate')):print(*row)
+    print(*row)
    if tag=='strict' and not split:
     ds=[]
     for i in a.index:
