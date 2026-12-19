@@ -1,0 +1,20 @@
+name: GLO-30 transects
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['rays.py','.github/workflows/rays.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas rasterio pyproj
+      - run: python -u rays.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rays
+          path: rays
