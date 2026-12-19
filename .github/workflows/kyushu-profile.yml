@@ -1,0 +1,30 @@
+name: Kyushu overpass profiles
+on:
+  push:
+    branches: [analysis/kyushu-s2-contact-20261219]
+    paths: ['.github/workflows/kyushu-profile.yml','scripts/fern_profile.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  profiles:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas xarray 'zarr<3' gcsfs
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50447376415, github-token: '${{ github.token }}', pattern: 's2-inventory', path: ., merge-multiple: true}
+      - run: python -um scripts.fern_profile ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'profile-${{ matrix.part }}', path: 'profile*.npz'}
