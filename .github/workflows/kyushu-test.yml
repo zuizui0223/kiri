@@ -1,0 +1,30 @@
+name: Kyushu fern spatial validation
+on:
+  push:
+    branches: [analysis/kyushu-s2-fern-20261219]
+    paths: ['.github/workflows/kyushu-test.yml','scripts/fern_test.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio pyproj scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450151325, github-token: '${{ github.token }}', pattern: 'kyushu20', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450313550, github-token: '${{ github.token }}', pattern: 'fern-weather', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450339739, github-token: '${{ github.token }}', pattern: 'climate', path: ., merge-multiple: true}
+      - run: python -u scripts/fern_test.py
+      - uses: actions/upload-artifact@v4
+        with: {name: fern-validation, path: results/fern_s2/}
