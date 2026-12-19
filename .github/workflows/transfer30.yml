@@ -1,0 +1,47 @@
+name: Evaluate European 30 km offset abroad
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['transfer30.py','.github/workflows/transfer30.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555742353
+          pattern: external-*
+          path: original
+      - run: test "$(find original -maxdepth 1 -type d | wc -l)" = 6
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555775483
+          pattern: broad-*
+          path: broad
+      - run: test "$(find broad -maxdepth 1 -type d | wc -l)" = 6
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555909359
+          pattern: expanded-*
+          path: expanded
+      - run: test "$(find expanded -maxdepth 1 -type d | wc -l)" = 4
+      - run: pip install -q numpy pandas scipy
+      - run: |
+          python freeze30.py results/openness/repeat30_sites.csv > replay.json
+          python -c 'import numpy as np,json; a,b=[json.load(open(f)) for f in ("fixed30.json","replay.json")]; assert all(np.isclose(a[k],b[k],rtol=1e-9,atol=1e-12) for k in a)'
+          python transfer30.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer
+          path: transfer
+          if-no-files-found: error
