@@ -45,6 +45,7 @@ for f in glob.glob('tiles/*/tiles*.npz'):
     d.loc[i,name]=contrast(b*attenuation,n)
     if name=='thermal':
      d.loc[i,'share']=np.mean(attenuation[b]) if b.any() else 1.
+d['uniform']=d.optical*d.share
 assert (d.thermal.notna()==d.flag.eq('ok')).all()
 assert d.loc[d.w>0,'temp'].between(190,340).all()
 d.drop(columns=['href','trad','mtl']).to_csv('out/events.csv.gz',index=False)
@@ -73,14 +74,14 @@ def report(r,d):
   a['mass']=g.w.sum()
   a['cloudy']=g.tb.count()
   a['base']=a.cif_day
-  for k in ['optical','thermal','tight','wide']:
+  for k in ['optical','thermal','tight','wide','uniform']:
    a[k]=a.base*(1+(b[k]*b.w).groupby(b.key).sum()/(5+a.mass))
   a=a[a.dates>=10].copy()
   a=a[a.groupby('area').base.transform('size')>=3]
   sites.append(a.assign(period=label))
   for y in ['fog','humid','low']:
    for name,f in a.groupby('area'):
-    for k in ['base','optical','thermal','tight','wide']:
+    for k in ['base','optical','thermal','tight','wide','uniform']:
      rows.append([label,y,name,k,len(f),*summarize(f,y,k)])
  out=pd.DataFrame(rows,columns='period target area model n rmse rho correct pairs near_correct near_pairs'.split())
  out.to_csv('out/metrics.csv',index=False,float_format='%.7f')
@@ -94,3 +95,21 @@ def report(r,d):
    signs=2*((np.arange(2**len(x))[:,None]>>np.arange(len(x)))&1)-1
    print('regions',k,v,x.mean(),(abs(signs@x)>=abs(x.sum())-1e-10).mean(),[round(float(np.delete(x,i).mean()),5) for i in range(len(x))])
 report(r,d)
+
+obs=pd.read_csv('annual/annual.csv',dtype={'key':str})
+yearly=[]
+for year,f in obs.groupby('year'):
+ a=r[['area','cif_day']].join(f.set_index('key')[['fog','humid']],how='inner')
+ b=d[(d.year!=year)&(d.flag=='ok')]
+ a['base']=a.cif_day
+ for k in ['optical','thermal']:
+  a[k]=a.base*(1+(b[k]*b.w).groupby(b.key).sum()/(5+b.groupby('key').w.sum()))
+ a=a[b.groupby('key').size().reindex(a.index,fill_value=0)>=10]
+ for area,u in a.groupby('area'):
+  if len(u)<3:continue
+  for target in ['fog','humid']:
+   for k in ['base','optical','thermal']:
+    yearly.append([year,area,len(u),target,k,*summarize(u,target,k)])
+yr=pd.DataFrame(yearly,columns='year area n target model rmse rho correct pairs near_correct near_pairs'.split())
+yr.to_csv('out/byyear.csv',index=False,float_format='%.7f')
+print('annual',yr[yr.target=='fog'].groupby(['year','model'])[['rmse','rho']].mean().round(4).to_string())
