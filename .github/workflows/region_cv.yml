@@ -1,0 +1,42 @@
+name: Leave one mountain region out
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['region_cv.py','.github/workflows/region_cv.yml','RUN_REGION_CV']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/cv_inputs.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50461823107
+          name: diagnostics
+          path: diag
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/cv_inputs.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451507314
+          name: thermal-years
+          path: obs
+      - run: pip install -q numpy pandas scipy
+      - run: python -u region_cv.py
+      - run: |
+          for f in summary folds predictions inputs; do
+            echo "BEGIN-$f"
+            cat out/$f.csv
+            echo "END-$f"
+            sha256sum out/$f.csv
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: region-cv
+          path: out
