@@ -1,0 +1,28 @@
+{
+  "sentinel-2-c1-l2a:kyushu:pages": 72,
+  "sentinel-2-c1-l2a:yakushima:pages": 4,
+  "sentinel-2-c1-l2a:items": 14659,
+  "collection": "sentinel-2-c1-l2a",
+  "scenes": 14659,
+  "tiles": 17,
+  "per_year": {
+    "2018": 824,
+    "2019": 1765,
+    "2020": 2295,
+    "2021": 2286,
+    "2022": 177,
+    "2023": 2338,
+    "2024": 2369,
+    "2025": 2605
+  },
+  "scenes_per_tile": {
+    "count": 17.0,
+    "mean": 862.3,
+    "std": 187.0,
+    "min": 467.0,
+    "25%": 935.0,
+    "50%": 941.0,
+    "75%": 947.0,
+    "max": 983.0
+  }
+}
