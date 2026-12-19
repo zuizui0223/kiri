@@ -1,0 +1,27 @@
+name: annual_terrain
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['annual_terrain.py','.github/workflows/annual_terrain.yml','RUN_annual_terrain']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556293673
+          name: jpobs
+          path: in
+      - run: pip install -q pandas numpy requests rasterio global-land-mask
+      - run: python -u annual_terrain.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain25
+          path: out
