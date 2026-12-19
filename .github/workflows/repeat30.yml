@@ -1,0 +1,40 @@
+name: Repeat 30 km mean with catalog positions
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['repeat30.py','.github/workflows/repeat30.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50554882594
+          name: terrain
+          path: previous
+      - run: pip install -q numpy pandas scipy pyproj rasterio
+      - run: |
+          python repeat30.py
+          python rays.py
+          cp previous/direction_events.csv.gz .
+          python terrain.py
+          python - <<'PY'
+          import pandas as pd
+          for f in ['summary','scores','sites','pred']:
+              p='terrain_out/'+f+'.csv'
+              pd.read_csv(p,dtype={'key':str}).query("direction=='mean' and period=='all' and model in ['MCI','offset','path']" if f!='sites' else "direction=='mean'").to_csv(p,index=False)
+          PY
+          rm terrain_out/*.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repeat30
+          path: terrain_out
+          if-no-files-found: error
