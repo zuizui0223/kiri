@@ -1,0 +1,45 @@
+name: s2_score
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['s2_score.py','.github/workflows/s2_score.yml','RUN_s2_score']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50553895996
+          name: sites
+          path: in
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50554066661
+          pattern: dense-*
+          path: raw
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50554185684
+          pattern: us-*
+          path: raw
+      - run: pip install -q numpy pandas scipy rasterio requests
+      - run: python -u s2_retry.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corrected-inputs
+          path: raw
+
+      - run: python -u s2_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s2-compare
+          path: out
