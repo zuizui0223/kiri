@@ -1,0 +1,79 @@
+name: thermal
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/thermal.yml','thermal.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451290752
+          name: catalog
+          path: in
+      - run: pip install -q numpy pandas scipy
+      - run: |
+          for check in {1..80}; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50451390123 --jq .status)" = completed ]; then break; fi
+            sleep 12
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          for check in {1..80}; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50451391921 --jq .status)" = completed ]; then break; fi
+            sleep 12
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451390123
+          pattern: thermtile-*
+          path: tiles
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451391921
+          pattern: thermera-*
+          path: era
+      - run: |
+          for check in {1..80}; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50451507314 --jq .status)" = completed ]; then break; fi
+            sleep 12
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451507314
+          name: thermal-years
+          path: annual
+      - run: PYTHONPATH=frozen python -u thermal.py
+      - run: |
+          for f in summary metrics sites byyear; do
+            echo "BEGIN-$f"
+            cat out/$f.csv
+            echo "END-$f"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thermal-evaluation
+          path: out
