@@ -1,0 +1,25 @@
+name: Hokkaido AHI upper cloud check
+on:
+  push:
+    branches: [analysis/hok-saturation-20261220]
+    paths: ['saturation/upper.py','.github/workflows/hok-upper.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy pandas requests h5py rasterio
+      - run: python -u saturation/upper.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ahi-${{ matrix.part }}
+          path: out/*.csv
+          if-no-files-found: error
