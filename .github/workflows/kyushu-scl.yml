@@ -1,0 +1,34 @@
+name: Kyushu overpass scls
+on:
+  push:
+    branches: [analysis/kyushu-s2-contact-20261219]
+    paths: ['.github/workflows/kyushu-scl.yml','scripts/fern_scl.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  extract:
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: [52REV,52RFU,52RFV,52RGV,52SEA,52SEB,52SEC,52SFA,52SFB,52SFC,52SGA,52SGB,52SGC,53RKQ,53SKR,53SKS,53SKT]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install rasterio numpy pandas pyproj requests
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50447376415, github-token: '${{ github.token }}', pattern: 's2-inventory', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450151325, github-token: '${{ github.token }}', pattern: 'kyushu20', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450313550, github-token: '${{ github.token }}', pattern: 'fern-weather', path: ., merge-multiple: true}
+      - run: python -u scripts/fern_scl.py ${{ matrix.tile }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'matched-${{ matrix.tile }}', path: '${{ matrix.tile }}.npz'}
