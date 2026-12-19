@@ -71,7 +71,7 @@ def compare(g,name,width):
  m=len(np.unique(groups))
  print(name,width,len(g),y.sum(),m)
 
- loads=exposure if name=='main' and width==.5 else ['excess10']
+ loads=exposure if name=='main' and width==.5 else ['excess10','total']
  for load in loads:
   X=g[keys+['pixel',load]].to_numpy()
   flex=name=='flex'
@@ -108,7 +108,7 @@ def compare(g,name,width):
    c=co[len(keys)];t=co[-1]
    return t,c+t*dl,c+t*dh,t*(dh-dl)
   point=slopes(fit(Z,y))
-  runs=1999 if name=='main' and load=='excess10' and width==.5 else 499
+  runs=1999 if name=='main' and load in ['excess10','total'] and width==.5 else 499
   boot=[slopes(fit(Z,y,w[ix])) for w in weights[:runs] if np.all(np.bincount(y.astype(int),weights=w[ix],minlength=2)>0)]
   ci=np.percentile(boot,[2.5,97.5],axis=0)
   stats=np.vstack([point,ci]).T.flatten()
