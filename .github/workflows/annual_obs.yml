@@ -1,0 +1,21 @@
+name: annual_obs
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['annual_obs.py','.github/workflows/annual_obs.yml','RUN_annual_obs']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas requests
+      - run: python -u annual_obs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jpobs
+          path: out
