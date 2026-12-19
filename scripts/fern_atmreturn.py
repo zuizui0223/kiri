@@ -104,7 +104,7 @@ def test(name,source='ERA',cut=6,high=True,threshold=.50,day=False,date=False,pr
   frac=C[t,c]
  else:
   ti,c=np.where((den>=50)&np.isin(np.arange(192)[None,:],cells))
-  t=it[ti];frac=daily[ti,c]
+  t=it[ti];frac=daily[ti,c] if source=='S2' else C[t,c]
  load=cv[t-1,c]-cv[t-prior-1,c]
  ok=(wet[t+5,c]==wet[t-prior-1,c])&(V[t-1,c]>=.5)&(C[t-1,c]<=.25)&((frac<=.25)|(frac>=threshold))
  ok&=(load>=cut) if high else (load<cut)
@@ -118,6 +118,7 @@ test('load9',cut=9)
 test('load3',cut=3)
 test('date',date=True)
 test('S2',source='S2')
+test('ERA_overpass',source='matched')
 test('S2_load3',source='S2',cut=3)
 res=pd.DataFrame(rows,columns='sample metric n onset cells weeks clear_raw onset_raw diff lo hi'.split())
 print('BEGINATM')

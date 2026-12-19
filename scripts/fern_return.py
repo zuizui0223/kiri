@@ -58,6 +58,7 @@ masks={'high':eligible&(load>=6),'lower':eligible&(load<6),'loose':eligible&(loa
 delta=V[it-1]-V[it]
 humid=(H[it]-H[it-1])>=5
 end=np.min(np.stack([V[it+i] for i in range(6)]),0)<.5
+continuous={'v1':delta,'v3':V[it-1]-V[it+2],'h1':H[it]-H[it-1],'h3':H[it+2]-H[it-1]}
 features={}
 for f in sorted(glob.glob('5????.npz')):
  with np.load(f) as src:
@@ -76,6 +77,10 @@ for f in sorted(glob.glob('5????.npz')):
     rec['N'+name]=n
     rec[name]=diff[ok].mean() if n else np.nan
     if name=='high':
+     for key,values in continuous.items():
+      w=values[t[ok],c]
+      rec[key]=np.mean(diff[ok]*(w-w.mean())) if n else np.nan
+      rec['base_'+key]=w.mean() if n else np.nan
      for key,weight in [('drop',delta>=.2),('rh',humid),('stop',end),('joint',(delta>=.2)&humid&end)]:
       rec[key]=(diff[ok]*weight[t[ok],c]).mean() if n else np.nan
       rec['base_'+key]=weight[t[ok],c].mean() if n else np.nan
@@ -83,7 +88,8 @@ for f in sorted(glob.glob('5????.npz')):
 assert len(features)==len(sites)
 q=q.join(pd.DataFrame.from_dict(features,orient='index'),on='key20',validate='m:1')
 print('eligible quantiles',q[['Nhigh','Nlower','Nloose','Nstrict','Ndryload']].quantile([0,.1,.5,.9,1]).to_string())
-primary=['high','drop','rh','stop','joint']
+print('threshold counts', (q[['drop','rh','stop','joint']]!=0).sum().to_dict())
+primary=['high',*continuous]
 terms=list(next(iter(features.values())))+['dry6']
 exposure=[]
 print('missing',q[primary].isna().sum().to_dict())
