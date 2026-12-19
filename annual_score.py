@@ -5,7 +5,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 os.makedirs('out',exist_ok=True)
-d=pd.read_csv('out/annual.csv.gz')
+import sys
+year=sys.argv[1]
+d=pd.concat([pd.read_csv('out/annual'+k+'.csv.gz').assign(year=k) for k in (['24'] if year=='24' else ['24','25'])],ignore_index=True)
 assert not d.duplicated(['station','utc']).any() and d.groupby('station').region.nunique().max()==1
 for k in ['valley','marine','mountain']:
  d['wet_'+k]=d.humid&d[k]
@@ -17,19 +19,21 @@ cols=['dew','dew2','lcc','lcc2','interaction']
 modes={'base':cols,'plus':cols+['valley','marine','mountain','wet_valley','wet_marine','wet_mountain']}
 for period,b in d.groupby('period'):
  for area,g in b.groupby('region'):
-  train=b[b.region!=area]
+  train=b[(b.region!=area)&(b.year=="24")]
   for k,features in modes.items():
    model=make_pipeline(StandardScaler(),LogisticRegression(C=1,max_iter=500))
    model.fit(train[features],train.fog)
    d.loc[g.index,k]=model.predict_proba(g[features])[:,1]
-d.to_csv('out/oof.csv.gz',index=False)
+d=d[d.year==year].copy()
+print('stations',d.station.nunique(),d.date.min(),d.date.max(),d.date.nunique())
+d.to_csv('out/oof'+year+'.csv.gz',index=False)
 metrics=[];sites=[]
 def evaluate(region,period,g,strict=False):
  models=['humid','formation','base','plus']
  q=g.groupby('station')[['fog']+models].mean()
  q['n']=g.groupby('station').size()
  q['months']=g.groupby('station').month.nunique()
- q=q[(q.n>=200)&(q.months>=10)]
+ q=q[(q.n>=(200 if year=='24' else 130))&(q.months>=(10 if year=='24' else 7))]
  if not strict:sites.append(q.assign(region=region,period=period).reset_index())
  for k in models:
   rho=spearmanr(q.fog,q[k]).statistic if len(q)>=3 and min(q.fog.nunique(),q[k].nunique())>1 else np.nan
@@ -51,9 +55,9 @@ for p,g in d.groupby('period'):
  print('CONDITIONS',p,g[['wet_valley','wet_marine','wet_mountain']].sum().tolist(),g[g.fog==1][['wet_valley','wet_marine','wet_mountain']].sum().tolist())
 evaluate('External','annual',d)
 s=pd.DataFrame(metrics,columns='region period model n positives tp fp BA AP stations rho pairs wins rmse'.split())
-pd.concat(sites).to_csv('out/stations.csv',index=False)
-s.to_csv('out/metrics.csv',index=False)
-print('SCORES')
+pd.concat(sites).to_csv('out/stations'+year+'.csv',index=False)
+s.to_csv('out/metrics'+year+'.csv',index=False)
+print('SCORES'+year)
 print(s.to_csv(index=False,float_format='%.7f'))
 print('ENDSCORES')
 
@@ -71,7 +75,7 @@ for hour,g in d.groupby('hour'):
  vals=[]
  for area,b in g.groupby('region'):
   q=b.groupby('station')[['fog','base','plus']].mean()
-  q=q[(b.groupby('station').month.nunique()>=10)&(b.groupby('station').size()>=200)]
+  q=q[(b.groupby('station').month.nunique()>=(10 if year=='24' else 7))&(b.groupby('station').size()>=(200 if year=='24' else 130))]
   if len(q)>=3 and q.fog.nunique()>1:
    vals.append([spearmanr(q.fog,q[k]).statistic for k in ['base','plus']])
  if vals:print('SINGLE',hour,len(vals),np.mean(vals,axis=0))
