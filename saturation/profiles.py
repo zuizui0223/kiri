@@ -15,7 +15,7 @@ ii=np.abs(ds.latitude.values[:,None]-sites.lat.values).argmin(0)
 jj=np.abs(ds.longitude.values[:,None]-sites.lon.values).argmin(0)
 levels=[1000,975,950,925,900,850,700,500]
 names=dict(t="2m_temperature",td="2m_dewpoint_temperature",ps="surface_pressure",lcc="low_cloud_cover")
-print(ds.relative_humidity.attrs,ds.level.values,flush=True)
+print(ds.specific_humidity.attrs,ds.level.values,flush=True)
 def fetch(t):
     for k in range(4):
         try:
@@ -27,7 +27,9 @@ def fetch(t):
                 return v.transpose("latitude","longitude").values[ii,jj].copy()
             for name,var in names.items():a[name]=sample(var)
             for p in levels:
-                a[f"rh{p}"]=sample("relative_humidity",p)
+                q=sample("specific_humidity",p)
+                tc=sample("temperature",p)-273.15
+                a[f"rh{p}"]=100*p*q/(.622+.378*q)/(6.112*np.exp(17.67*tc/(tc+243.5)))
                 if p>=850:a[f"z{p}"]=sample("geopotential",p)/9.80665
             assert a.notna().all().all()
             print(t,round(a.rh975.mean(),2),flush=True)
