@@ -1,0 +1,65 @@
+name: diagnose
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/diagnose.yml','diagnose.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50452087235
+          name: thermal-evaluation
+          path: ref
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451391921
+          pattern: thermera-*
+          path: era
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451216875
+          name: therm-obs
+          path: obs
+      - run: pip install -q numpy scipy pandas
+      - run: |
+          for i in {1..50}; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50461504797 --jq .status)" = completed ]; then break; fi
+            sleep 10
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50461504797
+          pattern: audit-*
+          path: qa
+      - run: PYTHONPATH=frozen python -u diagnose.py
+      - run: |
+          for f in station metrics influence flips largest; do
+            echo "BEGIN-$f"
+            cat out/$f.csv
+            echo "END-$f"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics
+          path: out
