@@ -1,0 +1,49 @@
+taxon,key,uncertainty_m,n,cells,blocks,datasets,recent_cells,wood_text,rock_text
+Barbella flagellifera,7921585,all,44,27,10,4,13,6,0
+Barbella flagellifera,7921585,unknown,44,27,10,4,13,6,0
+Barbella flagellifera,7921585,legacy,44,27,10,4,13,6,0
+Barbella flagellifera,7921585,1000,0,0,0,0,0,0,0
+Barbella flagellifera,7921585,100,0,0,0,0,0,0,0
+Barbella flagellifera,7921585,20,0,0,0,0,0,0,0
+Barbella pendula,2677753,all,8,8,4,2,2,2,0
+Barbella pendula,2677753,unknown,8,8,4,2,2,2,0
+Barbella pendula,2677753,legacy,8,8,4,2,2,2,0
+Barbella pendula,2677753,1000,0,0,0,0,0,0,0
+Barbella pendula,2677753,100,0,0,0,0,0,0,0
+Barbella pendula,2677753,20,0,0,0,0,0,0,0
+Dryopteris,2651126,all,7492,2738,36,37,246,0,2
+Dryopteris,2651126,unknown,6065,2497,36,30,214,0,2
+Dryopteris,2651126,legacy,6113,2519,36,34,237,0,2
+Dryopteris,2651126,1000,48,32,10,5,25,0,0
+Dryopteris,2651126,100,30,23,8,3,22,0,0
+Dryopteris,2651126,20,23,20,6,2,20,0,0
+Hymenophyllaceae,2372,all,2123,940,35,23,66,1,0
+Hymenophyllaceae,2372,unknown,1970,881,35,17,58,0,0
+Hymenophyllaceae,2372,legacy,2000,888,35,20,62,1,0
+Hymenophyllaceae,2372,1000,30,12,4,4,5,1,0
+Hymenophyllaceae,2372,100,17,8,3,2,5,1,0
+Hymenophyllaceae,2372,20,1,1,1,1,1,0,0
+Hypnum,2673041,all,37,19,11,15,1,0,0
+Hypnum,2673041,unknown,14,11,7,9,1,0,0
+Hypnum,2673041,legacy,20,11,7,14,1,0,0
+Hypnum,2673041,1000,6,2,2,6,1,0,0
+Hypnum,2673041,100,1,1,1,1,1,0,0
+Hypnum,2673041,20,0,0,0,0,0,0,0
+Parmelia,2576643,all,14,7,5,8,0,5,0
+Parmelia,2576643,unknown,5,4,3,3,0,2,0
+Parmelia,2576643,legacy,7,5,4,5,0,2,0
+Parmelia,2576643,1000,2,2,2,2,0,0,0
+Parmelia,2576643,100,0,0,0,0,0,0,0
+Parmelia,2576643,20,0,0,0,0,0,0,0
+Usnea,2605982,all,12,2,1,12,2,0,0
+Usnea,2605982,unknown,10,2,1,10,2,0,0
+Usnea,2605982,legacy,10,2,1,10,2,0,0
+Usnea,2605982,1000,0,0,0,0,0,0,0
+Usnea,2605982,100,0,0,0,0,0,0,0
+Usnea,2605982,20,0,0,0,0,0,0,0
+Usnea diffracta,3407874,all,0,0,0,0,0,0,0
+Usnea diffracta,3407874,unknown,0,0,0,0,0,0,0
+Usnea diffracta,3407874,legacy,0,0,0,0,0,0,0
+Usnea diffracta,3407874,1000,0,0,0,0,0,0,0
+Usnea diffracta,3407874,100,0,0,0,0,0,0,0
+Usnea diffracta,3407874,20,0,0,0,0,0,0,0
