@@ -17,6 +17,11 @@ print('RJFG missing examples',obs.loc[(obs.station=='RJFG')&obs.fog.isna(),'meta
 clear=obs.metar.fillna('').str.split(' RMK').str[0].str.contains(r'\bCAVOK\b') & obs.fog.isna()
 print('CAVOK recoded',clear.sum())
 obs.loc[clear,'fog']=0.
+# Recover prevailing visibility in metres after wind and optional variable direction.
+from japan_weather_pilot import label
+vis=pd.to_numeric(obs.metar.str.split(" RMK").str[0].str.extract(r'\b(?:VRB|\d{3})\d{2,3}(?:G\d{2,3})?(?:KT|MPS)\s+(?:\d{3}V\d{3}\s+)?(\d{4})(?:NDV)?\b',expand=False),errors='coerce')
+take=vis.notna()
+obs.loc[take,'fog']=[label(v/1609.344,m) for v,m in zip(vis[take],obs.metar[take])]
 quality=obs.groupby('station').fog.agg(['size','count','sum']).reset_index()
 quality['keep']=(quality['count']>=650)&(quality['count']>=.8*quality['size'])
 print('BEGINquality');print(quality.to_csv(index=False));print('ENDquality')
@@ -130,12 +135,12 @@ def loss(g,k):
  return -np.log(np.where(g.fog,g[k],1-g[k]).clip(1e-12)).sum()
 spatial=[]
 rows=[]
-for sample,q in [('all',d),('dry',d[d.rain<.1]),('early',d[d.early==1]),('day',d[d.early==0]),('mainland',d[~d.station.isin(['RJFG','RJFC','RJFE','RJDB'])]),('regular',d[d.station.isin(sites.station[sites.n>=1400])])]:
+for sample,q in [('all',d),('dry',d[d.rain<.1]),('early',d[d.early==1]),('day',d[d.early==0]),('mainland',d[~d.station.isin(['RJFG','RJFC','RJFE','RJDB'])]),('noRJFG',d[d.station!='RJFG']),('regular',d[d.station.isin(sites.station[sites.n>=1400])])]:
  if q.fog.nunique()<2:continue
  gs=list(q.groupby('station'))
  for k in models:
   pred=q[k]
-  m=q.groupby('station')[['fog',k]].mean()
+  m=q.groupby('station')[['fog',*models]].mean()
   for ref in (['MCI','weather'] if k=='terrain' else ['MCI'] if k in ['MCI','weather'] else ['weather']):
    a,b=np.array([[loss(g,ref),loss(g,k)] for _,g in gs]).T
    w=np.random.default_rng(71).multinomial(len(a),np.ones(len(a))/len(a),5000)
