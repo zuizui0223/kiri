@@ -21,6 +21,6 @@ def fetch(t):
    time.sleep(2)
 import sys
 m=int(sys.argv[1])
-start=pd.Timestamp(2025,m,1)
+start=pd.Timestamp(2024,m,1)
 times=pd.date_range(start,start+pd.offsets.MonthBegin(),freq='6h',inclusive='left')-pd.Timedelta(hours=6)
 with cf.ThreadPoolExecutor(6) as p:list(p.map(fetch,times))
