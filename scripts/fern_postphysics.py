@@ -80,7 +80,7 @@ def residual(z,groups):
  if step>1e-7:
   from scipy.sparse import hstack,csr_matrix
   from scipy.sparse.linalg import lsqr
-  A=hstack([csr_matrix((np.ones(len(g)),(np.arange(len(g)),g)) for g in groups]).tocsr()
+  A=hstack([csr_matrix((np.ones(len(g)),(np.arange(len(g)),g))) for g in groups]).tocsr()
   z=base-A@np.column_stack([lsqr(A,v,atol=1e-12,btol=1e-12,iter_lim=10000)[0] for v in base.T])
   assert max(abs(np.bincount(g,weights=v)).max() for g in groups for v in z.T)<1e-5
  return z
