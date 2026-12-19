@@ -16,7 +16,7 @@ else:
  print(d.to_csv(index=False,float_format='%.7f'))
  print('ENDCASES')
  d.to_csv('out/cases.csv',index=False)
-assert len(d)==280 and d.common.sum()==144 and d.contact.sum()==5
+assert len(d)==272 and d.fog.sum()==11 and d.common.sum()==144 and d.contact.sum()==5
 assert d[['dep','speed','sea','rise','bowl','blh','lcc']].notna().all().all()
 t=pd.to_datetime(d.utc,utc=True).dt.tz_convert('Asia/Tokyo')
 d['hour']=t.dt.hour
