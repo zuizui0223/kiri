@@ -1,4 +1,5 @@
 from gate import *
+assert len(glob.glob("era/*/*.npz"))==10
 db=profiles('era/*/*.npz')
 t=pd.read_csv(sorted(glob.glob('era/*/index.csv'))[0],parse_dates=['utc'])
 base=pd.read_csv('base/baseline.csv')
