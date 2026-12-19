@@ -1,0 +1,18 @@
+name: tradcheck
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/tradcheck.yml','tradcheck.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas requests scipy rasterio
+      - run: python -u tradcheck.py
