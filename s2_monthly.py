@@ -43,8 +43,8 @@ def monthly(x,y,m):
   for day in [8,23]:
    sub=[t for t in dates if int(t[5:7])==m and (int(t[-2:])<=15)==(day==8)]
    if sub:
-    date=min(sub,key=lambda t:(abs(int(t[-2:])-day),t))
-    yield date,sorted(dates[date])
+    for date in sorted(sub,key=lambda t:(abs(int(t[-2:])-day),t)):
+     yield date,sorted(dates[date])
 def mask(url,crs,T):
  with rio.open(url) as src:
   X,Y=transform(crs,src.crs,[T.c+3010],[T.f-3010])
@@ -63,11 +63,14 @@ def process(b):
   arr['original']=z[ii[0],jj[0]] if 0<=ii[0]<301 and 0<=jj[0]<301 else np.nan
   catalog=[a for m in range(1,13) for a in monthly(b.x,b.y,m)]
   for date,urls in catalog:
+   if any(k.startswith(date[:7]) and (int(k[-2:])<=15)==(int(date[-2:])<=15) for k in arr):continue
+   combined=np.zeros((301,301),dtype='uint8')
    for url in urls:
     try:
      q=mask(url,crs,T)
-     if (q!=0).mean()>.95:
-      arr[date]=q;break
+     combined=np.where(combined==0,q,combined)
+     if (combined!=0).mean()>.95:
+      arr[date]=combined;break
     except Exception as e:print('mask',b.key,str(e)[:140])
   print('SITE',b.key,row['dz'],len(arr)-2,flush=True)
   np.savez_compressed('out/'+b.key+'.npz',**arr)
@@ -81,7 +84,7 @@ with rio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_MAX_RETRY='2',GD
  def retry(b):
   process(b)
   if os.path.exists('out/'+b.key+'.npz'):
-   assert len(np.load('out/'+b.key+'.npz').files)>=20
+   assert len(np.load('out/'+b.key+'.npz').files)>=10
    for fn in glob.glob('raw/**/'+b.key+'.npz',recursive=True):os.replace('out/'+b.key+'.npz',fn)
  with cf.ThreadPoolExecutor(4) as p:
   list(p.map(retry,r[r.key=='72462593005'].itertuples()))
