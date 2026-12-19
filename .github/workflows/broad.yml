@@ -1,0 +1,35 @@
+name: Finite MCI sensitivity observations and DEM
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['broadobs.py','externaldem.py','.github/workflows/broad.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555646573
+          name: mci-worldsites
+          path: in
+      - run: pip install -q numpy pandas scipy requests pyproj rasterio
+      - run: python -u broadobs.py ${{ matrix.part }}
+      - run: python -u externaldem.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: broad-${{ matrix.part }}
+          path: out
+          if-no-files-found: error
