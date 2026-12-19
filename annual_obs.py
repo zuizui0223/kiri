@@ -62,8 +62,13 @@ def read(m):
  a=start-pd.Timedelta(days=1)
  parts=[]
  while a<end:
-  b=min(a+pd.Timedelta(days=8),end)
-  q,_=observations(a,b)
+  b=min(a+pd.Timedelta(days=1),end)
+  for k in range(4):
+   try:
+    q,_=observations(a,b);break
+   except Exception:
+    if k==3:raise
+    time.sleep(3)
   parts.append(q)
   a=b
  d=pd.concat(parts,ignore_index=True)
@@ -74,7 +79,7 @@ def read(m):
  d=d.sort_values(['gap','valid']).drop_duplicates(['station','utc'])
  print(m,len(d),d.station.nunique(),d.fog.sum())
  return d[['station','utc','lat','lon','elevation','fog']]
-with cf.ThreadPoolExecutor(3) as p:
+with cf.ThreadPoolExecutor(4) as p:
  d=pd.concat(p.map(read,range(1,13)))
 assert not d.duplicated(['station','utc']).any()
 print(d.groupby('station').agg({'lat':'median','lon':'median','fog':['size','count','sum']}).to_string())
