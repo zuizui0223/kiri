@@ -1,0 +1,24 @@
+name: Independent hourly ERA5 grid check
+on:
+  push:
+    paths: [.github/workflows/dense_aws.yml, lag/dense_aws.py]
+permissions:
+  contents: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [temperature_2m, dew_point_2m, cloud_cover_low, wind_u_component_10m, wind_v_component_10m]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 415edd1d05341d9fc43b4084fbe49b5fe65201f3, path: old, sparse-checkout: scripts}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install numpy pandas s3fs omfiles
+      - run: PYTHONPATH=old python lag/dense_aws.py ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'aws-${{ matrix.kind }}', path: aws/}
