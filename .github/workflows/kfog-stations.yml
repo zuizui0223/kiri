@@ -1,0 +1,29 @@
+name: Kyushu station reports
+on:
+  push:
+    branches: [analysis/kyushu-ground-fog-20261220]
+    paths: ['scripts/kfog_stations.py','.github/workflows/kfog-stations.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [obs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pandas numpy xarray zarr gcsfs
+      - run: |
+          if [ "${{ matrix.part }}" = obs ]; then python -u scripts/kfog_stations.py
+          else python -u scripts/kfog_met.py ${{ matrix.part }}; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kfog-${{ matrix.part }}
+          path: out/
+          if-no-files-found: error
