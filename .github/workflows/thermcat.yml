@@ -1,0 +1,36 @@
+name: thermcat
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/thermcat.yml','thermcat.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          for check in {1..80}; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50451216875 --jq .status)" = completed ]; then break; fi
+            sleep 12
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451216875
+          name: therm-obs
+          path: obs
+      - run: pip install -q numpy scipy pandas rasterio requests
+      - run: PYTHONPATH=frozen python -u thermcat.py 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog
+          path: out
+          if-no-files-found: error
