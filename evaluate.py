@@ -12,22 +12,33 @@ for region in ['Japan','Taiwan','Tenerife']:
  d.to_csv('results/'+region+'.csv',index=False)
  print(d[['id','z','low','Sn','Ln','both']].round(4).to_string(index=False))
  d=d[(d.Sn>=12)&(d.Ln>=12)&(d.months>=20)&(d.n>=300)].copy()
- for subset,a in [('all',d),('mountain',d[d.z>=300])]:
-  if len(a)<8:print(subset,'insufficient',len(a));continue
-  for outcome in ['low','fog']:
+ h=pd.read_csv('humid-'+region+'/morning.csv')
+ d=d.merge(h[['id','humid','n','months']],on='id',suffixes=('','_dry'),how='left')
+ d.loc[(d.n_dry<300)|(d.months_dry<20),'humid']=np.nan
+ d.to_csv('results/'+region+'.csv',index=False)
+ for subset,raw in [('all',d),('mountain',d[d.z>=300])]:
+  if len(raw)<8:print(subset,'insufficient',len(raw));continue
+  for outcome in ['low','humid','fog']:
+   a=raw.dropna(subset=[outcome]).reset_index(drop=True)
+   if len(a)<8:continue
    if outcome=='fog' and (a.fog>0).sum()<4:continue
    y=a[outcome].values*100
    out=a[['id','z',outcome]].copy()
-   for feature in ['z','both','S','L']:
-    X=a[['z'] if feature=='z' else ['z',feature]].values
+   for feature in ['z','both','S','L','z75','both75']:
+    name=feature.removesuffix('75')
+    X=a[['z'] if name=='z' else ['z',name]].values
     pred=[]
     for i in range(len(a)):
      train=np.arange(len(a))!=i
+     if feature.endswith('75'):
+      train &= np.hypot((a.x-a.x.iloc[i])*91,(a.y-a.y.iloc[i])*111).values>=75
+      if train.sum()<5:break
      Z=(X-X[train].mean(0))/np.maximum(X[train].std(0),1e-8)
      M=Z[train]
      mu=y[train].mean()
      w=np.linalg.solve(M.T@M+np.eye(M.shape[1]),M.T@(y[train]-mu))
      pred.append(np.clip(mu+Z[i]@w,0,100))
+    if len(pred)!=len(a):continue
     out['pred_'+feature]=pred
     rmse=np.mean((y-pred)**2)**.5
     mae=np.mean(abs(y-pred))
