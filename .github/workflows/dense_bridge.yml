@@ -1,0 +1,38 @@
+name: Hourly adjustment of mountain ranks
+on:
+  push:
+    paths: [.github/workflows/dense_bridge.yml, lag/dense_bridge.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scipy scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50445481512
+          github-token: ${{ github.token }}
+          name: dense-obs
+          path: source
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50445947783
+          github-token: ${{ github.token }}
+          pattern: grid-*
+          path: pieces
+          merge-multiple: true
+      - run: |
+          python lag/dense_verify.py
+          python lag/dense_control.py
+          python lag/assemble_grid.py
+          python lag/dense_bridge.py
+      - uses: actions/upload-artifact@v4
+        with: {name: annual-rank-bridge, path: dense_out/, if-no-files-found: error}
