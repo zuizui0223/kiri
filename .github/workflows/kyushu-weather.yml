@@ -1,0 +1,45 @@
+name: Kyushu fern weather
+on:
+  push:
+    branches: [analysis/kyushu-s2-fern-20261219]
+    paths: ['.github/workflows/kyushu-weather.yml','scripts/fern_data.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49690197046, github-token: '${{ github.token }}', pattern: 'kyushu-ferns', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49691996453, github-token: '${{ github.token }}', pattern: 'kyushu-parts-*', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49692336540, github-token: '${{ github.token }}', pattern: 'kyushu-decades-*', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49691401049, github-token: '${{ github.token }}', pattern: 'kyushu-dem', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49671755730, github-token: '${{ github.token }}', pattern: 'mci-acc-*', path: acc, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 49690340147, github-token: '${{ github.token }}', pattern: 'kyushu-*', path: ., merge-multiple: true}
+      - run: |
+          grep -v Kiri_MCI fern_hashes.txt | sha256sum -c -
+          python fern_combine.py
+          python -um scripts.fern_data
+          python fern_field.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fern-weather
+          path: |
+            points.csv.gz
+            july.npz
+            sites.csv
