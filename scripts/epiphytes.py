@@ -4,7 +4,8 @@ from pathlib import Path
 from collections import Counter
 out=Path('audit')
 out.mkdir(exist_ok=True)
-taxa=['Usnea','Usnea diffracta','Barbella flagellifera','Barbella pendula','Hymenophyllaceae','Parmelia','Hypnum','Dryopteris']
+taxa=['Usnea','Usnea diffracta','Barbella flagellifera','Barbella pendula','Hymenophyllaceae','Parmelia','Hypnum','Dryopteris','Meteoriaceae','Lejeuneaceae','Parmeliaceae','Alectoria','Bryoria']
+sets={}
 def get(route,**params):
     for i in range(5):
         try:
@@ -15,7 +16,7 @@ def get(route,**params):
             if i==4: raise
             time.sleep(2**i)
 def run(name):
-    m=get('species/match',name=name,kingdom='Fungi' if name.startswith(('Usnea','Parmelia')) else 'Plantae')
+    m=get('species/match',name=name,kingdom='Fungi' if name.startswith(('Usnea','Parmelia','Alectoria','Bryoria')) else 'Plantae')
     print('MATCH',name,m.get('scientificName'),m.get('matchType'),m.get('status'),flush=True)
     if m['matchType']!='EXACT': raise ValueError(str(m)[:350])
     key=m.get('acceptedUsageKey') or m['usageKey']
@@ -25,8 +26,10 @@ def run(name):
         rows.extend(d['results'])
         if d['endOfRecords']: break
     assert len(rows)==d['count']
+    print('BASIS',name,Counter(a.get('basisOfRecord') for a in rows),flush=True)
     data=[]
     for a in rows:
+        if a.get('basisOfRecord') not in ('PRESERVED_SPECIMEN','HUMAN_OBSERVATION','OBSERVATION'): continue
         x,y=a['decimalLongitude'],a['decimalLatitude']
         if not (129<=x<132 and 30<=y<34): continue
         u=a.get('coordinateUncertaintyInMeters')
@@ -36,6 +39,7 @@ def run(name):
         data.append((u,(int(x*100),int(y*100)),(int(x*2),int(y*2)),a['datasetKey'],a['year'],wood,rock,a.get('species','?')))
     table=[]
     for label,sel in [('all',data),('unknown',[r for r in data if r[0] is None]),('legacy',[r for r in data if r[0] is None or 0<r[0]<=1000])]+[(str(t),[r for r in data if r[0] and 0<r[0]<=t]) for t in [1000,100,20]]:
+        sets[name,label]=({r[1] for r in sel},{r[2] for r in sel},{r[3] for r in sel},{(r[1],r[3]) for r in sel})
         table.append([name,key,label,len(sel),len(set(r[1] for r in sel)),len(set(r[2] for r in sel)),len(set(r[3] for r in sel)),len(set(r[1] for r in sel if r[4]>=2011)),sum(r[5] for r in sel),sum(r[6] for r in sel)])
     print('RESULT',json.dumps(table),flush=True)
     (out/(name+'.json')).write_text(json.dumps(dict(match=m,datasets=Counter(r[3] for r in data),species=Counter(r[7] for r in data)),ensure_ascii=False))
@@ -51,3 +55,8 @@ with cf.ThreadPoolExecutor(3) as pool,open(out/'summary.csv','w') as f:
             print('ERROR',futures[future],repr(e))
             errors.append(futures[future])
 if errors: raise RuntimeError(errors)
+for label in ['legacy','1000','100']:
+    print('OVERLAP',label,flush=True)
+    for a,b in [('Usnea','Parmelia'),('Barbella flagellifera','Hypnum'),('Barbella pendula','Hypnum'),('Hymenophyllaceae','Dryopteris'),('Usnea','Hymenophyllaceae'),('Barbella flagellifera','Hymenophyllaceae'),('Barbella pendula','Hymenophyllaceae')]:
+        x,y=sets[a,label],sets[b,label]
+        print('PAIR',label,a,b,*[len(i&j) for i,j in zip(x,y)],flush=True)
