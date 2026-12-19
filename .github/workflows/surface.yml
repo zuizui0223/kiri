@@ -1,0 +1,24 @@
+name: Local DEM grids
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['surface.py','.github/workflows/surface.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas rasterio pyproj
+      - run: python -u surface.py
+      - name: Check station catalogs
+        run: |
+          curl -fsSL --max-time 40 https://www.dwd.de/DE/leistungen/met_verfahren_mosmix/mosmix_stationskatalog.cfg -o surface/dwd || true
+          curl -fsSL --max-time 40 https://bulk.meteostat.net/v2/stations/full.json.gz -o surface/catalog.gz || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surface
+          path: surface
