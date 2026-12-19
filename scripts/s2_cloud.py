@@ -244,7 +244,7 @@ def analyse(acc, prof, tile, out):
     res = dict(pixels_60m_land_ge200=int(ok.sum()), n_valid_median=float(np.median(nv[ok])) if ok.any() else None)
     if ok.sum() < 2000:
         return res
-    d = pd.DataFrame(dict(f=f[ok], fe=fe[ok], fo=fo[ok], z=z[ok], cell=cell[ok], n=nv[ok], ne=vp[0][ok], no=vp[1][ok],
+    d = pd.DataFrame(dict(f=f[ok], fe=fe[ok], fo=fo[ok], z=z[ok], cell=cell[ok], cnt=nv[ok], cnt_e=vp[0][ok], cnt_o=vp[1][ok],
                           lat=lat[ok], lon=lon[ok]))
     res["rho_cloud_elevation"] = float(d[["f", "z"]].corr("spearman").iloc[0, 1])
     # within ERA5 0.25 deg cells: remove a quadratic in elevation, fitted per cell (cells with >= 300 px)
@@ -258,7 +258,7 @@ def analyse(acc, prof, tile, out):
             beta, *_ = np.linalg.lstsq(X, g[k].values, rcond=None)
             out_[k] = g[k].values - X @ beta
         parts.append(pd.DataFrame(dict(cell=c, rf=out_["f"], re=out_["fe"], ro=out_["fo"], f=g.f.values, z=g.z.values,
-                                       n=g.n.values, ne=g.ne.values, no=g.no.values)))
+                                       cnt=g["cnt"].values, cnt_e=g["cnt_e"].values, cnt_o=g["cnt_o"].values)))
     if not parts:
         return res
     r = pd.concat(parts)
@@ -269,10 +269,10 @@ def analyse(acc, prof, tile, out):
                within_cell_resid_sd_after_elevation=float(r.rf.std()),
                elevation_r2_within_cell=float(1 - r.rf.var() / within_var),
                # binomial noise of the full-period frequency, for scale
-               noise_sd_full=float(np.sqrt(np.mean(r.f * (1 - r.f) / r.n))),
+               noise_sd_full=float(np.sqrt(np.mean(r.f * (1 - r.f) / r["cnt"]))),
                # split-half: do elevation-removed residuals from even and odd years agree?
                split_half_resid_r=float(np.corrcoef(r.re, r.ro)[0, 1]),
-               noise_sd_half=float(np.sqrt(np.mean(r.f * (1 - r.f) / np.minimum(r.ne, r.no)))))
+               noise_sd_half=float(np.sqrt(np.mean(r.f * (1 - r.f) / np.minimum(r["cnt_e"], r["cnt_o"])))))
     sh = res["split_half_resid_r"]
     res["resid_reliability_spearman_brown"] = float(2 * sh / (1 + sh)) if sh > -1 else None
     res["resid_signal_sd"] = float(np.sqrt(max(r.rf.var() * res["resid_reliability_spearman_brown"], 0)))
