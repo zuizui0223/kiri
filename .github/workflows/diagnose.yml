@@ -53,7 +53,7 @@ jobs:
           path: qa
       - run: PYTHONPATH=frozen python -u diagnose.py
       - run: |
-          for f in station metrics influence flips largest; do
+          for f in station metrics influence flips largest parts drop; do
             echo "BEGIN-$f"
             cat out/$f.csv
             echo "END-$f"
