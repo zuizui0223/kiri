@@ -1,0 +1,56 @@
+name: annual_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['annual_match.py','annual_score.py','.github/workflows/annual_score.yml','RUN_annual_score']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556373457
+          name: jpobs
+          path: in24
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556293673
+          name: jpobs
+          path: in25
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556375945
+          pattern: env-*
+          path: env24
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555475003
+          pattern: env-*
+          path: env25
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556425856
+          name: terrain25
+          path: terrain
+      - run: pip install -q pandas numpy scipy scikit-learn
+      - run: |
+          export OPENBLAS_NUM_THREADS=1
+          for y in 24 25; do
+            python -u annual_match.py "$y"
+            python -u annual_score.py "$y"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annual-evaluation
+          path: out
