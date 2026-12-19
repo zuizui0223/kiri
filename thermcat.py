@@ -14,6 +14,7 @@ import time
 base='https://planetarycomputer.microsoft.com/api/'
 sites=pd.read_csv('obs/eligible.csv',dtype={'key':str})
 # Geographic priorities fixed without consulting reference frequencies.
+sites=sites[~sites.area.isin(['Appalachia','Rockies','NewEngland','Cascades'])]
 areas=sites.groupby('area').size().sort_values(ascending=False)
 sel=areas[areas>=3].index[:4]
 sites=sites[sites.area.isin(sel)].sort_values(['area','z'],ascending=[True,False]).groupby('area').head(8)
