@@ -35,6 +35,7 @@ for tile,q in d.groupby('tile'):
  z,lc,land,valid,_=terrain(w,s,spec)
  slope,rng,_=kapos_inputs(z,s+.5)
  i,j=rasterio.transform.rowcol(rasterio.Affine(*spec['transform']),q.x,q.y)
+ i,j=np.clip(i,0,1199),np.clip(j,0,1199)
  ok=(valid&(mci.kapos_classes(z,slope,rng)>0))[i,j]
  i,j=np.asarray(i)[ok],np.asarray(j)[ok]
  if not len(i):continue

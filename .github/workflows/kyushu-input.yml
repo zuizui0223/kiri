@@ -2,7 +2,7 @@ name: Kyushu cloud and fern inputs
 on:
   push:
     branches: [analysis/kyushu-s2-fern-20261219]
-    paths: ['.github/workflows/kyushu-input.yml','scripts/fern_map.py','scripts/fern_data.py']
+    paths: ['.github/workflows/kyushu-input.yml','scripts/fern_map.py']
   workflow_dispatch:
 permissions:
   actions: read
@@ -12,6 +12,7 @@ env:
   OPENBLAS_NUM_THREADS: 1
 jobs:
   map:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'Clip')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
