@@ -1,0 +1,45 @@
+name: matched
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/matched.yml','matched.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447077899
+          name: mci-baseline
+          path: base
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447046196
+          pattern: profile-*
+          path: era
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50446263759
+          pattern: optical-*
+          path: maps
+      - run: pip install -q numpy pandas scipy
+      - run: PYTHONPATH=frozen python -u matched.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched
+          path: out
