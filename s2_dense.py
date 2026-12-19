@@ -16,7 +16,7 @@ def terrain(x,y):
  T=rio.transform.from_origin(X[0]-3010,Y[0]+3010,20,20)
  z=np.full((301,301),np.nan,dtype='float32')
  for j in range(int(y-.04),int(y+.04)+1):
-  for i in range(int(x-.055),int(x+.055)+1):
+  for i in range(int(np.floor(x-.055)),int(np.floor(x+.055))+1):
    name=f"Copernicus_DSM_COG_10_N{j:02d}_00_{'E' if i>=0 else 'W'}{abs(i):03d}_00_DEM"
    raw=download(f'https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif').content
    with rio.MemoryFile(raw) as m,m.open() as src:
@@ -69,12 +69,12 @@ def process(b):
      if (q!=0).mean()>.95:
       arr[date]=q;break
     except Exception as e:print('mask',b.key,str(e)[:140])
-  print('SITE',b.key,row['dz'],len(arr)-1,flush=True)
+  print('SITE',b.key,row['dz'],len(arr)-2,flush=True)
   np.savez_compressed('out/'+b.key+'.npz',**arr)
   assert len(arr)>2
  except Exception as e:
   print('FAIL',b.key,repr(e)[:250])
   return b.key
 with rio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_MAX_RETRY='2',GDAL_HTTP_RETRY_DELAY='1',GDAL_HTTP_TIMEOUT='25'):
- for b in r.iloc[int(sys.argv[1])::12].itertuples():
+ for b in r[r.source!="OurAirports"].iloc[int(sys.argv[1])::12].itertuples():
   process(b)
