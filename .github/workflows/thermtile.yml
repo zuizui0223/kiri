@@ -1,0 +1,40 @@
+name: thermtile
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/thermtile.yml','thermtile.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          for check in {1..80}; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50451290752 --jq .status)" = completed ]; then break; fi
+            sleep 12
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451290752
+          name: catalog
+          path: in
+      - run: pip install -q requests pandas numpy scipy rasterio
+      - run: PYTHONPATH=frozen python -u thermtile.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thermtile-${{ matrix.part }}
+          path: out
+          if-no-files-found: error
