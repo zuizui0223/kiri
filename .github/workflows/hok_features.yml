@@ -1,0 +1,33 @@
+name: hok_features
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['hok_features.py','.github/workflows/hok_features.yml','RUN_hok_features']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50554807425
+          name: jp-contact
+          path: pilot
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555040885
+          name: hok-env
+          path: env
+      - run: pip install -q numpy pandas requests rasterio global-land-mask
+      - run: python -u hok_features.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hok-features
+          path: out
