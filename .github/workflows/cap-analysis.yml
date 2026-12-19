@@ -1,0 +1,39 @@
+name: Inversion transfer
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['.github/workflows/cap-analysis.yml','cap_eval.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas scipy
+      - name: Wait for complete hour sequences
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..150}; do
+            state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50553342511 --jq .status)
+            if [ "$state" = completed ]; then break; fi
+            sleep 12
+          done
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50553342511
+          pattern: cap-*
+          path: profiles
+      - run: python cap_eval.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cap-results
+          path: cap_results
+          if-no-files-found: error
