@@ -99,7 +99,7 @@ report(r,d)
 obs=pd.read_csv('annual/annual.csv',dtype={'key':str})
 yearly=[]
 for year,f in obs.groupby('year'):
- a=r[['area','cif_day']].join(f.set_index('key')[['fog','humid']],how='inner')
+ a=r[['area','cif_day','x','y']].join(f.set_index('key')[['fog','humid']],how='inner')
  b=d[(d.year!=year)&(d.flag=='ok')]
  a['base']=a.cif_day
  for k in ['optical','thermal']:
