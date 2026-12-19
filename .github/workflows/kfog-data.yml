@@ -1,15 +1,15 @@
-name: Kyushu 2024 fog inputs
+name: Kyushu 2024 ground fog end-to-end
 on:
   push:
     branches: [analysis/kyushu-ground-fog-20261220]
-    paths: ['scripts/kfog_met.py','scripts/kfog_obs.py','.github/workflows/kfog-data.yml']
+    paths: ['RUN_KFOG_2024']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   inputs:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -20,10 +20,26 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -q requests pandas numpy xarray zarr gcsfs
       - run: |
-          if [ "${{ matrix.part }}" = obs ]; then python -u scripts/kfog_obs.py
+          if [ "${{ matrix.part }}" = obs ]; then python -u scripts/kfog_stations.py
           else python -u scripts/kfog_met.py ${{ matrix.part }}; fi
       - uses: actions/upload-artifact@v4
         with:
           name: kfog-${{ matrix.part }}
           path: out/
           if-no-files-found: error
+
+  score:
+    needs: inputs
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn rasterio requests global-land-mask
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'kfog-*', path: in, merge-multiple: true}
+      - run: python -u scripts/kfog_score.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyushu-fog-check, path: out/}
