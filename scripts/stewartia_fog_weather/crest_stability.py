@@ -4,6 +4,7 @@ import itertools
 a=pd.read_csv('crest_sites.csv',dtype={'id':str}).query("valid and type=='summit'")
 f=pd.read_csv('wind_inputs.csv',dtype={'id':str}).query('km==50')
 a=a.merge(f,on='id')
+a['tpi1']=a.z-a.avg1
 t=['z','tpi','tpi1','relief']
 m=['dirE','dirN','exposure','flux','lift','inversion','gap_km','near']
 def cv(b,cols):
