@@ -1,0 +1,44 @@
+name: Thermal cloud layer heights
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['layer_height.py','.github/workflows/layer_height.yml','RUN_HEIGHT']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50452087235
+          name: thermal-evaluation
+          path: ref
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451390123
+          pattern: thermtile-*
+          path: tiles
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451391921
+          pattern: thermera-*
+          path: era
+      - run: pip install -q numpy pandas scipy
+      - run: PYTHONPATH=frozen python -u layer_height.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layer-height
+          path: out
