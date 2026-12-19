@@ -1,0 +1,41 @@
+name: Terrain path transfer
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['terrain.py','.github/workflows/terrain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50553342511
+          pattern: cap-*
+          path: first
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50553786687
+          pattern: repeat-*
+          path: second
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50554704115
+          name: rays
+          path: rays
+      - run: pip install -q numpy scipy pandas
+      - run: python terrain.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain
+          path: terrain_out
+          if-no-files-found: error
