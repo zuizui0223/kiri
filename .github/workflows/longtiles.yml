@@ -1,0 +1,41 @@
+name: longtiles
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/longtiles.yml','longtiles.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          for i in {1..65}; do
+            state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50450001826 --jq '.status')
+            if [ "$state" = completed ]; then break; fi
+            sleep 10
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50450001826
+          name: catalog
+          path: in
+      - run: pip install -q numpy pandas scipy rasterio requests
+      - run: python -u longtiles.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: longtiles-${{ matrix.part }}
+          path: out/*.csv
+          if-no-files-found: error
