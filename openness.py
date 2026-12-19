@@ -40,11 +40,12 @@ for h,t in zip(grids,s.itertuples()):
                 return np.roll(z,[sign*a for a in shift],axis=(0,1))
             ridge|=(np.minimum(z-flank(-1),z-flank(1))>step*30*.03)
         crests[step*30]=np.where(ridge & (D<5000))
-    for mode in ['raw','catalog','match300','match1000']:
+    for mode in ['raw','catalog','checked','match300','match1000']:
         i=j=400
-        if mode=='catalog':
+        if mode in ['catalog','checked']:
             i+=round(t.north/30)
             j+=round(t.east/30)
+            if mode=='checked' and abs(h[i,j]-t.z)+30>=abs(h[400,400]-t.z):i=j=400
         if mode.startswith('match') and abs(h[i,j]-t.z)>100:
             radius=int(mode[5:])
             cost=np.where(D<=radius,abs(h-t.z)+.08*D,np.inf)
