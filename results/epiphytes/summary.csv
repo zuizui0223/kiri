@@ -1,0 +1,79 @@
+taxon,key,uncertainty_m,n,cells,blocks,datasets,recent_cells,wood_text,rock_text
+Alectoria,2605788,all,0,0,0,0,0,0,0
+Alectoria,2605788,unknown,0,0,0,0,0,0,0
+Alectoria,2605788,legacy,0,0,0,0,0,0,0
+Alectoria,2605788,1000,0,0,0,0,0,0,0
+Alectoria,2605788,100,0,0,0,0,0,0,0
+Alectoria,2605788,20,0,0,0,0,0,0,0
+Barbella flagellifera,7921585,all,44,27,10,4,13,6,0
+Barbella flagellifera,7921585,unknown,44,27,10,4,13,6,0
+Barbella flagellifera,7921585,legacy,44,27,10,4,13,6,0
+Barbella flagellifera,7921585,1000,0,0,0,0,0,0,0
+Barbella flagellifera,7921585,100,0,0,0,0,0,0,0
+Barbella flagellifera,7921585,20,0,0,0,0,0,0,0
+Barbella pendula,2677753,all,8,8,4,2,2,2,0
+Barbella pendula,2677753,unknown,8,8,4,2,2,2,0
+Barbella pendula,2677753,legacy,8,8,4,2,2,2,0
+Barbella pendula,2677753,1000,0,0,0,0,0,0,0
+Barbella pendula,2677753,100,0,0,0,0,0,0,0
+Barbella pendula,2677753,20,0,0,0,0,0,0,0
+Bryoria,2606529,all,0,0,0,0,0,0,0
+Bryoria,2606529,unknown,0,0,0,0,0,0,0
+Bryoria,2606529,legacy,0,0,0,0,0,0,0
+Bryoria,2606529,1000,0,0,0,0,0,0,0
+Bryoria,2606529,100,0,0,0,0,0,0,0
+Bryoria,2606529,20,0,0,0,0,0,0,0
+Dryopteris,2651126,all,7488,2737,36,36,246,0,2
+Dryopteris,2651126,unknown,6061,2496,36,29,214,0,2
+Dryopteris,2651126,legacy,6109,2518,36,33,237,0,2
+Dryopteris,2651126,1000,48,32,10,5,25,0,0
+Dryopteris,2651126,100,30,23,8,3,22,0,0
+Dryopteris,2651126,20,23,20,6,2,20,0,0
+Hymenophyllaceae,2372,all,2123,940,35,23,66,1,0
+Hymenophyllaceae,2372,unknown,1970,881,35,17,58,0,0
+Hymenophyllaceae,2372,legacy,2000,888,35,20,62,1,0
+Hymenophyllaceae,2372,1000,30,12,4,4,5,1,0
+Hymenophyllaceae,2372,100,17,8,3,2,5,1,0
+Hymenophyllaceae,2372,20,1,1,1,1,1,0,0
+Hypnum,2673041,all,37,19,11,15,1,0,0
+Hypnum,2673041,unknown,14,11,7,9,1,0,0
+Hypnum,2673041,legacy,20,11,7,14,1,0,0
+Hypnum,2673041,1000,6,2,2,6,1,0,0
+Hypnum,2673041,100,1,1,1,1,1,0,0
+Hypnum,2673041,20,0,0,0,0,0,0,0
+Lejeuneaceae,6118,all,167,40,10,21,4,4,0
+Lejeuneaceae,6118,unknown,56,14,9,15,4,2,0
+Lejeuneaceae,6118,legacy,60,18,10,16,4,2,0
+Lejeuneaceae,6118,1000,4,4,4,1,0,0,0
+Lejeuneaceae,6118,100,0,0,0,0,0,0,0
+Lejeuneaceae,6118,20,0,0,0,0,0,0,0
+Meteoriaceae,4663,all,333,83,13,19,29,27,4
+Meteoriaceae,4663,unknown,265,68,13,10,29,26,0
+Meteoriaceae,4663,legacy,276,69,13,15,29,26,0
+Meteoriaceae,4663,1000,11,5,3,5,0,0,0
+Meteoriaceae,4663,100,0,0,0,0,0,0,0
+Meteoriaceae,4663,20,0,0,0,0,0,0,0
+Parmelia,2576643,all,14,7,5,8,0,5,0
+Parmelia,2576643,unknown,5,4,3,3,0,2,0
+Parmelia,2576643,legacy,7,5,4,5,0,2,0
+Parmelia,2576643,1000,2,2,2,2,0,0,0
+Parmelia,2576643,100,0,0,0,0,0,0,0
+Parmelia,2576643,20,0,0,0,0,0,0,0
+Parmeliaceae,8305,all,80,36,18,21,9,11,1
+Parmeliaceae,8305,unknown,49,22,13,14,3,5,1
+Parmeliaceae,8305,legacy,59,28,17,18,8,5,1
+Parmeliaceae,8305,1000,10,8,7,6,5,0,0
+Parmeliaceae,8305,100,3,3,3,1,3,0,0
+Parmeliaceae,8305,20,3,3,3,1,3,0,0
+Usnea,2605982,all,12,2,1,12,2,0,0
+Usnea,2605982,unknown,10,2,1,10,2,0,0
+Usnea,2605982,legacy,10,2,1,10,2,0,0
+Usnea,2605982,1000,0,0,0,0,0,0,0
+Usnea,2605982,100,0,0,0,0,0,0,0
+Usnea,2605982,20,0,0,0,0,0,0,0
+Usnea diffracta,3407874,all,0,0,0,0,0,0,0
+Usnea diffracta,3407874,unknown,0,0,0,0,0,0,0
+Usnea diffracta,3407874,legacy,0,0,0,0,0,0,0
+Usnea diffracta,3407874,1000,0,0,0,0,0,0,0
+Usnea diffracta,3407874,100,0,0,0,0,0,0,0
+Usnea diffracta,3407874,20,0,0,0,0,0,0,0
