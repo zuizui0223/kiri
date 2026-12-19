@@ -46,6 +46,11 @@ for key,g in d.groupby('key'):
    x=c*expit((z-base)/150)
    return x[0]-np.nanmean(x[1:])
   d.at[i,'pool']=score(pooled)
+  d.at[i,'static']=score(np.median(z[1:]))
+  d.at[i,'mask']=d.at[i,'optical']
+  # Fixed median terrain with identical valid footprint and spatially uniform cloud cover.
+  f=np.where(np.isfinite(c),np.nanmean(c[1:]),np.nan)*expit((z-np.median(z[1:]))/150)
+  d.at[i,'terrain']=f[0]-np.nanmean(f[1:])
   u,v=wind.loc[i,['u','v']]
   for k,U,V in [('slope',u,v),('rotated',-v,u)]:
    d.at[i,k]=score(pooled)
@@ -73,7 +78,7 @@ for tag,z in a.groupby('period'):
  if tag.isdigit():s=s[s.year!=int(tag)]
  z=z.set_index('key').copy()
  z['full']=z.base+z.delta
- for k in ['pool','slope','rotated']:
+ for k in ['pool','slope','rotated','static','mask','terrain']:
   # Unresolved boundaries retain original thermal contrast.
   change=((s[k]-s.thermal).fillna(0)*s.w).groupby(s.key).sum()
   z[k]=z.full+z.base*change/(5+z.mass)
@@ -82,9 +87,9 @@ for tag,z in a.groupby('period'):
 a=pd.concat(out)
 a.to_csv('out/stations.csv',index=False)
 print('INPUTS')
-print(a[a.period.isin(['main','outside'])][['key','period','pool','slope','rotated']].to_csv(index=False,float_format='%.10f'))
+print(a[a.period.isin(['main','outside'])][['key','period','pool','slope','rotated','static','mask','terrain']].to_csv(index=False,float_format='%.10f'))
 print('STOP')
-for k in ['base','full','pool','slope','rotated']:
+for k in ['base','full','pool','slope','rotated','static','mask','terrain']:
  a['e']=100*(a[k]-a.y)
  rows=[]
  for (tag,area),g in a.groupby(['period','area']):
