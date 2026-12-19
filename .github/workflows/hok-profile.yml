@@ -1,0 +1,25 @@
+name: Hokkaido ERA5 vertical saturation
+on:
+  push:
+    branches: [analysis/hok-saturation-20261220]
+    paths: ['saturation/profiles.py','.github/workflows/hok-profile.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u saturation/profiles.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saturation-${{ matrix.part }}
+          path: out/*.csv
+          if-no-files-found: error
