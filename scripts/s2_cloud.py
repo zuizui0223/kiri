@@ -20,7 +20,14 @@ import requests
 
 STAC = "https://earth-search.aws.element84.com/v1/search"
 COLLECTIONS = ("sentinel-2-c1-l2a", "sentinel-2-l2a")
-BBOXES = {"kyushu": [129.55, 30.9, 132.1, 34.0], "yakushima": [130.35, 30.2, 130.7, 30.5]}
+REGIONS = {
+    "kyushu": {"kyushu": [129.55, 30.9, 132.1, 34.0], "yakushima": [130.35, 30.2, 130.7, 30.5]},
+    "japan": {"kyushu": [129.55, 30.9, 132.1, 34.0], "yakushima_tanega": [130.3, 30.2, 131.1, 30.9],
+              "tsushima": [129.15, 34.05, 129.5, 34.75], "shikoku_chugoku": [130.8, 32.7, 134.8, 35.7],
+              "kinki_kii": [134.2, 33.4, 136.9, 35.8], "chubu_kanto": [136.5, 34.5, 140.9, 37.0],
+              "izu": [138.7, 32.4, 140.0, 35.0], "tohoku": [139.4, 37.0, 142.1, 41.6], "sado": [138.15, 37.75, 138.6, 38.35],
+              "hokkaido": [139.3, 41.3, 145.9, 45.6], "ryukyu": [126.9, 26.0, 130.1, 28.6],
+              "ogasawara": [142.05, 26.5, 142.3, 27.8]}}
 PERIOD = ("2018-01-01T00:00:00Z", "2025-12-31T23:59:59Z")
 SEASONS = {"DJF": (12, 1, 2), "MAM": (3, 4, 5), "JJA": (6, 7, 8), "SON": (9, 10, 11)}
 
@@ -62,12 +69,12 @@ def search(collection, bbox):
         url = nxt[0]["href"]; body = nxt[0].get("body", body)
 
 
-def inventory(out):
+def inventory(out, region="kyushu"):
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
-    rep = {}
+    rep = dict(region=region)
     for coll in COLLECTIONS:
         rows = []
-        for name, bb in BBOXES.items():
+        for name, bb in REGIONS[region].items():
             r, pages = search(coll, bb); rows += r; rep[f"{coll}:{name}:pages"] = pages
         rep[f"{coll}:items"] = len(rows)
         if rows:
@@ -86,6 +93,98 @@ def inventory(out):
     (out / "summary.json").write_text(json.dumps(rep, indent=2, default=str))
     (out / "matrix.json").write_text(json.dumps(sorted(per.index.tolist())))
     print(json.dumps(rep, default=str))
+
+
+# ------------------------------------------------------------------ Stewartia records (GBIF, public)
+TAXA = {5528315: "pseudocamellia", 5528333: "monadelpha", 5528305: "serrata"}
+BAD_ISSUES = {"ZERO_COORDINATE", "COUNTRY_COORDINATE_MISMATCH", "COORDINATE_INVALID", "COORDINATE_OUT_OF_RANGE"}
+
+
+def gbif(out):
+    """Japanese wild-candidate records of the three Stewartia species (same filter as stewartia_gbif_all.py)."""
+    out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for k in TAXA:
+        off = 0
+        while True:
+            for attempt in range(5):
+                try:
+                    r = requests.get("https://api.gbif.org/v1/occurrence/search",
+                                     params=dict(taxon_key=k, country="JP", limit=300, offset=off), timeout=(15, 90))
+                    r.raise_for_status(); break
+                except Exception:
+                    if attempt == 4:
+                        raise
+                    time.sleep(5 * (attempt + 1))
+            d = r.json(); rows += d["results"]; off += 300
+            if d.get("endOfRecords") or off >= d["count"]:
+                break
+    keep = []
+    for x in rows:
+        if x.get("decimalLatitude") is None or x.get("speciesKey") not in TAXA:
+            continue
+        ok = (x.get("occurrenceStatus") in {"PRESENT", "DETECTED"} and x["basisOfRecord"] not in {"LIVING_SPECIMEN", "FOSSIL_SPECIMEN"}
+              and not BAD_ISSUES.intersection(x.get("issues", []))
+              and (x.get("establishmentMeans") or "").upper() not in {"MANAGED", "INTRODUCED", "INVASIVE", "NATURALISED", "CULTIVATED"})
+        if ok:
+            keep.append(dict(key=x["key"], species=TAXA[x["speciesKey"]], lat=x["decimalLatitude"], lon=x["decimalLongitude"],
+                             unc=x.get("coordinateUncertaintyInMeters"), basis=x["basisOfRecord"], year=x.get("year"),
+                             dataset=x.get("datasetKey"), event=x.get("eventID")))
+    d = pd.DataFrame(keep).drop_duplicates("key")
+    d.to_csv(out / "points.csv", index=False)
+    rep = dict(fetched=len(rows), kept=len(d), by_species=d.species.value_counts().to_dict(),
+               unc_le_1km=d[(d.unc > 0) & (d.unc <= 1000)].species.value_counts().to_dict(),
+               unc_le_5km=d[(d.unc > 0) & (d.unc <= 5000)].species.value_counts().to_dict())
+    (out / "points_summary.json").write_text(json.dumps(rep, indent=2)); print(json.dumps(rep))
+
+
+def extract_points(points, f20, f60, z, cell, t60, prof, tile, out):
+    """Per-record S2 cloud metrics: raw value, ERA5-cell mean, elevation residual within the cell,
+    and percentile among elevation-matched (+-100 m) land pixels of the same cell, at 60 m and 1 km smoothing."""
+    from pyproj import Transformer
+    from scipy import ndimage
+    import rasterio as rio
+    P = pd.read_csv(points)
+    x, y = Transformer.from_crs("EPSG:4326", prof["crs"], always_xy=True).transform(P.lon.values, P.lat.values)
+    H, W = f60.shape
+    col = (x - t60.c) / t60.a; row = (y - t60.f) / t60.e
+    edge = np.minimum.reduce([col, row, W - col, H - row]) * abs(t60.a)
+    inside = edge >= 1500
+    if not inside.any():
+        return 0
+    good = np.isfinite(f60) & np.isfinite(z) & (z > -50)
+    # 1 km disk mean of the 60 m field
+    r = int(round(1000 / abs(t60.a))); yy, xx = np.mgrid[-r:r + 1, -r:r + 1]; k = ((yy ** 2 + xx ** 2) <= r * r).astype(np.float32)
+    num = ndimage.convolve(np.where(good, f60, 0).astype(np.float32), k, mode="constant")
+    den = ndimage.convolve(good.astype(np.float32), k, mode="constant")
+    f1k = np.where(den > .5 * k.sum(), num / np.maximum(den, 1), np.nan)
+    res = []
+    cells = {}
+    for i in np.flatnonzero(inside):
+        c, rr = int(np.floor(col[i])), int(np.floor(row[i]))
+        if not (0 <= c < W and 0 <= rr < H):
+            continue
+        cid = cell[rr, c]
+        if cid not in cells:
+            m = good & (cell == cid)
+            zz, ff, gg = z[m], f60[m], f1k[m]
+            beta = None
+            if m.sum() >= 300 and zz.std() >= 20:
+                X = np.column_stack([np.ones(m.sum()), zz, zz ** 2]); beta, *_ = np.linalg.lstsq(X, ff, rcond=None)
+            cells[cid] = (zz, ff, gg, beta, float(np.nanmean(ff)) if m.any() else np.nan)
+        zz, ff, gg, beta, cm = cells[cid]
+        zp, fp, gp = float(z[rr, c]), float(f60[rr, c]), float(f1k[rr, c])
+        band = np.abs(zz - zp) <= 100
+        pct = float((ff[band] < fp).mean() + .5 * (ff[band] == fp).mean()) if band.sum() >= 50 and np.isfinite(fp) else np.nan
+        g_ok = band & np.isfinite(gg)
+        pct1k = float((gg[g_ok] < gp).mean() + .5 * (gg[g_ok] == gp).mean()) if g_ok.sum() >= 50 and np.isfinite(gp) else np.nan
+        resid = fp - (beta[0] + beta[1] * zp + beta[2] * zp ** 2) if beta is not None and np.isfinite(zp) else np.nan
+        cc, rr20 = int(np.floor((x[i] - prof["transform"].c) / prof["transform"].a)), int(np.floor((y[i] - prof["transform"].f) / prof["transform"].e))
+        f20v = float(f20[rr20, cc]) if 0 <= rr20 < f20.shape[0] and 0 <= cc < f20.shape[1] else np.nan
+        res.append(dict(key=int(P.key.iloc[i]), tile=tile, edge_m=float(edge[i]), z60=zp, f20=f20v, f60=fp, f1k=gp, cell=int(cid),
+                        cell_mean=cm, resid60=resid, pct60=pct, pct1k=pct1k, band_n=int(band.sum())))
+    pd.DataFrame(res).to_csv(out / f"{tile}_points.csv", index=False)
+    return len(res)
 
 
 # ------------------------------------------------------------------ accumulation
@@ -122,7 +221,7 @@ def read_scl(href):
             time.sleep(4 * (attempt + 1))
 
 
-def accumulate(inv, tile, out, workers=8):
+def accumulate(inv, tile, out, workers=8, points=None):
     import rasterio as rio
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(inv); d = d[d.tile == tile].copy(); d["t"] = pd.to_datetime(d["datetime"], utc=True, format="ISO8601")
@@ -155,7 +254,7 @@ def accumulate(inv, tile, out, workers=8):
     if ok < 0.9 * len(led):
         raise RuntimeError(f"{tile}: only {ok}/{len(led)} scenes read")
     write(acc, prof, tile, out)
-    stats = analyse(acc, prof, tile, out)
+    stats = analyse(acc, prof, tile, out, points)
     stats.update(tile=tile, scenes=len(led), scenes_ok=ok, elapsed_s=time.perf_counter() - start)
     (out / f"{tile}_stats.json").write_text(json.dumps(stats, indent=2, default=float))
     print("S2_STATS " + json.dumps(stats, default=float))
@@ -223,7 +322,7 @@ def block(a, b=3):
     return a.reshape(a.shape[:-2] + (h // b, b, w // b, b)).sum(axis=(-3, -1), dtype=np.uint32)
 
 
-def analyse(acc, prof, tile, out):
+def analyse(acc, prof, tile, out, points=None):
     """Is there fine-scale cloud structure beyond elevation, and does it repeat between year halves?"""
     from affine import Affine
     from pyproj import Transformer
@@ -239,9 +338,14 @@ def analyse(acc, prof, tile, out):
     lon, lat = Transformer.from_crs(prof["crs"], "EPSG:4326", always_xy=True).transform(x, y)
     cell = (np.floor((lat + 90) * 4).astype(np.int64) * 1440 + np.floor(np.mod(lon, 360) * 4).astype(np.int64))
     snow_share = freq(sn, nv)
+    if points:
+        f60 = np.where((nv >= 150) & (snow_share < .05), f, np.nan)
+        f20 = freq(acc.cloud.sum(0, dtype=np.uint32), acc.valid.sum(0, dtype=np.uint32))
+        n_pts = extract_points(points, f20, f60, z, cell, t60, prof, tile, out)
     ok = np.isfinite(f) & np.isfinite(fe) & np.isfinite(fo) & np.isfinite(z) & (z >= 200) & (nv >= 150) & \
          (vp[0] >= 60) & (vp[1] >= 60) & (snow_share < .05)
-    res = dict(pixels_60m_land_ge200=int(ok.sum()), n_valid_median=float(np.median(nv[ok])) if ok.any() else None)
+    res = dict(pixels_60m_land_ge200=int(ok.sum()), n_valid_median=float(np.median(nv[ok])) if ok.any() else None,
+               points=n_pts if points else None)
     if ok.sum() < 2000:
         return res
     d = pd.DataFrame(dict(f=f[ok], fe=fe[ok], fo=fo[ok], z=z[ok], cell=cell[ok], cnt=nv[ok], cnt_e=vp[0][ok], cnt_o=vp[1][ok],
@@ -303,11 +407,19 @@ def quicklook(f, z, tile, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("inventory"); a.add_argument("--out", required=True)
+    a = sub.add_parser("inventory"); a.add_argument("--out", required=True); a.add_argument("--region", default="kyushu")
+    a = sub.add_parser("gbif"); a.add_argument("--out", required=True)
+    a = sub.add_parser("validate"); a.add_argument("--points", required=True); a.add_argument("--tiles", required=True)
+    a.add_argument("--out", required=True)
     a = sub.add_parser("accumulate"); a.add_argument("--inventory", required=True); a.add_argument("--tile", required=True)
-    a.add_argument("--out", required=True); a.add_argument("--workers", type=int, default=8)
+    a.add_argument("--out", required=True); a.add_argument("--workers", type=int, default=8); a.add_argument("--points")
     x = ap.parse_args()
     if x.cmd == "inventory":
-        inventory(x.out)
+        inventory(x.out, x.region)
+    elif x.cmd == "gbif":
+        gbif(x.out)
+    elif x.cmd == "validate":
+        from scripts.s2_stewartia import validate
+        validate(x.points, x.tiles, x.out)
     else:
-        accumulate(x.inventory, x.tile, x.out, x.workers)
+        accumulate(x.inventory, x.tile, x.out, x.workers, x.points)

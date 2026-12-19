@@ -2,7 +2,7 @@ name: Kyushu Sentinel-2 cloud frequency pilot
 on:
   push:
     branches: ['analysis/kyushu-s2-cloud-20261219']
-    paths: ['scripts/s2_cloud.py','.github/workflows/kyushu-s2-cloud.yml','tests/test_s2_cloud.py']
+    paths: ['.github/workflows/kyushu-s2-cloud.yml']
   workflow_dispatch:
 permissions:
   contents: write

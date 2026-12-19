@@ -1,0 +1,103 @@
+name: Japan Sentinel-2 cloud frequency and Stewartia check
+on:
+  push:
+    branches: ['analysis/kyushu-s2-cloud-20261219']
+    paths: ['scripts/s2_cloud.py','scripts/s2_stewartia.py','.github/workflows/japan-s2-cloud.yml','tests/test_s2_cloud.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: japan-s2-cloud
+  cancel-in-progress: true
+env:
+  PIP: numpy pandas rasterio pyproj requests matplotlib affine scipy scikit-learn
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      tiles: ${{ steps.m.outputs.tiles }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python -m unittest tests.test_s2_cloud -v
+      - run: python -m scripts.s2_cloud inventory --region japan --out results/s2/inventory
+      - run: python -m scripts.s2_cloud gbif --out results/s2/records
+      - id: m
+        run: echo "tiles=$(cat results/s2/inventory/matrix.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: jp-inventory, path: results/s2/inventory/}
+      - uses: actions/upload-artifact@v4
+        with: {name: jp-records, path: results/s2/records/, retention-days: 30}
+  accumulate:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        tile: ${{ fromJSON(needs.inventory.outputs.tiles) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: jp-inventory, path: data/inv}
+      - uses: actions/download-artifact@v4
+        with: {name: jp-records, path: data/rec}
+      - run: python -m scripts.s2_cloud accumulate --inventory data/inv/scenes.csv --tile ${{ matrix.tile }} --points data/rec/points.csv --out results/s2/tiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 'jp-look-${{ matrix.tile }}'
+          path: |
+            results/s2/tiles/*.png
+            results/s2/tiles/*_stats.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'jp-pts-${{ matrix.tile }}', path: 'results/s2/tiles/*_points.csv', retention-days: 30, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'jp-cog-${{ matrix.tile }}', path: 'results/s2/tiles/*.tif', retention-days: 90, if-no-files-found: ignore}
+  validate:
+    needs: accumulate
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: jp-records, path: data/rec}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'jp-pts-*', merge-multiple: true, path: data/pts}
+      - run: python -m scripts.s2_cloud validate --points data/rec/points.csv --tiles data/pts --out results/val
+      - uses: actions/upload-artifact@v4
+        with: {name: jp-validation, path: results/val/}
+  publish:
+    needs: [accumulate, validate]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'jp-look-*', merge-multiple: true, path: look/tiles}
+      - uses: actions/download-artifact@v4
+        with: {name: jp-validation, path: look/validation}
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: {name: jp-inventory, path: look/inventory}
+      - run: |
+          cd look && rm -f inventory/scenes.csv
+          git init -q -b results/japan-s2
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# Japan Sentinel-2 cloud frequency and Stewartia check\n\nRun %s, commit %s. Aggregates only; record coordinates are not published.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > README.md
+          git add -A; git commit -q -m "Japan S2 cloud stats, quicklooks and Stewartia check, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/japan-s2
