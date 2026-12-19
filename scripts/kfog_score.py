@@ -19,9 +19,16 @@ print('CAVOK recoded',clear.sum())
 obs.loc[clear,'fog']=0.
 # Recover prevailing visibility in metres after wind and optional variable direction.
 from japan_weather_pilot import label
+# RJFG ends in FG: exclude ICAO station identifiers from weather tokens.
+obs.metar=obs.metar.str.replace(r'^((?:METAR |SPECI )?)(RJ[A-Z]{2})\s+', 'METAR ',regex=True)
+assert label(6.21,'METAR 270000Z 10013KT 070V130 9999 FEW010')==0
+assert label(.25,'METAR 270000Z 10013KT 0400 FG')==1
+obs['fog']=[label(v,m) for v,m in zip(obs.vsby,obs.metar)]
+obs.loc[clear,'fog']=0.
 vis=pd.to_numeric(obs.metar.str.split(" RMK").str[0].str.extract(r'\b(?:VRB|\d{3})\d{2,3}(?:G\d{2,3})?(?:KT|MPS)\s+(?:\d{3}V\d{3}\s+)?(\d{4})(?:NDV)?\b',expand=False),errors='coerce')
 take=vis.notna()
 obs.loc[take,'fog']=[label(v/1609.344,m) for v,m in zip(vis[take],obs.metar[take])]
+assert obs[obs.station=='RJFG'].fog.count()>650
 quality=obs.groupby('station').fog.agg(['size','count','sum']).reset_index()
 quality['keep']=(quality['count']>=650)&(quality['count']>=.8*quality['size'])
 print('BEGINquality');print(quality.to_csv(index=False));print('ENDquality')
