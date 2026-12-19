@@ -7,7 +7,7 @@ for region in ['Japan','Taiwan','Tenerife']:
  if not files:continue
  d=pd.concat([pd.read_csv(f) for f in sorted(files)],ignore_index=True)
  print(region,len(d))
- for f in glob.glob('points-'+region+'-*/cross.csv'):print(pd.read_csv(f).to_string(index=False))
+ for f in glob.glob('points-'+region+'-*/cross.csv'):print(pd.read_csv(f).to_string(index=False));pd.read_csv(f).to_csv('results/'+region+'_cross.csv',index=False)
  d['both']=(d.S+d.L)/2
  d.to_csv('results/'+region+'.csv',index=False)
  print(d[['id','z','low','Sn','Ln','both']].round(4).to_string(index=False))
@@ -44,6 +44,14 @@ for region in ['Japan','Taiwan','Tenerife']:
     mae=np.mean(abs(y-pred))
     row=[region,subset,outcome,feature,len(y),round(rmse,4),round(mae,4),round(spearmanr(y,pred).statistic,3)]
     rows.append(row);print(*row)
+   e0=(y-out.pred_z.to_numpy())**2
+   e1=(y-out.pred_both.to_numpy())**2
+   out['delta_sq']=e1-e0
+   if outcome!='fog':
+    rng=np.random.default_rng(20261219)
+    idx=rng.integers(len(y),size=(5000,len(y)))
+    diff=np.sqrt(e1[idx].mean(1))-np.sqrt(e0[idx].mean(1))
+    print('paired error resampling',region,subset,outcome,(e1<e0).sum(),np.quantile(diff,[.025,.975]))
    out.to_csv('results/'+region+'_'+subset+'_'+outcome+'.csv',index=False)
 pd.DataFrame(rows,columns=['region','subset','target','feature','n','RMSE_pp','MAE_pp','rho']).to_csv('results/metrics.csv',index=False)
 assert rows
