@@ -1,0 +1,48 @@
+name: Cloud depth transfer
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['depth.py', '.github/workflows/cloud-depth.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install numpy pandas scipy
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50450051974
+          path: inputs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50451391921
+          path: inputs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447753700
+          path: inputs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50450247681
+          path: inputs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50452087235
+          path: inputs
+      - run: python depth.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: depth-results
+          path: depth_results
