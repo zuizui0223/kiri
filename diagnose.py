@@ -108,7 +108,7 @@ for area,a in r.groupby('area'):
     t=sub[sub.year!=yr].groupby('key')[['weight','eff']].sum()
     x=a.base*(1+t.eff/(5+t.weight))
     instability.append(int(x[u]>x[v]))
-   flips.append([area,a.loc[u,'name'],a.loc[v,'name'],sum(instability),*[100*(a.loc[u,k]-a.loc[v,k]) for k in ['fog','humid','low','year1','year2','base','optical','thermal','pp_cold','pp_warm','pp_inversion','pp_shallow','pp_deep','pp_weak']]])
+   flips.append([area,a.loc[u,'name'],a.loc[v,'name'],sum(instability),*[(1 if k.startswith('pp_') else 100)*(a.loc[u,k]-a.loc[v,k]) for k in ['fog','humid','low','year1','year2','base','optical','thermal','pp_cold','pp_warm','pp_inversion','pp_shallow','pp_deep','pp_weak']]])
 def save(name,df):df.to_csv('out/'+name+'.csv',index=False,float_format='%.6f')
 save('station',r.reset_index())
 save('metrics',pd.DataFrame(rows,columns=['area','target','model','rmse','rho']))
@@ -117,3 +117,32 @@ save('flips',pd.DataFrame(flips,columns='area ranked_higher ranked_lower retaine
 daily=d[d.pp!=0].copy()
 daily['station']=daily.key.map(r.name)
 save('largest',daily.loc[daily.groupby('key').pp.apply(lambda x:x.abs().idxmax()),['area','key','station','utc','scene','pp','therm_pp','contact','upper','aloft','depth_min','inv','regime']])
+
+# Remove calendar months, years or acquisition days jointly at all stations.
+effects=[];parts=[]
+for area,a in r.groupby('area'):
+ sub=d[d.area==area]
+ err=(a.base-a.fog)*100
+ adj=a.delta
+ alpha=(2*(err-err.mean())+adj-adj.mean())/len(a)
+ sub=sub.copy()
+ sub['mse']=sub.pp*sub.key.map(alpha)
+ assert abs(sub.mse.sum()-a.mse_change.sum())<1e-6
+ for source in ['month','regime','year']:
+  for label,f in sub.groupby(source):
+   parts.append([area,source,label,len(f),int(f.usable.sum()),int((f.weight>0).sum()),f.mse.sum()])
+ base_rmse=err.std(ddof=0)
+ base_rho=spearmanr(a.base,a.fog).statistic
+ for source in ['month','year','day']:
+  labels=sub.utc.dt.date if source=='day' else sub[source]
+  for label,f in sub.groupby(labels):
+   if source=='day' and not f.weight.sum():continue
+   t=sub.drop(f.index).groupby('key')[['weight','eff']].sum()
+   x=a.base*(1+t.eff/(5+t.weight))
+   effects.append([area,source,str(label),len(f),f.mse.sum(),100*(x-a.fog).std(ddof=0)-base_rmse,spearmanr(x,a.fog).statistic-base_rho])
+save('parts',pd.DataFrame(parts,columns='area source label n valid positive_weight delta_mse'.split()))
+fx=pd.DataFrame(effects,columns='area source label n delta_mse delta_rmse_after delta_rho_after'.split())
+daily=fx[fx.source=='day']
+save('drop',pd.concat([fx[fx.source!='day'],daily.loc[daily.groupby('area').delta_mse.apply(lambda x:x.abs().nlargest(5).index.tolist()).explode().tolist()]]))
+for area,a in daily.groupby('area'):
+ print('day-check',area,len(a),(a.delta_rmse_after>0).sum(),(a.delta_rho_after<0).sum())
