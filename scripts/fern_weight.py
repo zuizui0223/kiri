@@ -102,11 +102,11 @@ for tile in tiles:
   scl=d['scl']
   for i in range(0,len(keys),2500):
    parts.append(fields(keys[i:i+2500],scl[:,i:i+2500],d['t']))
-p=pd.concat(parts).drop_duplicates('key',keep='first')
+p=pd.concat(parts,ignore_index=True).drop_duplicates('key',keep='first')
 print('pixels',len(p),p.reference.sum(),p.groupby('reference').support.mean())
 # Preserve the full 20 m unweighted reference mean using a paired difference estimator.
 for name in ['contact','upper','shift','joint','supported_raw']:
  diff=p[name]-p.raw
- adj=diff[p.reference].groupby(p.cell).mean()
+ adj=diff[p.reference].groupby(p.loc[p.reference,'cell']).mean()
  p[name]=100*(diff-p.cell.map(adj))
 p.to_csv('contact/weights.csv.gz',index=False)
