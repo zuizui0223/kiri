@@ -139,7 +139,16 @@ base=['mci','early']
 met=base+['lcc','dep','speed','logblh','lograin','sat','wetcloud']
 models={'MCI':base,'weather':met,'old':met+['lift'],'slopeOnly':met+['slope'],'fluxOnly':met+['moisture'],
         'joint':met+['slope','moisture','transport'],'reverseFlow':met+['back','moisture','backflow']}
+# Sensitivity: avoid the old 200 m cap for cumulative relief, add to original model.
+d['logSlope']=d.sat*np.minimum(d.speed/4,1)*np.log1p(d.climb/100)
+d['logTransport']=d.logSlope*d.moisture
+d['capped']=(d.climb>=200).astype(float)
+models['oldPlus']=met+['lift','slope','moisture','transport']
+models['logOnly']=met+['logSlope']
+models['logJoint']=met+['logSlope','moisture','logTransport']
+models['oldLogPlus']=met+['lift','logSlope','moisture','logTransport']
 n=len(train)
+print('Airport mean capped',d.capped.iloc[:n].mean())
 assert np.allclose(d.mci.iloc[:n],train.mci,atol=.0001)
 assert np.allclose(d.lift.iloc[:n],train.lift,atol=.0001)
 for name,cols in models.items():
@@ -156,7 +165,7 @@ def export(name,tab):
  print('BEGIN'+name)
  print(tab.to_csv(index=False,float_format='%.7g'))
  print('END'+name)
-export('coverage',d.groupby(['station',d.utc.dt.year.rename('year')]).agg(height=('z','first'),n=('utc','size'),valid=('fog','count'),fg=('fog','sum'),vislow=('low','sum'),meanclimb=('climb','mean'),meanflux=('flux','mean')).reset_index())
+export('coverage',d.groupby(['station',d.utc.dt.year.rename('year')]).agg(height=('z','first'),n=('utc','size'),valid=('fog','count'),fg=('fog','sum'),vislow=('low','sum'),meanclimb=('climb','mean'),meanflux=('flux','mean'),capped=('capped','mean')).reset_index())
 d['observed']=d.fog
 rows=[];results=[];diffs=[]
 for panel,stations in [('mountain',['Unzen','Aso']),('extended',[v[0] for v in sites.values()])]:
@@ -184,9 +193,9 @@ for panel,stations in [('mountain',['Unzen','Aso']),('extended',[v[0] for v in s
     def estimates(k):return 100*(wt@a[k].values)/(wt@count.values)[:,None]
     truth=estimates('observed')
     def mae(k):return np.abs(estimates(k)-truth).mean(axis=1)
-    for key in ['MCI','weather','old','slopeOnly','fluxOnly','reverseFlow']:
-     delta=mae(key)-mae('joint')
-     diffs.append([year,key,*np.percentile(delta,[2.5,97.5]),np.mean(delta>0)])
+    for key,model in [('MCI','joint'),('weather','joint'),('old','joint'),('slopeOnly','joint'),('fluxOnly','joint'),('reverseFlow','joint'),('old','oldPlus'),('old','logJoint'),('logOnly','logJoint'),('old','oldLogPlus')]:
+     delta=mae(key)-mae(model)
+     diffs.append([year,key,model,*np.percentile(delta,[2.5,97.5]),np.mean(delta>0)])
 export('sites',pd.DataFrame(rows,columns=['panel','target','year','station','slots','observed','raw',*models]))
 export('scores',pd.DataFrame(results,columns='panel target year model mae_pp rho actual_gap predicted_gap correct auc'.split()))
-export('paired',pd.DataFrame(diffs,columns='year reference lower upper win_share'.split()))
+export('paired',pd.DataFrame(diffs,columns='year reference model lower upper win_share'.split()))
