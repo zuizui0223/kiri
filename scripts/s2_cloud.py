@@ -73,7 +73,7 @@ def inventory(out):
         if rows:
             break
     d = pd.DataFrame(rows).drop_duplicates("id")
-    d["t"] = pd.to_datetime(d["datetime"], utc=True)
+    d["t"] = pd.to_datetime(d["datetime"], utc=True, format="ISO8601")
     d["key"] = d["tile"] + "_" + d["t"].dt.strftime("%Y%m%dT%H%M%S")
     d = d.sort_values(["key", "baseline", "updated"]).drop_duplicates("key", keep="last")
     d.drop(columns=["key"]).to_csv(out / "scenes.csv", index=False)
@@ -125,7 +125,7 @@ def read_scl(href):
 def accumulate(inv, tile, out, workers=8):
     import rasterio as rio
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
-    d = pd.read_csv(inv); d = d[d.tile == tile].copy(); d["t"] = pd.to_datetime(d["datetime"], utc=True)
+    d = pd.read_csv(inv); d = d[d.tile == tile].copy(); d["t"] = pd.to_datetime(d["datetime"], utc=True, format="ISO8601")
     first, prof = read_scl(d.scl.iloc[0])
     shape = first.shape; acc = Counts(shape)
     ledger = []; start = time.perf_counter()
