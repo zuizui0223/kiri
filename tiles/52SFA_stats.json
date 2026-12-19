@@ -1,0 +1,20 @@
+{
+  "pixels_60m_land_ge200": 1730612,
+  "n_valid_median": 4194.0,
+  "points": 130,
+  "rho_cloud_elevation": 0.6587983173543376,
+  "cells": 22,
+  "pixels_in_cells": 1730180,
+  "within_cell_sd": 0.029823584482073784,
+  "within_cell_resid_sd_after_elevation": 0.018756036502441818,
+  "elevation_r2_within_cell": 0.6044854499129619,
+  "noise_sd_full": 0.007672383298868614,
+  "split_half_resid_r": 0.32654429904242854,
+  "noise_sd_half": 0.012287123523338564,
+  "resid_reliability_spearman_brown": 0.4923232481239351,
+  "resid_signal_sd": 0.013160313693140857,
+  "tile": "52SFA",
+  "scenes": 479,
+  "scenes_ok": 479,
+  "elapsed_s": 516.4872269
+}

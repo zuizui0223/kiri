@@ -1,0 +1,39 @@
+{
+  "region": "japan",
+  "sentinel-2-c1-l2a:kyushu:pages": 72,
+  "sentinel-2-c1-l2a:yakushima_tanega:pages": 11,
+  "sentinel-2-c1-l2a:tsushima:pages": 6,
+  "sentinel-2-c1-l2a:shikoku_chugoku:pages": 82,
+  "sentinel-2-c1-l2a:kinki_kii:pages": 46,
+  "sentinel-2-c1-l2a:chubu_kanto:pages": 84,
+  "sentinel-2-c1-l2a:izu:pages": 48,
+  "sentinel-2-c1-l2a:tohoku:pages": 95,
+  "sentinel-2-c1-l2a:sado:pages": 20,
+  "sentinel-2-c1-l2a:hokkaido:pages": 194,
+  "sentinel-2-c1-l2a:ryukyu:pages": 68,
+  "sentinel-2-c1-l2a:ogasawara:pages": 6,
+  "sentinel-2-c1-l2a:items": 142872,
+  "collection": "sentinel-2-c1-l2a",
+  "scenes": 120096,
+  "tiles": 149,
+  "per_year": {
+    "2018": 6265,
+    "2019": 14371,
+    "2020": 18546,
+    "2021": 18683,
+    "2022": 1466,
+    "2023": 19624,
+    "2024": 19321,
+    "2025": 21820
+  },
+  "scenes_per_tile": {
+    "count": 149.0,
+    "mean": 806.0,
+    "std": 235.0,
+    "min": 209.0,
+    "25%": 488.0,
+    "50%": 935.0,
+    "75%": 944.0,
+    "max": 1382.0
+  }
+}
