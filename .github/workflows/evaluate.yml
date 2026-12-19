@@ -1,0 +1,34 @@
+name: Evaluate archived optical samples
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/evaluate.yml','evaluate.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas scipy
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50446470920
+          pattern: points-*
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50446564449
+          pattern: humid-*
+      - run: pip install -q numpy pandas scipy
+      - run: |
+          test "$(find points-* -name '*_point.csv' | wc -l)" -eq 35
+          python -u evaluate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation
+          path: results
