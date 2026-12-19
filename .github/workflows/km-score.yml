@@ -1,0 +1,45 @@
+name: Transfer Kyushu airport model to Unzen and Aso
+on:
+  push:
+    branches: [analysis/kyushu-mountain-transfer-20261220]
+    paths: ['scripts/km_score.py','.github/workflows/km-score.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn rasterio requests global-land-mask
+      - name: Check paired-year inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pair in 50556329728:9 50556435172:8; do
+            for i in {1..100}; do
+              n=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/${pair%:*}/artifacts --jq '.total_count')
+              echo "$pair $n"
+              if [ "$n" -ge "${pair#*:}" ]; then break; fi
+              sleep 12
+            done
+            test "$n" -ge "${pair#*:}"
+          done
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50556329728, github-token: '${{ github.token }}', pattern: 'km-*', path: in, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50556435172, github-token: '${{ github.token }}', pattern: 'repeat-*', path: repeat, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50555384117, github-token: '${{ github.token }}', pattern: 'kfog-*', path: air, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50556067223, github-token: '${{ github.token }}', pattern: 'kyushu-fog-check', path: train, merge-multiple: true}
+      - run: python -u scripts/km_score.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mountain-transfer, path: out/}
