@@ -1,0 +1,26 @@
+name: Kiri public ground pilot
+on:
+  push:
+    branches: [research/kiri-ground-20261219]
+    paths: ['.github/workflows/ground.yml','ground.py']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [Taiwan,Tenerife,Japan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy requests pandas
+      - run: python -u ground.py ${{ matrix.region }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ground-${{ matrix.region }}
+          path: out
