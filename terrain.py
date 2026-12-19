@@ -98,6 +98,7 @@ fields=['net','gain','final','ridge','angle']
 models={'MCI':[],'base':base,'coarse':base+['slope'],'path':base+fields,
         'ascent':base+['gain','final'],'ridge':base+['ridge','angle'],
         'moisture':base+fields+['flux','wetgain','sheltered'],
+        'offset':fields,'offset_gain':['gain','final'],'offset_ridge':['ridge','angle'],
         'relative':base+['net'],'lift_only':base+['wetgain']}
 for period,frame,target,prefix in [('all',d,'fog','main'),('early',d[d.time.dt.year<2023],'fog','main'),('first',d[d.batch=='first'],'fog','main'),('second',d[d.batch=='second'],'fog','main'),('humid',d,'humid','main'),('fine',d,'fog','fine'),('smooth',d,'fog','smooth'),('aligned',d[d.key.isin(s.index[s.error<=100])],'fog','main')]:
     for orient in ['up','rev','mean']:
@@ -117,8 +118,9 @@ for period,frame,target,prefix in [('all',d,'fog','main'),('early',d[d.time.dt.y
                 if features:
                     X=c[features]/c.loc[~k,features].std().replace(0,1)
                     tr=X.loc[~k].values
-                    coef=np.linalg.solve(tr.T@tr+4*np.eye(len(features)),tr.T@c.loc[~k,target].values)
-                    est=X.loc[k].values@coef
+                    anchor=c.cif_day if name.startswith('offset') else c.cif_day*0
+                    coef=np.linalg.solve(tr.T@tr+4*np.eye(len(features)),tr.T@(c[target]-anchor).loc[~k].values)
+                    est=X.loc[k].values@coef+anchor.loc[k].values
                 else:est=c.loc[k,'cif_day'].values
                 scores.append([period,orient,area,name,len(y),100*np.sqrt(np.mean((est-y)**2)),spearmanr(y,est).statistic])
                 pred.extend(zip([period]*len(y),[orient]*len(y),[area]*len(y),[name]*len(y),sub.index,y,est))
