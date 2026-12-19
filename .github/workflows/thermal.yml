@@ -25,7 +25,7 @@ jobs:
           run-id: 50451290752
           name: catalog
           path: in
-      - run: pip install -q numpy pandas scipy
+      - run: pip install -q numpy pandas scipy requests rasterio
       - run: |
           for check in {1..80}; do
             if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50451390123 --jq .status)" = completed ]; then break; fi
@@ -65,6 +65,7 @@ jobs:
           run-id: 50451507314
           name: thermal-years
           path: annual
+      - run: python -u retrythermal.py
       - run: PYTHONPATH=frozen python -u thermal.py
       - run: |
           for f in summary metrics sites byyear; do
