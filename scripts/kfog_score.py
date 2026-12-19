@@ -13,7 +13,15 @@ obs['gap']=(obs.valid-obs.utc).abs().dt.total_seconds()
 obs=obs[(obs.gap<=600)&obs.utc.dt.hour.isin([0,6,18,21])&(obs.utc.dt.year==2024)]
 obs=obs.sort_values("gap").drop_duplicates(["station","utc"])
 print('RAW',obs.groupby('station').fog.agg(['size','count','sum']))
-obs=obs.dropna(subset=['fog'])
+print('RJFG missing examples',obs.loc[(obs.station=='RJFG')&obs.fog.isna(),'metar'].head(4).tolist())
+clear=obs.metar.fillna('').str.split(' RMK').str[0].str.contains(r'\bCAVOK\b') & obs.fog.isna()
+print('CAVOK recoded',clear.sum())
+obs.loc[clear,'fog']=0.
+quality=obs.groupby('station').fog.agg(['size','count','sum']).reset_index()
+quality['keep']=(quality['count']>=650)&(quality['count']>=.8*quality['size'])
+print('BEGINquality');print(quality.to_csv(index=False));print('ENDquality')
+quality.to_csv(out/'quality.csv',index=False)
+obs=obs[obs.station.isin(quality.loc[quality.keep,'station'])].dropna(subset=['fog'])
 d=obs[['station','utc','fog','lat','lon']].copy().sort_values(['station','utc']).reset_index(drop=True)
 d['utc']=d.utc.dt.tz_localize(None)
 assert len(d)>3000 and d.fog.sum()>5
@@ -40,7 +48,7 @@ def build():
      r.raise_for_status()
      with rio.MemoryFile(r.content) as m,m.open() as ds:tiles[i,j]=(ds.read(1),ds.transform)
    if tiles[i,j] is not None:
-    a,tr=tiles[i,j];z[take]=a[tuple(rio.transform.rowcol(tr,x[take],y[take]))]
+    a,tr=tiles[i,j];z[take]=a[tuple(np.clip(ix,0,n-1) for ix,n in zip(rio.transform.rowcol(tr,x[take],y[take]),a.shape))]
   return z
 
  for station,g in d.groupby('station'):
@@ -122,7 +130,7 @@ def loss(g,k):
  return -np.log(np.where(g.fog,g[k],1-g[k]).clip(1e-12)).sum()
 spatial=[]
 rows=[]
-for sample,q in [('all',d),('dry',d[d.rain<.1]),('early',d[d.early==1]),('day',d[d.early==0]),('mainland',d[~d.station.isin(['RJFG','RJFC','RJFE','RJDB'])]),('regular',d[d.station.isin(sites.station[sites.n>=650])])]:
+for sample,q in [('all',d),('dry',d[d.rain<.1]),('early',d[d.early==1]),('day',d[d.early==0]),('mainland',d[~d.station.isin(['RJFG','RJFC','RJFE','RJDB'])]),('regular',d[d.station.isin(sites.station[sites.n>=1400])])]:
  if q.fog.nunique()<2:continue
  gs=list(q.groupby('station'))
  for k in models:
