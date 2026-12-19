@@ -36,7 +36,7 @@ def extract():
                     dist=1000*np.hypot((i-y)*111/4,(j-x)*111*np.cos(np.deg2rad(r.y))/4)
                     source=h[0]+100
                     T,Q,U,V=[np.interp(source,h,m) for m in (t,q,u,v)]
-                    flow=max(0,np.dot([U,V],unit)) if speed>.1 else 0
+                    flow=max(0,np.dot([U,V],side*unit)) if speed>.1 else 0
                     flux=1000*Q*flow
                     p=1013.25*np.exp(-source/8300)
                     loge=np.log(max(1e-8,p*Q/(.622+.378*Q))/6.112)
