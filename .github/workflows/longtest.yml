@@ -1,0 +1,63 @@
+name: longtest
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/longtest.yml','longtest.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447753700
+          name: contact-evaluation
+          path: ref
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50450090656
+          name: obs
+          path: obs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50450053060
+          pattern: longtiles-*
+          path: tiles
+      - run: pip install -q numpy scipy pandas
+      - run: |
+          for i in {1..75}; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50450051974 --jq '.status')" = completed ]; then break; fi
+            sleep 12
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50450051974
+          pattern: longera-*
+          path: era
+      - run: PYTHONPATH=frozen python -u longtest.py
+      - run: |
+          cat out/metrics.csv
+          cat out/stability.csv
+          cat out/pred_SL.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long-test
+          path: out
