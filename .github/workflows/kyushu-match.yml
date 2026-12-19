@@ -1,0 +1,34 @@
+name: Equal month and count resampling
+on:
+  push:
+    branches: [analysis/kyushu-postrain-20261219]
+    paths: ['.github/workflows/kyushu-match.yml','scripts/fern_match.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio pyproj scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450151325, github-token: '${{ github.token }}', pattern: 'kyushu20', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450313550, github-token: '${{ github.token }}', pattern: 'fern-weather', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50450339739, github-token: '${{ github.token }}', pattern: 'climate', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50451191385, github-token: '${{ github.token }}', pattern: 'matched-*', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50461245328, github-token: '${{ github.token }}', pattern: 'postphase-input', path: phase, merge-multiple: true}
+      - run: python -um scripts.fern_match
+      - uses: actions/upload-artifact@v4
+        with: {name: matched-validation, path: results/matched/}
