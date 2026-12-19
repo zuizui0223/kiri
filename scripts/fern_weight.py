@@ -91,7 +91,7 @@ def fields(keys,scl,t):
    out['mean_w']=mass/count
    out['joint']=y/count
    out['ess']=mass**2/np.maximum((w*w).sum(0),1e-10)
-   out['supported_raw']=(cloud*ok).sum(0)/np.maximum((valid&ok).sum(0),1)
+   out['supported_raw']=np.where(out['support']>0,(cloud*ok).sum(0)/np.maximum((valid&ok).sum(0),1),np.nan)
  return pd.DataFrame(out)
 parts=[]
 for tile in tiles:
@@ -105,6 +105,7 @@ for tile in tiles:
 p=pd.concat(parts,ignore_index=True).drop_duplicates('key',keep='first')
 print('pixels',len(p),p.reference.sum(),p.groupby('reference').support.mean())
 # Preserve the full 20 m unweighted reference mean using a paired difference estimator.
+print('unsupported reference',((p.support==0)&p.reference).sum())
 for name in ['contact','upper','shift','joint','supported_raw']:
  diff=p[name]-p.raw
  adj=diff[p.reference].groupby(p.loc[p.reference,'cell']).mean()
