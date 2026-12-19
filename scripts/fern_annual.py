@@ -64,6 +64,8 @@ for f in sorted(glob.glob('5????.npz')):
    ok=(scl>=2)&(scl<=11)&(den[t,c]>=5)&(rain[it[t],c]<.1)
    risk=weights[it[t[ok]],c].astype(float)
    anomaly=100*(np.isin(scl[ok],[8,9]).astype(float)-daily[t[ok],c])
+   assert np.isfinite(risk).any()
+   anomaly=anomaly[np.isfinite(risk)];risk=risk[np.isfinite(risk)]
    features[k]=dict(riskLocal=np.mean(anomaly*risk),riskCov=np.mean(anomaly*(risk-risk.mean())),riskMean=risk.mean(),plain=anomaly.mean())
 assert len(features)==len(sites)
 q=q.join(pd.DataFrame.from_dict(features,orient='index'),on='key20',validate='m:1')
@@ -95,13 +97,15 @@ def compare(g,name,width):
  add('d6_pair',['dry6']+core,'dry6')
  add('local_pair',['pixel']+core+['riskLocal'],'plus_pair')
  if name=='main':
-  for k in ['total','high10','dryV','dryExcess10','dryHigh10','gross10','direct','dayNet','sixNet','net_rate','adjNet','load_diff','placebo_scaled','riskCov','plain']:
+  for k in ['total','high10','dryV','dryExcess10','dryHigh10','gross10','direct','dayNet','sixNet','bothNet','startNet','persistNet','nightNet','net_rate','adjNet','load_diff','placebo_scaled','riskCov','plain']:
    add(k,[k]);add('plus_'+k,['pixel',k])
   for tag in ['05','15']:
    add('pair'+tag,['excess'+tag,'net'+tag])
    add('plus_pair'+tag,['pixel','excess'+tag,'net'+tag])
   add('adjust',['pixel','excess10','cloudHours','dryHours','support'])
   add('adjust_net',['pixel','excess10','cloudHours','dryHours','support','net10'],'adjust')
+  for k in ['bothNet','adjNet','direct','dayNet','startNet']:
+   add('increment_'+k,['pixel','excess10',k],'plus_excess10')
   add('dry_pair',['dryExcess10','net10'])
   add('exposure',['pixel','riskMean','plain'])
   add('cov',['pixel','riskMean','plain','riskCov'],'exposure')

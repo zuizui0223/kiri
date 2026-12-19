@@ -37,7 +37,7 @@ order=np.argsort(slot)
 groups=np.split(order,np.flatnonzero(np.diff(slot[order]))+1)
 years=np.arange(2018,2026)
 out=[]
-weights=np.zeros((len(tr),192),dtype=np.float32)
+weights=np.full((len(tr),192),np.nan,dtype=np.float32)
 for c in cells:
  v=V[:,c].astype(float)
  temp=T[:,c].astype(float)
@@ -61,14 +61,17 @@ for c in cells:
   save('dryExcess'+tag,allidx,np.maximum(0,v-h)*dry)
  # Calipers are applied before nearest-neighbour selection. No use of current VPD in matching.
  cat=[]
+ lag=np.roll(v,1);lagT=np.roll(temp,1);lag3=np.roll(v,3)
+ priorClear=np.roll(cloud,1)<=.25
+
  for ids in groups:
   i=ids[dry[ids]&(ids>=3)]
   j=ids[clear[ids]&(ids>=3)]
   if not len(j):continue
   def diff(z):return z[i,None]-z[j]
-  dv=abs(diff(np.roll(v,1)))
-  dt=abs(diff(np.roll(temp,1)))
-  dv3=abs(diff(np.roll(v,3)))
+  dv=abs(diff(lag))
+  dt=abs(diff(lagT))
+  dv3=abs(diff(lag3))
   other=diff(yr)!=0
   dist=(dv/.2)**2+(dt/3)**2+(dv3/.3)**2
   dist[~(other&(dv<=.2)&(dt<=3)&(dv3<=.3))]=np.inf
@@ -91,6 +94,15 @@ for c in cells:
    row['gross'+tag]=risk*(v[u]<h)
    row['reverse'+tag]=(1-risk)*(v[u]>=h)
    row['net'+tag]=risk-(v[u]>=h)
+  # Require both members of each contrast to be dry throughout the prior six hours.
+  pool=wt*dry6[ref]
+  mass=pool.sum(1)
+  both=dry6[u]&((pool>0).sum(1)>=3)
+  row['bothN']=both
+  row['bothNet']=both*((pool*(alt>=1)).sum(1)/np.maximum(mass,1e-9)-(v[u]>=1))
+  row['startN']=priorClear[u]
+  row['startNet']=priorClear[u]*row['net10']
+  row['persistNet']=(~priorClear[u])*row['net10']
   cat.append(pd.DataFrame(row))
  a=pd.concat(cat,ignore_index=True)
  i=a.t.values
@@ -119,6 +131,9 @@ reg['lag_bias']=reg.before/reg.matched
 reg['T_bias']=reg.temp_before/reg.matched
 reg['adjNet']=reg.net10-reg.placebo_scaled
 reg['cfHigh']=reg.dryHigh10+reg.net10
+print('BEGINBYCELL')
+print(reg[['total','excess10','high10','dryHigh10','cloudHours','matched','gross10','reverse10','net10','adjNet','dayNet','nightNet','bothNet','startNet','lag_bias','T_bias']].to_csv(float_format='%.7g'))
+print('ENDBYCELL')
 reg.to_csv('results/annual/regions.csv')
 for name,tab in [('YEAR',df.groupby('year').mean().drop(columns='cell')),('SUMMARY',reg.describe().T)]:
  print('BEGIN'+name);print(tab.to_csv(float_format='%.7g'));print('END'+name)
