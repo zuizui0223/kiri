@@ -1,0 +1,35 @@
+name: Expanded strict transfer observations and DEM
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['expandedobs.py','externaldem.py','.github/workflows/expanded.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555815100
+          name: mci-foothills
+          path: in
+      - run: pip install -q numpy pandas scipy requests pyproj rasterio
+      - run: python -u expandedobs.py ${{ matrix.part }}
+      - run: python -u externaldem.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-${{ matrix.part }}
+          path: out
+          if-no-files-found: error
