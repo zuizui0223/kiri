@@ -31,7 +31,7 @@ def cloud(t, q, log):
         log["attrs"] = {k:str(v) for k,v in a.attrs.items()}
         log["quality"] = {k:str(v) for k,v in f["CloudHgtQF"].attrs.items()}
         assert a.shape == (5500,5500), a.shape
-        win = np.s_[840:1150,2670:3020]
+        win = np.s_[560:800,2670:2990]
         lat,lon,top,flag = [np.asarray(f[k][win],float) for k in
                             ("Latitude","Longitude","CldTopHght","CloudHgtQF")]
         top[top==a.attrs.get("_FillValue",-999)] = np.nan
@@ -63,6 +63,9 @@ def slot(task):
     tag = t.strftime("%Y%m%d%H")
     try:
         cloud(t,q,log)
+        assert q.offset_km.max()<4, q.offset_km.max()
+        if tag=="2024060100":
+            print(log["attrs"],log["quality"])
         x = jp.sample(t,q.lon,q.lat,log)
         q["base"] = x.surface_z+29.27*x.t2m*np.log(x.surface_p/x.low_base_p)
         q["cover"] = x.low_cover
@@ -102,6 +105,8 @@ def main():
     data = pd.concat([q for q in frames if q is not None]).merge(
         sites[["lon","lat","dem"]],on=["lon","lat"],validate="many_to_one")
     data.to_csv(out/"matched.csv",index=False)
+    from jp_contact_score import run
+    run(out)
 
 if __name__ == "__main__":
     main()
