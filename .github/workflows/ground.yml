@@ -1,7 +1,7 @@
 name: Kiri public ground pilot
 on:
   push:
-    branches: [research/kiri-ground-20261219]
+    branches: [research/kiri-optical-20261219]
     paths: ['.github/workflows/ground.yml','ground.py']
 permissions:
   contents: read
