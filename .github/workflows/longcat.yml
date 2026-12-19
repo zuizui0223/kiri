@@ -1,0 +1,28 @@
+name: longcat
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/longcat.yml','longcat.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447753700
+          name: contact-evaluation
+          path: ref
+      - run: pip install -q numpy pandas scipy rasterio requests
+      - run: python -u longcat.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog
+          path: out/index.csv
