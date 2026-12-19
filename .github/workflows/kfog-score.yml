@@ -1,0 +1,39 @@
+name: Kyushu ground fog validation
+on:
+  push:
+    branches: [analysis/kyushu-ground-fog-20261220]
+    paths: ['scripts/kfog_score.py','.github/workflows/kfog-score.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn rasterio requests global-land-mask
+      - name: Wait for all ten ERA5 shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..100}; do
+            n=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50555384117/artifacts --jq '[.artifacts[] | select(.name|test("^kfog-[0-9]$"))] | length')
+            echo "$n of 10"
+            if [ "$n" = 10 ]; then exit 0; fi
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50555384117, github-token: '${{ github.token }}', pattern: 'kfog-*', path: in, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50555480327, github-token: '${{ github.token }}', name: kfog-obs, path: in}
+      - run: python -u scripts/kfog_score.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: kyushu-fog-check, path: out/}
