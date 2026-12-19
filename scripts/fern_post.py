@@ -69,6 +69,7 @@ def compare(g,name,width):
   models[k]=keys+more
   pairs.append((ref,k))
 
+ add('dry6',['dry6'])
  for h in ['6','12','24','48']:
   climate_terms=['v'+h,'s'+h,'e'+h]
   c='reg'+h
