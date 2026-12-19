@@ -1,14 +1,23 @@
+import concurrent.futures as cf,requests as r
 import requests,pandas as pd,numpy as np,io,os
 os.makedirs('out',exist_ok=True)
 old=pd.read_csv('results/thermal_sites.csv',dtype={'key':str}).query("period=='all'").copy()
 old['source']='ISD'
 old['ox']=old.x;old['oy']=old.y
 try:
- a=requests.get('https://oscar.wmo.int/surface/rest/api/search/station?territory=ROU',timeout=25)
- print('OSCAR',a.status_code,a.text[:450])
+ a=requests.get('https://oscar.wmo.int/surface/rest/api/search/station?territory=ROU',timeout=65)
+ w={s['wigosId']:s for s in a.json()['stationSearchResults'] if s.get('wigosId')}
+ for i,b in old.iterrows():
+  s=w.get('0-20000-0-'+b.key[:5])
+  if not s or b.key[5]!='0':continue
+  x,y=s.get('longitude'),s.get('latitude')
+  if None in (x,y,s.get('elevation')):continue
+  if np.hypot((x-b.x)*80,(y-b.y)*111)<5 and abs(s['elevation']-b.z)<80:
+   old.loc[i,['x','y','source']]=[x,y,'OSCAR']
+ print(old.source.value_counts())
 except Exception as e:print(e)
 def csv(url):
- a=requests.get(url,timeout=55);a.raise_for_status()
+ a=requests.get(url,timeout=100);a.raise_for_status()
  return pd.read_csv(io.BytesIO(a.content),dtype=str,low_memory=False)
 h=csv('https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv')
 h=h[(h.CTRY=='US')&(h.BEGIN<'20230101')&(h.END>'20241230')&h.ICAO.str.startswith('K',na=False)].copy()
