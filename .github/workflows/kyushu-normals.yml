@@ -1,0 +1,28 @@
+name: Kyushu climate normals
+on:
+  push:
+    branches: [analysis/kyushu-s2-fern-20261219]
+    paths: ['.github/workflows/kyushu-normals.yml','scripts/fern_normals.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  normals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install rasterio
+          mkdir climate
+          curl -fL --retry 2 --max-time 150 https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_2.5m_bio.zip -o wc.zip
+          unzip -q wc.zip -d bio
+          python scripts/fern_normals.py
+      - uses: actions/upload-artifact@v4
+        with: {name: climate, path: climate/}
