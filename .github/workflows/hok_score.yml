@@ -1,0 +1,28 @@
+name: hok_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['hok_score.py','.github/workflows/hok_score.yml','RUN_hok_score']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/hok_cases.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555144062
+          name: hok-features
+          path: in
+      - run: pip install -q numpy pandas
+      - run: python -u hok_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hok-score
+          path: out
