@@ -74,3 +74,10 @@ s.to_csv(out/'folds.csv',index=False,float_format='%.8f')
 pd.DataFrame(sites,columns='area key model lambda observed_pp predicted_pp'.split()).to_csv(out/'predictions.csv',index=False,float_format='%.8f')
 u=s.groupby(['period','model']).agg(n=('n','sum'),rmse=('rmse','mean'),rho=('rho','mean'),correct=('correct','sum'),pairs=('pairs','sum'),mean_lambda=('mean_lambda','mean')).reset_index()
 u.to_csv(out/'summary.csv',index=False,float_format='%.8f')
+
+if Path('results/cv_summary.csv').exists():
+ for file in ['summary','folds','predictions']:
+  expected=pd.read_csv('results/cv_'+file+'.csv')
+  actual=pd.read_csv(out/(file+'.csv'))
+  pd.testing.assert_frame_equal(expected,actual,rtol=1e-7,atol=1e-7)
+ print('Verified archived station predictions, folds and summaries')
