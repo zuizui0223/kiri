@@ -24,7 +24,7 @@ for region in ['Japan','Taiwan','Tenerife']:
    if outcome=='fog' and (a.fog>0).sum()<4:continue
    y=a[outcome].values*100
    out=a[['id','z',outcome]].copy()
-   for feature in ['z','both','S','L','z75','both75']:
+   for feature in ['z','both','S','L','z75','both75','S75','L75']:
     name=feature.removesuffix('75')
     X=a[['z'] if name=='z' else ['z',name]].values
     pred=[]
@@ -52,6 +52,12 @@ for region in ['Japan','Taiwan','Tenerife']:
     idx=rng.integers(len(y),size=(5000,len(y)))
     diff=np.sqrt(e1[idx].mean(1))-np.sqrt(e0[idx].mean(1))
     print('paired error resampling',region,subset,outcome,(e1<e0).sum(),np.quantile(diff,[.025,.975]))
+    for base,extra in [('z','S'),('z75','S75')]:
+     if 'pred_'+extra not in out:continue
+     u=(y-out['pred_'+base].to_numpy())**2
+     v=(y-out['pred_'+extra].to_numpy())**2
+     delta=np.sqrt(v[idx].mean(1))-np.sqrt(u[idx].mean(1))
+     print('S-check',region,subset,outcome,extra,(v<u).sum(),np.quantile(delta,[.025,.975]))
    out.to_csv('results/'+region+'_'+subset+'_'+outcome+'.csv',index=False)
 pd.DataFrame(rows,columns=['region','subset','target','feature','n','RMSE_pp','MAE_pp','rho']).to_csv('results/metrics.csv',index=False)
 assert rows
