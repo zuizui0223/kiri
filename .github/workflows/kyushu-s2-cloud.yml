@@ -1,0 +1,75 @@
+name: Kyushu Sentinel-2 cloud frequency pilot
+on:
+  push:
+    branches: ['analysis/kyushu-s2-cloud-20261219']
+    paths: ['scripts/s2_cloud.py','.github/workflows/kyushu-s2-cloud.yml','tests/test_s2_cloud.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: kyushu-s2-cloud
+  cancel-in-progress: true
+env:
+  PIP: numpy pandas rasterio pyproj requests matplotlib affine scipy
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tiles: ${{ steps.m.outputs.tiles }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python -m unittest tests.test_s2_cloud -v
+      - run: python -m scripts.s2_cloud inventory --out results/s2/inventory
+      - id: m
+        run: echo "tiles=$(cat results/s2/inventory/matrix.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: s2-inventory, path: results/s2/inventory/}
+  accumulate:
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        tile: ${{ fromJSON(needs.inventory.outputs.tiles) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: s2-inventory, path: data/inv}
+      - run: python -m scripts.s2_cloud accumulate --inventory data/inv/scenes.csv --tile ${{ matrix.tile }} --out results/s2/tiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 's2-look-${{ matrix.tile }}'
+          path: |
+            results/s2/tiles/*.png
+            results/s2/tiles/*.json
+            results/s2/tiles/*_ledger.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: 's2-cog-${{ matrix.tile }}', path: 'results/s2/tiles/*.tif', retention-days: 90}
+  publish:
+    needs: accumulate
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: 's2-look-*', merge-multiple: true, path: look}
+      - uses: actions/download-artifact@v4
+        with: {name: s2-inventory, path: look/inventory}
+      - run: |
+          cd look && rm -f *_ledger.csv
+          git init -q -b results/kyushu-s2
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# Kyushu Sentinel-2 cloud frequency pilot\n\nRun %s, commit %s.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > README.md
+          git add -A; git commit -q -m "Kyushu S2 cloud pilot quicklooks and stats, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/kyushu-s2
