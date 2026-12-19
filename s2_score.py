@@ -63,7 +63,7 @@ for limit in [100,50,150]:
   external=g.source.iloc[0]=='OurAirports'
   train=a[(a.area!=area)&(a.source!='OurAirports')]
   if train.area.nunique()<2:continue
-  for model,cols in [('rel',['alt','relative']),('edge',['alt','edge']),('plus',['alt','relative','edge']),('static',['alt','relative','static']),('dynamic',['alt','relative','weighted'])]:
+  for model,cols in [('relative_only',['relative']),('with_boundary',['relative','edge']),('rel',['alt','relative']),('edge',['alt','edge']),('plus',['alt','relative','edge']),('static',['alt','relative','static']),('dynamic',['alt','relative','weighted'])]:
    def center(b):
     x=b[cols+['fog']]
     return (x-x.groupby(b.area).transform('mean')).values
