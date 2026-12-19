@@ -1,0 +1,40 @@
+name: contact
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/contact.yml','contact.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50446470920
+          pattern: points-*
+          path: pts
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50446263759
+          pattern: optical-*
+          path: maps
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u contact.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile-${{ matrix.part }}
+          path: |
+            prof*.npz
+            index.csv
