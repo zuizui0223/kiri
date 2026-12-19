@@ -1,0 +1,21 @@
+name: s2_replay
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['s2_replay.py','results/dense_scores.csv','results/dense_sites.csv','.github/workflows/s2_replay.yml','RUN_s2_replay']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas scipy
+      - run: python -u s2_replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-dense
+          path: out
