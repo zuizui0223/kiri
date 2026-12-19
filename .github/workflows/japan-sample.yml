@@ -1,0 +1,37 @@
+name: Japan forest sampled controls
+on:
+  push:
+    branches: [analysis/japan-s2-forest-20261219]
+    paths: [scripts/japan_sample.py, .github/workflows/japan-sample.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  climate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas requests rasterio pyproj scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          name: jp-records
+          path: data
+          run-id: 50450289907
+          github-token: ${{ github.token }}
+      - run: python -u -m scripts.japan_sample
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-sample
+          path: |
+            coverage.json
+            forest_cached.json
