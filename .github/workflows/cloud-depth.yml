@@ -30,17 +30,20 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: 50447753700
-          path: inputs
+          name: contact-evaluation
+          path: inputs/contact-evaluation
       - uses: actions/download-artifact@v5
         with:
           github-token: ${{ github.token }}
           run-id: 50450247681
-          path: inputs
+          name: long-test
+          path: inputs/long-test
       - uses: actions/download-artifact@v5
         with:
           github-token: ${{ github.token }}
           run-id: 50452087235
-          path: inputs
+          name: thermal-evaluation
+          path: inputs/thermal-evaluation
       - run: python depth.py
       - uses: actions/upload-artifact@v4
         with:
