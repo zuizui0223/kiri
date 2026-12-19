@@ -55,6 +55,7 @@ jobs:
             results/s2/tiles/*.json
             results/s2/tiles/*_ledger.csv
       - uses: actions/upload-artifact@v4
+        if: always()
         with: {name: 's2-cog-${{ matrix.tile }}', path: 'results/s2/tiles/*.tif', retention-days: 90}
   publish:
     needs: accumulate

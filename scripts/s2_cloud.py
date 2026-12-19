@@ -191,17 +191,21 @@ def write(acc, prof, tile, out):
 
 
 # ------------------------------------------------------------------ diagnostics on a 60 m grid
+def glo90(w, s):
+    n = f"Copernicus_DSM_COG_30_{'N' if s >= 0 else 'S'}{abs(s):02d}_00_{'E' if w >= 0 else 'W'}{abs(w):03d}_00_DEM"
+    return f"https://copernicus-dem-90m.s3.amazonaws.com/{n}/{n}.tif"
+
+
 def dem_on_grid(crs, transform, shape):
     """Copernicus GLO-90 DSM warped onto the given grid (NaN outside)."""
     import rasterio as rio
     from rasterio.warp import reproject, Resampling, transform_bounds
-    from scripts.global_tile_pilot import urls
     h, w = shape
     west, south, east, north = transform_bounds(crs, "EPSG:4326", *rio.transform.array_bounds(h, w, transform))
     z = np.full(shape, np.nan, np.float32)
     for lo in range(int(np.floor(west)), int(np.floor(east)) + 1):
         for la in range(int(np.floor(south)), int(np.floor(north)) + 1):
-            u = urls(lo, la)[0]
+            u = glo90(lo, la)
             try:
                 with rio.open(u) as f:
                     tmp = np.full(shape, np.nan, np.float32)
