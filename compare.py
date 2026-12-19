@@ -81,3 +81,16 @@ for tag,a in [('strict',d[(d.area=='Alps')&d.strict]),('alps_all',d[d.area=='Alp
      print('swap',target,metric,diff[0],(abs(diff)>=abs(diff[0])-1e-10).mean())
     print('drop-one',target,np.min(ds,0),np.max(ds,0))
 pd.DataFrame(rows,columns=['area','target','sector_split','model','n','centered_rmse_pp','correct','pairs','spearman']).to_csv('out/scores.csv',index=False)
+h=pd.read_csv('hourly/hourly.csv.gz',dtype={'id':str},parse_dates=['t'])
+h=h[(~h.rain)&h.dep.notna()&h.t.dt.hour.between(8,10)].copy()
+h['fog']=(h.vis<1000)&h.fg
+h['humid']=(h.vis<1000)&h.dep.between(-.5,1)
+res=[]
+for y in [2023,2024]:
+ a=d[(d.area=='Alps')&d.strict].drop(columns=['fog','humid']).merge(h[h.t.dt.year==y].groupby('id').agg(fog=('fog','mean'),humid=('humid','mean'),nobs=('fog','size'),months_seen=('t',lambda x:x.dt.month.nunique())),left_on='key',right_index=True)
+ a=a[(a.nobs>=100)&(a.months_seen>=10)]
+ for outcome in ['fog','humid']:
+  for feature in ['cif_day','gate'+str(4047-y)]:
+   r=[y,outcome,feature,len(a),*np.round(scores(a,outcome,feature,False),5)]
+   print('transfer',*r);res.append(r)
+pd.DataFrame(res,columns=['obs_year','target','model','n','centered_rmse_pp','correct','pairs','spearman']).to_csv('out/transfer.csv',index=False)
