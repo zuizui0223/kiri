@@ -1,0 +1,11 @@
+# Replicating cloud inversion predictors on a second calendar
+
+[Profiles](https://github.com/zuizui0223/kiri/actions/runs/50553786687) · [Evaluation](https://github.com/zuizui0223/kiri/actions/runs/50553866032) · [Scores](results/density/summary.csv) · [Stability](results/density/stability.csv) · [Controls](results/density/controls.csv)
+
+See INVERSION_TRANSFER.md for features and sampling. The second date shifts by 14 days within the first 28 days of every month. The 84 original and 84 added dates cover 2017–22 and 2025. Both exclude observation years 2023–24. Early uses only 2017–22. At each of 36 sites, the 5-hour window is unchanged. The panel comprises 6,048 site-days. Data are modified Copernicus ERA5 from ARCO and NOAA ISD. These are sampled morning conditions.
+
+Each fold holds out one mountain range. Centered RMSE in percentage points and within-range Spearman are averaged equally across the five ranges. The pooled calendar averages features before training. All first-calendar scores are asserted against the previous run. Stability is the Spearman correlation of site features across the two dates-per-month alternatives, separately within each range. Duration_ratio is mean observed duration conditional on shallow occurrence. Hours, rise and width retain occurrence weighting. Controls select one date per month shared across sites on each of 500 seeded draws. The proportion showing a gain under pooling is a sensitivity diagnostic with shared dates and observations.
+
+Full-model RMSE and rho were 8.131 and .237 on the first dates, 7.229 and .260 on the second and 8.237 and .176 pooled. Frozen MCI reached 6.775 and .410. No range improved both measures versus MCI under the pooled full model. Mean repeatability of upwind supply was .908, versus .170 for conditional duration. The full model beat 38% of matched one-day schedules on both measures. The strict past-only result was 8.549 and .112. Retain frozen MCI. Longer continuous runs remain untested.
+
+For replay use the first run's cap-results under first/ and the repeat input artifacts under profiles/. Run python cap_eval.py then python density.py. See .github/workflows/density.yml. Regenerate expired inputs using cap_fetch.py and repeat_fetch.py with shard indices 0–13. Site and score tables are archived under results/density.
