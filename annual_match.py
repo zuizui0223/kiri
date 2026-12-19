@@ -19,7 +19,7 @@ assert d[['T','Td','lcc','bowl','rise','sea']].notna().all().all()
 d['speed']=np.hypot(d.u,d.v)
 d['dep']=d['T']-d.Td
 d['inv']=np.where((d.ps>97500)&(d.gp/9.80665>d.z),d.T975-d['T'],np.nan)
-t=d.utc.dt.tz_convert('Asia/Tokyo')
+t=pd.to_datetime(d.utc,utc=True).dt.tz_convert('Asia/Tokyo')
 d['hour']=t.dt.hour
 d['date']=t.dt.strftime('%Y-%m-%d')
 d['month']=t.dt.month
