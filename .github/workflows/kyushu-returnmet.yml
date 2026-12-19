@@ -1,0 +1,28 @@
+name: Kyushu hourly cloud transitions
+on:
+  push:
+    branches: [analysis/kyushu-cloud-return-20261219]
+    paths: ['.github/workflows/kyushu-returnmet.yml','scripts/fern_returnmet.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  returnmets:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy 'pandas<3' xarray==2024.11.0 'zarr>=2.18.7,<3' 'gcsfs>=2025,<2027'
+      - run: python -um scripts.fern_returnmet ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'returnmet-${{ matrix.part }}', path: 'tcc*.npz'}
