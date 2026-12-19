@@ -87,7 +87,7 @@ rows=[];flips=[];influence=[]
 for area,a in r.groupby('area'):
  sub=d[d.area==area]
  models={'base':a.base,'optical':a.optical,'thermal':a.thermal,'balanced':a.balanced}
- for name,mask in {'noinv':sub.inv!=1,'noshallow':sub.shallow!=1,'nodeep':sub.shallow!=0,'warm':~sub.cold,'cold':sub.cold,'nopeak':~sub.index.isin(sub.groupby('key').pp.apply(lambda v:v.abs().idxmax()).values)}.items():
+ for name,mask in {'nosep':sub.month!=9,'no_sep_shallow':~((sub.month==9)&(sub.regime=='shallow')),'noinv':sub.inv!=1,'noshallow':sub.shallow!=1,'nodeep':sub.shallow!=0,'warm':~sub.cold,'cold':sub.cold,'nopeak':~sub.index.isin(sub.groupby('key').pp.apply(lambda v:v.abs().idxmax()).values)}.items():
   t=sub.loc[mask].groupby('key')[['eff','weight']].sum().reindex(a.index,fill_value=0)
   models[name]=a.base*(1+t.eff/(5+t.weight))
  for target in ['fog','month_fog','humid','low','year1','year2','season_obs']:
@@ -128,7 +128,8 @@ for area,a in r.groupby('area'):
  sub=sub.copy()
  sub['mse']=sub.pp*sub.key.map(alpha)
  assert abs(sub.mse.sum()-a.mse_change.sum())<1e-6
- for source in ['month','regime','year']:
+ sub['sep_regime']=[('sep_' if m==9 else 'other_')+k for m,k in zip(sub.month,sub.regime)]
+ for source in ['month','regime','year','sep_regime']:
   for label,f in sub.groupby(source):
    parts.append([area,source,label,len(f),int(f.usable.sum()),int((f.weight>0).sum()),f.mse.sum()])
  base_rmse=err.std(ddof=0)
@@ -138,7 +139,8 @@ for area,a in r.groupby('area'):
   for label,f in sub.groupby(labels):
    if source=='day' and not f.weight.sum():continue
    t=sub.drop(f.index).groupby('key')[['weight','eff']].sum()
-   x=a.base*(1+t.eff/(5+t.weight))
+   x=(a.base*(1+t.eff/(5+t.weight))).reindex(a.index)
+   assert x.index.equals(a.fog.index)
    effects.append([area,source,str(label),len(f),f.mse.sum(),100*(x-a.fog).std(ddof=0)-base_rmse,spearmanr(x,a.fog).statistic-base_rho])
 save('parts',pd.DataFrame(parts,columns='area source label n valid positive_weight delta_mse'.split()))
 fx=pd.DataFrame(effects,columns='area source label n delta_mse delta_rmse_after delta_rho_after'.split())
