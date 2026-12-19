@@ -89,9 +89,10 @@ def main():
     v=x[x.station.ne("RJCK")]
     b=v[v.utc.dt.year.eq(2025)]
     c=v[v.utc.dt.year.eq(2024)]
+    print(b[b.fog.eq(1)][["station","utc","top","qf","grid_z","dem","surface","coarse","fine","humid"]].to_string(index=False))
     print(b.groupby("station").agg({"fog":["size","sum","mean"],"dem50":["sum","mean"],"humid":"mean"}))
     rows=[]
-    for name,g in [("test",b),("high",b[b.high]),("top_valid",b[b.top.between(0,20000)]),
+    for name,g in [("test",b),("same_times",b[b.groupby("utc").station.transform("size")==9]),("high",b[b.high]),("high_qf0",b[b.high & b.qf.eq(0)]),("high_wet_aloft",b[b.high & (b[["rh500","rh700"]].max(axis=1)>=80)]),("top_valid",b[b.top.between(0,20000)]),
                    ("pilot",c),("common",c[c.common.eq(True)]),("09JST",b[b.utc.dt.hour.eq(0)]),
                    ("15JST",b[b.utc.dt.hour.eq(6)]),("03JST",b[b.utc.dt.hour.eq(18)]),
                    ("with_RJCK",x[x.utc.dt.year.eq(2025)]),("above_grid",b[b.dem>=b.grid_z])]:

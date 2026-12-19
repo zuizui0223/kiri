@@ -1,0 +1,43 @@
+name: Paired Hokkaido ground contact evaluation
+on:
+  push:
+    branches: [analysis/hok-saturation-20261220]
+    paths: ['.github/workflows/hok-validate.yml','saturation/score.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50555561725
+          github-token: ${{ github.token }}
+          path: inputs
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50555534904
+          github-token: ${{ github.token }}
+          path: inputs
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50555694840
+          github-token: ${{ github.token }}
+          path: inputs
+          merge-multiple: true
+      - run: pip install -q numpy pandas
+      - run: python -u saturation/score.py | tee evaluation.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation
+          path: |
+            inputs
+            out
+            evaluation.txt
