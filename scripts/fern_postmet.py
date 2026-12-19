@@ -13,7 +13,7 @@ ev=next(k for k in ['evaporation','total_evaporation','surface_latent_heat_flux'
 fields=['2m_temperature','2m_dewpoint_temperature','surface_solar_radiation_downwards',ev]
 arrays=[ds[k].transpose('time','latitude','longitude') for k in fields]
 print([(v.name,v.attrs.get('units'),v.encoding.get('chunks')) for v in arrays])
-assert arrays[2].attrs['units']=='J m**-2' and arrays[3].attrs['units'] in ['m','J m**-2']
+assert arrays[2].attrs['units']=='J m**-2' and arrays[3].attrs['units'] in ['m','m of water equivalent','J m**-2']
 index=ds.time.values.astype('datetime64[h]')
 def fetch(job):
  k,j=job
