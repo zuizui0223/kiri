@@ -4,10 +4,14 @@ from kiri.mci import profile_at,bilinear_corners
 os.makedirs('out',exist_ok=True)
 def profiles(pattern):
  db={}
+ files=sorted(glob.glob(pattern))
+ index=sorted(glob.glob('era/*/index.csv'))[0]
+ times=sorted(pd.read_csv(index,parse_dates=['utc']).utc.unique())
  for f in sorted(glob.glob(pattern)):
   with np.load(f) as p:
    cols={int(y*1440+x):i for i,(y,x) in enumerate(p['col'])}
-   for t,v in zip(p['t'],p['val']):db[pd.Timestamp(t)]=(v,cols)
+   part=int(Path(f).stem[4:])
+   for t,v in zip(times[part::len(files)],p['val'],strict=True):db[pd.Timestamp(t)]=(v,cols)
  return db
 def contact(v,cols,d):
  ids,w=bilinear_corners(d.x.values,d.y.values)
