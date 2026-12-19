@@ -42,3 +42,18 @@ print(s[s.test=='main'].round(4).to_string(index=False))
 r=s.groupby(['panel','test','continent']).agg(regions=('area','size'),n=('n','sum'),rankable=('rho0','count'),rmse0=('rmse0','mean'),rmse1=('rmse1','mean'),rho0=('rho0','mean'),rho1=('rho1','mean'),both=('both','sum'))
 print(r.round(4))
 r.to_csv(out/'summary.csv')
+import itertools
+pairs=[]
+for (panel,cont,area),d in a.groupby(['panel','continent','area']):
+    for i,j in itertools.combinations(d.itertuples(),2):
+        rad=np.deg2rad
+        km=12742*np.arcsin(np.sqrt(np.sin(rad(i.y-j.y)/2)**2+np.cos(rad(i.y))*np.cos(rad(j.y))*np.sin(rad(i.x-j.x)/2)**2))
+        if km>125:continue
+        dy=i.fog-j.fog
+        p=i.cif_day-j.cif_day
+        q=i.adjusted-j.adjusted
+        pairs.append([panel,cont,area,i.key,j.key,km,min(i.relief10,j.relief10),100*(p-dy),100*(q-dy),int(p*dy>0) if dy else np.nan,int(q*dy>0) if dy else np.nan])
+pair=pd.DataFrame(pairs,columns='panel continent area i j km min_relief error0 error1 correct0 correct1'.split())
+pair.to_csv(out/'pairs.csv',index=False)
+for b in [pair,pair[pair.min_relief>=300]]:
+ print(b.groupby(['panel','continent']).agg(n=('i','size'),rankable=('correct0','count'),acc0=('correct0','mean'),acc1=('correct1','mean'),rmse0=('error0',lambda x:np.mean(x*x)**.5),rmse1=('error1',lambda x:np.mean(x*x)**.5)).to_string())
