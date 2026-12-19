@@ -3,14 +3,14 @@ os.makedirs('out',exist_ok=True)
 a=requests.get('https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv',timeout=90)
 a.raise_for_status()
 h=pd.read_csv(io.BytesIO(a.content),dtype=str)
-h=h[(h.CTRY=='JA')&(h.BEGIN<'20251231')&(h.END>='20250101')&h.ICAO.str.match('^R[JO][A-Z]{2}$',na=False)].copy()
+h=h[(h.CTRY=='JA')&(h.BEGIN<'20241231')&(h.END>='20240101')&h.ICAO.str.match('^R[JO][A-Z]{2}$',na=False)].copy()
 h['key']=h.USAF+h.WBAN
 print(len(h),h.ICAO.tolist())
 h[['key','ICAO','LAT','LON']].to_csv('out/list.csv',index=False)
 def read(b):
  for url in ['https://noaa-global-hourly-pds.s3.amazonaws.com/','https://www.ncei.noaa.gov/data/global-hourly/access/']:
   try:
-   a=requests.get(url+'2025/'+b.key+'.csv',timeout=40)
+   a=requests.get(url+'2024/'+b.key+'.csv',timeout=40)
    a.raise_for_status()
    d=pd.read_csv(io.BytesIO(a.content),dtype=str,low_memory=False)
    d=d[d.REPORT_TYPE.str.strip().eq('FM-15')].copy()
@@ -22,7 +22,7 @@ def read(b):
    q=d.REM.fillna('').str.split(' RMK').str[0]
    fog=q.str.contains(r'\b(?:FZ)?FG\b')
    near=q.str.contains(r'\b[A-Z]*FG[A-Z]*\b')
-   good=v[1].isin(list('01459'))&vis.between(0,999998)&(gap<=600)&((utc+pd.Timedelta(hours=9)).dt.year==2025)
+   good=v[1].isin(list('01459'))&vis.between(0,999998)&(gap<=600)&((utc+pd.Timedelta(hours=9)).dt.year==2024)
    y=np.select([fog&(vis<1000),~near&(vis>=1000)],[1.,0.],default=np.nan)
    z=pd.DataFrame(dict(station=b.ICAO,utc=utc,lat=pd.to_numeric(d.LATITUDE),lon=pd.to_numeric(d.LONGITUDE),elevation=d.ELEVATION,fog=y,gap=gap,raw=q.str.contains(b.ICAO)))
    z=z[good&z.raw&z.lat.between(24,46)&z.lon.between(122,146)].copy()
