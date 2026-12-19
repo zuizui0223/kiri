@@ -1,6 +1,6 @@
 # Ground-connected cloud depth and mountain fog
 
-[Actions run](https://github.com/zuizui0223/kiri/actions/runs/50552957665) · [Inputs by site](results/depth/sites.csv) · [Regional scores](results/depth/scores.csv) · [Regional means](results/depth/summary.csv)
+[Actions run](https://github.com/zuizui0223/kiri/actions/runs/50553067002) · [Inputs by site](results/depth/sites.csv) · [Regional scores](results/depth/scores.csv) · [Regional means](results/depth/summary.csv)
 
 The exploratory analysis reuses 36 sites and 8,102 site-times. Morning ISD fog reports in 2023–24 require visibility <1 km, a fog code, available dewpoint depression and no recorded precipitation. Sites in a range share the union of satellite candidate hours, 108 months from Sentinel-2 for the Alps and 54 months from Landsat elsewhere in 2017–25. No satellite mask enters the depth predictor. See CONTACT.md and THERMAL_RESULTS.md for observation caveats. Sources include modified Copernicus ERA5 and NOAA ISD.
 
