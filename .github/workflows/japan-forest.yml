@@ -1,0 +1,32 @@
+name: Japan forest and tree controls
+on:
+  push:
+    branches: [analysis/japan-s2-forest-20261219]
+    paths: [scripts/japan_forest.py, .github/workflows/japan-forest.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas requests rasterio pyproj
+      - uses: actions/download-artifact@v4
+        with:
+          name: jp-records
+          path: data
+          run-id: 50450289907
+          github-token: ${{ github.token }}
+      - run: python -u -m scripts.japan_forest
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with: {name: forest-summary, path: forest.json, if-no-files-found: error}
