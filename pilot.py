@@ -23,7 +23,7 @@ X,Y=np.meshgrid(x+np.arange(-24,25)*.004,y+np.arange(-24,25)*.004)
 def sample(url,size):
  with rio.open(url) as d:
   xx,yy=transform('EPSG:4326',d.crs,X.ravel(),Y.ravel())
-  i,j=map(np.asarray,d.index(np.array(xx),np.array(yy)))
+  i,j=map(np.asarray,rio.transform.rowcol(d.transform,np.array(xx),np.array(yy)))
   # read the central region at native resolution
   u,v=j.min()-size,i.min()-size
   z=d.read(1,window=Window(int(u),int(v),int(j.max()-u+size+1),int(i.max()-v+size+1)),boundless=True,fill_value=0)
