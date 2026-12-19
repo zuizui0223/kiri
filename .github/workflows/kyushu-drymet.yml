@@ -1,0 +1,30 @@
+name: Kyushu overpass drymets
+on:
+  push:
+    branches: [analysis/kyushu-s2-dry-20261219]
+    paths: ['.github/workflows/kyushu-drymet.yml','scripts/fern_drymet.py']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GDAL_CACHEMAX: 400
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  drymets:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy 'pandas<3' xarray==2024.11.0 'zarr>=2.18.7,<3' 'gcsfs>=2025,<2027'
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50447376415, github-token: '${{ github.token }}', pattern: 's2-inventory', path: ., merge-multiple: true}
+      - run: python -um scripts.fern_drymet ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'drymet-${{ matrix.part }}', path: 'weather*.npz'}
