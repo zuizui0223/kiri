@@ -30,7 +30,8 @@ def sample(item):
     return pd.Series(0.,index=b.index)
    r.raise_for_status()
    with rio.MemoryFile(r.content) as m,m.open() as ds:
-    z=ds.read(1)[tuple(rio.transform.rowcol(ds.transform,b.x.values,b.y.values))]
+    iy,ix=rio.transform.rowcol(ds.transform,b.x.values,b.y.values)
+    z=ds.read(1)[np.clip(iy,0,ds.height-1),np.clip(ix,0,ds.width-1)]
     return pd.Series(z,index=b.index)
   except Exception:
    if k==3:raise
