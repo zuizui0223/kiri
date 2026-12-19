@@ -1,0 +1,21 @@
+name: Kyushu epiphyte audit
+on:
+  push:
+    branches: [analysis/kyushu-epiphytes-20261220]
+    paths: ['scripts/epiphytes.py','.github/workflows/epiphytes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install requests
+      - run: python -u scripts/epiphytes.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: epiphyte-audit
+          path: audit/
