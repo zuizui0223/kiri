@@ -1,0 +1,65 @@
+name: compare
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/compare.yml','compare.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447077899
+          name: mci-baseline
+          path: base
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447295357
+          name: mci-alpbase
+          path: alp
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447275481
+          pattern: s2-*
+          path: pts
+      - run: |
+          for check in {1..60}; do
+            state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50447278339 --jq '.status')
+            if [ "$state" = completed ]; then break; fi
+            sleep 12
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447278339
+          pattern: pass*
+          path: era
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447129442
+          name: humid-Alps
+          path: hourly
+      - run: pip install -q numpy pandas scipy
+      - run: PYTHONPATH=frozen python -u compare.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contact-evaluation
+          path: out
