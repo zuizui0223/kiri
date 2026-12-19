@@ -1,0 +1,21 @@
+name: hokkaido_env
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['hokkaido_env.py','.github/workflows/hokkaido_env.yml','RUN_hokkaido_env']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u hokkaido_env.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hok-env
+          path: out
