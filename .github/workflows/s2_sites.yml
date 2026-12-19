@@ -1,0 +1,21 @@
+name: s2_sites
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['s2_sites.py','.github/workflows/s2_sites.yml','RUN_s2_sites']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas requests
+      - run: python -u s2_sites.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites
+          path: out
