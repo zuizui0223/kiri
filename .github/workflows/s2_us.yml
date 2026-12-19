@@ -1,0 +1,31 @@
+name: s2_us
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['s2_us.py','.github/workflows/s2_us.yml','RUN_s2_us']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50553895996
+          name: sites
+          path: in
+      - run: pip install -q numpy pandas requests rasterio
+      - run: python -u s2_us.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: us-${{ matrix.part }}
+          path: out
