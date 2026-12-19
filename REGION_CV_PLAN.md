@@ -1,0 +1,7 @@
+# Optical correction transfer test
+
+Exploratory reuse of the four regions previously examined. No exclusions for September or influential stations. Predict station fog frequency on the original daytime MCI scale. The held-out region contributes no fog labels to tuning. 
+
+- Evaluate frozen MCI, original thermal correction, a common multiplier (0 to 1 in 0.05 steps), and site reliability. For the latter, retain the original correction times N_eff/(N_eff+k), times inverse Simpson effective seasons divided by four (season shares of positive ERA5 weights), times the fraction of weight from contact ≥0.10 with valid resolved support weighted by bilinear coverage. No weight means no correction. N_eff is squared total weight divided by sum of squared weights. Choose k in 0,2,5,10,20,50,infinity by minimum equally weighted mean of within-region centered RMSE across three training regions. Ties favor more shrinkage. Compare ESS alone and dropping each reliability factor. 
+- Main decision requires lower centered RMSE and higher Spearman vs both fixed benchmarks averaged equally across held-out regions. Report pair concordance and individual regions. No rank-based tuning. Repeat with humid low visibility and imagery excluding 2023–24. Annual sensitivity holds out the image year from every region and uses the other three regions' same-year observations to select strength. Fixed manual sensitivity k=5.
+- Regions are few and prior diagnostics informed the design. Shared station and year reuse precludes a confirmatory claim.
