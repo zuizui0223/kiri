@@ -1,0 +1,58 @@
+name: passera
+on:
+  push:
+    branches: [research/kiri-optical-20261219]
+    paths: ['.github/workflows/passera.yml','passera.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50447129442
+          pattern: humid-Alps
+          path: obs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50446564449
+          pattern: humid-*
+          path: jp
+      - run: pip install -q numpy pandas scipy rasterio requests
+      - run: python -u passlist.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passlist
+          path: |
+            index.csv
+            sites.csv
+  run:
+    needs: catalog
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: passlist
+          path: in
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u passera.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pass-${{ matrix.part }}
+          path: prof*.npz
