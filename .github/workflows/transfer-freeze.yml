@@ -1,0 +1,23 @@
+name: Freeze Kyushu models and terrain
+on:
+  push:
+    branches: [analysis/frozen-lee-transfer-20261220]
+    paths: ['local/transfer_freeze.py','.github/workflows/transfer-freeze.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590743438, github-token: '${{ github.token }}', path: obs, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50589346450, github-token: '${{ github.token }}', path: prior, merge-multiple: true}
+      - run: pip install -q numpy pandas scikit-learn rasterio
+      - run: python -u local/transfer_freeze.py
+      - uses: actions/upload-artifact@v4
+        with: {name: 'transfer-freeze', path: out, if-no-files-found: error}
