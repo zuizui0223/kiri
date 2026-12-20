@@ -3,7 +3,7 @@ import numpy as np
 from pathlib import Path
 import pandas as pd
 from sklearn.metrics import roc_auc_score,average_precision_score
-from parcel import mix
+from parcel import mix,es
 def simulate(z,a,km,switch,dynamic,strength=.5,block=True):
     t=a["t"+str(km)].values
     d=a["d"+str(km)].values
