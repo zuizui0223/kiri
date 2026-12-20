@@ -2,7 +2,7 @@ name: rank_score
 on:
   push:
     branches: [analysis/jp-fog-contact-20261220]
-    paths: ["rank_score.py",".github/workflows/rank_score.yml"]
+    paths: ["results/rank_*.csv","rank_score.py",".github/workflows/rank_score.yml"]
 permissions:
   contents: read
   actions: read
