@@ -1,0 +1,17 @@
+name: Historical JMA mountain fog archive
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['mount_archive.py','.github/workflows/mount_archive.yml']
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q pandas requests beautifulsoup4
+      - run: python -u mount_archive.py
+      - uses: actions/upload-artifact@v4
+        with: {name: mountains, path: mountains}
