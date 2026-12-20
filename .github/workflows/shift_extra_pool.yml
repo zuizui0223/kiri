@@ -1,0 +1,124 @@
+name: shift_extra_pool
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["shift_extra_pool.py",".github/workflows/shift_extra_pool.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50589657095
+          name: regime_base
+          path: old
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50590702946
+          name: layer_pool
+          path: last
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50591939594
+          name: shift_pool
+          path: previous
+      - run: |
+          pip install -q numpy pandas scipy requests
+          cp shift_extra_pool.py frozen/
+          PYTHONPATH=frozen python frozen/shift_extra_pool.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shift_extra_pool
+          path: |
+            baseline.csv
+            prior.csv
+  cases:
+    needs: pool
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          name: shift_extra_pool
+          path: in
+      - run: |
+          pip install -q numpy pandas xarray zarr gcsfs requests global-land-mask rasterio
+          python -u layer_cases.py $((${{ matrix.i }}-1)) "$(python -c "import pandas as pd;print(pd.read_csv('in/baseline.csv').yr.iloc[0])")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shift_cases-${{ matrix.i }}
+          path: out
+  profiles:
+    needs: pool
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          name: shift_extra_pool
+          path: in
+      - run: |
+          pip install -q numpy pandas xarray zarr gcsfs requests global-land-mask rasterio
+          python -u shift_env.py ${{ matrix.i }} auto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shift_env-${{ matrix.i }}
+          path: out
+  score:
+    needs: [cases, profiles]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          pattern: shift_cases-*
+          path: obs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          pattern: shift_env-*
+          path: env
+      - run: |
+          pip install -q numpy scipy pandas
+          python -u shift_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shift_score
+          path: out
