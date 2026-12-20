@@ -1,0 +1,27 @@
+name: Kyushu upstream stability
+on:
+  push:
+    branches: [analysis/kyushu-froude-mixing-20261220]
+    paths: ['.github/workflows/local-stability.yml','local/stability.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2008,2013]
+        part: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy pandas xarray gcsfs zarr
+      - run: python -u local/stability.py ${{ matrix.year }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile-${{ matrix.year }}-${{ matrix.part }}
+          path: out/
+          if-no-files-found: error
