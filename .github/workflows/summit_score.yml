@@ -1,0 +1,36 @@
+name: summit_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["summit_score.py",".github/workflows/summit_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/peak_counts.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50588218896
+          name: jma_restore
+          path: raw
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/peak_counts.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50588523339
+          name: summit_model
+          path: model
+      - run: |
+          pip install -q pandas numpy scipy
+          python -u summit_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: summit_score
+          path: out
