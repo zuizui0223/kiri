@@ -1,0 +1,27 @@
+name: annual_ablation
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['annual_ablation.py','.github/workflows/annual_ablation.yml','RUN_annual_ablation']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: input
+      - run: pip install -q pandas numpy scipy scikit-learn
+      - run: OPENBLAS_NUM_THREADS=1 python -u annual_ablation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ablation
+          path: out
