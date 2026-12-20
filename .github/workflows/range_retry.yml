@@ -1,0 +1,32 @@
+name: range_retry
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["range_retry.py",".github/workflows/range_retry.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1,6,8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50558383014
+          name: range_base
+          path: in
+      - run: |
+          pip install -q pandas numpy requests rasterio global-land-mask
+          python -u range_retry.py ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: range_retry-${{ matrix.i }}
+          path: out
