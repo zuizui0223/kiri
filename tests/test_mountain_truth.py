@@ -42,8 +42,9 @@ def test_isd_frame_and_judge():
     st = pd.DataFrame(dict(sid=["1", "2"], name=["a", "b"], ctry=["TW", "JA"], elev=[2400.0, 300.0]))
     yrs = pd.DataFrame(dict(sid=["1"] * 3 + ["2"] * 3, year=[2016, 2017, 2018] * 2, vis=[2000] * 6, wx=[1500] * 6,
                             manual_wx=[0] * 6, rh=[3000] * 6, fog=[100] * 6, rh98=[10] * 6, synop=[0] * 6,
-                            metar=[0] * 6))
+                            metar=[0] * 6, lowvis=[20] * 6, lowvis_wx=[15] * 6))
     rel = pd.DataFrame(dict(src=["isd", "isd"], key=["1", "2"], dem=[0, 0], dem_min5=[1000.0, 250.0],
                             dem_max5=[0, 0], dem_mean5=[0, 0]))
     j = judge_isd(st, yrs, rel)
     assert j.usable_vis.tolist() == [True, False]
+    assert j.usable_vis_a1.tolist() == [True, False] and j.contact.tolist() == [True, False]

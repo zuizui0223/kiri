@@ -218,6 +218,11 @@ def isd_stations() -> pd.DataFrame:
     h["elev"] = pd.to_numeric(h["ELEV(M)"], errors="coerce")
     h["lat"] = pd.to_numeric(h["LAT"], errors="coerce")
     h["lon"] = pd.to_numeric(h["LON"], errors="coerce")
+    tw = h[h.CTRY.eq("TW") | h["STATION NAME"].astype(str).str.contains("ALISHAN|YUSHAN|YU SHAN|SUN MOON|ANBU|LANYU", regex=True)]
+    print("TW diag: rows", len(tw), "END>=2017", int((tw.END >= "20170101").sum()),
+          "elev>=250", int((tw.elev >= MIN_ELEV_ISD).sum()), flush=True)
+    for r in tw[tw.elev >= 200].itertuples():
+        print("TWST", r.USAF, r.WBAN, r._3, r.CTRY, r.elev, r.BEGIN, r.END, flush=True)
     h = h[h.CTRY.isin(["JA", "TW"]) & (h.END >= "20170101") & (h.elev >= MIN_ELEV_ISD) & (h.elev < 9000)]
     h["sid"] = h.USAF + h.WBAN
     h = h.rename(columns={"STATION NAME": "name", "CTRY": "ctry"})
@@ -271,6 +276,7 @@ def isd_year(sid: str, y: int) -> dict | None:
     return dict(sid=sid, year=y, hours=len(f), vis=nv, wx=int((f.vis_ok & f.wx).sum()),
                 manual_wx=int(f.mw.notna().sum()), rh=int(f.rh.notna().sum()),
                 fog=int(f.fog.sum()), lowvis=int((f.vis_ok & (f.dist < 1000)).sum()),
+                lowvis_wx=int((f.vis_ok & (f.dist < 1000) & f.wx).sum()),
                 rh98=int((f.rh >= 98).sum()), synop=int(f.rtype.eq("FM-12").sum()),
                 metar=int(f.rtype.isin(["FM-15", "FM-16"]).sum()),
                 distinct_utc_hours=int(f.hour.dt.hour.nunique()))
@@ -358,6 +364,7 @@ def judge_jma(st: pd.DataFrame, fd: pd.DataFrame, rel: pd.DataFrame) -> pd.DataF
     t["rise5"] = t.elev - t.dem_min5
     t["mountain"] = is_mountain(t.elev, t.dem_min5)
     t["usable"] = t.mountain & (t.years >= JMA_MIN_YEARS)
+    t["contact"] = t.rise5 >= MOUNTAIN_RISE
     return t
 
 
@@ -366,7 +373,12 @@ def judge_isd(st: pd.DataFrame, yrs: pd.DataFrame, rel: pd.DataFrame) -> pd.Data
     yrs = yrs.copy()
     yrs["vis_year"] = (yrs.vis >= ISD_MIN_VIS) & (yrs.wx >= ISD_MIN_WX_SHARE * yrs.vis)
     yrs["rh_year"] = yrs.rh >= ISD_MIN_RH
+    # Amendment A1 (before any model comparison): SYNOP omits the ww group when nothing significant
+    # is happening, so require weather coding on low-visibility hours instead of on all hours.
+    lw = yrs["lowvis_wx"] if "lowvis_wx" in yrs else 0
+    yrs["vis_year_a1"] = (yrs.vis >= ISD_MIN_VIS) & (lw >= ISD_MIN_WX_SHARE * yrs.lowvis)
     g = yrs.groupby("sid").agg(vis_years=("vis_year", "sum"), rh_years=("rh_year", "sum"),
+                               vis_years_a1=("vis_year_a1", "sum"), lowvis=("lowvis", "sum"),
                                vis=("vis", "sum"), wx=("wx", "sum"), manual_wx=("manual_wx", "sum"),
                                rh=("rh", "sum"), fog=("fog", "sum"), rh98=("rh98", "sum"),
                                synop=("synop", "sum"), metar=("metar", "sum"))
@@ -376,6 +388,8 @@ def judge_isd(st: pd.DataFrame, yrs: pd.DataFrame, rel: pd.DataFrame) -> pd.Data
     t["mountain"] = is_mountain(t.elev, t.dem_min5)
     t["usable_vis"] = t.mountain & (t.vis_years >= ISD_MIN_YEARS)
     t["usable_rh"] = t.mountain & (t.rh_years >= ISD_MIN_YEARS)
+    t["usable_vis_a1"] = t.mountain & (t.vis_years_a1 >= ISD_MIN_YEARS)
+    t["contact"] = (t.elev - t.dem_min5) >= MOUNTAIN_RISE
     t["fog_pct"] = 100 * t.fog / t.vis.where(t.vis > 0)
     t["rh98_pct"] = 100 * t.rh98 / t.rh.where(t.rh > 0)
     return t
@@ -398,26 +412,29 @@ def cmd_summary(jma: Path, isd: Path, rel: Path, out: Path) -> None:
         u = j[j.usable].sort_values("elev", ascending=False)
         lines += [f"## JMA annual fog days 1991–2020 (climatology backbone)", "",
                   f"Official stations {len(j)}, with any clean value {int((j.years > 0).sum())}, mountain {int(j.mountain.sum())}, "
-                  f"**usable mountain {len(u)}** → {'GO' if len(u) >= GO_SITES else 'NO-GO'}", "",
-                  "|Block|Name|Elev m|Rise 5 km m|Years|Span|Fog days/yr|", "|---|---|---:|---:|---:|---|---:|"]
-        lines += [f"|{r.block_no}|{r.name}|{r.elev:.0f}|{r.rise5:.0f}|{r.years}|{int(r.first)}–{int(r.last)}|{r.fog_days_mean:.1f}|"
+                  f"**usable mountain {len(u)}** → {'GO' if len(u) >= GO_SITES else 'NO-GO'}; of these, rising ≥ {MOUNTAIN_RISE:.0f} m "
+                  f"above the 5 km minimum (slope/summit contact sites): {int(u.contact.sum())}", "",
+                  "|Block|Name|Elev m|Rise 5 km m|Contact|Years|Span|Fog days/yr|", "|---|---|---:|---:|---|---:|---|---:|"]
+        lines += [f"|{r.block_no}|{r.name}|{r.elev:.0f}|{r.rise5:.0f}|{'yes' if r.contact else ''}|{r.years}|{int(r.first)}–{int(r.last)}|{r.fog_days_mean:.1f}|"
                   for r in u.itertuples()]
         lines.append("")
     if (isd / "isd_stations.csv").exists():
         i = judge_isd(pd.read_csv(isd / "isd_stations.csv", dtype={"sid": str}),
                       pd.read_csv(isd / "isd_years.csv", dtype={"sid": str}), relief)
-        keep(i, ["sid", "name", "ctry", "elev", "rise5", "vis_years", "rh_years", "vis", "wx", "manual_wx", "rh",
-                 "fog", "fog_pct", "rh98_pct", "synop", "metar", "mountain", "usable_vis", "usable_rh"]).to_csv(
+        keep(i, ["sid", "name", "ctry", "elev", "rise5", "contact", "vis_years", "vis_years_a1", "rh_years", "lowvis", "vis", "wx", "manual_wx", "rh",
+                 "fog", "fog_pct", "rh98_pct", "synop", "metar", "mountain", "usable_vis", "usable_vis_a1", "usable_rh"]).to_csv(
             out / "isd_inventory.csv", index=False)
-        for route, col in (("visibility + present weather", "usable_vis"), ("humidity", "usable_rh")):
+        for route, col in (("visibility + present weather, rule as fixed", "usable_vis"),
+                           ("visibility + present weather, amendment A1 (weather coded on ≥ 50% of hours below 1 km)", "usable_vis_a1"),
+                           ("humidity", "usable_rh")):
             u = i[i[col]].sort_values("elev", ascending=False)
             lines += [f"## NOAA hourly 2016–2024, {route} (Himawari era)", "",
                       f"Candidates ≥ {MIN_ELEV_ISD:.0f} m {len(i)}, mountain {int(i.mountain.sum())}, "
                       f"**usable {len(u)}** (JP {int((u.ctry == 'JA').sum())}, TW {int((u.ctry == 'TW').sum())}) → "
-                      f"{'GO' if len(u) >= GO_SITES else 'NO-GO'}", "",
-                      "|ID|Name|Ctry|Elev m|Rise 5 km m|Years|Vis hours|Fog %|RH≥98 %|", "|---|---|---|---:|---:|---:|---:|---:|---:|"]
-            yc = "vis_years" if col == "usable_vis" else "rh_years"
-            lines += [f"|{r.sid}|{r.name}|{r.ctry}|{r.elev:.0f}|{r.rise5:.0f}|{int(getattr(r, yc))}|{int(r.vis)}|"
+                      f"{'GO' if len(u) >= GO_SITES else 'NO-GO'}; contact sites {int(u.contact.sum())}", "",
+                      "|ID|Name|Ctry|Elev m|Rise 5 km m|Contact|Years|Vis hours|Fog %|RH≥98 %|", "|---|---|---|---:|---:|---|---:|---:|---:|---:|"]
+            yc = {"usable_vis": "vis_years", "usable_vis_a1": "vis_years_a1"}.get(col, "rh_years")
+            lines += [f"|{r.sid}|{r.name}|{r.ctry}|{r.elev:.0f}|{r.rise5:.0f}|{'yes' if r.contact else ''}|{int(getattr(r, yc))}|{int(r.vis)}|"
                       f"{r.fog_pct:.2f}|{r.rh98_pct:.1f}|" for r in u.itertuples()]
             lines.append("")
     (out / "README.md").write_text("\n".join(lines))
