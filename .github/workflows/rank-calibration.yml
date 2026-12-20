@@ -1,0 +1,16 @@
+name: Rank-constrained mountain calibration
+on:
+  push:
+    branches: [analysis/mci-rank-hierarchical-transfer]
+    paths: ['scripts/rank_calibration.py','.github/workflows/rank-calibration.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy
+      - run: python scripts/rank_calibration.py
+      - uses: actions/upload-artifact@v4
+        with: {name: rank-calibration, path: results/rank_calibration}
