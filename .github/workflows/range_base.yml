@@ -26,7 +26,8 @@ jobs:
           path: acc
       - run: |
           pip install -q numpy pandas requests
-          PYTHONPATH=frozen python range_base.py
+          cp range_base.py frozen/
+          PYTHONPATH=frozen python frozen/range_base.py
       - uses: actions/upload-artifact@v4
         with:
           name: range_base
