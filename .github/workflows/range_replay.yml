@@ -1,0 +1,32 @@
+name: range_replay
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["results/range_points_*.csv","results/range_main.csv",".github/workflows/range_replay.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install -q numpy pandas scipy
+          cat results/range_points_0.csv > results/range_points.csv
+          tail -n +2 results/range_points_1.csv >> results/range_points.csv
+          python range_score.py > replay.log
+          python - <<'PY'
+          import pandas as pd
+          a=pd.read_csv('out/scores.csv')
+          b=pd.read_csv('results/range_main.csv')
+          pd.testing.assert_frame_equal(a[a.panel=='main'].reset_index(drop=True),b,atol=1e-7,rtol=1e-7)
+          print('Verified',len(b),'region metrics')
+          print(a[a.panel=='compact'].to_string(index=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: range_replay
+          path: out
