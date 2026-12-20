@@ -67,7 +67,10 @@ for panel,keep,y in [('main',main,'fog'),('compact',main,'fog'),('full',main&(d.
   ok=v[i]!=v[j]
   near=ok&(dist<=125)
   if panel=='main' and p=='day':print('GROUP',area,len(g),int(g.strict.sum()),int(g.outside.sum()),round(np.median(dist)),int((dist<=125).sum()))
-  for k in ['base','m_surface','m_lapse','m_inversion','m_sat','ungated','sat']:
+  g=g.copy()
+  g['constant']=(1-.5*g.below_lowest_level_share)*g.base+.5*g.below_lowest_level_share*g.sat.mean()
+  g['half']=.5*g.base
+  for k in ['constant','half','base','m_surface','m_lapse','m_inversion','m_sat','ungated','sat']:
    x=g[k].values*100
    wins=.5+.5*np.sign((x[i]-x[j])*(v[i]-v[j]))
    rho=spearmanr(x,v).statistic if np.ptp(v)>0 and np.ptp(x)>0 else np.nan
@@ -88,3 +91,25 @@ for (panel,p),g in s[s.panel.isin(['main','compact','full','partial'])].groupby(
  for k in diff:
   x=diff[k].dropna().values
   if len(x):print('CI',panel,p,k,len(x),x.mean(),np.quantile(np.random.default_rng(77).choice(x,(10000,len(x))).mean(1),[.025,.975]))
+
+original=pd.read_csv('results/below_summary.csv')
+pd.testing.assert_frame_equal(original,r[~r.model.isin(['constant','half'])].reset_index(drop=True),atol=1e-6,rtol=1e-6)
+print('Verified primary')
+from scipy.stats import rankdata
+rng=np.random.default_rng(141)
+for p in ['day','night']:
+ err=[];rank=[]
+ for area,g in d[main&(d.period==p)].groupby('area'):
+  if len(g)<3:continue
+  y=g.fog.values
+  w=.5*g.below_lowest_level_share.values
+  sat=g.sat.values
+  perm=rng.permuted(np.tile(sat,(5001,1)),axis=1)
+  perm[0]=sat
+  x=(1-w)*g.base.values+w*perm
+  err.append((x-y).std(1)*100)
+  a=rankdata(x,axis=1);b=rankdata(y)
+  if b.std()>0:rank.append((((a-a.mean(1)[:,None])/a.std(1)[:,None])*((b-b.mean())/b.std())).mean(1))
+ for k,x in [('rmse',np.mean(err,0)),('rho',np.mean(rank,0))]:
+  print('SHUFFLE',p,k,x[0],np.quantile(x[1:],[.025,.5,.975]),np.mean(x<=x[0]) if k=='rmse' else np.mean(x>=x[0]))
+ print('CONTROLS',p,r[(r.period==p)&(r.panel=='main')&r.model.isin(['constant','half'])].to_string(index=False))
