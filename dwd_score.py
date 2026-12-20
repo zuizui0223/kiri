@@ -48,7 +48,7 @@ assert (idx>=0).all() and len(profiles)==12
 def array(name):
  return np.concatenate([p[name][:,idx] for p in profiles])
 times=pd.DatetimeIndex(np.concatenate([p['t'] for p in profiles]))
-assert times.nunique()==288 and times.year.min()==d.yr.iloc[0]
+assert times.nunique()==480 and times.year.min()==d.yr.iloc[0]
 z,c=array('z'),array('c')
 u,v=array('u'),array('v')
 direction=(np.rint(np.degrees(np.arctan2(v,u))/5).astype(int)%72)
