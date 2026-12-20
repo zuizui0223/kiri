@@ -1,0 +1,43 @@
+name: sea_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["sea_score.py",".github/workflows/sea_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/sea_sites.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561001479
+          pattern: rank_inputs-*
+          path: terrain/r
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/sea_sites.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560330432
+          pattern: persist_inputs-*
+          path: terrain/p
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/sea_sites.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50586993814
+          pattern: sea_inputs-*
+          path: met
+      - run: |
+          pip install -q numpy pandas scipy global-land-mask
+          OPENBLAS_NUM_THREADS=1 python -u sea_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sea_score
+          path: out
