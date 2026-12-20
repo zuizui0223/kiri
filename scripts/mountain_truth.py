@@ -333,8 +333,6 @@ def _val(b: dict, key: str, sub: str):
 def cmd_codis(out: Path) -> None:
     import requests
     out.mkdir(parents=True, exist_ok=True)
-    sess = requests.Session()
-    sess.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS})
     for u in ISD_HISTORY:
         r = get(u, sleep=0)
         if r is not None:
@@ -345,10 +343,14 @@ def cmd_codis(out: Path) -> None:
                        lat=pd.to_numeric(meta.LAT), lon=pd.to_numeric(meta.LON), elev=pd.to_numeric(meta["ELEV(M)"]))
     meta[["sid", "USAF", "name", "ctry", "lat", "lon", "elev"]].to_csv(out / "codis_stations.csv", index=False)
     print("CODiS stations with metadata", len(meta), list(meta.name), flush=True)
-    res = []
-    for st in CODIS_STATIONS:
+    import threading
+    lock, res = threading.Lock(), []
+
+    def station(st: str) -> None:
+        sess = requests.Session()
+        sess.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS})
         for y in ISD_YEARS:
-            rows = []
+            t0, rows = time.time(), []
             for m in (1, 4, 7, 10):
                 rows += codis_block(sess, st, y, m, 3)
             if not rows:
@@ -358,16 +360,21 @@ def cmd_codis(out: Path) -> None:
                 vis=[_val(b, "Visibility", "Instantaneous") for b in rows],
                 rh=[_val(b, "RelativeHumidity", "Instantaneous") for b in rows],
                 rain=[_val(b, "Precipitation", "Accumulation") for b in rows])).drop_duplicates("t")
-            f["t"] = pd.to_datetime(f.t, errors="coerce")
-            f = f[f.t.dt.year == y]
+            f["t"] = pd.to_datetime(f.t, errors="coerce", utc=True)
+            f = f[f.t.dt.tz_convert("Asia/Taipei").dt.year == y]
             vis_ok = f.vis.notna()
             low = vis_ok & (f.vis < 1)
             fog = low & (f.rh >= 95) & ~(f.rain > 0)
             d = dict(sid="TW" + st, year=y, hours=len(f), vis=int(vis_ok.sum()), lowvis=int(low.sum()),
                      rh=int(f.rh.notna().sum()), rh98=int((f.rh >= 98).sum()), fog=int(fog.sum()),
                      rain_known=int(f.rain.notna().sum()))
-            res.append(d)
-            print("CODIS", *d.values(), flush=True)
+            with lock:
+                res.append(d)
+                pd.DataFrame(res).to_csv(out / "codis_years.csv", index=False)
+            print("CODIS", *d.values(), f"{time.time() - t0:.0f}s", flush=True)
+
+    with ThreadPoolExecutor(len(CODIS_STATIONS)) as ex:
+        list(ex.map(station, CODIS_STATIONS))
     pd.DataFrame(res).to_csv(out / "codis_years.csv", index=False)
 
 

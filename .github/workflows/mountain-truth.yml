@@ -41,7 +41,7 @@ jobs:
         with: {name: mt-isd, path: out/isd, retention-days: 90}
   codis:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
