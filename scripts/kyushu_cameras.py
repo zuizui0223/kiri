@@ -3,8 +3,8 @@
 JMA web content is reusable with attribution (政府標準利用規約・CC BY 4.0 compatible); source: 気象庁.
 
   discover - list Kyushu cameras (VC codes), latest image path, history mechanism, image size
-  collect  - frames newer than the saved state (the page lists about 30 recent frames): metrics for every
-             frame, a 480 px copy of the first frame in each JST hour
+  collect  - one frame per 10 min newer than the saved state (the page lists ~1 h at 2-min steps; missed
+             bins are backfilled up to 6 h): metrics for each frame, a 480 px copy of the first frame each JST hour
 """
 from __future__ import annotations
 
@@ -115,7 +115,7 @@ def frames_on_page(vc: int) -> tuple[str, list[str]] | None:
 
 
 def cmd_collect(out: Path, cams: Path, state_file: Path) -> None:
-    """Fetch frames newer than the saved state; metrics for every frame, 480 px copy of the first frame each hour."""
+    """Frames newer than the saved state, one per 10 min; metrics for each, 480 px copy of the first frame each hour."""
     from PIL import Image
     out.mkdir(parents=True, exist_ok=True)
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
@@ -130,7 +130,27 @@ def cmd_collect(out: Path, cams: Path, state_file: Path) -> None:
         cam, stamps = got
         last = state.get(cam, "")
         hours_done = {last[:10]} if last else set()
-        for ts in (t for t in stamps if t > last):
+        # The page lists ~1 h of frames every 2 min. Keep the first frame of each 10-min bin, and backfill
+        # missed bins (cron delays) on the 2-min grid for up to 6 h; the server keeps frames for a few hours.
+        want = {}
+        for t in stamps:
+            if t > last:
+                want.setdefault(t[:11], t)
+        if stamps and last:
+            t0 = datetime.strptime(stamps[0], "%Y%m%d%H%M%S")
+            tl = max(datetime.strptime(last, "%Y%m%d%H%M%S"), t0 - timedelta(hours=6))
+            b = tl.replace(minute=tl.minute - tl.minute % 10, second=0) + timedelta(minutes=10)
+            while b < t0.replace(minute=t0.minute - t0.minute % 10, second=0):
+                key = f"{b:%Y%m%d%H%M}"[:11]
+                if key not in want:
+                    for off in range(0, 10, 2):
+                        cand = f"{b + timedelta(minutes=off):%Y%m%d%H%M}00"
+                        r = fetch(f"{BASE}/camera/{cam}/{cand}.jpg", sleep=0.2)
+                        if r is not None and len(r.content) >= 2000:
+                            want[key] = cand
+                            break
+                b += timedelta(minutes=10)
+        for ts in sorted(want.values()):
             r = fetch(f"{BASE}/camera/{cam}/{ts}.jpg", sleep=0.3)
             if r is None or len(r.content) < 2000:
                 rows.append(dict(vc=i.vc, cam=cam, shot=ts, fetched=now.isoformat(), status="missing"))
