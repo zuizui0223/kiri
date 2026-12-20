@@ -1,0 +1,34 @@
+name: bio_environment
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['.github/workflows/bio_environment.yml','bio_environment.py','bio_records.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - run: pip install -q numpy pandas requests scipy rasterio pyproj
+      - run: python -u bio_records.py
+      - run: PYTHONPATH=frozen python -u bio_environment.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mci-bio_environment
+          path: audit/
