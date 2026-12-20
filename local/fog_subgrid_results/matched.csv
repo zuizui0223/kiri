@@ -1,0 +1,15 @@
+panel,model,budget,hits,false,unzen_hits
+mountains,raw,22,0,22,0
+mountains,split10,22,5,22,0
+mountains,ground,22,3,22,0
+mountains,flat,22,3,22,0
+mountains,terrain,22,0,22,0
+mountains,aloft,22,3,22,0
+mountains,joint,22,6,22,0
+five,raw,73,0,73,0
+five,split10,73,11,73,0
+five,ground,73,5,73,0
+five,flat,73,5,73,0
+five,terrain,73,1,73,0
+five,aloft,73,10,73,0
+five,joint,73,7,73,0
