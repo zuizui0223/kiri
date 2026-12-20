@@ -1,84 +1,35 @@
-name: Kiri vertical terrain contact residual
+name: Kyushu fog contact test
 on:
   push:
-    branches: ['analysis/fog-mlp-pilot']
-    paths: ['scripts/fog_contact.py','.github/workflows/fog-contact.yml']
-  workflow_dispatch:
+    branches: [analysis/kyushu-contact-20261220]
+    paths: ['.github/workflows/fog-contact.yml','local/fog_contact.py','local/fog_contact_stats.py']
 permissions:
-  contents: read
   actions: read
+  contents: read
 jobs:
-  compare:
-    strategy:
-      fail-fast: false
-      matrix:
-        regime: [night,day]
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     env:
-      OMP_NUM_THREADS: '2'
-      OPENBLAS_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install -r requirements.txt 'xgboost-cpu==3.0.4'
-      - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+        with: {persist-credentials: false}
       - uses: actions/download-artifact@v4
-        with:
-          name: satellite-surface-v026-2024
-          run-id: 48977007071
-          github-token: ${{ github.token }}
-          path: data/regional
+        with: {run-id: 50561404130, github-token: '${{ github.token }}', path: base, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with:
-          name: satellite-panel-v026-2024
-          run-id: 48977007071
-          github-token: ${{ github.token }}
-          path: data/plan
+        with: {run-id: 50587521229, github-token: '${{ github.token }}', path: prior, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with:
-          name: surface-route-pairs-2024-v017
-          run-id: 48959971143
-          github-token: ${{ github.token }}
-          path: data/globaltrain
+        with: {run-id: 50556329728, github-token: '${{ github.token }}', path: prof, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with:
-          name: calendar-surface-v035
-          run-id: 48979996982
-          github-token: ${{ github.token }}
-          path: data/regionaltest
+        with: {run-id: 50556435172, github-token: '${{ github.token }}', path: repeat, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with:
-          name: surface-route-pairs-2023-v017
-          run-id: 48959971143
-          github-token: ${{ github.token }}
-          path: data/globaltest
+        with: {run-id: 50561019055, github-token: '${{ github.token }}', path: water, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with:
-          name: fog-conditions
-          run-id: 49453890053
-          github-token: ${{ github.token }}
-          path: archive
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: fog-tensor-*
-          run-id: 49436382213
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: tensor
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: wide-*
-          run-id: 49439075894
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: wide
-      - run: python -m scripts.fog_contact ${{ matrix.regime }}
+        with: {run-id: 50587801943, github-token: '${{ github.token }}', path: air, merge-multiple: true}
+      - run: pip install -q numpy pandas scikit-learn rasterio
+      - run: python -u local/fog_contact.py && python -u local/fog_contact_stats.py
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: fog-contact-${{ matrix.regime }}
-          path: results/contact/
-          if-no-files-found: error
+        with: {name: fog-contact, path: out, if-no-files-found: error}
