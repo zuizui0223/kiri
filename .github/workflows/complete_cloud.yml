@@ -1,0 +1,25 @@
+name: Complete 2024 hourly Kyushu cloud profiles
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['complete_cloud.py','.github/workflows/complete_cloud.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contact:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50559369147, github-token: '${{ github.token }}', name: conditions}
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u complete_cloud.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'fill-${{ matrix.part }}', path: out/}
