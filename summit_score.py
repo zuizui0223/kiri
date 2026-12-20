@@ -93,3 +93,23 @@ out.to_csv('out/scores.csv',index=False)
 if model.exists():
  pd.testing.assert_frame_equal(out,pd.read_csv('results/peak_scores.csv'),atol=1e-6,rtol=1e-6)
  print('VERIFIED',len(out))
+
+annual_path=Path('results/peak_annual.csv')
+annual=pd.read_csv(annual_path if annual_path.exists() else 'raw/annual.csv')
+annual=annual[annual.code.isin(sites)&annual.year.between(1983,1985)].copy()
+annual['days']=pd.to_numeric(annual.days,errors='raise')
+assert len(annual)==9
+print('DAYS',annual.groupby('code').days.mean().to_dict())
+ok=b[(b.h30-b.z).abs()<=100]
+print('STRICT',ok.index.tolist(),ok.cif_day.sort_values().index.tolist(),ok.sat.sort_values().index.tolist())
+mm=counts[counts.panel.str.startswith('month')]
+if len(mm)==108:
+ n=mm.pivot(index='panel',columns='code',values='n')[sites].values
+ f=mm.pivot(index='panel',columns='code',values='events')[sites].values
+ pick=np.random.default_rng(77).integers(0,36,(10000,36))
+ freq=100*f[pick].sum(1)/n[pick].sum(1)
+ base=b.loc[sites].cif_day.values*100
+ pred=base.copy()
+ pred[b.loc[sites].sat.values.argsort()]=np.sort(base)
+ change=(freq-pred).std(axis=1)-(freq-base).std(axis=1)
+ print('MONTH_ONLY',np.quantile(change,[.025,.975]),np.mean(np.all(np.diff(freq,axis=1)<0,axis=1)))
