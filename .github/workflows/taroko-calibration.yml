@@ -1,0 +1,22 @@
+name: Taroko camera Yushan calibration feasibility
+on:
+  push:
+    branches: [analysis/taiwan-high-road-camera]
+    paths: ['scripts/taroko_calibration.py','.github/workflows/taroko-calibration.yml','inputs/taroko_camera_ground.csv']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy requests rasterio
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50558836233, github-token: '${{ github.token }}', pattern: 'ht-[0-9]*', path: profiles, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50559550431, github-token: '${{ github.token }}', name: transfer-paired, path: paired}
+      - run: python -u scripts/taroko_calibration.py
+      - uses: actions/upload-artifact@v4
+        with: {name: taroko-calibration, path: results/taiwan_high}
