@@ -1,0 +1,27 @@
+name: orog_features
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['orog_test.py','orog_features.py','.github/workflows/orog_features.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50591032190, github-token: '${{ github.token }}', name: orog_dem, path: dem}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50591014437, github-token: '${{ github.token }}', pattern: 'oro-*', merge-multiple: true, path: met}
+      - run: pip install -q numpy pandas scipy
+      - run: python -u orog_features.py
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50591141266, github-token: '${{ github.token }}', name: orog_obs, path: obs}
+      - run: |
+          cp -r out feat
+          python -u orog_test.py
+      - uses: actions/upload-artifact@v4
+        with: {name: orog_features, path: out}
