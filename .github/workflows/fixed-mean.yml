@@ -1,0 +1,31 @@
+name: Japan fixed mean transfer
+on:
+  push:
+    branches: [analysis/jp-fixed-mean-20261220]
+    paths: ['fixed_mean.py','.github/workflows/fixed-mean.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pandas numpy scikit-learn scipy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: obs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561367265
+          name: bio-mci
+      - run: python -u fixed_mean.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixed-mean
+          path: audit/*.csv
