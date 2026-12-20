@@ -1,0 +1,41 @@
+name: Kyushu dry episodes hourly ERA5
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['dry_windows.py','dry_cloud.py','.github/workflows/dry_windows.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50461256076, github-token: '${{ github.token }}', pattern: 'postmet-*', path: ., merge-multiple: true}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50461245328, github-token: '${{ github.token }}', name: 'postphase-input', path: phase}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50558494379, github-token: '${{ github.token }}', name: mci-bio_environment, path: input}
+      - run: pip install -q numpy pandas
+      - run: python dry_windows.py
+      - uses: actions/upload-artifact@v4
+        with: {name: conditions, path: conditions.npz}
+  contact:
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {name: conditions}
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u dry_cloud.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'extra-${{ matrix.part }}', path: out/}
