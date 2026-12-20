@@ -1,0 +1,50 @@
+name: regime_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["regime_score.py",".github/workflows/regime_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/regime_design.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50589752889
+          pattern: regime_inputs-*
+          path: test
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/regime_design.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50589036086
+          pattern: spread_inputs-*
+          path: terrain/s
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/regime_design.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561001479
+          pattern: rank_inputs-*
+          path: terrain/r
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/regime_design.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560330432
+          pattern: persist_inputs-*
+          path: terrain/p
+      - run: |
+          pip install -q pandas numpy scipy
+          python -u regime_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regime_score
+          path: out
