@@ -1,0 +1,42 @@
+name: Spatial versus temporal transfer decomposition V0.43
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/transfer_decomposition.py','scripts/transfer_decomposition.py','tests/test_transfer_decomposition.py','.github/workflows/transfer-decomposition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: crossfit-transfer-calibration-v042
+          run-id: 49016891962
+          github-token: ${{ github.token }}
+          path: data/cal
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_transfer_decomposition.py -v
+      - run: python -m scripts.transfer_decomposition --parent data/parent --cal data/cal --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transfer-decomposition-v043
+          path: results/audit/
+          if-no-files-found: warn

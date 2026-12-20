@@ -1,0 +1,74 @@
+name: Independent 2017 hybrid calendar V0.65
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/fresh_hybrid_calendar.py','tests/test_fresh_hybrid_calendar.py','.github/workflows/fresh-hybrid-calendar.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fresh_hybrid_calendar.py -v
+      - run: python -m scripts.fresh_hybrid_calendar acquire --root data/plan --shard ${{ matrix.shard }} --out results/annual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-hybrid-annual-v065-${{ matrix.shard }}
+          path: results/annual/
+          if-no-files-found: warn
+  audit:
+    needs: annual
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-onset-labels-v058-*
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-hybrid-annual-v065-*
+          path: data/annual
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.fresh_hybrid_calendar audit --root data/plan --annual data/annual --prior data/prior --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-hybrid-calendar-v065
+          path: results/audit/
+          if-no-files-found: warn

@@ -1,0 +1,36 @@
+name: Cross-fitted probability transfer calibration V0.42
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/transfer_calibration.py','scripts/crossfit_transfer_calibration.py','tests/test_transfer_calibration.py','.github/workflows/crossfit-transfer-calibration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_transfer_calibration.py -v
+      - run: python -m scripts.crossfit_transfer_calibration --root data/parent --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crossfit-transfer-calibration-v042
+          path: results/audit/
+          if-no-files-found: warn

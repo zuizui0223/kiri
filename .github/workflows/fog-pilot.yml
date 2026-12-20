@@ -1,0 +1,46 @@
+name: Fog pilot
+on:
+  push:
+    branches: [main, 'analysis/fog-probability-v0-1']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      extract:
+        description: Download and process selected AHI bands
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  numerical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m compileall -q kiri scripts
+  archive-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/ahi_extract.py --time 2024-06-01T00:00:00Z --out data/ahi
+      - if: github.event_name == 'workflow_dispatch' && inputs.extract
+        run: |
+          pip install 'satpy[ahi_hsd]' rasterio boto3 pyproj
+          python scripts/ahi_extract.py --time 2024-06-01T00:00:00Z --out data/ahi --extract
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ahi-pilot
+          path: |
+            data/ahi/manifest.json
+            data/ahi/ahi_features.tif
+          if-no-files-found: warn

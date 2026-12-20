@@ -1,0 +1,51 @@
+name: Mountain real data V0.2
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/**','docs/V0_2.md','.github/workflows/mountain-real-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mountain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      DASK_NUM_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pillow rasterio pyproj matplotlib 'satpy[ahi_hsd]' pyresample 'dask[array]' zarr
+      - name: GSI terrain acquisition (10 m)
+        run: python scripts/gsi_terrain.py --out data/terrain
+      - name: Actual Himawari thermal calibration
+        run: python scripts/ahi_extract.py --time 2024-06-01T00:00:00Z --bbox 138.70,36.82,138.91,37.00 --out data/ahi --extract
+      - name: Compare terrain variation within AHI cells
+        run: python scripts/audit_fusion.py --terrain data/terrain/terrain.tif --ahi data/ahi/ahi_features.tif --out results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mountain-real-data
+          path: |
+            data/terrain/terrain_manifest.json
+            data/terrain/terrain.tif
+            data/ahi/manifest.json
+            data/ahi/ahi_features.tif
+            results/
+          if-no-files-found: warn
+  sentinel-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/s2_inventory.py --out data/s2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s2-l1c-inventory
+          path: data/s2/s2_inventory.json
+          if-no-files-found: warn

@@ -1,0 +1,94 @@
+name: Seven-year six-region sampled model diagnostics V0.20
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/multiyear_pilot_profiles.py','scripts/multiyear_tile_summary.py','.github/workflows/multiyear-sampled.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: extended-native-profiles-v013
+          run-id: 48955033839
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.multiyear_pilot_profiles --prior data/prior/extended_profiles.nc --shard ${{ matrix.shard }} --out results/profiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multiyear-profile-v020-${{ matrix.shard }}
+          path: results/profiles/
+  merge:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: multiyear-profile-v020-*
+          path: data/shards
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio pyproj
+      - run: python -m scripts.multiyear_pilot_profiles --merge-root data/shards --out results/profiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multiyear-profiles-merged-v020
+          path: results/profiles/
+  tiles:
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        index: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: multiyear-profiles-merged-v020
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: vertical-support-tile-v013-${{ matrix.index }}
+          run-id: 48955033839
+          github-token: ${{ github.token }}
+          path: data/terrain
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio
+      - run: |
+          file=$(find data/terrain -name '*.tif' -print -quit)
+          test -n "$file"
+          python -m scripts.multiyear_tile_summary --raster "$file" --profiles data/profiles/profiles_2019_2025_sampled.nc --out results/tile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multiyear-diagnostic-tile-v020-${{ matrix.index }}
+          path: results/tile/
+          if-no-files-found: warn

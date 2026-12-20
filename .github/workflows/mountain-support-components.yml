@@ -1,0 +1,72 @@
+name: Mountain environmental support components V0.50
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/mountain-support-components.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: environmental-support-v044
+          run-id: 49040704549
+          github-token: ${{ github.token }}
+          path: data/support
+      - uses: actions/download-artifact@v4
+        with:
+          name: geographic-augmentation-v040
+          run-id: 49012734327
+          github-token: ${{ github.token }}
+          path: data/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-validation-surface-v045
+          run-id: 49042924387
+          github-token: ${{ github.token }}
+          path: data/mountain
+      - uses: actions/download-artifact@v4
+        with:
+          name: mountain-support-replay-v049
+          run-id: 49044272015
+          github-token: ${{ github.token }}
+          path: data/mountain_eval
+      - run: pip install -r requirements.txt numpy==2.4.6 scipy==1.17.1 pandas==3.1.2 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_support_components.py -v
+      - run: python -m scripts.mountain_support_components --regional data/regional/surface_route_pairs.csv.gz --globaltrain data/global/surface_route_pairs.csv.gz --plan data/plan/plan.json --support data/support --mountain data/mountain --prior data/prior --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mountain-support-components-v050
+          path: results/audit/
+          if-no-files-found: warn

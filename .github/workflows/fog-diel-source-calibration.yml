@@ -1,0 +1,66 @@
+name: Source-only diel calibration and error partition V0.80
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_diel_source_calibration.py','scripts/fog_diel_source_calibration.py','tests/test_fog_diel_source_calibration.py','.github/workflows/fog-diel-source-calibration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-era5-plan-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: external-era5-transition-v055
+          run-id: 49047898112
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: transition-prior-sensitivity-v057
+          run-id: 49057915346
+          github-token: ${{ github.token }}
+          path: data/sensitivity
+      - uses: actions/download-artifact@v4
+        with:
+          name: exposure-beyond-climate-v060
+          run-id: 49059339549
+          github-token: ${{ github.token }}
+          path: data/source-climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-spatial-exposure-v061
+          run-id: 49060015645
+          github-token: ${{ github.token }}
+          path: data/target-climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-model-diel-validation-v079
+          run-id: 49084456858
+          github-token: ${{ github.token }}
+          path: data/reference
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_diel_source_calibration.py -v
+      - run: python -m scripts.fog_diel_source_calibration --plan data/plan --parent data/parent --sensitivity data/sensitivity --source-climate data/source-climate --target-climate data/target-climate --reference data/reference --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-diel-source-calibration-v080
+          path: results/audit/
+          if-no-files-found: warn

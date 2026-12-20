@@ -1,0 +1,108 @@
+name: Actual distinct-pixel spectral challenge V0.30
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/dense_spectral_challenge.py','.github/workflows/dense-spectral-challenge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dense-satellite-panel-v029
+          run-id: 48978002447
+          github-token: ${{ github.token }}
+          path: data/challenge
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs pyproj
+      - run: python -m scripts.era5_station_profiles data/challenge/challenge_labelled.csv.gz --out results/profiles --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: challenge-profiles-v030-${{ matrix.shard }}
+          path: results/profiles/
+          if-no-files-found: warn
+      - run: python -m scripts.satellite_increment pairs data/challenge/challenge_labelled.csv.gz --out results/satellite --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: challenge-imagery-v030-${{ matrix.shard }}
+          path: results/satellite/
+          if-no-files-found: warn
+  surface:
+    needs: pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: challenge-profiles-v030-*
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -c "from scripts.surface_route_pairs import run; run('data/profiles','results/surface',2021)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: challenge-surface-v030
+          path: results/surface/
+          if-no-files-found: warn
+  evaluate:
+    needs: surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: satellite-imagery-v026-2024-*
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/sat-train
+      - uses: actions/download-artifact@v4
+        with:
+          name: challenge-surface-v030
+          path: data/test
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: challenge-imagery-v030-*
+          path: data/sat-test
+      - run: pip install -r requirements.txt xarray netCDF4 pyproj
+      - run: python -m scripts.dense_spectral_challenge --train data/train/surface_route_pairs.csv.gz --challenge data/test/surface_route_pairs.csv.gz --sat-train data/sat-train --sat-challenge data/sat-test --out results/evaluation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-spectral-challenge-v030
+          path: results/evaluation/
+          if-no-files-found: warn

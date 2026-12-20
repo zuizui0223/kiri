@@ -1,0 +1,70 @@
+name: Extended vertical coverage and support audit V0.13
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/extended_profile.py','scripts/extended_tile_profiles.py','scripts/tile_vertical_support.py','tests/test_extended_profile.py','.github/workflows/vertical-support.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-tile-profiles-v012
+          run-id: 48948561464
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.extended_tile_profiles --prior data/prior/native_pilot_profiles.nc --out results/profiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extended-native-profiles-v013
+          path: results/profiles/
+  tiles:
+    needs: profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        index: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: extended-native-profiles-v013
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: diagnostic-tile-v012-${{ matrix.index }}
+          run-id: 48948561464
+          github-token: ${{ github.token }}
+          path: data/terrain
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio
+      - run: |
+          file=$(find data/terrain -name '*.tif' -print -quit)
+          test -n "$file"
+          python -m scripts.tile_vertical_support --raster "$file" --profiles data/profiles/extended_profiles.nc --out results/tiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vertical-support-tile-v013-${{ matrix.index }}
+          path: results/tiles/
+          if-no-files-found: warn

@@ -1,0 +1,54 @@
+name: Climate-comparable fog contrast capacity V0.69
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/climate_fog_pair_capacity.py','scripts/climate_fog_pair_capacity.py','tests/test_climate_fog_pair_capacity.py','.github/workflows/climate-fog-pair-capacity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-spatial-exposure-v061
+          run-id: 49060015645
+          github-token: ${{ github.token }}
+          path: data/climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-sampling-uncertainty-v066
+          run-id: 49066574602
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-hybrid-calendar-v065
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+          path: data/calendar
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-pair-contrast-v068
+          run-id: 49068012871
+          github-token: ${{ github.token }}
+          path: data/contrast
+      - run: pip install -r requirements.txt networkx
+      - run: python -m unittest discover -s tests -p test_climate_fog_pair_capacity.py -v
+      - run: python -m scripts.climate_fog_pair_capacity --climate data/climate --parent data/parent --calendar data/calendar --contrast-root data/contrast --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: climate-fog-pair-capacity-v069
+          path: results/audit/
+          if-no-files-found: warn

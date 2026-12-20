@@ -1,0 +1,60 @@
+name: Independent 2017 spatial fog exposure transfer V0.61
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/exposure_climate_transfer.py','scripts/fresh_spatial_exposure_transfer.py','tests/test_exposure_climate_transfer.py','.github/workflows/fresh-spatial-exposure.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-validation-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/parent
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-onset-weather-v058-*
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/weather
+      - uses: actions/download-artifact@v4
+        with:
+          name: station-temporal-exposure-v059
+          run-id: 49058917775
+          github-token: ${{ github.token }}
+          path: data/source-exposure
+      - uses: actions/download-artifact@v4
+        with:
+          name: exposure-beyond-climate-v060
+          run-id: 49059339549
+          github-token: ${{ github.token }}
+          path: data/source-climate
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_exposure_climate_transfer.py -v
+      - run: python -m scripts.fresh_spatial_exposure_transfer --parent data/parent --plan data/plan --weather data/weather --source-exposure data/source-exposure --source-climate data/source-climate --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-spatial-exposure-v061
+          path: results/audit/
+          if-no-files-found: warn

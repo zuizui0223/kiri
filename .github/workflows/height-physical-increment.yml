@@ -1,0 +1,36 @@
+name: Matched target-height physical increment V0.61
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['.github/workflows/height-physical-increment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: extended-contact-v056
+          run-id: 49057253506
+          github-token: ${{ github.token }}
+          path: data/parent
+      - run: pip install -r requirements.txt numpy==2.4.6 pandas==3.1.2 scipy==1.17.1 scikit-learn==1.9.1 joblib==1.6.0
+      - run: python -m unittest discover -s tests -p test_paired_site_ranking.py -v
+      - run: python -m scripts.height_physical_increment --parent data/parent --out results/compare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: height-physical-increment-v061
+          path: results/compare/
+          if-no-files-found: warn

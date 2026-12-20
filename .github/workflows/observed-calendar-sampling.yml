@@ -1,0 +1,42 @@
+name: Observed calendar sampling reliability V0.63
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/observed_calendar_sampling.py','scripts/observed_calendar_sampling_audit.py','tests/test_observed_calendar_sampling.py','.github/workflows/observed-calendar-sampling.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-station-plan-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: co-cell-observations-v029-*
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/hourly
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_observed_calendar_sampling.py -v
+      - run: python -m scripts.observed_calendar_sampling_audit --planroot data/plan --root data/hourly --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observed-calendar-sampling-v063
+          path: results/audit/
+          if-no-files-found: warn

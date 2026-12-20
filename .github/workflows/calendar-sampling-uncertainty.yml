@@ -1,0 +1,39 @@
+name: Transfer of calendar sampling uncertainty V0.66
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/calendar_sampling_uncertainty.py','scripts/calendar_sampling_uncertainty_audit.py','tests/test_calendar_sampling_uncertainty.py','.github/workflows/calendar-sampling-uncertainty.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: hybrid-calendar-v064
+          run-id: 49065751652
+          github-token: ${{ github.token }}
+          path: data/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-hybrid-calendar-v065
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+          path: data/target
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_calendar_sampling_uncertainty.py -v
+      - run: python -m scripts.calendar_sampling_uncertainty_audit --source data/source --target data/target --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calendar-sampling-uncertainty-v066
+          path: results/audit/
+          if-no-files-found: warn

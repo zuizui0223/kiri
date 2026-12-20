@@ -1,0 +1,78 @@
+name: Source-only spatial residual transfer V0.83
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/fog_spatial_residual.py','scripts/fog_spatial_residual_transfer.py','tests/test_fog_spatial_residual.py','.github/workflows/fog-spatial-residual-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-fog-pairs-v071
+          run-id: 49069648423
+          github-token: ${{ github.token }}
+          path: data/freeze
+      - uses: actions/download-artifact@v4
+        with:
+          name: station-temporal-exposure-v059
+          run-id: 49058917775
+          github-token: ${{ github.token }}
+          path: data/source-exposure
+      - uses: actions/download-artifact@v4
+        with:
+          name: exposure-beyond-climate-v060
+          run-id: 49059339549
+          github-token: ${{ github.token }}
+          path: data/source-climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-spatial-exposure-v061
+          run-id: 49060015645
+          github-token: ${{ github.token }}
+          path: data/target-climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-onset-plan-v058
+          run-id: 49058648262
+          github-token: ${{ github.token }}
+          path: data/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-hybrid-annual-v065-*
+          run-id: 49066003702
+          github-token: ${{ github.token }}
+          path: data/annual
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-climate-recurrence-v072
+          run-id: 49069984825
+          github-token: ${{ github.token }}
+          path: data/climate
+      - uses: actions/download-artifact@v4
+        with:
+          name: fog-pair-model-contrast-v082
+          run-id: 49086712636
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_fog_spatial_residual.py -v
+      - run: python -m scripts.fog_spatial_residual_transfer --root data/freeze --source-exposure data/source-exposure --source-climate data/source-climate --target-climate data/target-climate --plan data/plan --annual data/annual --climate data/climate --pairs data/pairs --out results/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fog-spatial-residual-transfer-v083
+          path: results/audit/
+          if-no-files-found: warn

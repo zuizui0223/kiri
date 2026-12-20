@@ -1,0 +1,60 @@
+name: Satellite-free weather probability transfer V0.39
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/weather_only_transfer.py','.github/workflows/weather-only-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-surface-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          name: satellite-panel-v026-2024
+          run-id: 48977007071
+          github-token: ${{ github.token }}
+          path: data/trainplan
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-surface-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/regional
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          run-id: 48959971143
+          github-token: ${{ github.token }}
+          path: data/global
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-probability-validation-v035
+          run-id: 48979996982
+          github-token: ${{ github.token }}
+          path: data/previous
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.weather_only_transfer --train data/train/surface_route_pairs.csv.gz --trainplan data/trainplan/plan.json --regional data/regional/surface_route_pairs.csv.gz --globaltest data/global/surface_route_pairs.csv.gz --previous data/previous/frozen_test_predictions.csv.gz --out results/diagnostic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weather-only-transfer-v039
+          path: results/diagnostic/
+          if-no-files-found: warn

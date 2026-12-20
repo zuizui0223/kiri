@@ -1,0 +1,69 @@
+name: Surface and vertical route comparison V0.17
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/surface_route_pairs.py','scripts/surface_route_benchmark.py','.github/workflows/surface-route.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - year: 2024
+            run: 48944954918
+            pattern: era5-station-profile-shard-*
+          - year: 2023
+            run: 48955245620
+            pattern: external-2023-profiles-v013-*
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.pattern }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: data/profiles
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs
+      - run: python -m scripts.surface_route_pairs --profiles data/profiles --out results/pairs --year ${{ matrix.year }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surface-route-pairs-${{ matrix.year }}-v017
+          path: results/pairs/
+  benchmark:
+    needs: pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2024-v017
+          path: data/train
+      - uses: actions/download-artifact@v4
+        with:
+          name: surface-route-pairs-2023-v017
+          path: data/test
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.surface_route_benchmark --train data/train/surface_route_pairs.csv.gz --test data/test/surface_route_pairs.csv.gz --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surface-route-benchmark-v017
+          path: results/benchmark/
+          if-no-files-found: warn

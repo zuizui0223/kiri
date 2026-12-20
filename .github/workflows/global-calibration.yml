@@ -1,0 +1,35 @@
+name: Global station calibration V0.8
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['scripts/global_collocate.py','.github/workflows/global-calibration.yml','docs/V0_8_GLOBAL_CALIBRATION.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collocate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-visibility-v07
+          run-id: 48940716687
+          github-token: ${{ github.token }}
+          path: data/global_visibility
+      - run: pip install -r requirements.txt eccodes xarray netCDF4
+      - run: python -m scripts.global_collocate data/global_visibility/visibility_hourly.csv.gz --out results/global_calibration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-station-calibration-v08
+          path: results/global_calibration/
+          if-no-files-found: warn

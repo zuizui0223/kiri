@@ -1,0 +1,131 @@
+name: Global sampled vertical field and 34-region 192-slot COGs V0.27
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/global_sample.py','kiri/column_query.py','tests/test_global_sample.py','tests/test_column_query.py','scripts/global_sample_profiles.py','scripts/global_sample_volume.py','scripts/global_pilot_192_tiles.py','.github/workflows/global-sampled-2024.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-source-index-v025
+          run-id: 48974896130
+          github-token: ${{ github.token }}
+          path: data/index
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-native-snapshots-v025
+          run-id: 48974896130
+          github-token: ${{ github.token }}
+          path: data/prior
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.global_sample_profiles --index data/index --snapshots data/prior --out results/plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-sample-plan-v027
+          path: results/plan/
+  months:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-sample-plan-v027
+          path: data/plan
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.global_sample_profiles --plan data/plan --month ${{ matrix.month }} --out results/month
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-sample-month-v027-${{ matrix.month }}
+          path: results/month/
+          if-no-files-found: warn
+  aggregate:
+    needs: months
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: global-sample-month-v027-*
+          path: data/months
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-cover-volume-v023
+          run-id: 48971519546
+          github-token: ${{ github.token }}
+          path: data/model
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.global_sample_profiles --merge-pilot data/months --out results/pilot
+      - run: python -m scripts.global_sample_volume --root data/months --parameters data/model/frozen_cover_parameters.json --out results/volume
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot-native-192-v027
+          path: results/pilot/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-sampled-volume-v027
+          path: results/volume/
+  tiles:
+    needs: aggregate
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: global-pilot-tiles-v025-${{ matrix.shard }}
+          run-id: 48974896130
+          github-token: ${{ github.token }}
+          path: data/terrain
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-native-192-v027
+          path: data/profiles
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-cover-volume-v023
+          run-id: 48971519546
+          github-token: ${{ github.token }}
+          path: data/model
+      - run: pip install -r requirements.txt xarray netCDF4 rasterio
+      - run: python -m scripts.global_pilot_192_tiles --terrain data/terrain --profiles data/profiles/pilot_2024_192.nc --parameters data/model/frozen_cover_parameters.json --out results/tiles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-pilot-192-tiles-v027-${{ matrix.shard }}
+          path: results/tiles/
+          if-no-files-found: warn

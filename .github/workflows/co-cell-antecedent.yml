@@ -1,0 +1,77 @@
+name: Antecedent cooling versus moistening V0.34
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/antecedent_thermo.py','tests/test_antecedent_thermo.py','scripts/co_cell_antecedent_weather.py','scripts/co_cell_antecedent_contrast.py','.github/workflows/co-cell-antecedent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-contrast-audit-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-observations-v029-${{ matrix.shard }}
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/observations
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.co_cell_antecedent_weather --pairs data/pairs --observations data/observations/hourly.csv.gz --out results/weather
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: antecedent-weather-v034-${{ matrix.shard }}
+          path: results/weather/
+          if-no-files-found: warn
+  contrast:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-contrast-audit-v029
+          run-id: 48977944829
+          github-token: ${{ github.token }}
+          path: data/pairs
+      - uses: actions/download-artifact@v4
+        with:
+          name: co-cell-terrain-v032
+          run-id: 48979098192
+          github-token: ${{ github.token }}
+          path: data/terrain
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: antecedent-weather-v034-*
+          path: data/weather
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.co_cell_antecedent_contrast --pairs data/pairs --weather data/weather --terrain data/terrain --out results/contrast
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: antecedent-contrast-v034
+          path: results/contrast/
+          if-no-files-found: warn

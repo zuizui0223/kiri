@@ -1,0 +1,54 @@
+name: Cloudnet exact parent bitfield reference V0.17
+on:
+  push:
+    branches: ['analysis/fog-probability-v0-1']
+    paths: ['kiri/cloudnet_bits.py','tests/test_cloudnet_bits.py','scripts/cloudnet_categorize_reference.py','.github/workflows/cloudnet-categorize.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-reference-v014
+          run-id: 48955611792
+          github-token: ${{ github.token }}
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.cloudnet_categorize_reference --prior data/reference --out results/reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-bitfield-reference-v017
+          path: results/reference/
+  pairs:
+    needs: reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudnet-bitfield-reference-v017
+          path: data/reference
+      - run: pip install -r requirements.txt xarray netCDF4 zarr gcsfs rasterio pyproj
+      - run: python -m scripts.cloudnet_era5_pairs data/reference/vertical_reference.csv.gz --out results/pairs
+      - run: python -m scripts.cloudnet_vertical_benchmark results/pairs/pairs.csv.gz --out results/benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudnet-bitfield-pairs-v017
+          path: results/
+          if-no-files-found: warn
