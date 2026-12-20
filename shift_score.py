@@ -81,10 +81,10 @@ for km,minimum in [(125,3),(125,2),(250,3)]:
   if len(sampled):
    cols=d.index.get_indexer(g.index)
    clock=times.get_indexer(sampled)
-   obs=common.loc[sampled,g.key].mean().values*100
+   obs=common.loc[sampled,g.key].mean().to_numpy(dtype=float)*100
    val=scores[np.ix_(clock,cols)].mean(axis=0)*100
-   matched.append(dict(km=km,minimum=minimum,gid=gid,n=len(g),times=len(sampled),months=sampled.month.nunique(),flat=obs.std(),physical=np.std(obs-val),rho=spearmanr(obs,val).statistic,mci_rho=spearmanr(obs,g.cif_day).statistic))
-  y=common.mean().loc[g.key].values*100
+   matched.append(dict(km=km,minimum=minimum,gid=gid,n=len(g),times=len(sampled),months=sampled.month.nunique(),flat=obs.std(),physical=np.std(obs-val),rho=spearmanr(obs,val).statistic,mci_rho=spearmanr(obs,g.cif_day.to_numpy(dtype=float)).statistic))
+  y=common.mean().loc[g.key].to_numpy(dtype=float)*100
   field=g.pred.values*100
   anomaly=field-field.mean()
   mu=g.cif_day.mean()*100
