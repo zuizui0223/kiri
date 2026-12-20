@@ -96,22 +96,30 @@ def isd_truth(sid: str) -> pd.DataFrame:
 
 
 def codis_truth(code: str) -> pd.DataFrame:
+    from concurrent.futures import ThreadPoolExecutor
     from mountain_truth import CODIS, codis_block, _val
-    sess = requests.Session()
-    sess.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS})
-    rows = []
-    for p in MONTHS:
-        for b in codis_block(sess, code, p.year, p.month, 1):
-            rows.append(dict(t=b.get("DataTime"), vis_km=_val(b, "Visibility", "Instantaneous"),
-                             rh=_val(b, "RelativeHumidity", "Instantaneous"), rain=_val(b, "Precipitation", "Accumulation")))
+
+    def month(p):
+        sess = requests.Session()
+        sess.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS})
+        t0 = time.time()
+        got = codis_block(sess, code, p.year, p.month, 1)
+        print("CODIS", code, p, len(got), f"{time.time() - t0:.0f}s", flush=True)
+        return [dict(t=b.get("DataTime"), vis_km=_val(b, "Visibility", "Instantaneous"),
+                     rh=_val(b, "RelativeHumidity", "Instantaneous"), rain=_val(b, "Precipitation", "Accumulation"))
+                for b in got]
+    with ThreadPoolExecutor(3) as ex:
+        rows = [r for part in ex.map(month, MONTHS) for r in part]
     d = pd.DataFrame(rows).drop_duplicates("t")
     d["t"] = pd.to_datetime(d.t, utc=True, errors="coerce")
     d["fog"] = ((d.vis_km < 1) & (d.rh >= 95) & ~(d.rain > 0)).astype(float).where(d.vis_km.notna())
     return d[["t", "vis_km", "fog", "rh"]]
 
 
-def cmd_truth(out: Path, stations: Path) -> None:
+def cmd_truth(out: Path, stations: Path, src: str = "all") -> None:
     st = pd.read_csv(stations, dtype={"sid": str, "code": str})
+    if src != "all":
+        st = st[st.src == src]
     parts = []
     for s in st.itertuples():
         d = isd_truth(s.code) if s.src == "isd" else codis_truth(s.code)
@@ -119,7 +127,7 @@ def cmd_truth(out: Path, stations: Path) -> None:
         parts.append(d)
         print("TRUTH", s.sid, s.name, len(d), "fog", int(d.fog.sum()), "vis", int(d.fog.notna().sum()),
               "rh", int(d.rh.notna().sum()), flush=True)
-    pd.concat(parts).to_csv(out / "truth.csv.gz", index=False)
+    pd.concat(parts).to_csv(out / f"truth_{src}.csv.gz", index=False)
 
 
 # ------------------------------------------------------------------ satellite + ERA5
@@ -358,7 +366,7 @@ def cmd_score(inp: Path, stations: Path, truth: Path, out: Path) -> None:
     st = pd.read_csv(stations, dtype={"sid": str, "code": str})
     f = pd.concat([pd.read_csv(x, dtype={"sid": str}) for x in sorted(inp.rglob("features_*.csv.gz"))])
     f["t"] = pd.to_datetime(f.t, utc=True)
-    g = pd.read_csv(truth, dtype={"sid": str})
+    g = pd.concat([pd.read_csv(x, dtype={"sid": str}) for x in sorted(Path(truth).glob("truth_*.csv.gz"))])
     g["t"] = pd.to_datetime(g.t, utc=True, errors="coerce")
     g = g.dropna(subset=["t"]).sort_values("t")
     m = pd.merge_asof(f.sort_values("t"), g, on="t", by="sid", direction="nearest", tolerance=pd.Timedelta("30min"))
@@ -434,12 +442,13 @@ def main(argv=None) -> None:
     p.add_argument("--stations", type=Path, default=Path("out/stations.csv"))
     p.add_argument("--month", default="2024-07")
     p.add_argument("--inp", type=Path, default=Path("in"))
-    p.add_argument("--truth", type=Path, default=Path("out/truth.csv.gz"))
+    p.add_argument("--truth", type=Path, default=Path("out"))
+    p.add_argument("--src", default="all", choices=["all", "isd", "codis"])
     a = p.parse_args(argv)
     if a.cmd == "stations":
         cmd_stations(a.out)
     elif a.cmd == "truth":
-        cmd_truth(a.out, a.stations)
+        cmd_truth(a.out, a.stations, a.src)
     elif a.cmd == "extract":
         cmd_extract(a.out, a.stations, a.month)
     else:

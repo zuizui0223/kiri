@@ -313,7 +313,7 @@ def codis_block(sess, st: str, y: int, m: int, k: int) -> list:
     for i in range(3):
         try:
             time.sleep(1)
-            r = sess.post(CODIS + "/api/station", data=payload, timeout=60)
+            r = sess.post(CODIS + "/api/station", data=payload, timeout=(10, 45))
             r.raise_for_status()
             a = r.json()["data"][0]
             assert a["StationID"] == st

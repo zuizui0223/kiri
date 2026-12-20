@@ -24,18 +24,22 @@ jobs:
         with: {name: sc-stations, path: out/stations.csv, retention-days: 90}
   truth:
     needs: stations
+    strategy:
+      fail-fast: false
+      matrix: {src: [isd, codis]}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q $PIP
+      - run: pip install -q numpy pandas requests beautifulsoup4
       - uses: actions/download-artifact@v4
         with: {name: sc-stations, path: out}
-      - run: python scripts/sat_contact.py truth --out out --stations out/stations.csv
+      - run: python scripts/sat_contact.py truth --out out --stations out/stations.csv --src ${{ matrix.src }}
       - uses: actions/upload-artifact@v4
-        with: {name: sc-truth, path: out/truth.csv.gz, retention-days: 90}
+        if: always()
+        with: {name: 'sc-truth-${{ matrix.src }}', path: 'out/truth_*.csv.gz', retention-days: 90, if-no-files-found: ignore}
   extract:
     needs: stations
     strategy:
@@ -67,10 +71,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: sc-stations, path: out}
       - uses: actions/download-artifact@v4
-        with: {name: sc-truth, path: out}
+        with: {pattern: 'sc-truth-*', merge-multiple: true, path: truth}
       - uses: actions/download-artifact@v4
         with: {pattern: 'sc-f-*', merge-multiple: true, path: in}
-      - run: python scripts/sat_contact.py score --inp in --stations out/stations.csv --truth out/truth.csv.gz --out res
+      - run: python scripts/sat_contact.py score --inp in --stations out/stations.csv --truth truth --out res
       - name: Publish (no coordinates)
         run: |
           cd res
