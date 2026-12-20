@@ -48,3 +48,22 @@ for name,url in sources.items():
         print('SOURCE_ERROR',name,str(e))
         rows.append(dict(source=name,url=url,error=str(e)))
 (out/'source_access.json').write_text(json.dumps(rows,indent=2,ensure_ascii=False))
+
+import requests
+import re
+from bs4 import BeautifulSoup
+url='https://c01.twipcam.com/cam/snapshot-history/t14a-29k-200.json'
+r=requests.get(url,timeout=30)
+print('KUNYANG_HISTORY',r.status_code)
+r.raise_for_status()
+dates=sorted(set(re.findall(r'20\d\d[-/]\d\d[-/]\d\d',r.text)))
+print('HISTORY_DATE_COUNT',len(dates),'RANGE',dates[:2],dates[-2:],'OLD',sum(d.startswith(('2012','2014')) for d in dates),'SAMPLE',r.text[:300])
+url='https://asrad.pccu.edu.tw/dbar/data-download/?id=70552&start=2014-01-01&end=2014-12-31'
+r=requests.get(url,timeout=30)
+s=BeautifulSoup(r.content,'html.parser')
+print('ROAD_DATED_PAGE',r.status_code,s.get_text(' ',strip=True)[-1500:])
+js=requests.get('https://asrad.pccu.edu.tw/dbar/wp-content/plugins/data-controller/js/data_table.js',timeout=30)
+js.encoding='utf-8'
+for i,line in enumerate(js.text.splitlines()):
+    if re.search(r'ajax\(|fetch\(|url:|action:|wp-json|dataset_id|file_list|api_url',line,re.I):
+        print('ROAD_JS',i,line[:300])
