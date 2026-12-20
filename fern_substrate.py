@@ -90,7 +90,9 @@ for spec in ['main','weak','strong']:
             w=z&set(a[a.wood].unit);b=z&set(a[a.rock].unit)
             counts.append([island,name,len(g),len(z),len(w-b),len(b-w),len(w&b),len(z-w-b)])
     for name,spp in groups.items():
-        g['y']=g.unit.isin(r[r.species.isin(spp)].unit).astype(int)
+        g['y']=g.unit.isin(r[r.taxon==name].unit if name in targets else r[r.species.isin(spp)].unit).astype(int)
+        if spec=='main' and name in targets:
+            assert g.y.sum()==next(row[3] for row in counts if row[:2]==[island,name])
         if g.y.sum()<3:continue
         for scheme in (['area','block'] if island=='Kyushu' else ['sector','quadrant']):
             pred=np.full((len(g),4),np.nan)
