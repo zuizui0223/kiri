@@ -1,0 +1,46 @@
+name: external_network_inventory
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["external_network_inventory.py",".github/workflows/external_network_inventory.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50589657095
+          name: regime_base
+          path: old
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50590702946
+          name: layer_pool
+          path: last
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50591939594
+          name: shift_pool
+          path: previous
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50592484232
+          name: shift_extra_pool
+          path: extra
+      - run: |
+          pip install -q numpy pandas scipy requests
+          python -u external_network_inventory.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external_network_inventory
+          path: out
