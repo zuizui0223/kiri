@@ -1,0 +1,39 @@
+name: jp_supply
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['jp_supply.py','.github/workflows/jp_supply.yml','RUN_jp_supply']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: input
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556375945
+          pattern: env-*
+          path: env24
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50555475003
+          pattern: env-*
+          path: env25
+      - run: pip install -q numpy pandas
+      - run: python -u jp_supply.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supply
+          path: out
