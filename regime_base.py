@@ -16,7 +16,7 @@ d=hist[hist.z.between(150,6000)&hist.y.between(-65,70)&hist.x.between(-179,179)&
 d['sep']=12742*np.arcsin(cKDTree(xyz(prior)).query(xyz(d))[0]/2)
 d=d[d.sep>10].sort_values(['z','key'],ascending=[False,True]).drop_duplicates(['x','y']).drop_duplicates('key')
 d=d.iloc[[i for i,nb in enumerate(cKDTree(xyz(d)).query_ball_tree(cKDTree(xyz(d)),5/6371)) if i==min(nb)]]
-d=d[['key','x','y','z','name','CTRY','sep']].copy()
+d=d[['key','x','y','z','name','CTRY','sep','BEGIN','END']].copy()
 print('INVENTORY',len(prior),len(d),d.sep.min())
 from pathlib import Path
 from scripts.mci_pilot import load_climatology,point_layers
