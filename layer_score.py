@@ -17,12 +17,12 @@ from scipy.cluster.hierarchy import linkage,fcluster
 from scipy.spatial.distance import squareform
 def read(root,pat,**kw):
  return pd.concat([pd.read_csv(p,**kw) for p in sorted(Path(root).rglob(pat))],ignore_index=True)
-def sets(df,km):
- if len(df)<3:return []
+def sets(df,km,minimum=3):
+ if len(df)<minimum:return []
  la,lo=np.radians(df.y.values),np.radians(df.x.values)
  dist=12742*np.arcsin(np.sqrt(np.sin((la[:,None]-la)/2)**2+np.cos(la[:,None])*np.cos(la)*np.sin((lo[:,None]-lo)/2)**2))
  labels=fcluster(linkage(squareform(dist,checks=False),method='complete'),km,criterion='distance')
- return [g for _,g in df.groupby(labels) if len(g)>=3]
+ return [g for _,g in df.groupby(labels) if len(g)>=minimum]
 def inventory(root):
  d=read(root,'eligible.csv',dtype={'key':str})
  h=read(root,'paths.csv',dtype={'station':str}).groupby('station')[['relief','h30']].mean()
@@ -42,8 +42,10 @@ def prepare(root,prof):
  d=inventory(root)
  h=read(root,'hours.csv.gz',dtype={'id':str},parse_dates=['t'])
  p=[np.load(f,allow_pickle=False) for f in sorted(Path(prof).rglob('prof*.npz'))]
- assert len(p)==12 and all(np.array_equal(a['key'],p[0]['key']) for a in p)
- ii=pd.Index(p[0]['key']).get_indexer(d.key)
+ cat=pd.read_csv('catalog/baseline.csv',dtype={'key':str})
+ keys=cat[cat.yr==d.yr.iloc[0]].key
+ assert len(p)==12 and all(a['z'].shape[1]==len(keys) for a in p)
+ ii=pd.Index(keys).get_indexer(d.key)
  assert (ii>=0).all()
  t=pd.DatetimeIndex(np.concatenate([a['t'] for a in p]))
  assert len(t)==t.nunique()==288 and (t.year==d.yr.iloc[0]).all()
@@ -77,8 +79,8 @@ def prepare(root,prof):
  d[['physical','day_n','layers','inside','open_top']]=np.array([calc(j) for j in range(len(d))])
  print('SUPPORT',root,d[['below','physical','sat','layers','inside']].mean().to_dict())
  frames=[]
- for panel,lim,km in [('main',300,125),('terrain',0,125),('wide',300,250),('terrainwide',0,250)]:
-  for gid,g in enumerate(sets(d[d.z>=lim],km)):
+ for panel,lim,km in [('main',300,125),('pairs',300,125),('terrain',0,125),('wide',300,250),('terrainwide',0,250)]:
+  for gid,g in enumerate(sets(d[d.z>=lim],km,2 if panel=='pairs' else 3)):
    g=g.copy()
    common=h[h.id.isin(g.key)].pivot(index='t',columns='id',values='fog').dropna()
    g['paired_n']=len(common)
