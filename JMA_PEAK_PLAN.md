@@ -1,0 +1,2 @@
+# Historical recovery
+Use 1983–1985 before the 1991 losses of reporting. Attempt NOAA hourly archives and JMA 09 and 15 JST readings on the 15th each month. Require weather symbol fog and visibility below 1 km with no recorded precipitation. Report matched dry hours separately from all available reports. Archive annual JMA fog days as a separate endpoint. Compare the frozen MCI and daytime permutation across the available historical sites descriptively only. No claims of within-range validation. Include Unzen as an already used reference, kept separate. No product edits.
