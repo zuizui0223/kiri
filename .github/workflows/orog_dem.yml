@@ -1,0 +1,22 @@
+name: orog_dem
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['orog_dem.py','.github/workflows/orog_dem.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50590742350, github-token: '${{ github.token }}', name: orog_pool, path: pool}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50590474963, github-token: '${{ github.token }}', name: layer_base, path: layer}
+      - run: pip install -q scipy requests pandas rasterio
+      - run: python -u orog_dem.py
+      - uses: actions/upload-artifact@v4
+        with: {name: orog_dem, path: out}
