@@ -17,3 +17,27 @@ page=requests.get('https://asrad.pccu.edu.tw/dbar/data-download/?id=70552',timeo
 for line in page.text.splitlines():
  if re.search(r'\b(API_URL|AUTHEN_URL)\b',line):
   print('ROAD_CONFIG',line[:350])
+
+from datetime import datetime
+api='https://asrad.pccu.edu.tw/dbar/wp-json/data/v1'
+auth='https://asrad.pccu.edu.tw/dbar/wp-json/user/v1'
+s=requests.Session()
+r=s.post(auth+'/groups/',json=[],timeout=30)
+print('ROAD_GUEST_GROUP',r.status_code)
+if r.ok:
+ token=r.json()
+ if isinstance(token,str):
+  r=s.post(api+'/data-list/',json={'id':'70552','token':token},timeout=30)
+  print('ROAD_LIST_STATUS',r.status_code)
+  if r.ok:
+   obj=r.json()
+   if isinstance(obj,list):
+    print('ROAD_LIST_COUNT',len(obj))
+    for row in obj[:2]+obj[-2:]:
+     print('ROAD_LIST_ROW',{k:v for k,v in row.items() if re.search(r'date|time|name|size',k,re.I)})
+    old=[row for row in obj if re.search(r'2012|2014',str(row))]
+    print('ROAD_LIST_2012_OR_2014',len(old))
+   else:
+    print('ROAD_LIST_RESPONSE',str(obj)[:300])
+ else:
+  print('ROAD_GROUP_RESPONSE_TYPE',type(token).__name__)
