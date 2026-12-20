@@ -1,0 +1,22 @@
+name: jma_restore
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["jma_restore.py",".github/workflows/jma_restore.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install -q requests beautifulsoup4
+          python -u jma_restore.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jma_restore
+          path: out
