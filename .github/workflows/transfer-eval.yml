@@ -1,0 +1,29 @@
+name: Held-out regional transfer of frozen lee and saturation model
+on:
+  push:
+    branches: [analysis/frozen-lee-transfer-20261220]
+    paths: ['local/transfer_eval.py','.github/workflows/transfer-eval.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590743438, github-token: '${{ github.token }}', path: obs, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590954616, github-token: '${{ github.token }}', path: frozen, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590869596, github-token: '${{ github.token }}', path: met, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/transfer_eval.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: transfer-eval, path: out, if-no-files-found: error}
