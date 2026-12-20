@@ -1,0 +1,21 @@
+name: Summit holdout with Sugadaira weather detector
+on:
+  push:
+    branches: [analysis/fixed-summit-high-calibrators]
+    paths: ['scripts/expanded_honshu.py','.github/workflows/expanded-honshu.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy requests rasterio
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50558836233, github-token: '${{ github.token }}', pattern: 'ht-[0-9]*', path: profiles, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50559550453, github-token: '${{ github.token }}', name: transfer-paired, path: paired}
+      - run: python -u scripts/expanded_honshu.py
+      - uses: actions/upload-artifact@v4
+        with: {name: expanded-honshu, path: '*.csv'}
