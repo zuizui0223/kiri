@@ -3,7 +3,8 @@
 JMA web content is reusable with attribution (政府標準利用規約・CC BY 4.0 compatible); source: 気象庁.
 
   discover - list Kyushu cameras (VC codes), latest image path, history mechanism, image size
-  collect  - download the current (and any listed past) frames, store 480 px copies and metrics
+  collect  - frames newer than the saved state (the page lists about 30 recent frames): metrics for every
+             frame, a 480 px copy of the first frame in each JST hour
 """
 from __future__ import annotations
 
@@ -103,31 +104,57 @@ def cmd_discover(out: Path) -> None:
                 print("HISTORY", i["cam"], back, "none", flush=True)
 
 
-def cmd_collect(out: Path, cams: Path) -> None:
+def frames_on_page(vc: int) -> tuple[str, list[str]] | None:
+    r = fetch(f"{BASE}/volcam/volcam.php?VC={vc}")
+    if r is None:
+        return None
+    found = re.findall(r"camera/(\d+_[0-9A-Za-z]+)/(\d{14})\.jpg", r.content.decode("utf-8", "replace"))
+    if not found:
+        return None
+    return found[0][0], sorted({t for _, t in found})
+
+
+def cmd_collect(out: Path, cams: Path, state_file: Path) -> None:
+    """Fetch frames newer than the saved state; metrics for every frame, 480 px copy of the first frame each hour."""
     from PIL import Image
     out.mkdir(parents=True, exist_ok=True)
+    state = json.loads(state_file.read_text()) if state_file.exists() else {}
     c = pd.read_csv(cams)
     now = datetime.now(JST)
     rows = []
     for i in c.itertuples():
-        info = page_info(int(i.vc))
-        if info is None:
+        got = frames_on_page(int(i.vc))
+        if got is None:
             rows.append(dict(vc=i.vc, cam=i.cam, fetched=now.isoformat(), status="page"))
             continue
-        r = fetch(f"{BASE}/camera/{info['cam']}/{info['latest']}.jpg")
-        if r is None:
-            rows.append(dict(vc=i.vc, cam=info["cam"], shot=info["latest"], fetched=now.isoformat(), status="image"))
-            continue
-        im = Image.open(io.BytesIO(r.content))
-        small = im.convert("RGB")
-        small.thumbnail((480, 480))
-        d = out / "img" / info["cam"]
-        d.mkdir(parents=True, exist_ok=True)
-        small.save(d / f"{info['latest']}.jpg", quality=80)
-        rows.append(dict(vc=i.vc, cam=info["cam"], shot=info["latest"], fetched=now.isoformat(), status="ok",
-                         w=im.size[0], h=im.size[1], **metrics(small)))
-    pd.DataFrame(rows).to_csv(out / f"metrics_{now:%Y%m%dT%H%M}.csv", index=False)
-    print(pd.DataFrame(rows)[["cam", "shot", "status"]].to_string(), flush=True)
+        cam, stamps = got
+        last = state.get(cam, "")
+        hours_done = {last[:10]} if last else set()
+        for ts in (t for t in stamps if t > last):
+            r = fetch(f"{BASE}/camera/{cam}/{ts}.jpg", sleep=0.3)
+            if r is None or len(r.content) < 2000:
+                rows.append(dict(vc=i.vc, cam=cam, shot=ts, fetched=now.isoformat(), status="missing"))
+                continue
+            im = Image.open(io.BytesIO(r.content)).convert("RGB")
+            row = dict(vc=i.vc, cam=cam, shot=ts, fetched=now.isoformat(), status="ok", bytes=len(r.content),
+                       w=im.size[0], h=im.size[1], **metrics(im))
+            if ts[:10] not in hours_done:              # first frame of each JST hour
+                hours_done.add(ts[:10])
+                small = im.copy()
+                small.thumbnail((480, 480))
+                d = out / "img" / cam / ts[:8]
+                d.mkdir(parents=True, exist_ok=True)
+                small.save(d / f"{ts}.jpg", quality=80)
+                row["thumb"] = 1
+            rows.append(row)
+            state[cam] = max(state.get(cam, ""), ts)
+    d = pd.DataFrame(rows)
+    d.to_csv(out / f"metrics_{now:%Y%m%dT%H%M}.csv", index=False)
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state_file.write_text(json.dumps(state, indent=0, sort_keys=True))
+    ok = d[d.status == "ok"] if "status" in d else d
+    print(f"frames ok {len(ok)}, thumbs {int(ok.get('thumb', pd.Series(dtype=float)).fillna(0).sum())}, "
+          f"cameras {ok.cam.nunique() if len(ok) else 0}/{len(c)}, problems {len(d) - len(ok)}", flush=True)
 
 
 def main(argv=None) -> None:
@@ -135,8 +162,9 @@ def main(argv=None) -> None:
     p.add_argument("cmd", choices=["discover", "collect"])
     p.add_argument("--out", type=Path, default=Path("out"))
     p.add_argument("--cams", type=Path, default=Path("data/kyushu_cameras.csv"))
+    p.add_argument("--state", type=Path, default=Path("state/last.json"))
     a = p.parse_args(argv)
-    cmd_discover(a.out) if a.cmd == "discover" else cmd_collect(a.out, a.cams)
+    cmd_discover(a.out) if a.cmd == "discover" else cmd_collect(a.out, a.cams, a.state)
 
 
 if __name__ == "__main__":
