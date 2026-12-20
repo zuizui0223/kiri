@@ -1,0 +1,27 @@
+name: Kyushu timing and Honshu frequency validation
+on:
+  push:
+    branches: [analysis/kyushu-frequency-20261220]
+    paths: ['local/frequency.py','.github/workflows/frequency.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50589346450, github-token: '${{ github.token }}', path: prior, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590251355, github-token: '${{ github.token }}', path: cal, merge-multiple: true}
+      - run: pip install -q numpy pandas scikit-learn scipy rasterio
+      - run: python -u local/frequency.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: kyushu-frequency, path: out, if-no-files-found: error}
