@@ -1,13 +1,12 @@
-import requests,re
-from urllib.parse import urljoin
-url='https://codis.cwa.gov.tw/StationData'
-r=requests.get(url,timeout=35)
-print(r.status_code,r.text[:220])
-for s in re.findall(r'<script[^>]+src=["\x27](.*?)["\x27]',r.text):
- if 'app' not in s and 'index' not in s and 'station' not in s.lower():continue
- x=requests.get(urljoin(url,s),timeout=35).text
- print(s,len(x))
- for token in ['stnIds','stnId:', 'reportType','/api/station','/api/','StationData','report_type','stationType:']:
-  i=x.find(token)
-  if i>=0:print(token,x[max(0,i-190):i+320])
-print('scripts',re.findall(r'<script[^>]+src=["\x27](.*?)["\x27]',r.text)[:22])
+import requests,time
+s=requests.Session()
+base='https://codis.cwa.gov.tw'
+s.headers.update({'Referer':base+'/StationData','Origin':base})
+s.get(base+'/StationData',timeout=30)
+def get(code,start,end):
+ payload=dict(type='report_day',date=start+'T00:00:00+08:00',start=start+'T00:00:00',end=end+'T23:59:59',stn_ID=code,stn_type='cwb',more='',item='')
+ time.sleep(1)
+ return s.post(base+'/api/station',data=payload,timeout=45)
+for end in ['2012-01-31','2012-01-01']:
+ r=get('467530','2012-01-01',end)
+ print(r.status_code,len(r.content),r.text[:1700],r.text[-400:])
