@@ -16,7 +16,7 @@ for folder in ['visibility','precipitation','air_temperature','weather_phenomena
  files=re.findall('href="([^"]+zip)"',get(url).text)
  print(folder,len(files),files[:1])
  def read(key):
-    paths=[f for f in files if '_'+key+'_' in f and f.split('_')[2][:4]<='2010' and f.split('_')[3][:4]>='2010']
+    paths=[f for f in files if '_'+key+'_' in f and f.split('_')[-3][:4]<='2010' and f.split('_')[-2][:4]>='2010']
     if not paths:return None
     z=zipfile.ZipFile(io.BytesIO(get(url+paths[-1]).content))
     f=next(f for f in z.namelist() if f.startswith('produkt'))
@@ -29,6 +29,6 @@ for folder in ['visibility','precipitation','air_temperature','weather_phenomena
     res=[x for x in pool.map(read,d.key) if x is not None]
  if res:
     a=pd.concat(res)
-    print(folder,a.key.nunique(),len(a),list(a.columns))
+    print(folder,a.key.nunique(),len(a),list(a.columns),a.MESS_DATUM.astype(str).str[-2:].value_counts().to_dict())
     a.to_csv(f'out/{folder}.csv.gz',index=False)
 assert os.path.exists('out/visibility.csv.gz')
