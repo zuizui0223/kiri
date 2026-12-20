@@ -1,0 +1,36 @@
+name: layer_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["layer_score.py",".github/workflows/layer_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/layer_data.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50590845131
+          pattern: layer_cases-*
+          path: a
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/layer_data.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50590877192
+          pattern: layer_env-*
+          path: prof
+      - run: |
+          pip install -q numpy scipy pandas
+          python -u layer_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layer_score
+          path: out
