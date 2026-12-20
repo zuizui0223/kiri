@@ -1,0 +1,29 @@
+name: Kyushu threshold transfer
+on:
+  push:
+    branches: [analysis/kyushu-froude-mixing-20261220]
+    paths: ['.github/workflows/local-transfer.yml','local/transfer.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50560080541
+          github-token: ${{ github.token }}
+          path: data
+          merge-multiple: true
+      - run: pip install -q numpy pandas scikit-learn
+      - run: python -u local/transfer.py
+        env: {OPENBLAS_NUM_THREADS: '1'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer
+          path: out
+          if-no-files-found: error
