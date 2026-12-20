@@ -2,7 +2,7 @@ name: persist_score
 on:
   push:
     branches: [analysis/jp-fog-contact-20261220]
-    paths: ["persist_score.py",".github/workflows/persist_score.yml"]
+    paths: ["results/persist_*.csv","persist_score.py",".github/workflows/persist_score.yml"]
 permissions:
   contents: read
   actions: read
