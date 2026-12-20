@@ -1,0 +1,34 @@
+name: range_freeze
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["range_freeze.py",".github/workflows/range_freeze.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50557187391
+          name: supply
+          path: input
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50557154890
+          name: paths30
+          path: terrain
+      - run: |
+          pip install -q pandas numpy scipy scikit-learn
+          OPENBLAS_NUM_THREADS=1 python range_freeze.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: range_freeze
+          path: out
