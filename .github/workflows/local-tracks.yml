@@ -1,0 +1,34 @@
+name: Hokkaido local tracks
+on:
+  push:
+    branches: [analysis/hok-parcel-20261220]
+    paths: ['.github/workflows/local-tracks.yml','local/tracks.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50558275106
+          github-token: ${{ github.token }}
+          path: inputs
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50558951088
+          github-token: ${{ github.token }}
+          path: inputs
+          merge-multiple: true
+      - run: pip install -q numpy pandas rasterio global-land-mask requests
+      - run: python -u local/tracks.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tracks
+          path: out
+          if-no-files-found: error
