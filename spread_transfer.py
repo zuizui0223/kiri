@@ -13,7 +13,8 @@ runpy.run_path('orog_features.py')
 Path('out').rename('feat')
 runpy.run_path('orog_obs.py')
 Path('out').rename('obs')
-Path('out').mkdir()
+out=Path('out')
+out.mkdir()
 
 met=pd.read_csv('feat/weather.csv.gz',dtype={'key':str},parse_dates=['time'])
 meta=pd.read_csv('feat/meta.csv',dtype={'key':str}).set_index('key')
@@ -26,6 +27,7 @@ assert len(g)==len(met)
 g['low']=(g.V_VV<1000).where(g.V_VV>=0)
 g['dry']=(g.low.eq(True)&g.R1.lt(.1)).where(g.low.notna()&g.R1.ge(0))
 g['fog']=(g.dry.eq(True)&g.RF_TU.ge(95)).where(g.dry.notna()&g.RF_TU.between(0,100))
+g['fog']=g.fog.astype(float)
 g['month']=g.time.dt.month
 g['wx']=g.speed*g.exposure
 g['hit']=g.base<=g.key.map(meta.z)
