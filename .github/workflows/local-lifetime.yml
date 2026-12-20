@@ -1,0 +1,47 @@
+name: Kyushu fog lifetime
+on:
+  push:
+    branches: [analysis/kyushu-fog-lifetime-20261220]
+    paths: ['.github/workflows/local-lifetime.yml','local/lifetime.py','local/transitions.py','local/lifetime_stats.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50556329728
+          github-token: ${{ github.token }}
+          path: in
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50556435172
+          github-token: ${{ github.token }}
+          path: repeat
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50561019055
+          github-token: ${{ github.token }}
+          path: water
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50560712108
+          github-token: ${{ github.token }}
+          path: base
+          merge-multiple: true
+      - run: pip install -q numpy pandas scikit-learn
+      - run: python -u local/lifetime.py && python -u local/transitions.py && python -u local/lifetime_stats.py
+        env: {OPENBLAS_NUM_THREADS: '1'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lifetime
+          path: out
+          if-no-files-found: error
