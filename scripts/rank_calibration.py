@@ -12,6 +12,7 @@ data = pd.read_csv('results/transfer_ht/sites.csv')
 data = data[(data['sample']=='all') & data.year.isin([2012,2014]) &
             (((data.reg=='JP') & (data.target=='fog')) | ((data.reg=='TW') & (data.target=='humid')))].copy()
 assert len(data)==24
+data['observed']=100*np.rint(data.times*data.observed/100)/data.times
 def logits(values):
     return logit(np.clip(values/100, 1e-6, 1-1e-6))
 data['offset'] = logits(data.raw)
@@ -62,4 +63,5 @@ for (mode,local,reg),panel in pred.groupby(['transfer','local','reg']):
         scores.append([mode,local,reg,year,c,len(g),abs(g[c]-g.observed).mean(),spearmanr(g[c].round(6),g.observed.round(6)).statistic])
 scores=pd.DataFrame(scores,columns='transfer local reg year model stations mae rho'.split())
 scores.to_csv(out/'scores.csv',index=False)
-print('BEGIN');print(scores[scores.year==0].to_csv(index=False));print('END')
+print('BEGIN');print(scores.to_csv(index=False));print('END')
+print('BEGINP');print(pred.to_csv(index=False));print('ENDP')
