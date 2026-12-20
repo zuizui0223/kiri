@@ -1,0 +1,35 @@
+name: Leaf wetness transfer on Kyushu and Yakushima
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['leaf_score.py','.github/workflows/leaf_score.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Check profile coverage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..140}; do
+            status=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50587745176 --jq '.conclusion // "waiting"')
+            if [ "$status" = success ]; then exit 0; fi
+            if [ "$status" != waiting ]; then echo "$status"; exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50558494379, github-token: '${{ github.token }}', name: mci-bio_environment, path: input}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50587118360, github-token: '${{ github.token }}', name: islands, path: geom}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50587745176, github-token: '${{ github.token }}', name: leaf, path: exposure}
+      - run: pip install -q numpy pandas scipy
+      - run: OPENBLAS_NUM_THREADS=1 python -u leaf_score.py
+      - uses: actions/upload-artifact@v4
+        with: {name: validation, path: validation}
