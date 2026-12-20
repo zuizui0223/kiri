@@ -127,18 +127,18 @@ for (panel,gid),g in data.groupby(['subset','group']):
  a=design[(design.subset==panel)&(design.group==gid)].iloc[0]
  assert abs(np.std(y)-a.sd)<1e-8
  prev=max(0,np.expm1(old['intercept']+np.dot(old['beta'],(features(g)-old['center'])/old['scale'])))
- def rescale(sd):
-  if b.std()<1e-12:return r
-  scale=min(max(.01,sd/b.std()),mu/(mu-r.min()),(100-mu)/(r.max()-mu))
+ def rescale(sd,r,mu):
+  if r.std()<1e-12:return r
+  scale=min(max(.01,sd/r.std()),mu/(mu-r.min()),(100-mu)/(r.max()-mu))
   return mu+scale*(r-mu)
- v=rescale(a.target)
+ v=rescale(a.target,r,mu)
  assert abs(v.mean()-mu)<1e-10 and v.min()>-1e-8 and v.max()<100+1e-8
  assert np.array_equal(np.sign(np.diff(r)),np.sign(np.diff(v)))
  block=str(int(g.x.mean()//10))+'/'+str(int(g.y.mean()//10))
  pred.append(g.assign(regime=v/100))
  i,j=np.triu_indices(len(g),1)
  ok=y[i]!=y[j]
- for model,w in [('flat',b*0+mu),('base',b),('rank',r),('previous',rescale(prev)),('regime',v)]:
+ for model,w in [('flat',b*0+mu),('base',b),('rank',r),('previous',rescale(prev,r,mu)),('regime',v)]:
   rho=spearmanr(w,y).statistic if np.ptp(w)>0 and np.ptp(y)>0 else np.nan
   wins=.5+.5*np.sign((w[i]-w[j])*(y[i]-y[j]))
   rows.append([panel,gid,block,model,len(g),np.std(w-y),rho,abs(w.std()-y.std()),w.std(),y.std(),ok.sum(),wins[ok].sum(),abs(mu-w.mean())])
@@ -189,7 +189,7 @@ for name,drop in [('full',[]),('without_base_relief',[0,1,2]),('without_inversio
    y=g.fog.values*100
    r=np.sort(g.base.values*100)
    mu=r.mean()
-   v=rescale(targets[i])
+   v=rescale(targets[i],r,mu)
    rr.append([np.std(v-y),abs(v.std()-y.std()),v.std(),y.std()])
   if rr:
    t=np.array(rr)
