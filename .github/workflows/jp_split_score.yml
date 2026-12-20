@@ -1,0 +1,29 @@
+name: jp_split_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["jp_split_score.py",".github/workflows/jp_split_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/jp_split_0.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50587511343
+          pattern: jp_split_inputs-*
+          path: input
+      - run: |
+          pip install -q numpy pandas scipy global-land-mask shapely
+          OPENBLAS_NUM_THREADS=1 python -u jp_split_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp_split_score
+          path: out
