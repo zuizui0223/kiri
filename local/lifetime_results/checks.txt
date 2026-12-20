@@ -1,0 +1,31 @@
+peaks adaptive AP complete 0.06947975139564808
+rank of binary rates 1.0
+peaks raw AP complete 0.03422445762281925
+rank of binary rates 1.0
+peaks single AP complete 0.02506366681091372
+rank of binary rates 1.0
+peaks matched AP complete 0.020108576172282268
+rank of binary rates 1.0
+peaks two AP complete 0.020984038932769834
+rank of binary rates 1.0
+peaks vis AP complete 0.027857622670062733
+rank of binary rates 1.0
+prior_vis
+1.0    12
+0.0     1
+Name: count, dtype: int64
+five adaptive AP complete 0.029940216900516174
+rank of binary rates -0.1
+five raw AP complete 0.022105793986682006
+rank of binary rates 0.8
+five single AP complete 0.034592741046163625
+rank of binary rates -0.3
+five matched AP complete 0.030076200185156155
+rank of binary rates -0.2
+five two AP complete 0.02857209977223776
+rank of binary rates -0.3
+five vis AP complete 0.04308026642306003
+rank of binary rates -0.1
+prior_vis
+1.0    14
+Name: count, dtype: int64
