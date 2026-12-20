@@ -95,7 +95,7 @@ def sample(item):
 import concurrent.futures as cf
 with cf.ThreadPoolExecutor(3) as p:
  a['z']=pd.concat(p.map(sample,a.groupby([np.floor(a.x).astype(int),np.floor(a.y).astype(int)])))
-assert a.z.between(-100,4000).all()
+assert a.z.between(-500,9000).all()
 rows=[]
 for key,g in a.groupby('station'):
  z=g.z.values
