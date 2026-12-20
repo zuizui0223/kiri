@@ -1,4 +1,4 @@
-name: Hokkaido local peaks
+name: Kyushu summit parcel test
 on:
   push:
     branches: [analysis/hok-parcel-20261220]
@@ -28,7 +28,8 @@ jobs:
           path: repeat
           merge-multiple: true
       - run: pip install -q numpy pandas rasterio global-land-mask requests scikit-learn
-      - run: python -u local/peaks.py
+      - run: python -u local/peaks.py && python -u local/paired_months.py
+        env: {OPENBLAS_NUM_THREADS: '1'}
       - uses: actions/upload-artifact@v4
         with:
           name: peaks

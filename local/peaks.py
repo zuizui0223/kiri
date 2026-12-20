@@ -77,7 +77,7 @@ for path in ["in","repeat"]:
    def interp(k,y,x):
     a=s["v"+str(k)]
     assert y.min()>=0 and x.min()>=0 and y.max()<a.shape[1]-1 and x.max()<a.shape[2]-1
-    return map_coordinates(a,[t,y,x],order=1)
+    return map_coordinates(a,[t,y,x],order=1,output=np.float64)
    T,D,U,V=[interp(k,y,x) for k in range(4)]
    v=np.hypot(U,V).clip(.01)
    d.loc[g.index,"raw"]=np.minimum(100,100*es(D)/es(T))
@@ -106,7 +106,9 @@ for km in [10,5,30]:
  a["net"]=z[-1]-z[0]
  a["height"]=z[-1]
  a["vapor"]=1000*mix(np.minimum(T,D),p)
- tau=1800*3600*a.speed.values/(km*1000)
+ tau=1800*3600*a.speed.to_numpy(dtype=np.float64)/(km*1000)
+ assert np.isfinite([T,D,p,tau]).all() and tau.min()>0
+ print(km,T.dtype,tau.dtype,T.min(),T.max())
  for col,v in zip(["parcel","water","formed","lost","peak","endT"],move(z,T,D,p,tau)):
   a[col]=v
  a["combined"]=(a.raw+a.parcel)/2
