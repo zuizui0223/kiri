@@ -71,11 +71,19 @@ d['pred']=np.nanmean(np.where(daylight,scores,np.nan),axis=0)
 d['unsupported']=np.nanmean(np.where(daylight,d.z.values-shift<ground,np.nan),axis=0)
 print('SITES',len(d),'year',d.yr.unique(),flush=True)
 d.to_csv('out/stations.csv',index=False)
+matched=[]
 rows=[]
 for km,minimum in [(125,3),(125,2),(250,3)]:
  for gid,g in enumerate(sets(d,km,minimum)):
   common=hours[hours.id.isin(g.key)].pivot(index='t',columns='id',values='fog').dropna()
   if len(common)<100 or common.index.month.nunique()<10:continue
+  sampled=common.index.intersection(times)
+  if len(sampled):
+   cols=d.index.get_indexer(g.index)
+   clock=times.get_indexer(sampled)
+   obs=common.loc[sampled,g.key].mean().values*100
+   val=scores[np.ix_(clock,cols)].mean(axis=0)*100
+   matched.append(dict(km=km,minimum=minimum,gid=gid,n=len(g),times=len(sampled),months=sampled.month.nunique(),flat=obs.std(),physical=np.std(obs-val),rho=spearmanr(obs,val).statistic,mci_rho=spearmanr(obs,g.cif_day).statistic))
   y=common.mean().loc[g.key].values*100
   field=g.pred.values*100
   anomaly=field-field.mean()
@@ -83,6 +91,9 @@ for km,minimum in [(125,3),(125,2),(250,3)]:
   if anomaly.std()>0:anomaly*=min(1,mu/(-anomaly.min()),(100-mu)/anomaly.max())
   def rho(x):return spearmanr(x,y).statistic if np.ptp(x)>0 and np.ptp(y)>0 else np.nan
   rows.append(dict(km=km,minimum=minimum,gid=gid,n=len(g),hours=len(common),flat=y.std(),model=np.std(y-anomaly),mci_rho=rho(g.cif_day),model_rho=rho(anomaly),below=g.unsupported.mean(),keys=' '.join(g.key)))
+matched=pd.DataFrame(matched)
+matched.to_csv('out/simultaneous.csv',index=False)
+print('SAME_HOURS',matched.to_csv(index=False))
 r=pd.DataFrame(rows)
 print('RESULTS',r.to_csv(index=False))
 r.to_csv('out/scores.csv',index=False)
