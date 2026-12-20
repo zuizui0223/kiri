@@ -1,0 +1,33 @@
+name: range_base
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["range_base.py",".github/workflows/range_base.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - run: |
+          pip install -q numpy pandas requests
+          PYTHONPATH=frozen python range_base.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: range_base
+          path: baseline.csv
