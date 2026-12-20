@@ -2,7 +2,7 @@ name: Taiwan high mountain road and camera audit
 on:
   push:
     branches: [analysis/taiwan-high-road-camera]
-    paths: ['scripts/taiwan_high_archive.py','.github/workflows/taiwan-high-archive.yml']
+    paths: ['scripts/taiwan_high_archive_detail.py','.github/workflows/taiwan-high-archive.yml']
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q requests beautifulsoup4
-      - run: python -u scripts/taiwan_high_archive.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: taiwan-high-source-audit, path: results/taiwan_high}
+      - run: python -u scripts/taiwan_high_archive_detail.py
+
