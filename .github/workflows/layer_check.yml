@@ -1,0 +1,28 @@
+name: layer_check
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["layer_check.py",".github/workflows/layer_check.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50590474963
+          name: layer_base
+          path: in
+      - run: |
+          pip install -q requests pandas
+          python -u layer_check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layer_check
+          path: out
