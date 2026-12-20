@@ -55,7 +55,7 @@ for reg,t in q.groupby('reg'):
      err=abs(z[k]-z.obs)
      metrics.append([reg,target,panel,yr,len(z),b.utc.nunique(),int(b.obs.sum()),k,err.mean(),rho(z.obs,z[k]),rho(z.obs,z.mci),(err<abs(z.MCI-z.obs)).sum()])
     if yr==0 and panel in ['all','covered']:
-     g=b.groupby([b.utc.dt.to_period('M'),b.station])[['obs',*models]].sum().unstack()
+     g=b.groupby([b.utc.dt.to_period('M'),b.station])[['obs','mci',*models]].sum().unstack()
      n=b[b.station==locs[0]].groupby(b.utc.dt.to_period('M')).size().values
      w=np.random.default_rng(72).multinomial(len(n),np.ones(len(n))/len(n),5000)
      def p(k):return 100*(w@g[k].values)/(w@n)[:,None]
