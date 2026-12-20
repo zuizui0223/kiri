@@ -65,11 +65,14 @@ def earthenv_at(lon, lat) -> tuple[np.ndarray, str]:
     print("EARTHENV files", [f["name"] for f in files], flush=True)
     if len(monthly) != 12:
         return np.full(len(lon), np.nan), ""
+    import os
+    os.environ.pop("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", None)    # figshare URLs have no file extension
     vals = []
     for f in monthly:
         for k in range(3):
             try:
-                with rio.open("/vsicurl/" + f["download_url"]) as src:
+                url = requests.get(f["download_url"], stream=True, timeout=60, allow_redirects=True).url   # signed storage URL
+                with rio.open("/vsicurl/" + url) as src:
                     if not vals:
                         print("EARTHENV meta", src.crs, src.width, src.height, src.dtypes[0], src.nodata, src.block_shapes[0], flush=True)
                     v = np.array([x[0] for x in src.sample(list(zip(lon, lat)))], float)
