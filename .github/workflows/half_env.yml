@@ -1,0 +1,25 @@
+name: half_env
+on:
+  push:
+    branches: [analysis/mountain-half-20261220]
+    paths: ['half_env.py','.github/workflows/half_env.yml','RUN_half_env']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    strategy:
+      fail-fast: false
+      matrix:
+        month: [1,2,3,4,5,6,7,8,9,10,11,12]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u half_env.py ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: env-${{ matrix.month }}
+          path: out
