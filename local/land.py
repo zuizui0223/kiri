@@ -37,10 +37,11 @@ import rasterio as rio
 from global_land_mask import globe
 tiles={}
 
-def terrain(x,y):
+def terrain(x,y,ix=None,iy=None):
+ if ix is None:ix,iy=np.floor(x).astype(int),np.floor(y).astype(int)
  z=np.zeros(x.shape)
- for i,j in set(zip(np.floor(x).astype(int),np.floor(y).astype(int))):
-  take=(np.floor(x)==i)&(np.floor(y)==j)
+ for i,j in set(zip(ix,iy)):
+  take=(ix==i)&(iy==j)
   if (i,j) not in tiles:
    name=f'Copernicus_DSM_COG_30_N{j:02}_00_E{i:03}_00_DEM'
    import requests
@@ -53,7 +54,16 @@ def terrain(x,y):
     r.raise_for_status()
     with rio.MemoryFile(r.content) as m,m.open() as ds:tiles[i,j]=(ds.read(1),ds.transform)
   if tiles[i,j] is not None:
-   a,tr=tiles[i,j];z[take]=a[tuple(rio.transform.rowcol(tr,x[take],y[take]))]
+   a,tr=tiles[i,j]
+   rr,cc=map(np.asarray,rio.transform.rowcol(tr,x[take],y[take]))
+   di=(cc>=a.shape[1]).astype(int)-(cc<0).astype(int)
+   dj=(rr<0).astype(int)-(rr>=a.shape[0]).astype(int)
+   outside=(di!=0)|(dj!=0)
+   values=np.zeros(len(rr))
+   values[~outside]=a[rr[~outside],cc[~outside]]
+   if outside.any():
+    values[outside]=terrain(x[take][outside],y[take][outside],i+di[outside],j+dj[outside])
+   z[take]=values
  return z
 
 theta=np.arange(72)*np.pi/36
