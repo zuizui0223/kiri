@@ -2,7 +2,7 @@ name: layer_final
 on:
   push:
     branches: [analysis/jp-fog-contact-20261220]
-    paths: ["layer_final.py",".github/workflows/layer_final.yml"]
+    paths: ["results/layer_*.csv","layer_final.py",".github/workflows/layer_final.yml"]
 permissions:
   contents: read
   actions: read
