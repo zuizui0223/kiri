@@ -144,17 +144,17 @@ def cmd_summary(out: Path) -> None:
         a = pd.read_csv(out / "amedas_stations.csv", dtype={"block_no": str})
         a["rise5"] = a.elev - a.dem_min5
         a["contact"] = a.rise5 >= 300
-        rc = [c for c in a if c.startswith("rh_")]
+        rc = sorted(c for c in a if c.startswith("rh_"))      # chronological; last = latest check day
         a["rh_now"] = a[rc[-1]] >= 20
         a["rh_since_2021"] = (a[[c for c in rc if c >= "rh_2021"]] >= 20).all(axis=1)
-        rc = sorted(rc)
+        a["rh_first"] = a[rc].ge(20).idxmax(axis=1).str[3:7].where(a[rc].ge(20).any(axis=1))
         pub = a.drop(columns=["lat", "lon", "prec_no"])
         pub.to_csv(out / "amedas_inventory.csv", index=False)
         hum = a[a.rh_now]
         lines += ["## Stations with hourly humidity (2024-07-15 ≥ 20 h)", "",
                   f"Active stations {len(a)}; with humidity {len(hum)} (since 2021: {int(a.rh_since_2021.sum())}); "
                   f"humidity & elevation ≥ 500 m {int((hum.elev >= 500).sum())}; humidity & contact (≥ 300 m above 5 km min) "
-                  f"{int(hum.contact.sum())}", "",
+                  f"{int(hum.contact.sum())}; first check year with humidity {hum.rh_first.value_counts().sort_index().to_dict()}", "",
                   "|Kind|Block|Name|Elev m|Rise 5 km m|Contact|RH by check day|", "|---|---|---|---:|---:|---|---|"]
         for r in hum.sort_values("elev", ascending=False).itertuples():
             lines.append(f"|{r.kind}|{r.block_no}|{r.name}|{r.elev:.0f}|{r.rise5:.0f}|{'yes' if r.contact else ''}|"
