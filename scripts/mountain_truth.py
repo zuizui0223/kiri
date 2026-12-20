@@ -301,6 +301,9 @@ CODIS = "https://codis.cwa.gov.tw"
 CODIS_STATIONS = ["467530", "467550", "467650", "466910", "466930"]  # Alishan, Yushan, Sun Moon Lake, Anbu, Zhuzihu
 
 
+_CODIS_META: dict = {}
+
+
 def codis_block(sess, st: str, y: int, m: int, k: int) -> list:
     import calendar
     end = m + k - 1
@@ -314,10 +317,13 @@ def codis_block(sess, st: str, y: int, m: int, k: int) -> list:
             r.raise_for_status()
             a = r.json()["data"][0]
             assert a["StationID"] == st
+            if st not in _CODIS_META:
+                _CODIS_META[st] = {k2: v for k2, v in a.items() if k2 != "dts"}
+                print("CODISMETA", st, str(_CODIS_META[st])[:300], flush=True)
             return a["dts"]
         except Exception as e:  # noqa: BLE001
             if i == 2:
-                print("CODISFAIL", st, y, m, k, str(e)[:80], flush=True)
+                print("CODISFAIL", st, y, m, k, repr(e)[-300:], flush=True)
                 return []
             time.sleep(3 * (i + 1))
 
@@ -351,8 +357,8 @@ def cmd_codis(out: Path) -> None:
         sess.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS})
         for y in ISD_YEARS:
             t0, rows = time.time(), []
-            for m in (1, 4, 7, 10):
-                rows += codis_block(sess, st, y, m, 3)
+            for m in range(1, 13):
+                rows += codis_block(sess, st, y, m, 1)
             if not rows:
                 continue
             f = pd.DataFrame(dict(
@@ -373,8 +379,10 @@ def cmd_codis(out: Path) -> None:
                 pd.DataFrame(res).to_csv(out / "codis_years.csv", index=False)
             print("CODIS", *d.values(), f"{time.time() - t0:.0f}s", flush=True)
 
-    with ThreadPoolExecutor(len(CODIS_STATIONS)) as ex:
+    with ThreadPoolExecutor(3) as ex:
         list(ex.map(station, CODIS_STATIONS))
+    pd.DataFrame([dict(sid="TW" + k, **{kk: str(vv) for kk, vv in v.items()}) for k, v in _CODIS_META.items()]).to_csv(
+        out / "codis_response_meta.csv", index=False)
     pd.DataFrame(res).to_csv(out / "codis_years.csv", index=False)
 
 
