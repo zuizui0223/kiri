@@ -1,0 +1,69 @@
+name: Sentinel-2 cloud frequency ground validation
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/s2_ground.py', '.github/workflows/s2-ground.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: s2-ground
+  cancel-in-progress: true
+env:
+  PIP: numpy pandas scipy requests rasterio pyproj
+  GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+  CPL_VSIL_CURL_ALLOWED_EXTENSIONS: .tif
+  GDAL_HTTP_MAX_RETRY: '4'
+  GDAL_HTTP_RETRY_DELAY: '2'
+jobs:
+  stations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python scripts/s2_ground.py stations --out out
+      - uses: actions/upload-artifact@v4
+        with: {name: s2g-stations, path: out/stations.csv, retention-days: 30}
+  match:
+    needs: stations
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: s2g-stations, path: out}
+      - run: python scripts/s2_ground.py match --stations out/stations.csv --chunk ${{ matrix.chunk }}/20 --out m
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 's2g-m-${{ matrix.chunk }}', path: m, retention-days: 30, if-no-files-found: ignore}
+  score:
+    needs: match
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: s2g-stations, path: out}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 's2g-m-*', merge-multiple: true, path: in}
+      - run: python scripts/s2_ground.py score --inp in --stations out/stations.csv --out res
+      - name: Publish (no coordinates)
+        run: |
+          cd res
+          printf '\nRun %s, commit %s.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/s2-ground
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "S2 ground validation, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/s2-ground
