@@ -1,0 +1,27 @@
+name: German terrain and saturation histories
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['orog_weather.py','.github/workflows/orog_weather.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  profiles:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50590742350, github-token: '${{ github.token }}', name: orog_pool, path: pool}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50590474963, github-token: '${{ github.token }}', name: layer_base, path: layer}
+      - run: pip install -q numpy scipy pandas xarray zarr gcsfs
+      - run: python -u orog_weather.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'oro-${{ matrix.part }}', path: out}
