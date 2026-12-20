@@ -1,0 +1,13 @@
+bucket,date,band,segments,mbytes
+noaa-himawari8,2016/07/15,B03,3,448.0
+noaa-himawari8,2016/07/15,B07,1,22.1
+noaa-himawari8,2016/07/15,B13,1,24.3
+noaa-himawari8,2016/07/15,B15,1,23.6
+noaa-himawari8,2021/07/15,B03,10,342.2
+noaa-himawari8,2021/07/15,B07,10,22.3
+noaa-himawari8,2021/07/15,B13,10,24.8
+noaa-himawari8,2021/07/15,B15,10,24.0
+noaa-himawari9,2024/07/15,B03,10,329.7
+noaa-himawari9,2024/07/15,B07,10,22.6
+noaa-himawari9,2024/07/15,B13,10,24.6
+noaa-himawari9,2024/07/15,B15,10,23.9
