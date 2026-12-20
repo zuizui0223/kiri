@@ -58,10 +58,6 @@ for part in range(20):
     X,Y=d.LONGITUDE.values,d.LATITUDE.values
     T,D,R=at(X,Y,surf).T
     d["raw"]=np.minimum(100,100*es(D)/es(T))
-    R=np.maximum(0,R*1000)
-    d["rain_opt"]=np.log1p(1.1*(R/18)**.75)
-    d["br"]=np.expm1(d.rain_opt)
-    d["rain_km"]=K/(K/50+d.br)
     vals=at(X,Y,air)[:,:,::-1]
     dem=relief(X,Y,np.zeros_like(X),np.zeros_like(Y))[3][:,0]
     d["dem"]=dem
@@ -72,7 +68,6 @@ for part in range(20):
     up=at(xx,yy,air)[:,:,::-1]
     source=interp(up,H)
     near=interp(vals,H+100)
-    surf=interp(vals,H)
     moist=expit((d.raw.values-90)/4)
     speed=np.hypot(u,v)
     sea=(ridge<=0.5).mean(axis=1)
