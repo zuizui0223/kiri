@@ -1,0 +1,22 @@
+name: Hokkaido local land
+on:
+  push:
+    branches: [analysis/hok-local-air-20261220]
+    paths: ['.github/workflows/local-land.yml','local/land.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy pandas requests rasterio global-land-mask
+      - run: python -u local/land.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: land
+          path: out
+          if-no-files-found: error
