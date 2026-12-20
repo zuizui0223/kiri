@@ -6,13 +6,13 @@ from __future__ import annotations
 
 import argparse
 import glob
+import re
 import shutil
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-EARTHENV = ["https://data.earthenv.org/cloud/MODCF_meanannual.tif"]
 EPS = 1e-4
 PRED = {"earthenv": "EarthEnv cloud 1 km", "s2": "kiri Sentinel-2 cloud 20 m", "mci": "kiri MCI 90 m"}
 
@@ -57,18 +57,35 @@ def panels(inv: Path) -> dict[str, pd.DataFrame]:
 
 # ------------------------------------------------------------------ predictors
 def earthenv_at(lon, lat) -> tuple[np.ndarray, str]:
+    """Annual mean of the 12 EarthEnv monthly cloud frequencies (authors' figshare deposit 10.6084/m9.figshare.1531955)."""
     import rasterio as rio
-    for u in EARTHENV:
-        try:
-            with rio.open("/vsicurl/" + u) as f:
-                print("EARTHENV", u, f.width, f.height, f.dtypes[0], f.nodata, f.block_shapes[0], f.scales, flush=True)
-                v = np.array([x[0] for x in f.sample(list(zip(lon, lat)))], float)
-                if f.nodata is not None:
-                    v[v == f.nodata] = np.nan
-                return v / 10000.0, u
-        except Exception as e:  # noqa: BLE001
-            print("EARTHENV_FAIL", u, str(e)[:120], flush=True)
-    return np.full(len(lon), np.nan), ""
+    import requests
+    files = requests.get("https://api.figshare.com/v2/articles/1531955/files?page_size=100", timeout=60).json()
+    monthly = sorted((f for f in files if re.fullmatch(r"MCD09_mean_\d\d\.tif", f["name"])), key=lambda f: f["name"])
+    print("EARTHENV files", [f["name"] for f in files], flush=True)
+    if len(monthly) != 12:
+        return np.full(len(lon), np.nan), ""
+    vals = []
+    for f in monthly:
+        for k in range(3):
+            try:
+                with rio.open("/vsicurl/" + f["download_url"]) as src:
+                    if not vals:
+                        print("EARTHENV meta", src.crs, src.width, src.height, src.dtypes[0], src.nodata, src.block_shapes[0], flush=True)
+                    v = np.array([x[0] for x in src.sample(list(zip(lon, lat)))], float)
+                    if src.nodata is not None:
+                        v[v == src.nodata] = np.nan
+                vals.append(v)
+                break
+            except Exception as e:  # noqa: BLE001
+                print("EARTHENV_FAIL", f["name"], str(e)[:120], flush=True)
+                if k == 2:
+                    return np.full(len(lon), np.nan), ""
+    v = np.nanmean(np.vstack(vals), axis=0)
+    med = np.nanmedian(v)
+    scale = 10000.0 if med > 100 else (100.0 if med > 1 else 1.0)
+    print("EARTHENV raw median", med, "scale", scale, flush=True)
+    return v / scale, "figshare 10.6084/m9.figshare.1531955 (mean of MCD09_mean_01..12)"
 
 
 def s2_freq(match_dir: Path) -> pd.Series:
@@ -148,18 +165,19 @@ def main(argv=None) -> None:
     s2 = s2_freq(a.s2)
     print("S2 stations with ≥ 50 valid scenes", len(s2), flush=True)
     P = panels(a.inv)
+    pts = pd.concat(P.values()).drop_duplicates("site")
+    ev, src_used = earthenv_at(pts.lon.to_numpy(float), pts.lat.to_numpy(float))
+    ee = pd.Series(ev, index=pts.site.to_numpy())
     lines = ["# Public cloud data versus kiri on mountain truth", "",
              "Protocol: docs/PUBLIC_BENCHMARK_PLAN.md (fixed before computing). Spearman with 95% site-bootstrap interval; "
              "leave-one-site-out calibration logit(y) = a + b·logit(x) (+ country intercept). MAE: panel A and D days per year, "
              "B and C percentage points. 'Common set' = sites where every predictor is available.", ""]
     allrows = []
-    src_used = ""
     for name, d in P.items():
         d = d.copy()
         d["mci"] = np.asarray(point_layers(clim, d.lon.to_numpy(float), d.lat.to_numpy(float),
                                            d.elev.to_numpy(float))["cif_annual"], float)
-        d["earthenv"], src = earthenv_at(d.lon.to_numpy(float), d.lat.to_numpy(float))
-        src_used = src_used or src
+        d["earthenv"] = d.site.map(ee)
         d["s2"] = d.isd.map(s2) if len(s2) else np.nan
         unit = 365.0 if name[0] in "AD" else 100.0
         d.drop(columns=["lat", "lon"]).to_csv(a.out / f"{name}_sites.csv", index=False)
