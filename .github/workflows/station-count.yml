@@ -1,0 +1,16 @@
+name: Mountain calibration station counts
+on:
+  push:
+    branches: [analysis/mci-calibration-station-count]
+    paths: ['scripts/station_count.py','.github/workflows/station-count.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy
+      - run: python scripts/station_count.py
+      - uses: actions/upload-artifact@v4
+        with: {name: station-count, path: results/station_count}
