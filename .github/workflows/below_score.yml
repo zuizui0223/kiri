@@ -1,0 +1,29 @@
+name: below_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["below_score.py",".github/workflows/below_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/saturation.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50559063206
+          pattern: below_env-*
+          path: env
+      - run: |
+          pip install -q numpy pandas scipy
+          python -u below_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: below_score
+          path: out
