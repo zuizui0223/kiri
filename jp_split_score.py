@@ -112,3 +112,42 @@ print('ENDSUMMARY')
 if saved.exists():
  pd.testing.assert_frame_equal(pd.read_csv('results/jp_split_scores.csv'),s,atol=1e-6,rtol=1e-6)
  print('VERIFIED',len(s))
+
+if saved.exists():
+ from scipy.cluster.hierarchy import linkage,fcluster
+ from scipy.spatial.distance import squareform
+ fresh=d[~d.prior].copy()
+ keys=fresh.groupby('key').size()
+ for label,u in [('modern',fresh[(fresh.era=='latest')&(fresh['last']==2024)]),('common',fresh[fresh.key.isin(keys[keys==2].index)]),('fresh',fresh),('noHokkaido',fresh[fresh.area!='Hokkaido']),('thinned',fresh),('compact',fresh)]:
+  for era,v in u.groupby('era'):
+   rows=[]
+   for area,g in v.groupby('area'):
+    g=g.sort_values(['months','n'],ascending=False).drop_duplicates(['x','y']).reset_index(drop=True)
+    if len(g)<3:continue
+    la,lo=np.radians(g.y.values),np.radians(g.x.values)
+    dist=12742*np.arcsin(np.sqrt(np.sin((la[:,None]-la)/2)**2+np.cos(la[:,None])*np.cos(la)*np.sin((lo[:,None]-lo)/2)**2))
+    if label=='compact':g['cl']=fcluster(linkage(squareform(dist,checks=False),method='complete'),125,criterion='distance')
+    else:g['cl']=1
+    if label=='thinned':
+     take=[]
+     for i in g.index:
+      if all(dist[i,j]>10 for j in take):take.append(i)
+     g=g.loc[take]
+    for _,q in g.groupby('cl'):
+     if len(q)<3:continue
+     b=q.cif_day.values*100;y=q.fog.values*100
+     a=np.sort(b)[q.sat.values.argsort().argsort()]
+     assert abs(a.mean()-b.mean())<1e-10
+     rho=lambda z:spearmanr(z,y).statistic if np.ptp(y)>0 else np.nan
+     rows.append([len(q),np.std(b-y),np.std(a-y),rho(b),rho(a),(q.z>=500).sum(),(q.z<100).sum(),q.overlap.mean()])
+     if label=='fresh':
+      print('FLAG',era,area,q[['front','pacific','winter','overlap']].mean().round(4).tolist(),q['last'].min(),q['last'].max())
+   if rows:
+    x=np.array(rows)
+    print('SENS',label,era,len(x),x[:,0].sum(),np.nanmean(x[:,1:5],axis=0),x[:,5:7].sum(axis=0))
+    if label=='fresh':
+     for k in [1,3]:
+      delta=x[:,k+1]-x[:,k]
+      delta=delta[np.isfinite(delta)]
+      print('CI',era,k,np.quantile(np.random.default_rng(77).choice(delta,(10000,len(delta))).mean(axis=1),[.025,.975]))
+   else:print('SENS',label,era,'no groups')
