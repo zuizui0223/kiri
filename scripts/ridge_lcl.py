@@ -186,6 +186,18 @@ add('gapAll',A+['fmargin'+str(k) for k in scales],'ascAll')
 add('netAll',A+['fnet'+str(k) for k in scales],'ascAll')
 add('wrongAll',A+['frev'+str(k) for k in scales])
 add('dryAll',A+['flee'+str(k) for k in scales],'ascAll','gapAll','netAll','wrongAll','logOnly','MCI')
+# Post-hoc controls: net height alone, condensation requirement alone,
+# same signed margin with a local instead of an upstream dewpoint depression.
+for k in scales:
+ s=str(k)
+ height=d['up'+s]-d['down'+s]
+ d['relief'+s]=weight*np.arcsinh(height/100)
+ d['need'+s]=weight*np.arcsinh(d['lcl'+s]/100)
+ d['local'+s]=weight*np.arcsinh((height-125*d.dep)/100)
+for tag in ['relief','need','local']:
+ add(tag+'All',A+[tag+str(k) for k in scales],'ascAll')
+ pairs.append((tag+'All','netAll'))
+pairs.extend([('logOnly','netAll'),('MCI','netAll')])
 n=len(train)
 
 assert np.allclose(d.mci.iloc[:n],train.mci,atol=.0001)
