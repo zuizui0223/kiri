@@ -27,8 +27,15 @@ jobs:
           run-id: 50590877192
           pattern: layer_env-*
           path: prof
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50590702946
+          name: layer_pool
+          path: catalog
       - run: |
           pip install -q numpy scipy pandas
+          echo "Checking profile dimensions"
           python -u layer_score.py
       - uses: actions/upload-artifact@v4
         with:
