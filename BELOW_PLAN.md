@@ -1,0 +1,7 @@
+# Near-surface test after RANGE_RESULTS
+
+Previously examined sites, exploratory only. Keep the same 64 primary sites, solar day/night, and compact groups. Repeat on stations with effectively full lowest-level substitution and on partial or no substitution, requiring ≥3 per region. No external observations enter the fixed correction.
+
+Use ERA5 2 m temperature, dewpoint, 10 m wind, boundary layer height, and model levels 137 and 130. Six dates per month across 2016 and 2020, at three-hour spacing (576 timestamps). Ground height estimated as level 137 minus 10 m. Use station elevation minus this grid terrain clipped to ±1000 m. Apply temperature and dewpoint lapse rates of 6.5 and 2 K/km. At night blend toward the observed lower-layer temperature gradient under calm shallow conditions. Limit positive inversion gradient to 10 K/km. Add cooling up to 2 K proportional to negative all-azimuth 5 km relative elevation (saturating at 100 m), attenuated by wind and boundary layer depth. All rates are diagnostic assumptions.
+
+Define saturation proxy as mean logistic((1 K − corrected dewpoint depression)/0.5 K). Use a 50% blend toward the proxy multiplied by the original fallback share. Score raw humidity, lapse-only and full correction with identical weights. Include an ungated blend and the proxy alone as sensitivity checks. Evaluate region-mean centered RMSE and Spearman, near pairs ≤125 km, and paired region resampling. Both outcomes must improve to support deployment. Proxy is not a calibrated probability. No changes to beta.
