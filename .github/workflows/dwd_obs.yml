@@ -1,0 +1,30 @@
+name: dwd_obs
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["dwd_obs.py",".github/workflows/dwd_obs.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  obs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50594652578
+          name: external_network_inventory
+          path: inv
+      - run: |
+          pip install -q numpy pandas scipy requests
+          python -u dwd_obs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dwd_obs
+          path: out
