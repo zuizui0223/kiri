@@ -1,0 +1,24 @@
+name: Cold air terrain budget leave-region-out
+on:
+  push:
+    branches: [analysis/cold-air-budget-20261220]
+    paths: ['local/cold_air_budget.py','local/cold_air_budget_fit.py','.github/workflows/cold-air-budget.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590954616, github-token: '${{ github.token }}', path: frozen, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50593858786, name: shallow-results, github-token: '${{ github.token }}', path: prior}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/cold_air_budget.py
+      - run: python -u local/cold_air_budget_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: cold-air-budget-results, path: out, if-no-files-found: error}
