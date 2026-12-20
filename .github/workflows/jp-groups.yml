@@ -1,0 +1,31 @@
+name: Japan epiphyte audit
+on:
+  push:
+    branches: [analysis/japan-epiphytes-20261220]
+    paths: ['scripts/jp_epiphyte_group.py','.github/workflows/jp-groups.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pandas numpy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: obs
+      - run: ls -R obs && python -u scripts/jp_epiphyte_group.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jp-group-${{ matrix.group }}
+          path: audit/
