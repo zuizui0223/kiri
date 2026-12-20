@@ -1,0 +1,13 @@
+mode,area,panel,width,n,clusters,events,model,rmse_pp,centered_pp,rho
+coded,Taiwan,all,100,3,1,204,cal,8.7155744,4.2389155,1
+coded,Taiwan,all,100,3,1,204,half,8.8521003,4.5129643,0.8660254
+coded,Taiwan,all,200,5,1,308,cal,7.8970828,4.365166,0.6
+coded,Taiwan,all,200,5,1,308,half,7.9353072,4.4339438,0.9
+coded,Taiwan,all,300,5,1,308,cal,7.8970828,4.365166,0.6
+coded,Taiwan,all,300,5,1,308,half,7.9353072,4.4339438,0.9
+visibility,Taiwan,all,100,3,1,385,cal,18.7349332,9.7239905,0.5
+visibility,Taiwan,all,100,3,1,385,half,18.6507361,9.560765,0.8660254
+visibility,Taiwan,all,200,5,1,489,cal,15.0793172,9.6103957,0.1
+visibility,Taiwan,all,200,5,1,489,half,14.939899,9.3901268,0.6
+visibility,Taiwan,all,300,5,1,489,cal,15.0793172,9.6103957,0.1
+visibility,Taiwan,all,300,5,1,489,half,14.939899,9.3901268,0.6
