@@ -1,4 +1,4 @@
-"""GBIF feasibility only. No occurrence coordinates exported."""
+"""GBIF target group collection. No occurrence coordinates exported."""
 import requests, re, time, json, csv, math, concurrent.futures as cf
 from pathlib import Path
 from collections import Counter
@@ -18,7 +18,7 @@ def get(route,**params):
 def run(name):
     m=get('species/match',name=name,kingdom='Fungi' if name.startswith(('Usnea','Parmelia','Alectoria','Bryoria')) else 'Plantae')
     print('MATCH',name,m.get('scientificName'),m.get('matchType'),m.get('status'),flush=True)
-    if m['matchType']!='EXACT': raise ValueError(str(m)[:350])
+    if m['matchType']!='EXACT' and not (name=='Pyrrosia' and m['usageKey']==3229304 and m['canonicalName']==name and m['rank']=='GENUS' and m['family']=='Polypodiaceae' and m['status']=='ACCEPTED'): raise ValueError(str(m)[:350])
     key=m.get('acceptedUsageKey') or m['usageKey']
     rows=[]
     for off in range(0,99900,300):
