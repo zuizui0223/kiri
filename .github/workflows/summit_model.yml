@@ -1,0 +1,34 @@
+name: summit_model
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["summit_model.py",".github/workflows/summit_model.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50588424318
+          name: summit_base
+          path: in
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50588443410
+          pattern: summit_env-*
+          path: met
+      - run: |
+          pip install -q pandas numpy scipy rasterio requests
+          python -u summit_model.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: summit_model
+          path: out
