@@ -1,0 +1,30 @@
+name: Frozen Kyushu transfer without holdout labels
+on:
+  push:
+    branches: [analysis/honshu-taiwan-net-transfer-20261220]
+    paths: ['scripts/ht_predict.py','.github/workflows/ht-predict.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn rasterio requests global-land-mask
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50558836233, github-token: '${{ github.token }}', pattern: 'ht-[0-9]*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50555384117, github-token: '${{ github.token }}', pattern: 'kfog-*', path: air, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50556067223, github-token: '${{ github.token }}', pattern: 'kyushu-fog-check', path: train, merge-multiple: true}
+      - run: python -u scripts/ht_predict.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ht-predict, path: out/}
