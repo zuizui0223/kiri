@@ -107,3 +107,28 @@ for name,t in s.groupby('panel'):
 if saved.exists():
  pd.testing.assert_frame_equal(pd.read_csv('results/spread_groups.csv',dtype={'wins':float}),s,check_dtype=False,atol=1e-7,rtol=1e-7)
  print('VERIFIED',len(s))
+
+diag=[]
+for (panel,gid),g in pd.concat(preds).groupby(['panel','gid']):
+ b=g.base.to_numpy()*100
+ r=g.ranked.to_numpy()*100
+ a=g.spread.to_numpy()*100
+ y=g.fog.to_numpy()*100
+ f=b.mean()
+ scale=a.std()/b.std() if b.std()>1e-10 else 1
+ for k,v in [('flat',b*0+f),('half',f+.5*(r-f)),('scale_only',f+scale*(b-f)),('spread',a),('base',b)]:
+  diag.append([panel,gid,k,np.std(v-y),np.mean((v-y)**2),abs(v.std()-y.std()),np.ptp(y)>0])
+q=pd.DataFrame(diag,columns='panel gid model rmse mse sd_error varies'.split())
+print('DIAGNOSTICS')
+print(q.groupby(['panel','model']).agg(rmse=('rmse','mean'),mse=('mse','mean'),sd_error=('sd_error','mean')).to_csv(float_format='%.8g'))
+print('ENDDIAGNOSTICS')
+for panel,g in q.groupby('panel'):
+ t=g.pivot(index='gid',columns='model',values='rmse')
+ print('BEAT',panel,(t.drop(columns='spread').sub(t.spread,axis=0)>1e-9).sum().to_dict())
+ w=s[(s.panel==panel)&(s.model=='spread')].set_index('gid')
+ u=s[(s.panel==panel)&(s.model=='base')].set_index('gid')
+ for k in ['rmse','rho']:
+  dx=(w[k]-u[k]).dropna()
+  print('LOO',panel,k,[(int(i),round(float(dx.drop(i).mean()),5)) for i in dx.index])
+ print('VARIES',panel,g[g.varies].groupby('model').rmse.mean().to_dict())
+q.to_csv('out/controls.csv',index=False)
