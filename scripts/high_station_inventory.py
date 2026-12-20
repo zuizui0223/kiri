@@ -34,11 +34,13 @@ def codis(code):
             start=f'{year}-{month:02d}-01'
             end=f'{year}-{month+2:02d}-{calendar.monthrange(year,month+2)[1]}'
             base='https://codis.cwa.gov.tw'
-            payload=dict(type='report_date',date=start+'T00:00:00+08:00',start=start+'T00:00:00',end=end+'T23:59:59',stn_ID=code,stn_type='auto',more='',item='')
+            payload=dict(type='report_date',date=start+'T00:00:00+08:00',start=start+'T00:00:00',end=end+'T23:59:59',stn_ID=code,stn_type='cwb',more='',item='')
             try:
                 r=requests.post(base+'/api/station',data=payload,headers={'Referer':base+'/StationData','Origin':base},timeout=30)
                 r.raise_for_status()
-                group=r.json()['data'][0]
+                response=r.json()
+                if not response.get('data'):raise ValueError(str(response)[:250])
+                group=response['data'][0]
                 assert group['StationID']==code
                 for b in group['dts']:
                     t=pd.Timestamp(b['DataTime'])
