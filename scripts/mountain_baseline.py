@@ -27,7 +27,7 @@ def expit(x):
 
 def design(df: pd.DataFrame, model: str, groups: list[str]) -> np.ndarray:
     cols = [np.ones(len(df))]
-    if model == "elev":
+    if model == "elev_only":
         cols.append(df.elev.to_numpy(float) / 1000.0)
     elif model == "mci_cal":
         cols.append(logit(df.mci.to_numpy(float)))
@@ -58,7 +58,7 @@ def score(df: pd.DataFrame, models: list[str], unit: float) -> tuple[pd.DataFram
     sites = df.copy()
     for m in models:
         p = loo(df, m)
-        sites[m] = p
+        sites[f"pred_{m}"] = p
         err = np.abs(p - df.y.to_numpy(float)) * unit
         c = df.contact.to_numpy(bool)
         rho = pd.Series(p).corr(pd.Series(df.y.to_numpy(float)), method="spearman")
@@ -121,7 +121,7 @@ def main(argv=None) -> None:
         d["below_share"] = np.asarray(v["below_lowest_level_share"], float)
         d = d[np.isfinite(d.mci)].reset_index(drop=True)
         unit = 365.0 if name.startswith("A") else 100.0
-        models = ["null", "elev", "mci_cal"] + ([] if name.startswith("A") else ["mci_raw"])
+        models = ["null", "elev_only", "mci_cal"] + ([] if name.startswith("A") else ["mci_raw"])
         s, sites = score(d, models, unit)
         s.insert(0, "panel", name)
         allscores.append(s)
@@ -134,7 +134,7 @@ def main(argv=None) -> None:
         lines += ["", "|Site|Name|Group|Elev m|Contact|Observed|MCI raw|" + "|".join(models) + "|",
                   "|---|---|---|---:|---|---:|---:|" + "---:|" * len(models)]
         for r in sites.sort_values("y", ascending=False).itertuples():
-            vals = "|".join(f"{getattr(r, m) * unit:.1f}" if unit == 365.0 else f"{getattr(r, m) * unit:.2f}" for m in models)
+            vals = "|".join(f"{getattr(r, 'pred_' + m) * unit:.1f}" if unit == 365.0 else f"{getattr(r, 'pred_' + m) * unit:.2f}" for m in models)
             lines.append(f"|{r.site}|{r.name}|{r.group}|{r.elev:.0f}|{'yes' if r.contact else ''}|"
                          f"{r.y * unit:.2f}|{r.mci * 100:.2f}%|{vals}|")
         lines.append("")
