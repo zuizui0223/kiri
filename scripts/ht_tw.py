@@ -2,7 +2,7 @@ import requests,time
 s=requests.Session()
 base='https://codis.cwa.gov.tw'
 s.headers.update({'Referer':base+'/StationData','Origin':base})
-page=s.get(base+'/StationData',timeout=30)
+
 def get(code,start,end):
  payload=dict(type=kind,date=start+'T00:00:00+08:00',start=start+'T00:00:00',end=end+'T23:59:59',stn_ID=code,stn_type='cwb',more='',item='')
  time.sleep(1)
@@ -10,12 +10,36 @@ def get(code,start,end):
 
 import re
 kind='report_date'
-for end in ['2012-01-07','2012-01-01']:
- r=get('467530','2012-01-01',end)
- print(r.status_code,len(r.content),r.text[:110])
- if r.json() and r.json().get('data'):
-  a=r.json()['data'][0]['dts'];print(len(a),a[0].keys(),str(a[7])[:2600]);break
-v=s.get(base+'/Pages/StationData/StationData.js',timeout=25).text
-for token in ['report_date','report_month','stn_ID']:
- i=v.find(token)
- if i>=0:print(v[i-180:i+240])
+import pandas as pd,calendar
+from pathlib import Path
+Path('tw').mkdir(exist_ok=True)
+rows=[]
+def collect(st,y,m,k):
+ end=m+k-1
+ for i in range(3):
+  try:
+   r=get(st,f'{y}-{m:02d}-01',f'{y}-{end:02d}-{calendar.monthrange(y,end)[1]}')
+   r.raise_for_status()
+   a=r.json()['data'][0]
+   assert a['StationID']==st
+   q=a['dts']
+   if k>1 and len(q)<24*(k-1)*28:raise ValueError('short')
+   for b in q:
+    t=pd.Timestamp(b['DataTime'])
+    if t.hour in [8,14] and t.year==y and m<=t.month<=end:
+     rows.append([st,t,b['Visibility']['Instantaneous'],b['Visibility']['Instantaneousf'],b['RelativeHumidity']['Instantaneous'],b['Precipitation']['Accumulation'],b['Precipitation']['Accumulationf']])
+   return
+  except Exception as e:
+   print(st,y,m,k,str(e)[:120])
+   if k>1:
+    for mm in range(m,m+k):collect(st,y,mm,1)
+    return
+   time.sleep(2+i)
+for st in ['467530','467550','467650','466910','466930']:
+ for y in [2012,2014]:
+  for m in [1,4,7,10]:collect(st,y,m,3)
+  d=pd.DataFrame(rows,columns='station local vis flag rh rain rf'.split()).drop_duplicates(['station','local'])
+  d.to_csv('tw/obs.csv.gz',index=False)
+  print(st,y,len(d))
+print(d.groupby('station').agg({'vis':['count','min','median','max'],'rh':'count','rain':'count'}))
+print(d.flag.value_counts(dropna=False),d.rf.value_counts(dropna=False))
