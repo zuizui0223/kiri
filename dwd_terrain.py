@@ -63,7 +63,7 @@ for key,g in a.groupby('station'):
  h0=heights[1:].reshape(len(theta),50)
  path=np.c_[h0[:,::-1],np.repeat(heights[0],len(theta))]
  climb=np.maximum(0,np.diff(path,axis=1)).sum(axis=1)
- rows.append(pd.DataFrame(dict(station=key,angle30=np.arange(0,360,5),h30=heights[0],relief=np.ptp(heights),net=heights[0]-h0[:,9::10].mean(axis=1),climb=climb,ridge=path.max(axis=1)-z[0])))
+ rows.append(pd.DataFrame(dict(station=key,angle30=np.arange(0,360,5),h30=heights[0],relief=np.ptp(heights),net=heights[0]-h0[:,9::10].mean(axis=1),climb=climb,ridge=path.max(axis=1)-heights[0])))
 pd.concat(rows).to_csv('out/paths.csv',index=False)
 print(len(rows))
 
