@@ -3,7 +3,7 @@ name: Kyushu volcano cameras collect
 # Source images: 気象庁ホームページ「監視カメラ画像」. Stored copies are reduced to 480 px; metrics derived.
 on:
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
