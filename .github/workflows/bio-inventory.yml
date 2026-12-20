@@ -1,0 +1,16 @@
+name: Find matched MCI tables
+on:
+  push:
+    branches: [analysis/jp-bio-hierarchy-20261220]
+    paths: ['.github/workflows/bio-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git ls-files | grep -Ei 'mci|station|eligible|normal|panel|obs|terrain|rank|external' | head -150
+          git grep -n 'cif_day' -- '*.py' | head -40
+          git grep -n 'run-id:' -- '.github/workflows/*rank*' | head -30
