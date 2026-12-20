@@ -1,0 +1,42 @@
+name: range_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["range_score.py",".github/workflows/range_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50558362294
+          name: range_freeze
+          path: freeze
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50558484813
+          pattern: range_cases-*
+          path: cases
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50558614881
+          pattern: range_retry-*
+          path: cases
+      - run: |
+          if test -d cases/range_cases-8; then mv cases/range_retry-8 spare; fi
+          test "$(find cases -mindepth 1 -maxdepth 1 -type d | wc -l)" = 10
+          pip install -q numpy pandas scipy
+          OPENBLAS_NUM_THREADS=1 python -u range_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: range_score
+          path: out
