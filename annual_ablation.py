@@ -19,7 +19,7 @@ cols=['dew','dew2','lcc','lcc2','interaction']
 modes={'base':cols,'plus':cols+['valley','marine','mountain','wet_valley','wet_marine','wet_mountain']}
 
 for k in ['valley','marine','mountain']:
- modes[k]=cols+[k,'wet_'+k]
+ modes["add_"+k]=cols+[k,'wet_'+k]
 
 for period,b in d.groupby('period'):
  for area,g in b.groupby('region'):
