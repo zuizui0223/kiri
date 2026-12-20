@@ -1,0 +1,16 @@
+name: Data access probe
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/data-probe.yml']
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          echo "== figshare (authors' public deposit, doi 10.6084/m9.figshare.1531955)"
+          curl -s --max-time 30 https://api.figshare.com/v2/articles/1531955/files | python3 -c "import sys,json; [print(f['name'], f['size'], f['download_url']) for f in json.load(sys.stdin)]"
+          echo "== gk2a AMI"; curl -s --max-time 30 "https://noaa-gk2a-pds.s3.amazonaws.com/?list-type=2&prefix=AMI/&delimiter=/" | grep -o '<Prefix>[^<]*</Prefix>' | head
+          for p in AMI/L2/ GK2A/ LV1/; do echo "== gk2a $p"; curl -s --max-time 30 "https://noaa-gk2a-pds.s3.amazonaws.com/?list-type=2&prefix=$p&delimiter=/" | grep -o '<Prefix>[^<]*</Prefix>' | head -15; done
