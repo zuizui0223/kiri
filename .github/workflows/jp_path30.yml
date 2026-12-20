@@ -1,0 +1,27 @@
+name: jp_path30
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['jp_path30.py','.github/workflows/jp_path30.yml','RUN_jp_path30']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: input
+      - run: pip install -q pandas numpy rasterio requests global-land-mask
+      - run: python -u jp_path30.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paths30
+          path: out
