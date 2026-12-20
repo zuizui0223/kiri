@@ -15,7 +15,12 @@ def solar_elevation(t: pd.Timestamp, lon, lat):
 
 prior=pd.concat([pd.read_csv(p,dtype={'key':str}) for p in sorted(Path('results').glob('range_points_*.csv'))]).drop_duplicates('key')
 assert len(prior)==193
-prior=pd.concat([prior,pd.read_csv('old/baseline.csv',dtype={'key':str})]).drop_duplicates('key')
+old=Path('results/persist_exclusions.csv')
+prior=pd.concat([prior,pd.read_csv(old if old.exists() else 'old/baseline.csv',dtype={'key':str})]).drop_duplicates('key')
+if not old.exists():
+ print('OLD')
+ print(prior[['key','x','y']].to_csv(index=False))
+ print('ENDOLD')
 assert len(prior)==707
 if Path('results/persist_points_0.csv').exists():
  d=pd.concat([pd.read_csv(p,dtype={'key':str}) for p in sorted(Path('results').glob('persist_points_*.csv'))],ignore_index=True)
