@@ -1,0 +1,47 @@
+name: Kyushu blocking and mixing froude
+on:
+  push:
+    branches: [analysis/kyushu-froude-mixing-20261220]
+    paths: ['.github/workflows/local-froude.yml','local/froude.py','local/froude_stats.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50556329728
+          github-token: ${{ github.token }}
+          path: in
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50556435172
+          github-token: ${{ github.token }}
+          path: repeat
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50559810687
+          github-token: ${{ github.token }}
+          path: air
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50559433644
+          github-token: ${{ github.token }}
+          path: base
+          merge-multiple: true
+      - run: pip install -q numpy pandas scikit-learn global-land-mask rasterio requests
+      - run: python -u local/froude.py && python -u local/froude_stats.py
+        env: {OPENBLAS_NUM_THREADS: '1'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: froude
+          path: out
+          if-no-files-found: error
