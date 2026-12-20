@@ -1,0 +1,21 @@
+name: Hourly Kyushu winds for leaf wetness
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['leafwind.py','.github/workflows/leafwind.yml']
+permissions:
+  contents: read
+jobs:
+  wind:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u leafwind.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'wind-${{ matrix.part }}', path: 'wind*.npz'}
