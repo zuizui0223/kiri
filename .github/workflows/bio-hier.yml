@@ -1,0 +1,54 @@
+name: Japan biological fog test
+on:
+  push:
+    branches: [analysis/jp-bio-hierarchy-20261220]
+    paths: ['bio_hier.py','.github/workflows/bio-hier.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pandas numpy scikit-learn scipy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: obs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560736325
+          pattern: jp-group-[013457]
+          merge-multiple: true
+          path: audit
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560806116
+          name: jp-group-2
+          path: audit
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560806116
+          name: jp-group-6
+          path: audit
+      - run: |
+          head -1 audit/counts0.csv > audit/counts.csv
+          for f in audit/counts[0-7].csv; do tail -n+2 "$f" >> audit/counts.csv; done
+          ls audit
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561367265
+          name: bio-mci
+      - run: python -u bio_hier.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bio-hier
+          path: audit/*.csv
