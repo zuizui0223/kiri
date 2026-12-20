@@ -1,0 +1,43 @@
+name: Frozen mountain redistribution
+on:
+  push:
+    branches: [analysis/mountain-half-20261220]
+    paths: ['half_obs.py','half_match.py','half_diagnostics.py','.github/workflows/half-details.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy pandas scikit-learn requests
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50587555093
+          name: half_unused
+          path: sites
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: obs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561367265
+          name: bio-mci
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50587697478
+          name: half-audit
+          path: out
+      - run: python -u half_diagnostics.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic
+          path: out/pair*.csv
