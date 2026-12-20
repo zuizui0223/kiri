@@ -1,0 +1,32 @@
+import pandas as pd,numpy as np,requests,io,os,concurrent.futures as cf
+os.makedirs('out',exist_ok=True)
+h=pd.read_csv('sites/sites.csv',dtype={'key':str}).rename(columns={'station':'ICAO'})
+def read(b):
+ for url in ['https://noaa-global-hourly-pds.s3.amazonaws.com/','https://www.ncei.noaa.gov/data/global-hourly/access/']:
+  try:
+   a=requests.get(url+'2024/'+b.key+'.csv',timeout=40)
+   a.raise_for_status()
+   d=pd.read_csv(io.BytesIO(a.content),dtype=str,low_memory=False)
+   d=d[d.REPORT_TYPE.str.strip().eq('FM-15')].copy()
+   if d.empty:return
+   t=pd.to_datetime(d.DATE)
+   utc=t.dt.round('h');gap=(t-utc).abs().dt.total_seconds()
+   v=d.VIS.str.split(',',expand=True)
+   vis=pd.to_numeric(v[0],errors='coerce')
+   q=d.REM.fillna('').str.split(' RMK').str[0]
+   fog=q.str.contains(r'\b(?:FZ)?FG\b')
+   near=q.str.contains(r'\b[A-Z]*FG[A-Z]*\b')
+   good=v[1].isin(list('01459'))&vis.between(0,999998)&(gap<=600)&(utc.dt.year==2024)&utc.dt.hour.isin([0,6,12,18])
+   y=np.select([fog&(vis<1000),~near&(vis>=1000)],[1.,0.],default=np.nan)
+   z=pd.DataFrame(dict(station=b.ICAO,utc=utc,lat=pd.to_numeric(d.LATITUDE),lon=pd.to_numeric(d.LONGITUDE),elevation=d.ELEVATION,fog=y,gap=gap,raw=q.str.contains(b.ICAO)))
+   z=z[good&z.raw&((z.lat-b.lat).abs()<.01)&((z.lon-b.lon).abs()<.01)].copy()
+   print(b.ICAO,len(z))
+   return z
+  except Exception as e:err=str(e)[:120]
+ print('missing',b.ICAO,err)
+with cf.ThreadPoolExecutor(9) as p:
+ d=pd.concat(p.map(read,h.itertuples()),ignore_index=True)
+d=d.sort_values('gap').drop_duplicates(['station','utc'])
+print(d.groupby(d.utc.dt.month).fog.agg(['size','count','sum']))
+assert len(d)>0
+d.to_csv('out/obs.csv.gz',index=False)
