@@ -1,0 +1,39 @@
+name: jp_path_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ['jp_path_score.py','.github/workflows/jp_path_score.yml','RUN_jp_path_score']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50557154890
+          name: paths30
+          path: terrain
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50557187391
+          name: supply
+          path: input
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556425856
+          name: terrain25
+          path: old
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: OPENBLAS_NUM_THREADS=1 python -u jp_path_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: path-test
+          path: out
