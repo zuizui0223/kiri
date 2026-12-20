@@ -1,0 +1,22 @@
+name: Independent Honshu check
+on:
+  push:
+    branches: [analysis/honshu-taiwan-net-transfer-20261220]
+    paths: ['scripts/ht_japan.py','.github/workflows/ht-japan.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50558836233, github-token: '${{ github.token }}', name: ht-obs, path: obs}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50559168030, github-token: '${{ github.token }}', name: ht-predict, path: pred}
+      - run: python -u scripts/ht_japan.py
+      - uses: actions/upload-artifact@v4
+        with: {name: transfer-paired, path: out/}
