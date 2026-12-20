@@ -1,0 +1,20 @@
+name: Historical JMA mountain fog matched hours
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['mount_score.py','.github/workflows/mount_score.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50589289923, github-token: '${{ github.token }}', name: mountains, path: mountains}
+      - run: pip install -q 'pandas>=2.2'
+      - run: python -u mount_score.py
+      - uses: actions/upload-artifact@v4
+        with: {name: mountains, path: mountains}
