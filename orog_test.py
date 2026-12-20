@@ -14,6 +14,7 @@ g['low']=(g.V_VV<1000).where(g.V_VV>=0)
 g['dry']=(g.low.eq(True)&g.R1.lt(.1)).where(g.low.notna()&g.R1.ge(0))
 g['fog']=(g.dry.eq(True)&g.RF_TU.ge(95)).where(g.dry.notna()&g.RF_TU.between(0,100))
 g['coded']=(g.WW.isin([130,135])&g.low.eq(True)).where(g.WW.ge(0)&g.low.notna())
+for field in ['low','dry','fog','coded']:g[field]=g[field].astype(float)
 g['month']=g.time.dt.month
 g['wx']=g.speed*g.exposure
 g['hit']=g.base<=g.key.map(meta.z)
