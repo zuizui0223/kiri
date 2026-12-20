@@ -1,0 +1,41 @@
+name: persist_base
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["persist_base.py",".github/workflows/persist_base.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50559529227
+          name: sat_base
+          path: old
+      - run: |
+          pip install -q numpy pandas requests xarray zarr gcsfs
+          python -c "import xarray as x; [print([k for k in x.open_zarr('gs://gcp-public-data-arco-era5/ar/'+p,chunks=None,storage_options={'token':'anon'}) if any(z in k for z in ['cloud_liquid','friction','net_solar','net_thermal','turbulent','stress'])]) for p in ['full_37-1h-0p25deg-chunk-1.zarr-v3','model-level-1h-0p25deg.zarr-v1']]"
+          cp persist_base.py frozen/
+          PYTHONPATH=frozen python frozen/persist_base.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persist_base
+          path: baseline.csv
