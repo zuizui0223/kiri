@@ -30,9 +30,9 @@ for reg,mask in [('JP',(hist.CTRY=='JA')&pd.to_numeric(hist.LAT,errors='coerce')
 def codis(code):
     allrows=[]
     for year in years:
-        for month in [1,4,7,10]:
+        for month in range(1,13):
             start=f'{year}-{month:02d}-01'
-            end=f'{year}-{month+2:02d}-{calendar.monthrange(year,month+2)[1]}'
+            end=f'{year}-{month:02d}-{calendar.monthrange(year,month)[1]}'
             base='https://codis.cwa.gov.tw'
             payload=dict(type='report_date',date=start+'T00:00:00+08:00',start=start+'T00:00:00',end=end+'T23:59:59',stn_ID=code,stn_type='cwb',more='',item='')
             try:
@@ -48,7 +48,7 @@ def codis(code):
                     v=(b.get('Visibility') or {}).get('Instantaneous')
                     rh=(b.get('RelativeHumidity') or {}).get('Instantaneous')
                     allrows.append((t,v,rh))
-            except Exception as e: print('API',code,start,repr(e)[:120])
+            except Exception as e: print('API',code,start,repr(e)[:400])
     a=pd.DataFrame(allrows,columns=['local','vis','rh']).drop_duplicates('local')
     for c in ['vis','rh']:a[c]=pd.to_numeric(a[c],errors='coerce')
     a.to_csv(code+'.csv',index=False)
