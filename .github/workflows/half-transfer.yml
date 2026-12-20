@@ -1,0 +1,46 @@
+name: Frozen mountain redistribution
+on:
+  push:
+    branches: [analysis/mountain-half-20261220]
+    paths: ['half_obs.py','half_match.py','half_transfer.py','.github/workflows/half-transfer.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy pandas scikit-learn requests
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50587332750
+          name: half_sites
+          path: sites
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: obs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561367265
+          name: bio-mci
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50587286518
+          pattern: env-*
+          path: env
+      - run: python -u half_obs.py
+      - run: python -u half_match.py
+      - run: python -u half_transfer.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: half-transfer
+          path: out/
