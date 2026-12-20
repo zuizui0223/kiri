@@ -1,0 +1,36 @@
+name: Hokkaido local peaks
+on:
+  push:
+    branches: [analysis/hok-parcel-20261220]
+    paths: ['.github/workflows/local-peaks.yml','local/peaks.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50556329728
+          github-token: ${{ github.token }}
+          pattern: km-*
+          path: in
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50556435172
+          github-token: ${{ github.token }}
+          pattern: repeat-*
+          path: repeat
+          merge-multiple: true
+      - run: pip install -q numpy pandas rasterio global-land-mask requests scikit-learn
+      - run: python -u local/peaks.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peaks
+          path: out
+          if-no-files-found: error
