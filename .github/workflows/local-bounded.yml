@@ -1,0 +1,31 @@
+name: Hokkaido local bounded
+on:
+  push:
+    branches: [analysis/hok-local-air-20261220]
+    paths: ['.github/workflows/local-bounded.yml','local/bounded.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50558572287
+          github-token: ${{ github.token }}
+          name: evaluation
+          path: .
+      - run: pip install -q numpy pandas scikit-learn
+      - run: python -u local/bounded.py
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bounded
+          path: |
+            out
+            inputs/labels.csv
