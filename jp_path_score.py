@@ -45,6 +45,17 @@ for name,offset in [('actual',0),('turn',90),('mean',None)]:
  modes[name]=modes['weather']+fs
  if name=='actual':modes['path']=cols+[k for k in fs if not k.endswith('flux')]
 modes['elevation']=cols+['z']
+modes['noSupply']=modes['path']+['wind']
+td=d.Td-273.15
+e=611.2*np.exp(17.67*td/(td+243.5))
+d['near']=np.log1p(622*e/(d.ps-.378*e)*d.speed)
+d['wetnear']=d.near*d.humid
+for var in ['net','climb','ridge']:
+ d['actual'+var+'near']=d['actual'+var]*d.near
+modes['local']=[f.replace('flux','near') for f in modes['actual']]
+modes['actualElev']=modes['actual']+['z']
+modes['meanElev']=modes['mean']+['z']
+modes['priorElev']=modes['prior']+['z']
 assert d[list(set(sum(modes.values(),[])))].notna().all().all()
 for period,b in d.groupby('period'):
  for area,g in b.groupby('region'):
@@ -68,7 +79,7 @@ print('END')
 s.to_csv('out/scores.csv',index=False)
 for (yr,p),g in s.groupby(['year','period']):
  print(yr,p,g.groupby('model')[['rho','rmse','AP']].mean().round(5).to_string())
- for k,b in [('prior','mean90'),('prior','turn90'),('actual','mean'),('actual','turn'),('actual','prior'),('actual','all3'),('actual','path')]:
+ for k,b in [('prior','mean90'),('prior','turn90'),('actual','mean'),('actual','turn'),('actual','prior'),('actual','all3'),('actual','path'),('actual','local'),('actual','noSupply'),('actualElev','meanElev'),('priorElev','elevation')]:
   x=g[g.model==k].set_index('region');y=g[g.model==b].set_index('region')
   diff=x.rho-y.rho
   print('DIFF',yr,p,k,b,round(diff.mean(),4),sum(diff>0),sum((diff>0)&(x.rmse<y.rmse)),np.quantile(np.random.default_rng(123).choice(diff.values,(10000,len(diff))).mean(1),[.025,.975]))
