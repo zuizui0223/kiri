@@ -1,0 +1,35 @@
+name: Kyushu fog transport test
+on:
+  push:
+    branches: [analysis/kyushu-transport-20261220]
+    paths: ['.github/workflows/fog-transport.yml','local/fog_transport.py','local/fog_transport_stats.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50588908097, github-token: '${{ github.token }}', path: prior, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50556329728, github-token: '${{ github.token }}', path: prof, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50556435172, github-token: '${{ github.token }}', path: repeat, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50561019055, github-token: '${{ github.token }}', path: water, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50587801943, github-token: '${{ github.token }}', path: air, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50588585737, github-token: '${{ github.token }}', path: wind, merge-multiple: true}
+      - run: pip install -q numpy pandas scikit-learn rasterio
+      - run: python -u local/fog_transport.py && python -u local/fog_transport_stats.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fog-transport, path: out, if-no-files-found: error}
