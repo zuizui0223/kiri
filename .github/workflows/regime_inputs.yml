@@ -1,0 +1,36 @@
+name: regime_inputs
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["regime_env.py","regime_cases.py",".github/workflows/regime_inputs.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50589657095
+          name: regime_base
+          path: in
+      - run: |
+          pip install -q numpy pandas xarray zarr gcsfs requests global-land-mask rasterio
+          python -u regime_env.py ${{ matrix.i }} &
+          pid=$!
+          python -u regime_cases.py $((${{ matrix.i }}-1))
+          wait $pid
+          rm -f out/hourly.csv.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regime_inputs-${{ matrix.i }}
+          path: out
