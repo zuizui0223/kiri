@@ -1,0 +1,22 @@
+name: sat_replay
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["results/new_summary.csv","results/new_sat_*.csv","sat_validate.py",".github/workflows/sat_replay.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install -q numpy pandas scipy
+          python -u sat_validate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sat_replay
+          path: out
