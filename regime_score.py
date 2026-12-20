@@ -175,3 +175,25 @@ if saved.exists():
  for name,y in [('summary',r),('intervals',ci)]:
   pd.testing.assert_frame_equal(pd.read_csv('results/regime_'+name+'.csv'),y,check_dtype=False,atol=1e-7,rtol=1e-7)
  print('VERIFIED',len(r),len(ci))
+
+# Post hoc, training only. No model selection.
+diag=[]
+for name,drop in [('full',[]),('without_base_relief',[0,1,2]),('without_inversion',[3]),('without_wind',[4,5,6]),('without_immersion',[7,8])]:
+ z=np.delete(Z,drop,axis=1)
+ c=np.linalg.solve(z[tr].T@z[tr]+10*np.eye(z.shape[1]),z[tr].T@(Y-Y.mean()))
+ targets=np.maximum(0,np.expm1(Y.mean()+z@c))
+ for panel in ['main','same','wide']:
+  rr=[]
+  for i,q in design[design.subset==panel].iterrows():
+   g=data[(data.subset==panel)&(data.group==q.group)].sort_values(['sat','key'])
+   y=g.fog.values*100
+   r=np.sort(g.base.values*100)
+   mu=r.mean()
+   v=rescale(targets[i])
+   rr.append([np.std(v-y),abs(v.std()-y.std()),v.std(),y.std()])
+  if rr:
+   t=np.array(rr)
+   diag.append([name,panel,*t.mean(0),spearmanr(t[:,2],t[:,3]).statistic])
+diag=pd.DataFrame(diag,columns='fit panel rmse sd_error pred_sd obs_sd sd_rho'.split())
+print('CHECKS');print(diag.to_csv(index=False,float_format='%.9g'));print('ENDCHECKS')
+diag.to_csv('out/checks.csv',index=False)
