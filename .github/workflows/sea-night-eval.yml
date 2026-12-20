@@ -1,0 +1,27 @@
+name: Held-out sea and night fog evaluation
+on:
+  push:
+    branches: [analysis/coastal-night-fog-20261220]
+    paths: ['local/sea_night_eval.py','.github/workflows/sea-night-eval.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50591982322, github-token: '${{ github.token }}', path: prior, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50592417848, github-token: '${{ github.token }}', path: inputs, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/sea_night_eval.py && python local/sea_night_ci.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: sea-night-eval, path: out, if-no-files-found: error}
