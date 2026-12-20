@@ -296,6 +296,96 @@ def cmd_isd(out: Path) -> None:
         print("ISD", r.Index, int(r.vis), int(r.wx), int(r.rh), int(r.fog), flush=True)
 
 
+# ---------------------------------------------------------------- Taiwan CWA CODiS
+CODIS = "https://codis.cwa.gov.tw"
+CODIS_STATIONS = ["467530", "467550", "467650", "466910", "466930"]  # Alishan, Yushan, Sun Moon Lake, Anbu, Zhuzihu
+
+
+def codis_block(sess, st: str, y: int, m: int, k: int) -> list:
+    import calendar
+    end = m + k - 1
+    payload = dict(type="report_date", date=f"{y}-{m:02d}-01T00:00:00+08:00", start=f"{y}-{m:02d}-01T00:00:00",
+                   end=f"{y}-{end:02d}-{calendar.monthrange(y, end)[1]}T23:59:59", stn_ID=st, stn_type="cwb",
+                   more="", item="")
+    for i in range(3):
+        try:
+            time.sleep(1)
+            r = sess.post(CODIS + "/api/station", data=payload, timeout=60)
+            r.raise_for_status()
+            a = r.json()["data"][0]
+            assert a["StationID"] == st
+            return a["dts"]
+        except Exception as e:  # noqa: BLE001
+            if i == 2:
+                print("CODISFAIL", st, y, m, k, str(e)[:80], flush=True)
+                return []
+            time.sleep(3 * (i + 1))
+
+
+def _val(b: dict, key: str, sub: str):
+    try:
+        v = float(b[key][sub])
+        return v if v >= 0 else np.nan
+    except (KeyError, TypeError, ValueError):
+        return np.nan
+
+
+def cmd_codis(out: Path) -> None:
+    import requests
+    out.mkdir(parents=True, exist_ok=True)
+    sess = requests.Session()
+    sess.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS})
+    for u in ISD_HISTORY:
+        r = get(u, sleep=0)
+        if r is not None:
+            h = pd.read_csv(io.StringIO(r.text), dtype=str)
+            break
+    meta = h[h.USAF.isin(CODIS_STATIONS)].drop_duplicates("USAF")
+    meta = meta.assign(sid="TW" + meta.USAF, name=meta["STATION NAME"], ctry="TW",
+                       lat=pd.to_numeric(meta.LAT), lon=pd.to_numeric(meta.LON), elev=pd.to_numeric(meta["ELEV(M)"]))
+    meta[["sid", "USAF", "name", "ctry", "lat", "lon", "elev"]].to_csv(out / "codis_stations.csv", index=False)
+    print("CODiS stations with metadata", len(meta), list(meta.name), flush=True)
+    res = []
+    for st in CODIS_STATIONS:
+        for y in ISD_YEARS:
+            rows = []
+            for m in (1, 4, 7, 10):
+                rows += codis_block(sess, st, y, m, 3)
+            if not rows:
+                continue
+            f = pd.DataFrame(dict(
+                t=[b.get("DataTime") for b in rows],
+                vis=[_val(b, "Visibility", "Instantaneous") for b in rows],
+                rh=[_val(b, "RelativeHumidity", "Instantaneous") for b in rows],
+                rain=[_val(b, "Precipitation", "Accumulation") for b in rows])).drop_duplicates("t")
+            f["t"] = pd.to_datetime(f.t, errors="coerce")
+            f = f[f.t.dt.year == y]
+            vis_ok = f.vis.notna()
+            low = vis_ok & (f.vis < 1)
+            fog = low & (f.rh >= 95) & ~(f.rain > 0)
+            d = dict(sid="TW" + st, year=y, hours=len(f), vis=int(vis_ok.sum()), lowvis=int(low.sum()),
+                     rh=int(f.rh.notna().sum()), rh98=int((f.rh >= 98).sum()), fog=int(fog.sum()),
+                     rain_known=int(f.rain.notna().sum()))
+            res.append(d)
+            print("CODIS", *d.values(), flush=True)
+    pd.DataFrame(res).to_csv(out / "codis_years.csv", index=False)
+
+
+def judge_codis(st: pd.DataFrame, yrs: pd.DataFrame, rel: pd.DataFrame) -> pd.DataFrame:
+    rel = rel[rel.src == "codis"].rename(columns={"key": "sid"}).drop(columns=["src"])
+    yrs = yrs.assign(vis_year=lambda d: d.vis >= ISD_MIN_VIS, rh_year=lambda d: d.rh >= ISD_MIN_RH)
+    g = yrs.groupby("sid").agg(vis_years=("vis_year", "sum"), rh_years=("rh_year", "sum"), vis=("vis", "sum"),
+                               rh=("rh", "sum"), fog=("fog", "sum"), rh98=("rh98", "sum"))
+    t = st.merge(rel, on="sid", how="left").merge(g, on="sid", how="left").fillna({c: 0 for c in g.columns})
+    t["rise5"] = t.elev - t.dem_min5
+    t["mountain"] = is_mountain(t.elev, t.dem_min5)
+    t["contact"] = t.rise5 >= MOUNTAIN_RISE
+    t["usable"] = t.mountain & (t.vis_years >= ISD_MIN_YEARS)
+    t["fog_pct"] = 100 * t.fog / t.vis.where(t.vis > 0)
+    t["rh98_pct"] = 100 * t.rh98 / t.rh.where(t.rh > 0)
+    return t
+
+
 # ---------------------------------------------------------------- relief
 def glo90(w: int, s: int) -> str:
     n = f"Copernicus_DSM_COG_30_{'N' if s >= 0 else 'S'}{abs(s):02d}_00_{'E' if w >= 0 else 'W'}{abs(w):03d}_00_DEM"
@@ -333,8 +423,11 @@ def relief_at(lon: float, lat: float, radius_km: float = 5.0) -> dict:
     return dict(dem=near, dem_min5=float(v.min()), dem_max5=float(v.max()), dem_mean5=float(v.mean()))
 
 
-def cmd_relief(jma: Path, isd: Path, out: Path) -> None:
+def cmd_relief(jma: Path, isd: Path, out: Path, codis: Path | None = None) -> None:
     pts = []
+    if codis is not None and (codis / "codis_stations.csv").exists():
+        c = pd.read_csv(codis / "codis_stations.csv", dtype={"sid": str})
+        pts += [("codis", r.sid, r.lon, r.lat) for r in c.itertuples()]
     f = jma / "jma_stations.csv"
     if f.exists():
         j = pd.read_csv(f)
@@ -395,7 +488,7 @@ def judge_isd(st: pd.DataFrame, yrs: pd.DataFrame, rel: pd.DataFrame) -> pd.Data
     return t
 
 
-def cmd_summary(jma: Path, isd: Path, rel: Path, out: Path) -> None:
+def cmd_summary(jma: Path, isd: Path, rel: Path, out: Path, codis: Path | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
     relief = pd.read_csv(rel / "relief.csv", dtype={"key": str})
     lines = ["# Mountain fog truth inventory, Japan and Taiwan (step 0)", ""]
@@ -437,6 +530,18 @@ def cmd_summary(jma: Path, isd: Path, rel: Path, out: Path) -> None:
             lines += [f"|{r.sid}|{r.name}|{r.ctry}|{r.elev:.0f}|{r.rise5:.0f}|{'yes' if r.contact else ''}|{int(getattr(r, yc))}|{int(r.vis)}|"
                       f"{r.fog_pct:.2f}|{r.rh98_pct:.1f}|" for r in u.itertuples()]
             lines.append("")
+    if codis is not None and (codis / "codis_years.csv").exists():
+        c = judge_codis(pd.read_csv(codis / "codis_stations.csv", dtype={"sid": str}),
+                        pd.read_csv(codis / "codis_years.csv", dtype={"sid": str}), relief)
+        keep(c, ["sid", "name", "elev", "rise5", "contact", "vis_years", "rh_years", "vis", "rh", "fog", "fog_pct",
+                 "rh98_pct", "mountain", "usable"]).to_csv(out / "codis_inventory.csv", index=False)
+        u = c[c.usable].sort_values("elev", ascending=False)
+        lines += ["## Taiwan CWA CODiS hourly 2016–2024 (Himawari era; fog = visibility < 1 km, RH ≥ 95 %, no rain)", "",
+                  f"Stations {len(c)}, **usable {len(u)}**, contact sites {int(u.contact.sum())}", "",
+                  "|ID|Name|Elev m|Rise 5 km m|Contact|Years|Vis hours|Fog %|RH≥98 %|", "|---|---|---:|---:|---|---:|---:|---:|---:|"]
+        lines += [f"|{r.sid}|{r.name}|{r.elev:.0f}|{r.rise5:.0f}|{'yes' if r.contact else ''}|{int(r.vis_years)}|{int(r.vis)}|"
+                  f"{r.fog_pct:.2f}|{r.rh98_pct:.1f}|" for r in c.sort_values("elev", ascending=False).itertuples()]
+        lines.append("")
     (out / "README.md").write_text("\n".join(lines))
     print("\n".join(lines), flush=True)
 
@@ -446,21 +551,24 @@ def main(argv=None) -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("jma"); a.add_argument("--out", type=Path, default=Path("out/jma"))
     a = sub.add_parser("isd"); a.add_argument("--out", type=Path, default=Path("out/isd"))
+    a = sub.add_parser("codis"); a.add_argument("--out", type=Path, default=Path("out/codis"))
     a = sub.add_parser("relief")
-    for k in ("jma", "isd", "out"):
+    for k in ("jma", "isd", "out", "codis"):
         a.add_argument(f"--{k}", type=Path, default=Path(f"out/{k}" if k != "out" else "out"))
     a = sub.add_parser("summary")
-    for k in ("jma", "isd", "rel", "out"):
+    for k in ("jma", "isd", "rel", "out", "codis"):
         a.add_argument(f"--{k}", type=Path, default=Path({"rel": "out", "out": "out/summary"}.get(k, f"out/{k}")))
     a = p.parse_args(argv)
     if a.cmd == "jma":
         cmd_jma(a.out)
     elif a.cmd == "isd":
         cmd_isd(a.out)
+    elif a.cmd == "codis":
+        cmd_codis(a.out)
     elif a.cmd == "relief":
-        cmd_relief(a.jma, a.isd, a.out)
+        cmd_relief(a.jma, a.isd, a.out, a.codis)
     else:
-        cmd_summary(a.jma, a.isd, a.rel, a.out)
+        cmd_summary(a.jma, a.isd, a.rel, a.out, a.codis)
 
 
 if __name__ == "__main__":

@@ -39,8 +39,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: mt-isd, path: out/isd, retention-days: 90}
+  codis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python scripts/mountain_truth.py codis --out out/codis
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mt-codis, path: out/codis, retention-days: 90}
   summary:
-    needs: [jma, isd]
+    needs: [jma, isd, codis]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -55,15 +67,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: mt-isd, path: out/isd}
         continue-on-error: true
-      - run: python scripts/mountain_truth.py relief --jma out/jma --isd out/isd --out out
-      - run: python scripts/mountain_truth.py summary --jma out/jma --isd out/isd --rel out --out out/summary
+      - uses: actions/download-artifact@v4
+        with: {name: mt-codis, path: out/codis}
+        continue-on-error: true
+      - run: python scripts/mountain_truth.py relief --jma out/jma --isd out/isd --codis out/codis --out out
+      - run: python scripts/mountain_truth.py summary --jma out/jma --isd out/isd --codis out/codis --rel out --out out/summary
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: mt-summary, path: out, retention-days: 90}
       - name: Publish aggregates (no coordinates)
         run: |
           mkdir pub && cp out/summary/* pub/
-          cp out/jma/jma_fogdays.csv out/jma/jma_status.csv out/isd/isd_years.csv pub/ 2>/dev/null || true
+          cp out/jma/jma_fogdays.csv out/jma/jma_status.csv out/isd/isd_years.csv out/codis/codis_years.csv pub/ 2>/dev/null || true
           cd pub
           printf '\nRun %s, commit %s. Station coordinates are kept in workflow artifacts only.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
           git init -q -b results/mountain-truth
