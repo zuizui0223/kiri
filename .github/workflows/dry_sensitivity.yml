@@ -1,0 +1,22 @@
+name: Yakushima leverage and log scale sensitivity
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['drought.py','dry_sensitivity.py','.github/workflows/dry_sensitivity.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50558494379, github-token: '${{ github.token }}', name: mci-bio_environment, path: input}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50559549795, github-token: '${{ github.token }}', name: dry-exposure, path: exposure}
+      - run: pip install -q numpy pandas scipy
+      - run: OPENBLAS_NUM_THREADS=1 python -u dry_sensitivity.py
+      - uses: actions/upload-artifact@v4
+        with: {name: sensitivity, path: sensitivity}
