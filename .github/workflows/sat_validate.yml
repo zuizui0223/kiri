@@ -1,0 +1,29 @@
+name: sat_validate
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["sat_validate.py",".github/workflows/sat_validate.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/new_sat_0.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50559630334
+          pattern: sat_inputs-*
+          path: env
+      - run: |
+          pip install -q numpy pandas scipy
+          python -u sat_validate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sat_validate
+          path: out
