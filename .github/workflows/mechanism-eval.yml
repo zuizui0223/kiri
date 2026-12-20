@@ -1,0 +1,29 @@
+name: Leave-one-region-out mechanism contributions
+on:
+  push:
+    branches: [analysis/fog-mechanisms-regional-20261220]
+    paths: ['local/mechanism_eval.py','.github/workflows/mechanism-eval.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50591387049, github-token: '${{ github.token }}', path: prior, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590954616, github-token: '${{ github.token }}', path: frozen, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590869596, github-token: '${{ github.token }}', path: met, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/mechanism_eval.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mechanism-eval, path: out, if-no-files-found: error}
