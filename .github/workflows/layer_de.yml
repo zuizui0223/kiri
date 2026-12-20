@@ -1,0 +1,28 @@
+name: layer_de
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["layer_de.py",".github/workflows/layer_de.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50589657095
+          name: regime_base
+          path: old
+      - run: |
+          pip install -q numpy pandas scipy requests
+          python -u layer_de.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layer_de
+          path: out
