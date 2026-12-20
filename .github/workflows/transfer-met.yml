@@ -1,0 +1,25 @@
+name: Frozen transfer ERA5 profiles
+on:
+  push:
+    branches: [analysis/frozen-lee-transfer-20261220]
+    paths: ['local/transfer_met.py','.github/workflows/transfer-met.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590743438, github-token: '${{ github.token }}', path: obs, merge-multiple: true}
+      - run: pip install -q numpy pandas xarray gcsfs zarr
+      - run: python -u local/transfer_met.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'met-${{ matrix.part }}', path: out, if-no-files-found: error}
