@@ -84,7 +84,6 @@ common=base+profile+["daylight"]
 models={"ridge_valley":base,"vertical":common,"vertical_AHI":common+ahi_cols,
         "vertical_S2":common+["s2_contact"],"integrated":common+ahi_cols+["s2_contact","s2_ahi_contact"]}
 d["matched"]=d[["B07","B13","B15","layer_contact","s2_anomaly"]].notna().all(axis=1)&((d.daylight+d.night)==1)
-d["scheduled"]=d.utc.map(lambda t:int(hashlib.sha256(str(np.datetime64(t.to_datetime64())).encode()).hexdigest()[:8],16)%2==0)
 # Report actual overlap independently of the precise string representation used by the acquisition driver.
 support=d.groupby("station").agg(total=("fog","size"),events=("fog","sum"),matched=("matched","sum"))
 support["matched_events"]=d[d.matched].groupby("station").fog.sum()
