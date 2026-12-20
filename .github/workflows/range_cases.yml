@@ -1,0 +1,32 @@
+name: range_cases
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["range_cases.py",".github/workflows/range_cases.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50558383014
+          name: range_base
+          path: in
+      - run: |
+          pip install -q pandas numpy requests rasterio global-land-mask
+          python -u range_cases.py ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: range_cases-${{ matrix.i }}
+          path: out
