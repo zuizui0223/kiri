@@ -1,0 +1,46 @@
+name: half_unused
+on:
+  push:
+    branches: [analysis/mountain-half-20261220]
+    paths: ["half_unused.py",".github/workflows/half_unused.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560903647
+          name: rank_base
+          path: old
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560193351
+          name: persist_base
+          path: prev
+      - run: |
+          pip install -q numpy pandas requests rasterio global-land-mask scikit-learn
+          cp half_unused.py frozen/
+          PYTHONPATH=frozen python frozen/half_unused.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: half_unused
+          path: out/
