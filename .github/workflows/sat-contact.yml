@@ -1,0 +1,81 @@
+name: Satellite contact ablation at mountain stations
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/sat_contact.py', '.github/workflows/sat-contact.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sat-contact
+  cancel-in-progress: true
+env:
+  PIP: numpy pandas scipy requests h5py fsspec aiohttp xarray zarr gcsfs satpy pyresample beautifulsoup4
+jobs:
+  stations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - run: python scripts/sat_contact.py stations --out out
+      - uses: actions/upload-artifact@v4
+        with: {name: sc-stations, path: out/stations.csv, retention-days: 90}
+  truth:
+    needs: stations
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: sc-stations, path: out}
+      - run: python scripts/sat_contact.py truth --out out --stations out/stations.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: sc-truth, path: out/truth.csv.gz, retention-days: 90}
+  extract:
+    needs: stations
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {month: ['2023-08','2023-09','2023-10','2023-11','2023-12','2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12','2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12']}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q $PIP
+      - uses: actions/download-artifact@v4
+        with: {name: sc-stations, path: out}
+      - run: python scripts/sat_contact.py extract --out f --stations out/stations.csv --month ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'sc-f-${{ matrix.month }}', path: 'f/*.csv.gz', retention-days: 90, if-no-files-found: ignore}
+  score:
+    needs: [truth, extract]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy
+      - uses: actions/download-artifact@v4
+        with: {name: sc-stations, path: out}
+      - uses: actions/download-artifact@v4
+        with: {name: sc-truth, path: out}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'sc-f-*', merge-multiple: true, path: in}
+      - run: python scripts/sat_contact.py score --inp in --stations out/stations.csv --truth out/truth.csv.gz --out res
+      - name: Publish (no coordinates)
+        run: |
+          cd res
+          printf '\nRun %s, commit %s.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/sat-contact
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Satellite contact ablation, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/sat-contact
