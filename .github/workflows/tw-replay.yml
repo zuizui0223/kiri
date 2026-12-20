@@ -1,0 +1,55 @@
+name: Taiwan supplementary CWA proxy only
+on:
+  push:
+    branches: [analysis/half-alps-tw-andes-20261220]
+    paths: ['.github/workflows/tw-replay.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy pandas scikit-learn requests
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - run: |
+          pip install -q global-land-mask rasterio
+          cp tw_extra_sites.py frozen/
+          PYTHONPATH=frozen python frozen/tw_extra_sites.py
+          mv out sites
+          mkdir out
+
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: obs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561367265
+          name: bio-mci
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50588305968
+          name: tw-extra
+          path: out
+      - run: python -u tri_replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tw-replay
+          path: out/
