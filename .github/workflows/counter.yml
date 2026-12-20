@@ -1,0 +1,39 @@
+name: Full year rain-free VPD counterfactual
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['counter.py','.github/workflows/counter.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Check profile coverage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..140}; do
+            status=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50587058057 --jq '.conclusion // "waiting"')
+            if [ "$status" = success ]; then exit 0; fi
+            if [ "$status" != waiting ]; then echo "$status"; exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50558494379, github-token: '${{ github.token }}', name: mci-bio_environment, path: input}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50555384117, github-token: '${{ github.token }}', pattern: 'kfog-*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50559369147, github-token: '${{ github.token }}', pattern: '*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50587058057, github-token: '${{ github.token }}', pattern: 'fill-*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50461256076, github-token: '${{ github.token }}', pattern: 'postmet-*', path: met, merge-multiple: true}
+      - run: pip install -q numpy pandas
+      - run: python -u counter.py
+      - uses: actions/upload-artifact@v4
+        with: {name: counter, path: exposure}
