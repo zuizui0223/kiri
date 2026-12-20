@@ -1,0 +1,36 @@
+name: rank_score
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["rank_score.py",".github/workflows/rank_score.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/rank_exclusions.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50560903647
+          name: rank_base
+          path: old
+      - uses: actions/download-artifact@v5
+        if: hashFiles('results/rank_points_0.csv') == ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561001479
+          pattern: rank_inputs-*
+          path: env
+      - run: |
+          pip install -q numpy pandas scipy
+          python -u rank_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rank_score
+          path: out
