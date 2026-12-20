@@ -1,0 +1,24 @@
+name: Training-only sign diagnostic
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['mesophyll.csv','fern_sign.py','.github/workflows/fern_sign.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50558494379, github-token: '${{ github.token }}', name: mci-bio_environment, path: input}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50587118360, github-token: '${{ github.token }}', name: islands, path: geom}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50587745176, github-token: '${{ github.token }}', name: leaf, path: exposure}
+      - run: pip install -q numpy pandas scipy
+      - run: OPENBLAS_NUM_THREADS=1 python -u fern_sign.py
+      - uses: actions/upload-artifact@v4
+        with: {name: validation, path: validation}
