@@ -1,0 +1,22 @@
+name: spread_transfer
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['spread_transfer.py','.github/workflows/spread_transfer.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50591032190, github-token: '${{ github.token }}', name: orog_dem, path: dem}
+      - uses: actions/download-artifact@v5
+        with: {run-id: 50591014437, github-token: '${{ github.token }}', pattern: 'oro-*', merge-multiple: true, path: met}
+      - run: pip install -q numpy pandas scipy requests
+      - run: python -u spread_transfer.py
+      - uses: actions/upload-artifact@v4
+        with: {name: spread_transfer, path: out}
