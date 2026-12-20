@@ -1,0 +1,42 @@
+name: Kyushu independent S2-only ablation
+on:
+  push:
+    branches: [analysis/mountain-step1-independent-20261220]
+    paths: ['.github/workflows/mountain-step1-s2-ablation.yml','scripts/mountain_step1_s2_ablation.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  s2_full_airport_calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Wait for all independent S2 source shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 80); do
+            n=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/50600031953/artifacts?per_page=100" --jq '[.artifacts[] | select(.name | startswith("mountain-s2-"))] | length')
+            echo "S2 artifacts: $n / 11"
+            if [ "$n" = "11" ]; then break; fi
+            sleep 20
+          done
+          test "$n" = "11"
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50600031953, pattern: 'mountain-s2-*', github-token: '${{ github.token }}', path: s2}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50556067223, name: kyushu-fog-check, github-token: '${{ github.token }}', path: air}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50599501052, name: independent-airport-terrain, github-token: '${{ github.token }}', path: terrain}
+      - run: pip install numpy pandas scipy scikit-learn
+      - run: python -u scripts/mountain_step1_s2_ablation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: independent-s2-full-calendar, path: out/, if-no-files-found: warn}
