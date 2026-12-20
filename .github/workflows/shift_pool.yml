@@ -1,0 +1,48 @@
+name: shift_pool
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["shift_pool.py",".github/workflows/shift_pool.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50589657095
+          name: regime_base
+          path: old
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50590702946
+          name: layer_pool
+          path: last
+      - run: |
+          pip install -q numpy pandas scipy requests
+          cp shift_pool.py frozen/
+          PYTHONPATH=frozen python frozen/shift_pool.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shift_pool
+          path: |
+            baseline.csv
+            prior.csv
