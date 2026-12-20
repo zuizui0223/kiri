@@ -1,0 +1,83 @@
+name: dwd_terrain
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["dwd_terrain.py",".github/workflows/dwd_terrain.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  terrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49945854061
+          pattern: global-month-*
+          path: acc
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50595204935
+          name: dwd_retry
+          path: obs
+      - run: |
+          pip install -q numpy pandas scipy requests rasterio global-land-mask
+          python -u dwd_terrain.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dwd_terrain
+          path: out
+  profiles:
+    needs: terrain
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1,2,3,4,5,6,7,8,9,10,11,12]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          name: dwd_terrain
+          path: in
+      - run: |
+          pip install -q numpy pandas xarray zarr gcsfs requests global-land-mask rasterio
+          python -u dwd_env.py ${{ matrix.i }} auto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shift_env-${{ matrix.i }}
+          path: out
+  score:
+    needs: [terrain, profiles]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          name: dwd_terrain
+          path: obs
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          pattern: shift_env-*
+          path: env
+      - run: |
+          pip install -q numpy scipy pandas
+          python -u dwd_score.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dwd_score
+          path: out
