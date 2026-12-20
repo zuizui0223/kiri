@@ -1,0 +1,44 @@
+name: Calibrated MCI baseline on mountain truth
+on:
+  push:
+    branches: ['analysis/mountain-truth-20261220']
+    paths: ['scripts/mountain_baseline.py', '.github/workflows/mountain-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mountain-baseline
+  cancel-in-progress: true
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ece1c66894d3b4bd7800271482005c5df487b22
+          path: frozen
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 49945854061, pattern: 'global-month-*', path: acc}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50597772655, name: mt-summary, path: inv}
+      - run: |
+          cp scripts/mountain_baseline.py frozen/
+          PYTHONPATH=frozen python frozen/mountain_baseline.py --acc acc --inv inv --out res
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mountain-baseline, path: res, retention-days: 90}
+      - name: Publish (no coordinates)
+        run: |
+          cd res
+          printf '\nRun %s, commit %s.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/mountain-baseline
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Calibrated MCI baseline, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/mountain-baseline
