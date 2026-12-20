@@ -1,0 +1,46 @@
+name: Alps Taiwan Andes fixed transfer
+on:
+  push:
+    branches: [analysis/half-alps-tw-andes-20261220]
+    paths: ['tri_obs.py','tri_match.py','tri_score.py','.github/workflows/tri-test.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy pandas scikit-learn requests
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50588040149
+          name: tri_sites
+          path: sites
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50556702125
+          name: annual-evaluation
+          path: obs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50561367265
+          name: bio-mci
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50588015844
+          pattern: env-*
+          path: env
+      - run: python -u tri_obs.py
+      - run: python -u tri_match.py
+      - run: python -u tri_score.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tri-test
+          path: out/
