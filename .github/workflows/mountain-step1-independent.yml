@@ -1,0 +1,35 @@
+name: Mountain MCI stage 1a independent airport terrain
+on:
+  push:
+    branches: [analysis/mountain-step1-independent-20261220]
+    paths: ['scripts/mountain_step1_airports.py','.github/workflows/mountain-step1-independent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  airports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50556067223
+          name: kyushu-fog-check
+          github-token: '${{ github.token }}'
+          path: air
+      - run: pip install numpy pandas scipy scikit-learn rasterio requests
+      - run: python -u scripts/mountain_step1_airports.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-airport-terrain
+          path: out/
+          if-no-files-found: error
+          retention-days: 90
