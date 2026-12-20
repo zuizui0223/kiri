@@ -1,0 +1,16 @@
+name: Taiwan CODiS data access
+on:
+  push:
+    branches: [analysis/honshu-taiwan-net-transfer-20261220]
+    paths: ['scripts/ht_tw.py','.github/workflows/ht-tw.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pandas
+      - run: python -u scripts/ht_tw.py
+      - uses: actions/upload-artifact@v4
+        with: {name: tw-observations, path: tw/}
