@@ -51,16 +51,3 @@ d['ok']=(d.relief>=300)&(abs(d.z-d.center)<=100)
 d.to_csv('out/sites.csv',index=False)
 np.savez('out/terrain.npz',ring=ring,rr=rr,az=az)
 print(d[['name','z','center','relief','ok']].to_string(index=False))
-for folder in ['visibility','precipitation','air_temperature','weather_phenomena']:
- url=f'https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/{folder}/historical/'
- files=re.findall('href="([^"]+zip)"',requests.get(url,timeout=45).text)
- print(folder,files[:1])
- for key in d[d.ok].key:
-    paths=[f for f in files if '_'+key+'_' in f]
-    if not paths:continue
-    z=zipfile.ZipFile(io.BytesIO(requests.get(url+paths[0],timeout=60).content))
-    print(folder,key,paths,z.namelist()[:12])
-    for f in z.namelist():
-        if f.startswith('produkt') or 'Geographie' in f:
-            print(z.read(f)[:340])
-    break
