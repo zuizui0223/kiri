@@ -1,0 +1,22 @@
+name: jma_peak_probe
+on:
+  push:
+    branches: [analysis/jp-fog-contact-20261220]
+    paths: ["jma_peak_probe.py",".github/workflows/jma_peak_probe.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install -q requests beautifulsoup4
+          python -u jma_peak_probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jma_peak_probe
+          path: out
