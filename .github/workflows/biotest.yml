@@ -1,0 +1,40 @@
+name: Fixed MCI against fern distributions
+on:
+  push:
+    branches: [research/cloud-depth-20261220]
+    paths: ['biotest.py','.github/workflows/biotest.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Wait for the environmental panel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..70}; do
+            status=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50558494379 --jq '.conclusion // "waiting"')
+            if [ "$status" = success ]; then exit 0; fi
+            if [ "$status" != waiting ]; then echo "$status"; exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50558494379
+          name: mci-bio_environment
+          path: input
+      - run: pip install -q numpy pandas scipy
+      - run: OPENBLAS_NUM_THREADS=1 python biotest.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bio
+          path: bio/
+          if-no-files-found: error
