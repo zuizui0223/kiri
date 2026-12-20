@@ -1,0 +1,19 @@
+name: Elevation and MCI station selection
+on:
+  push:
+    branches: [analysis/mci-elevation-coverage]
+    paths: ['scripts/station_coverage.py','.github/workflows/station-coverage.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50559168030, github-token: '${{ github.token }}', name: ht-predict, path: inputs}
+      - run: pip install -q numpy pandas scipy
+      - run: python scripts/station_coverage.py
+      - uses: actions/upload-artifact@v4
+        with: {name: coverage-results, path: results/station_coverage}
