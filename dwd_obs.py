@@ -59,21 +59,32 @@ def read_station(row):
   meta=pd.read_csv(z.open(geo[0]),sep=';',encoding='latin1',skipinitialspace=True)
   meta.columns=meta.columns.str.strip()
   print('GEO',row.key,meta.columns.tolist(),meta.tail(1).to_dict('records'),flush=True)
+  valid=meta[(pd.to_numeric(meta.von_datum,errors='coerce').fillna(0)<=year*10000+101)&(pd.to_numeric(meta.bis_datum,errors='coerce').fillna(99999999)>=year*10000+1231)]
+  if len(valid)!=1:raise ValueError('station relocation or metadata gap')
+  loc=valid.iloc[0]
+  delta=111*np.hypot(loc['Geogr.Breite']-row.y,(loc['Geogr.Laenge']-row.x)*np.cos(np.radians(row.y)))
+  if delta>0.5 or row.sep-delta<=10 or abs(loc.Stationshoehe-row.z)>50:raise ValueError('coordinate or elevation discrepancy')
   t,_,_=load_archive('air_temperature',row.air_temperature)
   p,_,_=load_archive('precipitation',row.precipitation)
   print('COLUMNS',row.key,v.columns.tolist(),t.columns.tolist(),p.columns.tolist(),flush=True)
-  g=pd.concat([v.V_VV.rename('vis'),t.RF.rename('rh'),p.R1.rename('rain')],axis=1)
+  g=pd.concat([v.V_VV.rename('vis'),t.RF_TU.rename('rh'),p.R1.rename('rain')],axis=1)
   g=g[g.vis.ge(0)&g.rh.between(0,100)&g.rain.eq(0)]
   # low visibility in saturated, nonprecipitating air
   g['fog']=g.vis.lt(1000)&g.rh.ge(95)
   g=g[g.rh.notna()]
+  ww=getfile('weather_phenomena',row.key[3:],year)
+  if ww:
+   w,_,_=load_archive('weather_phenomena',ww)
+   print('WW',row.key,w.columns.tolist(),flush=True)
+   if 'WW' in w:g['ww']=pd.to_numeric(w.WW,errors='coerce').reindex(g.index)
+  g['x']=loc['Geogr.Laenge'];g['y']=loc['Geogr.Breite'];g['z']=loc.Stationshoehe;g['sep']=row.sep-delta
   from datetime import datetime
   tt=g.index
   angle=2*np.pi/365*(tt.dayofyear-1+(tt.hour-12)/24)
   eq=229.18*(.000075+.001868*np.cos(angle)-.032077*np.sin(angle)-.014615*np.cos(2*angle)-.040849*np.sin(2*angle))
   dec=.006918-.399912*np.cos(angle)+.070257*np.sin(angle)-.006758*np.cos(2*angle)+.000907*np.sin(2*angle)-.002697*np.cos(3*angle)+.00148*np.sin(3*angle)
-  ha=np.radians((tt.hour*60+eq+4*row.x)/4-180)
-  lat=np.radians(row.y)
+  ha=np.radians((tt.hour*60+eq+4*loc['Geogr.Laenge'])/4-180)
+  lat=np.radians(loc['Geogr.Breite'])
   g=g[np.sin(lat)*np.sin(dec)+np.cos(lat)*np.cos(dec)*np.cos(ha)>0]
   g['id']=row.key;g['t']=g.index
   return g,meta
