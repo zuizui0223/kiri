@@ -108,3 +108,11 @@ o.to_csv('out/effects.csv',index=False)
 if saved.exists():
  pd.testing.assert_frame_equal(o,pd.read_csv('results/sea_effects.csv'),atol=1e-6,rtol=1e-6)
  print('VERIFIED',len(o))
+ for label,sub in [('minusWest',w[w.area!='JapanWest']),('minusJapan',w[~w.area.str.startswith('Japan') & (w.area!='Hokkaido')]),('all',w)]:
+  print('COUNTS',label,len(sub),sub.rank_gain.count(),((sub.error_gain>1e-10)&(sub.rank_gain>1e-10)).sum())
+  for t in ['error_gain','rank_gain']:
+   a=sub.dropna(subset=[t])
+   X=a[['coast','flux','humidity','rise',t]].rank()
+   X=(X-X.mean())/X.std()
+   print('SENS',label,t,[round(np.linalg.lstsq(np.c_[np.ones(len(a)),X[k],(a.panel=='rank').astype(float)],X[t],rcond=None)[0][1],4) for k in X.columns[:-1]])
+   print('CORR',label,t,X.flux.corr(X.rise))
