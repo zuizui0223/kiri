@@ -110,7 +110,7 @@ print('SUMMARY')
 print(s.groupby(['panel','era','model']).agg(groups=('n','size'),n=('n','sum'),rmse=('rmse','mean'),rho=('rho','mean'),defined=('rho','count'),pairs=('pairs','sum'),wins=('wins','sum'),slope=('slope_rho','mean')).to_csv(float_format='%.6g'))
 print('ENDSUMMARY')
 if saved.exists():
- pd.testing.assert_frame_equal(pd.read_csv('results/jp_split_scores.csv'),s,atol=1e-6,rtol=1e-6)
+ pd.testing.assert_frame_equal(pd.read_csv('results/jp_split_scores.csv',dtype={'wins':float}),s,atol=1e-6,rtol=1e-6)
  print('VERIFIED',len(s))
 
 if saved.exists():
