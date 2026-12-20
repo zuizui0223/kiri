@@ -1,0 +1,27 @@
+name: Kyushu fog optics test
+on:
+  push:
+    branches: [analysis/kyushu-fog-optics-20261220]
+    paths: ['.github/workflows/fog-optics.yml','local/fog_optics.py','local/fog_optics_stats.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50561404130, github-token: '${{ github.token }}', path: base, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50587099070, github-token: '${{ github.token }}', path: real/out, merge-multiple: true}
+      - run: pip install -q numpy pandas scikit-learn
+      - run: python -u local/fog_optics.py && python -u local/fog_optics_stats.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fog-optics, path: out, if-no-files-found: error}
