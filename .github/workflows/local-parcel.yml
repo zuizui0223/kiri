@@ -1,0 +1,38 @@
+name: Hokkaido local parcel
+on:
+  push:
+    branches: [analysis/hok-parcel-20261220]
+    paths: ['.github/workflows/local-parcel.yml','local/parcel.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50559068525
+          github-token: ${{ github.token }}
+          path: paths
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50558450964
+          github-token: ${{ github.token }}
+          path: land
+          merge-multiple: true
+      - run: pip install -q numpy pandas scikit-learn
+      - run: python -u local/parcel.py
+        env: {OPENBLAS_NUM_THREADS: '1'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parcel
+          path: |
+            out
+            paths
+            land/labels.csv
+          if-no-files-found: error
