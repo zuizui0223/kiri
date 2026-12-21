@@ -65,25 +65,35 @@ def earthenv_at(lon, lat) -> tuple[np.ndarray, str]:
     print("EARTHENV files", [f["name"] for f in files], flush=True)
     if len(monthly) != 12:
         return np.full(len(lon), np.nan), ""
-    import os
-    os.environ.pop("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", None)    # figshare URLs have no file extension
+    import time
     vals = []
+    tmp = Path("ee_tmp.tif")
     for f in monthly:
         for k in range(3):
-            try:
-                url = requests.get(f["download_url"], stream=True, timeout=60, allow_redirects=True).url   # signed storage URL
-                with rio.open("/vsicurl/" + url) as src:
+            try:            # striped 1 x 43200 GeoTIFF: range reads fail, so fetch each month whole, sample, delete
+                t0 = time.time()
+                with requests.get(f["download_url"], stream=True, timeout=(30, 600)) as r:
+                    r.raise_for_status()
+                    with open(tmp, "wb") as fh:
+                        for chunk in r.iter_content(2 ** 22):
+                            fh.write(chunk)
+                if tmp.stat().st_size != f["size"]:
+                    raise IOError(f"size {tmp.stat().st_size} != {f['size']}")
+                with rio.open(tmp) as src:
                     if not vals:
-                        print("EARTHENV meta", src.crs, src.width, src.height, src.dtypes[0], src.nodata, src.block_shapes[0], flush=True)
+                        print("EARTHENV meta", src.crs, src.width, src.height, src.dtypes[0], src.nodata, flush=True)
                     v = np.array([x[0] for x in src.sample(list(zip(lon, lat)))], float)
                     if src.nodata is not None:
                         v[v == src.nodata] = np.nan
                 vals.append(v)
+                print("EARTHENV ok", f["name"], f"{time.time() - t0:.0f}s", flush=True)
                 break
             except Exception as e:  # noqa: BLE001
-                print("EARTHENV_FAIL", f["name"], str(e)[:120], flush=True)
+                print("EARTHENV_FAIL", f["name"], str(e)[:160], flush=True)
                 if k == 2:
                     return np.full(len(lon), np.nan), ""
+            finally:
+                tmp.unlink(missing_ok=True)
     v = np.nanmean(np.vstack(vals), axis=0)
     med = np.nanmedian(v)
     scale = 10000.0 if med > 100 else (100.0 if med > 1 else 1.0)
