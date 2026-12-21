@@ -1,0 +1,50 @@
+name: Kyushu fog external highland frequency calibration
+on:
+  push:
+    branches: [analysis/kyushu-fog-external-calibration-20261221]
+    paths: ['research/kyushu-fog-observations/calibrate.py', '.github/workflows/kyushu-fog-external-calibration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: research/kyushu-fog-observations
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install numpy pandas scipy scikit-learn xgboost-cpu
+      - run: python -m unittest -v
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50703128899
+          name: kyushu-fog-support-and-source-manifest
+          github-token: ${{ github.token }}
+          path: research/kyushu-fog-observations/frozen
+      - run: |
+          set -euo pipefail
+          mkdir -p raw out
+          curl -fLsS --retry 3 --max-time 50 https://noaa-isd-pds.s3.amazonaws.com/isd-history.csv -o stations.csv
+          python -u fetch.py
+          cmp manifest.json frozen/manifest.json
+          python -u fog_observations.py
+          cmp out/kyushu_fog_support_v0.1.csv frozen/out/kyushu_fog_support_v0.1.csv
+      - run: python -u calibrate.py out/kyushu_fog_station_hour_v0.1.csv.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kyushu-external-fog-calibration
+          path: |
+            research/kyushu-fog-observations/out/calibration_results.json
+            research/kyushu-fog-observations/out/era5_support.json
+            research/kyushu-fog-observations/out/external_sources.json
+          if-no-files-found: warn
