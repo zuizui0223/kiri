@@ -1,7 +1,7 @@
 """Bounded camera/visibility support audit. No images or camera labels exported."""
-import argparse, csv, hashlib, io, json, math, re, tarfile
+import argparse, csv, hashlib, html as markup, io, json, math, re, tarfile
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 JST = timezone(timedelta(hours=9))
@@ -79,37 +79,59 @@ def read_archives(root):
             audit.append(dict(name=path.name,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),pilot_rows=added))
     return list(samples.values()),audit
 
+def cell(s):
+    tag=re.search(r'<img[^>]*\balt=["\']([^"\']*)["\']',s,re.I)
+    return markup.unescape(re.sub(r'<[^>]*>','',s)).strip() or (markup.unescape(tag[1]) if tag else '')
+
+def parse_jma(text,day,station_name):
+    t=re.search(r'<table\b[^>]*\bid=["\']tablefix1["\'][^>]*>(.*?)</table>',text,re.S)
+    if not t:
+        return {},'no_hourly_table'
+    if station_name not in text:
+        return {},'station_header_mismatch'
+    heads=[cell(x) for x in re.findall(r'<th\b[^>]*>(.*?)</th>',t[1],re.S)]
+    if not heads or heads[0]!='時' or '天気' not in heads or not any('視程' in h for h in heads):
+        return {},'visibility_weather_column_absent'
+    rows={}
+    for tr in re.findall(r'<tr\b[^>]*>(.*?)</tr>',t[1],re.S):
+        cells=[cell(x) for x in re.findall(r'<td\b[^>]*>(.*?)</td>',tr,re.S)]
+        if not cells: continue
+        if len(cells)!=17 or not cells[0].isdigit() or not 1<=int(cells[0])<=24:
+            return {},'unexpected_hourly_row_schema'
+        vis=parse_vis(cells[16])
+        if vis is not None:
+            stamp=datetime(day.year,day.month,day.day,tzinfo=JST)+timedelta(hours=int(cells[0]))
+            rows[stamp]=(vis,cells[14])
+    return rows,'ok' if rows else 'no_numeric_visibility'
+
 def fetch_obs(day,station):
     import requests
-    from bs4 import BeautifulSoup
     prec,block=station
-    url=f'https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no={prec}&block_no={block}&year={day.year}&month={day.month}&day={day.day}&view=h0'
-    rows={}
-    info=dict(station=block,date=str(day),url=url)
-    try:
-        resp=requests.get(url,timeout=18,headers={'User-Agent':'kiri-research-fog/0.1 (github.com/zuizui0223/kiri)'})
-        resp.raise_for_status()
-        info['sha256']=hashlib.sha256(resp.content).hexdigest()
-        soup=BeautifulSoup(resp.content,'html.parser')
-        tab=soup.find('table',id='tablefix1')
-        if not tab: raise ValueError('hourly table absent')
-        heads=[x.get_text(strip=True) for x in tab.find_all('th')]
-        if not any('視程' in h for h in heads): raise ValueError('visibility column absent')
-        for tr in tab.find_all('tr'):
-            cells=tr.find_all('td',recursive=False)
-            if len(cells)<5: continue
-            hour=cells[0].get_text(strip=True)
-            if not hour.isdigit() or not 1<=int(hour)<=24: continue
-            vis=parse_vis(cells[-1].get_text(strip=True))
-            if vis is None: continue
-            wx=cells[-3]
-            weather=wx.get_text(strip=True) or (wx.find('img') or {}).get('alt','')
-            t=datetime(day.year,day.month,day.day,tzinfo=JST)+timedelta(hours=int(hour))
-            rows[t]=(vis,weather)
-        info.update(status='ok',valid_hours=len(rows),fog_hours=sum(v<1 and w=='霧' for v,w in rows.values()))
-    except (requests.RequestException,ValueError) as e:
-        info.update(status='unavailable',reason=str(e)[:350],valid_hours=0)
-    return rows,info
+    prefix=f'https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no={prec}&block_no={block}'
+    attempts=[]
+    for view in ('a1','h0'):
+        url=f'{prefix}&view={view}&year={day.year}&month={day.month}&day={day.day}'
+        info=dict(url=url)
+        rows={}
+        try:
+            resp=requests.get(url,timeout=18,headers={'User-Agent':'kiri-research-fog/0.1 (github.com/zuizui0223/kiri)'})
+            info.update(http=resp.status_code,sha256=hashlib.sha256(resp.content).hexdigest())
+            resp.raise_for_status()
+            text=resp.content.decode('utf-8','replace')
+            title=re.search(r'<title[^>]*>(.*?)</title>',text,re.S)
+            info['title']=cell(title[1]) if title else ''
+            rows,status=parse_jma(text,day,'雲仙岳' if block=='47818' else '阿蘇山')
+            info['status']=status
+            if status=='no_hourly_table':
+                plain=cell(re.sub(r'<(script|style)\b.*?</\1>', '',text,flags=re.S|re.I))
+                info['message']=next((' '.join(line.split())[:160] for line in plain.splitlines()
+                                     if any(k in line for k in ('年月日','観測データが','選択された日','表示でき'))), '')
+        except requests.RequestException:
+            info['status']='request_error'
+        attempts.append(info)
+        if rows: break
+    return rows,dict(station=block,date=str(day),status=attempts[-1]['status'],attempts=attempts,
+                     valid_hours=len(rows),fog_hours=sum(v<1 and w=='霧' for v,w in rows.values()))
 
 def main():
     p=argparse.ArgumentParser()
@@ -128,6 +150,10 @@ def main():
             o,src=fetch_obs(day,station)
             sources.append(src)
             obs[group].update(o)
+    checks=[]
+    for control_day in (date(2025,10,1),date(2026,12,20)):
+        _, check=fetch_obs(control_day, STATIONS[504])
+        checks.append(check)
     # WMO 47818: 32°44.2′,130°15.7′,678 m; Nodake: 32°44.54′,130°17.26′,1120 m.
     geo={50401:(round(1.852*math.hypot(.34,1.56*math.cos(math.radians(32.74))),3),442)}
     # The relocated 50402 viewpoint and current visibility match for Aso are not established.
@@ -139,7 +165,7 @@ def main():
                  obs_time=hit[0].isoformat() if hit else None,lag_min=hit[1] if hit else None,
                  station_visibility_km=hit[2][0] if hit else None,station_weather=hit[2][1] if hit else None,
                  camera_target=observed_target(km,dz,*hit[2]) if hit else None)
-    report=dict(archives=archives,station_sources=sources,frames=len(rows),
+    report=dict(archives=archives,station_sources=sources,jma_control_checks=checks,frames=len(rows),
                 image_frames=sum(r['jpeg'] for r in rows),
                 station_time_matches=sum(r['obs_time'] is not None for r in rows),
                 time_matches_with_jpeg=sum(r['obs_time'] is not None and r['jpeg'] for r in rows),
