@@ -1,0 +1,114 @@
+name: Kyushu camera landmark review
+on:
+  push:
+    branches: ['analysis/kyushu-camera-review-20261221']
+    paths: ['.github/workflows/kyushu-camera-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow requests
+      - name: Read existing bounded camera snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir archive review
+          id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/cams-202612" --jq '.id')"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[] | select(.name == "20261221T0943_run50700966181.tar" or .name == "20261221T0515_run50673780196.tar" or .name == "20261221T0517_run50674719944.tar") | [.id,.name,(.digest // "")] | @tsv' > selection.tsv
+          test "$(wc -l < selection.tsv)" -eq 3
+          while IFS=$'\t' read -r asset name digest; do
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "archive/$name"
+            if [[ "$digest" = sha256:* ]]; then
+              echo "${digest#sha256:}  archive/$name" | sha256sum -c -
+            fi
+            tar -tf "archive/$name" >/dev/null
+          done < selection.tsv
+      - name: Re-examine four existing Aso images and probe MLIT metadata
+        run: |
+          python - <<'PY'
+          import hashlib, io, itertools, json, re, tarfile, time
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          import requests
+
+          archives=sorted(Path('archive').glob('*.tar'))
+          targets=list(itertools.product(['20261221083000','20261221090000'],
+                     [('Kusasenri','503_8200C418'),('Kurumagaeri','503_8200D354')]))
+          sheet=Image.new('RGB',(980,660),'white')
+          pen=ImageDraw.Draw(sheet)
+          manifest=[]
+          for i,(stamp,(place,cam)) in enumerate(targets):
+              name=f'img/{cam}/{stamp[:8]}/{stamp}.jpg'
+              found=None
+              for archive in archives:
+                  with tarfile.open(archive) as t:
+                      index={m.name.removeprefix('./'):m for m in t if m.isfile()}
+                      if name in index:
+                          found=(archive.name,t.extractfile(index[name]).read())
+                          break
+              if found is None:
+                  raise RuntimeError(f'Previously indexed frame missing: {name}')
+              archive,raw=found
+              with Image.open(io.BytesIO(raw)) as im:
+                  im=im.convert('RGB')
+                  im.thumbnail((480,285))
+                  x=(i%2)*490+5
+                  y=(i//2)*310+45
+                  sheet.paste(im,(x,y))
+                  pen.text((x,y-16),f'{place}  {stamp[8:10]}:{stamp[10:12]} JST',fill='black')
+                  manifest.append(dict(camera=cam,stamp_jst=stamp,archive=archive,member=name,
+                                       sha256=hashlib.sha256(raw).hexdigest()))
+          pen.text((5,5),'Source: JMA volcano observation cameras | archived 2026-12-21 | cropped/rescaled review sheet',fill='black')
+          sheet.save('review/aso-review.jpg',quality=92)
+
+          page='https://www.qsr.mlit.go.jp/nagasaki/bousai/c08.html'
+          still='https://www.qsr.mlit.go.jp/nagasaki/bousai/cctv/ngscctv_vga_08.jpg'
+          probe=[]
+          def utcnow(): return datetime.now(timezone.utc).isoformat()
+          def get(u,timeout=15):
+              return requests.get(u,timeout=timeout,headers={'User-Agent':'kiri fog data pilot (academic; four metadata requests only)','Cache-Control':'no-cache'})
+          try:
+              p=get(page)
+              visible=re.sub(r'<[^>]*>', ' ',p.content.decode('cp932','replace'))
+              stamps=re.findall(r'\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}.{0,8}\d{1,2}:\d{2}',visible)
+              probe.append(dict(url=page,status=p.status_code,visible_date_time_candidates=stamps[:5]))
+          except requests.RequestException as e: probe.append(dict(url=page,error=str(e)[:180]))
+          for j in range(2):
+              if j: time.sleep(55)
+              try:
+                  p=get(still)
+                  p.raise_for_status()
+                  with Image.open(io.BytesIO(p.content)) as im:
+                      im.load()
+                      exif=im.getexif()
+                      raw_exif={str(k):exif.get(k) for k in (306,36867,36868) if exif.get(k)}
+                      if 34665 in exif:
+                          sub=exif.get_ifd(34665)
+                          raw_exif.update({str(k):sub.get(k) for k in (36867,36868) if sub.get(k)})
+                      probe.append(dict(url=still,read_utc=utcnow(),status=p.status_code,
+                                        sha256=hashlib.sha256(p.content).hexdigest(),
+                                        last_modified=p.headers.get('Last-Modified'),
+                                        etag=p.headers.get('ETag'),exif_timestamps=raw_exif,
+                                        width=im.width,height=im.height))
+              except (requests.RequestException,OSError,ValueError) as e:
+                  probe.append(dict(url=still,error=str(e)[:180]))
+          result=dict(aso_frames=manifest,mlit_hobaru_probe=probe,
+                      note='HTTP timestamps and fetch time do not establish camera capture time. MLIT frame bytes are not retained or published. No fog labels are assigned.')
+          Path('review/source-review.json').write_text(json.dumps(result,indent=2,default=str))
+          print(json.dumps(result,indent=2,default=str))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-camera-review
+          path: review/
+          retention-days: 3
+          if-no-files-found: error
