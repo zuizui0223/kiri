@@ -1,0 +1,45 @@
+name: Kyushu camera visibility pilot
+on:
+  push:
+    branches: ['analysis/kyushu-camera-visibility-pilot-20261221']
+    paths: ['.github/workflows/kyushu-camera-visibility-pilot.yml', 'research/camera-visibility-pilot/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests beautifulsoup4
+      - run: cd research/camera-visibility-pilot && python -m unittest -v
+      - name: Read bounded camera archive snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p camera-input
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/cams-202612" --jq '.id')"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$release/assets?per_page=100" \
+            --jq '.[] | select(.name | test("^202612(20|21)T[0-9]{4}_run[0-9]+\\.tar$")) | [.id,.name,(.digest // "")] | @tsv' > assets.tsv
+          sort -r -k2,2 assets.tsv | head -n 24 > selected.tsv
+          test -s selected.tsv
+          while IFS=$'\t' read -r id name digest; do
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "camera-input/$name"
+            if [[ "$digest" = sha256:* ]]; then
+              echo "${digest#sha256:}  camera-input/$name" | sha256sum -c -
+            fi
+            tar -tf "camera-input/$name" >/dev/null
+          done < selected.tsv
+      - name: Compare camera and JMA reporting support without assigning fog labels
+        run: python research/camera-visibility-pilot/pilot.py camera-input pilot-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyushu-camera-visibility-support
+          path: pilot-out/
+          if-no-files-found: error
