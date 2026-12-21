@@ -1,0 +1,5 @@
+camera,nominal_time_jst,capture_time_overlay_jst,archive,member,image_state,mapped_near_target,mapped_far_target,local_fog_label,reason
+50301,2026-12-21T08:30:00+09:00,2026-12-21T08:29:53+09:00,20261221T0943_run50700966181.tar,img/503_8200C418/20261221/20261221083000.jpg,featureless_unscorable,,,,no identifiable fixed reference or same-view clear baseline
+50302,2026-12-21T08:30:00+09:00,2026-12-21T08:29:58+09:00,20261221T0943_run50700966181.tar,img/503_8200D354/20261221/20261221083000.jpg,featureless_unscorable,,,,no identifiable fixed reference or same-view clear baseline
+50301,2026-12-21T09:00:00+09:00,2026-12-21T08:59:53+09:00,20261221T0943_run50700966181.tar,img/503_8200C418/20261221/20261221090000.jpg,featureless_unscorable,,,,no identifiable fixed reference or same-view clear baseline
+50302,2026-12-21T09:00:00+09:00,2026-12-21T08:59:58+09:00,20261221T0943_run50700966181.tar,img/503_8200D354/20261221/20261221090000.jpg,featureless_unscorable,,,,no identifiable fixed reference or same-view clear baseline
