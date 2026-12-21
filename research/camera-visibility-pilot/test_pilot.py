@@ -21,3 +21,16 @@ class PilotTest(unittest.TestCase):
         b={'shot':'20261221090200','vc':50302,'status':'ok','jpeg':False}
         self.assertFalse(pair_frames([a,b],50301,50302)[0]['both_jpeg'])
         self.assertEqual(pair_frames([a,dict(b,shot='20261221090600')],50301,50302),[])
+
+class JMATest(unittest.TestCase):
+    def test_visibility_schema_and_weather_icon(self):
+        from pilot import parse_jma
+        from datetime import date
+        html='<h3>雲仙岳</h3><table id="tablefix1"><tr><th>時</th><th>天気</th><th>視程(km)</th></tr>'
+        cells=['24']+['']*13+['<img alt="霧">','','0.2']
+        html+='<tr>'+''.join('<td>'+x+'</td>' for x in cells)+'</tr></table>'
+        rows, status = parse_jma(html,date(2026,12,20),'雲仙岳')
+        self.assertEqual(status,'ok')
+        self.assertEqual(list(rows.values()),[(0.2,'霧')])
+        self.assertEqual(next(iter(rows)).isoformat(),'2026-12-21T00:00:00+09:00')
+        self.assertEqual(parse_jma('<h1>観測データなし</h1>',date(2026,12,20),'雲仙岳')[1],'no_hourly_table')
