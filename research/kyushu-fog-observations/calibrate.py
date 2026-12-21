@@ -44,6 +44,13 @@ def fetch_aux(pair):
             if k==2:return [],dict(site=st,year=yr,url=uri,status='failed',error=str(e))
         time.sleep(k+1)
 
+def numeric_geography(frame):
+    """Normalise NOAA metadata parsed by csv.DictReader before concatenation."""
+    out=frame.copy()
+    for name in ('lat','lon','elev'):
+        out[name]=pd.to_numeric(out[name],errors='coerce')
+    return out
+
 def external():
     sites={s:k for k,v in AUX.items() for s in v}
     blocks=[];audit=[]
@@ -55,7 +62,7 @@ def external():
     Path('out/external_sources.json').write_text(json.dumps(audit,indent=2))
     if not blocks:raise RuntimeError('No external mountain observation tables')
     d=pd.concat(blocks,ignore_index=True)
-    d=d.rename(columns={'latitude_archive':'lat','longitude_archive':'lon','elevation_archive_m':'elev'})
+    d=numeric_geography(d.rename(columns={'latitude_archive':'lat','longitude_archive':'lon','elevation_archive_m':'elev'}))
     d['site']=d.station_id.str[:6];d['region']=d.site.map(sites);assert d.region.notna().all()
     d['utc']=pd.to_datetime(d.time_utc,utc=True);d['period']=d.utc.dt.year
     d['y']=prior.prepare_labels(d.label)
