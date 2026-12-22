@@ -1,0 +1,27 @@
+name: Acquire independent cold-air pool weather stations
+on:
+  push:
+    branches: [analysis/valley-axis-external-20261222]
+    paths: ['.github/workflows/seecap-acquire.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          mkdir -p raw out
+          curl -fL --retry 3 --max-time 180 "https://zenodo.org/records/13838143/files/momaa.zip?download=1" -o raw/momaa.zip
+          echo 'dc4b833d027968a3a47ba8fbb5df385c  raw/momaa.zip' | md5sum -c
+          unzip -oq raw/momaa.zip -d raw
+          find raw -type f | head -50
+          for f in $(find raw -name 'MOMAA??.dat'); do echo "$f"; head -7 "$f"; done
+          find raw -name '*.pdf' -exec pdftotext -layout {} - \; | head -80 || true
+          curl -L --max-time 30 -sS 'https://data.eol.ucar.edu/dataset/609.016' -o out/cfact_catalog.html || true
+          curl -L --max-time 30 -sS 'https://archive.eol.ucar.edu/docs/isf/projects/cfact/isfs/qcdata/index.html' -o out/cfact_qc.html || true
+          grep -Eoi 'href="[^"]+(\.nc|\.zip|\.tar|order|download)[^"]*"' out/cfact_catalog.html | head -20 || true
+      - uses: actions/upload-artifact@v4
+        with: {name: seecap-source, path: raw/momaa.zip, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: cfact-access-audit, path: out, if-no-files-found: warn}
