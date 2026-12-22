@@ -1,0 +1,34 @@
+name: Acquire independent valley radiosonde profiles
+on:
+  push:
+    branches: [analysis/observed-valley-wind-20261222]
+    paths: ['.github/workflows/piano-profile-acquisition.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          mkdir -p raw out
+          for site in LOWI PATSCH; do
+            curl -fL --retry 3 --max-time 120 "https://zenodo.org/records/4763137/files/$site.zip?download=1" -o "raw/$site.zip"
+          done
+          echo '1a7ef06f986b592c5d420caeda0e3d77  raw/LOWI.zip' | md5sum -c
+          echo '0234989be8b76033ed6a8b87d35da006  raw/PATSCH.zip' | md5sum -c
+          for site in LOWI PATSCH; do unzip -oq "raw/$site.zip" -d "raw/$site"; done
+          pip install -q xarray netcdf4 numpy
+          python - <<'PY'
+          import xarray as xr
+          from pathlib import Path
+          for site in ['LOWI','PATSCH']:
+              files=list(Path('raw',site).rglob('*.nc'))
+              print(site,len(files))
+              assert files
+              with xr.open_dataset(files[0]) as d:
+                  print(files[0],d)
+                  for k in d.variables:print(k,d[k].attrs)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: piano-source, path: raw/*.zip, if-no-files-found: error}
