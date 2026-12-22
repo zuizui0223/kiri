@@ -1,0 +1,23 @@
+name: Terrain-axis wind transfer across independent valleys
+on:
+  push:
+    branches: [analysis/valley-axis-external-20261222]
+    paths: ['local/valley_axis_transfer.py','.github/workflows/valley-axis-transfer.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50995582591, name: seecap-source, github-token: '${{ github.token }}', path: seecap}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50982063740, name: piano-observed-calibration, github-token: '${{ github.token }}', path: piano}
+      - run: pip install -q numpy pandas scipy xarray gcsfs zarr rasterio
+      - run: python -u local/valley_axis_transfer.py
+      - uses: actions/upload-artifact@v4
+        with: {name: valley-axis-results, path: out, if-no-files-found: error}
