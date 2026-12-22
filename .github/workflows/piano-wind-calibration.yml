@@ -1,0 +1,21 @@
+name: Independent observed valley wind calibration
+on:
+  push:
+    branches: [analysis/observed-valley-wind-20261222]
+    paths: ['local/piano_wind_calibration.py','.github/workflows/piano-wind-calibration.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50981729370, name: piano-source, github-token: '${{ github.token }}', path: source}
+      - run: pip install -q numpy pandas scipy xarray netcdf4 gcsfs zarr
+      - run: python -u local/piano_wind_calibration.py
+      - uses: actions/upload-artifact@v4
+        with: {name: piano-observed-calibration, path: out, if-no-files-found: error}
