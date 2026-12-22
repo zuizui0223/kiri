@@ -1,0 +1,24 @@
+name: Fixed terrain-axis wind correction Japan fog holdout
+on:
+  push:
+    branches: [analysis/valley-axis-external-20261222]
+    paths: ['local/japan_axis_terrain.py','local/japan_axis_fog_fit.py','.github/workflows/japan-axis-fog.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590954616, github-token: '${{ github.token }}', path: frozen, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50614022616, name: dynamic-outlet-results, github-token: '${{ github.token }}', path: prior}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_axis_terrain.py
+      - run: python -u local/japan_axis_fog_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: japan-axis-fog-results, path: out, if-no-files-found: error}
