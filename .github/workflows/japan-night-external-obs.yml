@@ -1,0 +1,21 @@
+name: Freeze new Japanese visibility stations
+on:
+  push:
+    branches: [analysis/japan-night-persistence-external-20261223]
+    paths: ['local/japan_night_external_obs.py','.github/workflows/japan-night-external-obs.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590954616, name: transfer-freeze, github-token: '${{ github.token }}', path: frozen}
+      - run: pip install -q numpy pandas requests
+      - run: python -u local/japan_night_external_obs.py
+      - uses: actions/upload-artifact@v4
+        with: {name: japan-night-external-stations, path: out, if-no-files-found: error}
