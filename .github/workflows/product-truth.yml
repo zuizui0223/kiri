@@ -1,0 +1,46 @@
+name: Product - mountain fog truth and validation package
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/product-truth.yml', 'product/truth_package.py']
+permissions:
+  contents: write
+  actions: read
+env:
+  TAG: kiri-mountain-fog-truth-v1
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50597772655, name: mt-summary, path: inv}
+      - run: python product/truth_package.py
+      - name: Validation results bundle
+        run: |
+          mkdir -p val
+          for b in mountain-truth mountain-baseline s2-ground sat-contact public-benchmark s2-mountain-check; do
+            git fetch -q origin "results/$b" 2>/dev/null && mkdir -p "val/$b" && git archive "origin/results/$b" | tar -x -C "val/$b" || echo "missing $b"
+          done
+          for f in MOUNTAIN_TRUTH_PLAN MOUNTAIN_TRUTH_STEP0 MOUNTAIN_BASELINE S2_GROUND_VALIDATION_PLAN S2_GROUND_VALIDATION_RESULTS SAT_CONTACT_ABLATION_PLAN SAT_CONTACT_ABLATION_RESULTS PUBLIC_BENCHMARK_PLAN PUBLIC_BENCHMARK_RESULTS S2_MOUNTAIN_PIXEL_CHECK_PLAN; do
+            [ -f "docs/$f.md" ] && cp "docs/$f.md" val/
+          done
+          (cd val && zip -qr ../pkg/kiri_validation_results_v1.zip .)
+          cd pkg && sha256sum * > SHA256SUMS.txt && ls -la
+      - name: Draft release
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "kiri mountain fog truth (Japan, Taiwan) and validation results v1 (draft)" --notes-file - <<'TXT'
+          Station table: JMA visual fog days 1991–2020, NOAA Global Hourly 2016–2024 (visibility < 1 km with a fog report; RH ≥ 98 %), CWA CODiS 2016–2024 (visibility < 1 km, RH ≥ 95 %, no rain). Station coordinates and elevations are the public metadata of each network; rise5_m = elevation minus the Copernicus GLO-90 minimum within 5 km; contact_site = rise5_m ≥ 300.
+          Internal consistency: 1991–2020 fog days and 2016–2024 hourly fog frequency rank alike at 12 shared stations (Spearman 0.97).
+          Validation bundle: pre-registered protocols and results for the Sentinel-2 ground check, the satellite contact ablation, the public-data benchmark and the calibrated MCI baseline.
+          Sources: Japan Meteorological Agency (気象庁), NOAA NCEI, Central Weather Administration (Taiwan). Contains modified Copernicus DEM GLO-90 information.
+          TXT
+          fi
+          gh release upload "$TAG" pkg/* --clobber
