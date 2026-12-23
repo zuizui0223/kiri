@@ -1,0 +1,21 @@
+name: Basin event timing and frequency separation
+on:
+  push:
+    branches: [analysis/japan-basin-frequency-separation-20261223]
+    paths: ['local/japan_cv_frequency.py','.github/workflows/japan-cv-frequency.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51303778546, name: cv-results, github-token: '${{ github.token }}', path: input}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_cv_frequency.py
+      - uses: actions/upload-artifact@v4
+        with: {name: cv-frequency-results, path: out, if-no-files-found: error}
