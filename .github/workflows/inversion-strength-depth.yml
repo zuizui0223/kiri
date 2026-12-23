@@ -1,0 +1,23 @@
+name: Independent strength and inversion-depth transfer
+on:
+  push:
+    branches: [analysis/inversion-strength-depth-20261223]
+    paths: ['local/inversion_strength_depth.py','.github/workflows/inversion-strength-depth.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51228080089, name: igra-valley-inversion-results, github-token: '${{ github.token }}', path: igra}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50981729370, name: piano-source, github-token: '${{ github.token }}', path: piano}
+      - run: pip install -q numpy pandas scipy scikit-learn xarray netcdf4 gcsfs zarr rasterio
+      - run: python -u local/inversion_strength_depth.py
+      - uses: actions/upload-artifact@v4
+        with: {name: inversion-strength-depth-results, path: out, if-no-files-found: error}
