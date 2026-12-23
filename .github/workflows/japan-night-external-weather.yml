@@ -22,16 +22,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in {1..180}; do
-            status=$(gh api repos/${{ github.repository }}/actions/runs/51274770134 --jq '.status')
+            status=$(gh api repos/${{ github.repository }}/actions/runs/51275241648 --jq '.status')
             if [ "$status" = completed ]; then
-              test "$(gh api repos/${{ github.repository }}/actions/runs/51274770134 --jq '.conclusion')" = success
+              test "$(gh api repos/${{ github.repository }}/actions/runs/51275241648 --jq '.conclusion')" = success
               exit $?
             fi
             sleep 10
           done
           exit 1
       - uses: actions/download-artifact@v4
-        with: {run-id: 51274770134, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
       - run: pip install -q numpy pandas xarray zarr gcsfs
       - run: python -u local/japan_night_external_weather.py ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
