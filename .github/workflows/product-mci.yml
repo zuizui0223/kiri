@@ -1,0 +1,77 @@
+name: Product - MCI 90 m Japan (beta.1 layout)
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/product-mci.yml', 'product/mci_beta_tiles.py', 'product/mci_japan_tiles.csv']
+permissions:
+  contents: write
+  actions: read
+env:
+  ACC_RUN: '49945854061'
+  TAG: mci-japan-v1
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {chunks: '${{ steps.p.outputs.chunks }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import csv, json
+          t=[(r['w'], r['s']) for r in csv.DictReader(open('product/mci_japan_tiles.csv'))]
+          k=12; print('chunks='+json.dumps([' '.join(f'{w},{s}' for w,s in t[i::k]) for i in range(k)]))
+          PY
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.ACC_RUN }}', pattern: 'global-month-*', path: acc}
+      - name: Draft release with the frozen accumulation (preservation)
+        run: |
+          set -e
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "kiri MCI 90 m, Japan mountains, 1991–2020 (v1.0.0-beta.1 layout, draft)" --notes-file - <<'TXT'
+          Mountain cloud-immersion index: mean ERA5 cloud fraction (model levels 88–137) at the Copernicus GLO-90 surface height, 3 arc-second 1° tiles (EPSG:4326), 1991–2020 sampled normal (11,520 slots). Frozen code 0ece1c66, accumulation run 49945854061 (month_XX.npz attached).
+          Per tile: _strict.tif (uint16, 39 bands ×0.00002, valid where support = 1), _all.tif (also keeps support = 2, lowest-level substitution), _support.tif (0 out of scope, 1 valid, 2 substitution, 3 unresolved), .json.
+          Bands: 1 annual; 2–13 months; 14–15 annual day, night; 16–27 monthly day; 28–39 monthly night.
+          Check against mountain stations: humidity ≥ 98 % share error 6.8 pp (constant 11.6), rank 0.67; no better than a constant for visibility fog; all-Japan fog-day rank 0.47 vs elevation alone 0.50. Not a fog layer.
+          Contains modified Copernicus DEM GLO-90, ESA WorldCover 2021 and Copernicus Climate Change Service ERA5 information.
+          TXT
+          fi
+          for f in $(find acc -name 'month_*.npz' | sort); do
+            m=$(basename "$f"); cp "$f" "mci_acc_1991_2020_$m"
+            gh release upload "$TAG" "mci_acc_1991_2020_$m" --clobber
+          done
+          (cd . && sha256sum mci_acc_1991_2020_month_*.npz > SHA256SUMS_accumulation.txt) && gh release upload "$TAG" SHA256SUMS_accumulation.txt --clobber
+  render:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: {chunk: '${{ fromJSON(needs.plan.outputs.chunks) }}'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 0ece1c66894d3b4bd7800271482005c5df487b22, path: frozen, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: cd frozen && pip install -q -r requirements-mci.txt
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.ACC_RUN }}', pattern: 'global-month-*', path: acc}
+      - run: |
+          find acc -name 'month_*.npz' -exec mv {} acc/ \;
+          ls acc/*.npz | wc -l
+      - run: |
+          set +e
+          mkdir -p pilot beta
+          for ws in ${{ matrix.chunk }}; do
+            w=${ws%,*}; s=${ws#*,}
+            (cd frozen && timeout 1800 python -m scripts.mci_pilot render --acc ../acc --tile $w $s --out ../pilot) > log_$w_$s.txt 2>&1
+            grep -E '^MCI_SUMMARY' log_$w_$s.txt | cut -c1-300 || tail -5 log_$w_$s.txt
+            f=$(ls pilot/*_mci_v1_pilot.tif 2>/dev/null | head -1)
+            if [ -z "$f" ]; then echo "RENDER_FAIL $w $s"; continue; fi
+            python product/mci_beta_tiles.py "$f" beta && gh release upload "$TAG" beta/* --clobber
+            rm -rf pilot/* beta/*
+          done
