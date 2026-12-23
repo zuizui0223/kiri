@@ -1,0 +1,39 @@
+name: Japan valley cold-storage saturation holdout
+on:
+  push:
+    branches: [analysis/japan-valley-saturation-budget-20261223]
+    paths: ['local/japan_valley_terrain.py','local/japan_valley_saturation.py','.github/workflows/japan-valley-saturation.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Await nocturnal energy workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..180}; do
+            status=$(gh api repos/${{ github.repository }}/actions/runs/51255207580 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/${{ github.repository }}/actions/runs/51255207580 --jq '.conclusion')" = success
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590954616, name: transfer-freeze, github-token: '${{ github.token }}', path: frozen}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51252048063, name: japan-strength-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51255207580, pattern: 'valley-night-*', github-token: '${{ github.token }}', path: inputs, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_valley_terrain.py
+      - run: python -u local/japan_valley_saturation.py
+      - uses: actions/upload-artifact@v4
+        with: {name: japan-valley-saturation-results, path: out, if-no-files-found: error}
