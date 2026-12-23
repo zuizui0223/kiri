@@ -70,8 +70,8 @@ def tile(i,j):
     p=Path(name+".tif")
     if not p.exists():grab(f"https://copernicus-dem-90m.s3.amazonaws.com/{name}/{name}.tif",p)
     with rasterio.open(p) as d:return d.read(1),~d.transform
-def relief(r):
-    xy=np.arange(-1980,1981,90);X,Y=np.meshgrid(xy,xy);sel=np.hypot(X,Y)<=1980
+def relief(r,radius=1980,spacing=90):
+    xy=np.arange(-radius,radius+1,spacing);X,Y=np.meshgrid(xy,xy);sel=np.hypot(X,Y)<=radius
     x=r.lon+X[sel]/(111320*np.cos(np.radians(r.lat)));y=r.lat+Y[sel]/111320
     h=np.full(x.shape,np.nan)
     for i,j in set(zip(np.floor(y).astype(int),np.floor(x).astype(int))):
@@ -79,12 +79,15 @@ def relief(r):
     assert np.isfinite(h).all()
     return np.quantile(h,.9)-np.quantile(h,.1),max(0,np.quantile(h,.75)-r.elev)
 s[["relief","pond"]]=[relief(r) for r in s.itertuples()]
+s[["relief15","pond15"]]=[relief(r,15000,270) for r in s.itertuples()]
 s.to_csv(out/"terrain.csv",index=False)
 surf=xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",chunks=None,storage_options={"token":"anon"})
 model=xr.open_zarr("gs://gcp-public-data-arco-era5/ar/model-level-1h-0p25deg.zarr-v1",chunks=None,storage_options={"token":"anon"})
 def nearest(ds):
-    return np.abs(ds.latitude.values[:,None]-s.lat.values).argmin(0),np.abs(ds.longitude.values[:,None]-s.lon.values).argmin(0)
+    return np.abs(ds.latitude.values[:,None]-s.lat.values).argmin(0),np.abs((ds.longitude.values[:,None]-s.lon.values+180)%360-180).argmin(0)
 si=nearest(surf);mi=nearest(model)
+assert np.max(np.abs((surf.longitude.values[si[1]]-s.lon.values+180)%360-180))<=.126
+print('matched longitude',surf.longitude.values[si[1]],flush=True)
 lev=[137,136,135,133,130,126,122,118,114]
 def field(ds,k,t,indices,l=None):
     for attempt in range(4):
@@ -123,20 +126,22 @@ Y=z[[f"obs_{int(h)}" for h in zlevels]].values
 raw=z[[f"raw_{int(h)}" for h in zlevels]].values
 alt=z[[f"alt_{int(h)}" for h in zlevels]].values
 # Cooling proxy: thermal radiation, shelter from wind and positive terrain depression.
-forcing=z.radiation.values/(1+z.wind.values/3)*(1-np.exp(-z.pond.values/100))
-H=np.clip(z.relief.values/2,30,300)
-F=forcing[:,None]*np.exp(-zlevels[None,:]/H[:,None])
-pred=alt.copy();coefs=[]
-for site in z.site.unique():
-    train=z.site!=site;test=~train
-    # Fit temperature gradients, not absolute temperature. Equal station weight.
-    w=z.site.map(1/z[train].site.value_counts()).fillna(0).to_numpy()**.5
-    D=F[:,[0]]-F[:,1:]
-    target=(Y[:,1:]-Y[:,[0]])-(alt[:,1:]-alt[:,[0]])
-    alpha=float(np.clip(np.sum((D*target*w[:,None]**2)[train])/max(np.sum((D**2*w[:,None]**2)[train]),1e-12),0,10))
-    pred[test]=alt[test]-alpha*F[test]
-    coefs.append([site,int(train.sum()),alpha])
-pd.DataFrame(coefs,columns=["site","n_train","cooling_coef"]).to_csv(out/"coefficients.csv",index=False)
+preds={};coefs=[]
+for label,rc,pc in [("cold_profile","relief","pond"),("cold_basin15","relief15","pond15")]:
+    forcing=z.radiation.values/(1+z.wind.values/3)*(1-np.exp(-z[pc].values/100))
+    H=np.clip(z[rc].values/2,30,300)
+    F=forcing[:,None]*np.exp(-zlevels[None,:]/H[:,None])
+    pred=alt.copy()
+    for site in z.site.unique():
+        train=z.site!=site;test=~train
+        w=z.site.map(1/z[train].site.value_counts()).fillna(0).to_numpy()**.5
+        D=F[:,[0]]-F[:,1:]
+        target=(Y[:,1:]-Y[:,[0]])-(alt[:,1:]-alt[:,[0]])
+        alpha=float(np.clip(np.sum((D*target*w[:,None]**2)[train])/max(np.sum((D**2*w[:,None]**2)[train]),1e-12),0,10))
+        pred[test]=alt[test]-alpha*F[test]
+        coefs.append([site,label,int(train.sum()),alpha])
+    preds[label]=pred
+pd.DataFrame(coefs,columns=["site","model","n_train","cooling_coef"]).to_csv(out/"coefficients.csv",index=False)
 def getinv(T):
     delta=T-T[:,[0]];k=np.argmax(delta,axis=1)
     st=delta[np.arange(len(T)),k];h=np.where(st>=.5,zlevels[k],0)
@@ -145,7 +150,7 @@ obsS,obsH=getinv(Y)
 scores=[]
 for site in ["all",*z.site.unique()]:
     q=np.ones(len(z),bool) if site=="all" else z.site==site
-    for label,T in [("raw",raw),("altitude",alt),("cold_profile",pred)]:
+    for label,T in [("raw",raw),("altitude",alt),*preds.items()]:
         st,h=getinv(T)
         scores.append([site,label,int(q.sum()),np.sqrt(np.mean((T[q]-Y[q])**2)),np.sqrt(np.mean(((T-T[:,[0]])[q]-(Y-Y[:,[0]])[q])**2)),np.abs(st[q]-obsS[q]).mean(),np.abs(h[q]-obsH[q]).mean(),(obsH[q]>0).sum(),(h[q]>0).sum(),((h[q]>0)&(obsH[q]>0)).sum()])
         for j,l in enumerate(zlevels):z[f"{label}_{int(l)}"]=T[:,j]
