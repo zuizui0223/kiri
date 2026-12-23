@@ -1,0 +1,34 @@
+name: S2 forest multiscale replication
+on:
+  push:
+    branches: [analysis/s2-forest-20261223]
+    paths: ['scripts/s2_forest.py','.github/workflows/s2-forest.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas pyproj tabulate
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51274984887, pattern: 'pixels-*', merge-multiple: true, path: pix}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51275131162, pattern: 'terrain-*', merge-multiple: true, path: ter}
+      - run: |
+          mkdir inputs
+          for f in pix/*.npz; do mv "$f" "inputs/$(basename "$f" .npz)_p.npz"; done
+          for f in ter/*.npz; do mv "$f" "inputs/$(basename "$f" .npz)_t.npz"; done
+          python scripts/s2_forest.py
+        env:
+          OPENBLAS_NUM_THREADS: 1
+      - uses: actions/upload-artifact@v4
+        with: {name: forest-s2, path: forest/}
+      - run: |
+          echo "Source $GITHUB_SHA run $GITHUB_RUN_ID" >> forest/README.md
+          git add -f forest
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Controlled S2 replication on held-out spatial blocks"
+          git push origin HEAD:results/s2-forest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
