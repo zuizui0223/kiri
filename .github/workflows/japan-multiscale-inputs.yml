@@ -1,0 +1,33 @@
+name: Multiscale basin geometry and 2024 holdout freeze
+on:
+  push:
+    branches: [analysis/japan-multiscale-basin-transfer-20261223]
+    paths: ['local/japan_multiscale_dem.py','local/japan_multiscale_2024_obs.py','.github/workflows/japan-multiscale-inputs.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  terrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas requests rasterio
+      - run: python -u local/japan_multiscale_dem.py
+      - uses: actions/upload-artifact@v4
+        with: {name: multiscale-terrain, path: out, if-no-files-found: error}
+  observations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas requests
+      - run: python -u local/japan_multiscale_2024_obs.py
+      - uses: actions/upload-artifact@v4
+        with: {name: multiscale-2024-obs, path: out, if-no-files-found: error}
