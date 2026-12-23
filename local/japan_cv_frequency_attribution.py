@@ -35,10 +35,11 @@ coef=[]
 for reg,t in s.groupby("region"):
     tr=s[(s.year==2022)&(s.region!=reg)]
     for v,names in models.items():
-        pr,b,mu,sd=calibrate(tr,t,names);s.loc[t.index,v]=pr
+        pr,b,mu,sd=calibrate(tr,t,names);s.loc[t.index,"target_"+v]=pr
         coef.append(dict(region=reg,variant=v,train_events=tr.events.sum(),intercept=b[0],raw_slope=b[1],**{name:b[i+2] for i,name in enumerate(names)}))
 pd.DataFrame(coef).to_csv(out/"attribution_coefficients.csv",index=False)
-x=x.merge(s[keys+list(models)],on=keys,validate="m:1",sort=False)
+assert np.isfinite(s[["contrast","basin"]]).all().all()
+x=x.merge(s[keys+["target_"+v for v in models]],on=keys,validate="m:1",sort=False)
 def reconcile(p,target):
     z=logit(p);lo=-40.;hi=40.
     target=np.clip(target,1e-8,1-1e-8)
@@ -51,10 +52,10 @@ def reconcile(p,target):
     return q
 for _,t in x.groupby(keys,sort=False):
     for v in models:
-        x.loc[t.index,v+"_p"]=reconcile(t.raw.to_numpy(),t[v].mean())
+        x.loc[t.index,v+"_p"]=reconcile(t.raw.to_numpy(),t["target_"+v].mean())
 s["obs"]=s.events/s.n
 def corr(t,v):
-    return t.obs.corr(t[v],method="spearman") if t.obs.nunique()>1 and t[v].nunique()>1 else np.nan
+    return t.obs.corr(t["target_"+v],method="spearman") if t.obs.nunique()>1 and t["target_"+v].nunique()>1 else np.nan
 def macro(t,v):
     return np.nanmean([corr(g,v) for _,g in t.groupby("region")])
 rows=[];ci=[];rng=np.random.default_rng(20261223)
@@ -63,7 +64,7 @@ for year in [2024,2025]:
     for group,t in [("all",z),("no_north",z[z.region!="north"]),("eligible",z[z.eligible]),("other",z[~z.eligible]),*z.groupby("region")]:
         q=s[(s.year==year)&s.station.isin(t.station.unique())].copy()
         for v in models:
-            rows.append(dict(year=year,group=group,variant=v,stations=len(q),events=q.events.sum(),AP=ap(t.fog,t[v+"_p"]) if t.fog.nunique()==2 else np.nan,AUC=auc(t.fog,t[v+"_p"]) if t.fog.nunique()==2 else np.nan,macro_rho=macro(q,v),rho=corr(q,v),mae=100*abs(q.obs-q[v]).mean(),bias=100*(q[v]-q.obs).mean()))
+            rows.append(dict(year=year,group=group,variant=v,stations=len(q),events=q.events.sum(),AP=ap(t.fog,t[v+"_p"]) if t.fog.nunique()==2 else np.nan,AUC=auc(t.fog,t[v+"_p"]) if t.fog.nunique()==2 else np.nan,macro_rho=macro(q,v),rho=corr(q,v),mae=100*abs(q.obs-q["target_"+v]).mean(),bias=100*(q["target_"+v]-q.obs).mean()))
         if group not in ["all","no_north","eligible"]:continue
         gs=[g.index.to_numpy() for _,g in q.groupby("region")]
         d={v:[] for v in models if v!="base"}
@@ -72,7 +73,7 @@ for year in [2024,2025]:
         for _ in range(500):
             u=q.loc[np.concatenate([rng.choice(g,len(g),replace=True) for g in gs])]
             for v in d:
-                d[v].append([macro(u,v)-macro(u,"base"),100*(abs(u.obs-u[v])-abs(u.obs-u.base)).mean()])
+                d[v].append([macro(u,v)-macro(u,"base"),100*(abs(u.obs-u["target_"+v])-abs(u.obs-u.target_base)).mean()])
         for v,a0 in d.items():
             for j,metric in enumerate(["macro_rho","MAE"]):
                 vals=np.asarray(a0)[:,j]; vals=vals[np.isfinite(vals)]
