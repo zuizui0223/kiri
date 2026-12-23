@@ -25,7 +25,7 @@ cat=cat[(cat.nearest_old_km>=20)&~cat.USAF.str[:5].isin(old.station.astype(str))
 cat.to_csv(out/"candidate_catalog.csv",index=False)
 print("available candidates",len(cat),flush=True)
 def code(v,lo,hi):
-    x=v.astype(str).str.split(",")
+    x=v.fillna("").astype(str).str.split(",")
     n=pd.to_numeric(x.str[0],errors="coerce")
     return n.between(lo,hi)&x.str[1].isin(["0","1","4","5","9"])
 def read(r):
@@ -37,7 +37,7 @@ def read(r):
         if not {"VIS","DATE"}.issubset(x):return r.id,"missing fields",0,None
         t=pd.to_datetime(x.DATE,format="mixed")
         x["utc"]=t.dt.round("h");x["offset"]=(t-x.utc).abs().dt.total_seconds()
-        vis=x.VIS.str.split(",")
+        vis=x.VIS.fillna("").astype(str).str.split(",")
         x["vis"]=pd.to_numeric(vis.str[0],errors="coerce")
         x=x[x.utc.dt.hour.isin([0,6])&(x.offset<=1800)&x.vis.between(0,999998)&vis.str[1].isin(["0","1","4","5","9"])].copy()
         if not len(x):return r.id,"no valid visibility",0,None
@@ -46,9 +46,9 @@ def read(r):
         fog=np.zeros(len(x),bool);known=np.zeros(len(x),bool)
         for c in x:
             if c.startswith("MW") and c[2:].isdigit():
-                fog|=code(x[c],41,49).to_numpy();known|=code(x[c],0,98).to_numpy()
+                fog|=code(x[c],41,49).fillna(False).to_numpy(dtype=bool);known|=code(x[c],0,98).fillna(False).to_numpy(dtype=bool)
             if c.startswith("AW") and c[2:].isdigit():
-                fog|=code(x[c],30,35).to_numpy();known|=code(x[c],0,98).to_numpy()
+                fog|=code(x[c],30,35).fillna(False).to_numpy(dtype=bool);known|=code(x[c],0,98).fillna(False).to_numpy(dtype=bool)
         x["fog"]=np.where((x.vis<1000)&~known,np.nan,((x.vis<1000)&fog).astype(float))
         x["lowvis"]=(x.vis<1000).astype(int)
         x["station"]="n"+r.id
