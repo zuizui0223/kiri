@@ -4,7 +4,7 @@ JMA web content is reusable with attribution (政府標準利用規約・CC BY 4
 
   discover - list Kyushu cameras (VC codes), latest image path, history mechanism, image size
   collect  - one frame per 10 min newer than the saved state (the page lists ~1 h at 2-min steps; missed
-             bins are backfilled up to 6 h): metrics for each frame, a 480 px copy of the first frame each JST hour
+             bins are backfilled up to 12 h): metrics for each frame, a 480 px copy of the first frame each JST hour
 """
 from __future__ import annotations
 
@@ -137,19 +137,25 @@ def cmd_collect(out: Path, cams: Path, state_file: Path) -> None:
             if t > last:
                 want.setdefault(t[:11], t)
         if stamps and last:
+            # Walk back from the oldest listed frame to the saved state (at most 12 h); stop after three
+            # consecutive empty bins, which marks the end of what the server still keeps.
             t0 = datetime.strptime(stamps[0], "%Y%m%d%H%M%S")
-            tl = max(datetime.strptime(last, "%Y%m%d%H%M%S"), t0 - timedelta(hours=6))
-            b = tl.replace(minute=tl.minute - tl.minute % 10, second=0) + timedelta(minutes=10)
-            while b < t0.replace(minute=t0.minute - t0.minute % 10, second=0):
+            tl = max(datetime.strptime(last, "%Y%m%d%H%M%S"), t0 - timedelta(hours=12))
+            b = t0.replace(minute=t0.minute - t0.minute % 10, second=0) - timedelta(minutes=10)
+            empty = 0
+            while b > tl and empty < 3:
                 key = f"{b:%Y%m%d%H%M}"[:11]
                 if key not in want:
+                    found = False
                     for off in range(0, 10, 2):
                         cand = f"{b + timedelta(minutes=off):%Y%m%d%H%M}00"
                         r = fetch(f"{BASE}/camera/{cam}/{cand}.jpg", sleep=0.2)
                         if r is not None and len(r.content) >= 2000:
                             want[key] = cand
+                            found = True
                             break
-                b += timedelta(minutes=10)
+                    empty = 0 if found else empty + 1
+                b -= timedelta(minutes=10)
         for ts in sorted(want.values()):
             r = fetch(f"{BASE}/camera/{cam}/{ts}.jpg", sleep=0.3)
             if r is None or len(r.content) < 2000:
