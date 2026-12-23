@@ -1,4 +1,4 @@
-name: Conservative valley control-volume validation 2022 2024 2025
+name: Open-valley control-volume validation 2022 2024 2025
 on:
   push:
     branches: [analysis/japan-basin-control-volume-20261223]
@@ -18,17 +18,6 @@ jobs:
       - run: python -u local/japan_cv_dem.py
       - uses: actions/upload-artifact@v4
         with: {name: cv-geometry, path: out, if-no-files-found: error}
-  observation:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false}
-      - uses: actions/download-artifact@v4
-        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
-      - run: pip install -q numpy pandas requests
-      - run: python -u local/japan_cv_obs22.py
-      - uses: actions/upload-artifact@v4
-        with: {name: cv-obs22, path: out, if-no-files-found: error}
   fetch:
     needs: geometry
     runs-on: ubuntu-latest
@@ -51,7 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: 'cv-weather-${{ matrix.shard }}', path: out, if-no-files-found: error}
   validate:
-    needs: [fetch, observation]
+    needs: fetch
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -74,7 +63,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: cv-geometry, path: cv}
       - uses: actions/download-artifact@v4
-        with: {name: cv-obs22, path: obs22}
+        with: {run-id: 51303450472, name: cv-obs22, github-token: '${{ github.token }}', path: obs22}
       - run: pip install -q numpy pandas scipy scikit-learn
       - run: python -u local/japan_cv_fit.py
       - uses: actions/upload-artifact@v4

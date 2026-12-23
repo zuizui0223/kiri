@@ -15,7 +15,7 @@ def f(k,t):
         except Exception:
             if attempt==4:raise
             time.sleep(2)
-# Bulk control volume: fixed DEM-derived topographic storage at lowest spill.
+# Bulk control volume: fixed 30 m layer above local DEM floor with open or closed outlet.
 CP=1004.;LV=2.5e6;G=9.81;RHO=1.2;DT=3600.
 def qs(T,p):
     e=611.2*np.exp(17.67*(T-273.15)/(T-29.65))
@@ -38,7 +38,7 @@ def equilibrate(enthalpy,total,p):
     assert np.max(np.abs(vap+liquid-total))<1e-9
     return temp,vap,liquid
 def control(T,D,P,U,V,rad,night,wet=True,local_rad=.05,scale=1.):
-    # A slab occupies DEM storage to its lowest escape saddle. Equal replacement
+    # A slab occupies DEM storage to a fixed 30m layer above the local floor. Equal replacement
     # flows maintain mass; this is not a resolved flow or time-evolving free surface.
     A=s.area.to_numpy();vol=s.volume.to_numpy()
     valid=(A>0)&(vol>0)&(s.site_depth.to_numpy()>2)
@@ -60,7 +60,8 @@ def control(T,D,P,U,V,rad,night,wet=True,local_rad=.05,scale=1.):
         Qin=scale*src*hs*ud
         wind=np.hypot(U[j],V[j]);along=np.maximum(0,U[j]*s.outlet_e.to_numpy()+V[j]*s.outlet_n.to_numpy())
         # Wind exchange through the outlet plus bulk turbulent entrainment.
-        Qout=width*np.minimum(h,10.)*(along+.1*wind)
+        gap=np.clip(30.-s.depth.to_numpy(),0,30.)
+        Qout=width*gap*(along+.1*wind)
         Qmix=area*(.002+.003*wind)
         # Exchange is balanced by background inflow; total volume constant.
         flow=Qin+Qout+Qmix

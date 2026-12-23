@@ -74,12 +74,15 @@ def geom(z):
                     best[u,v]=new;parent[u,v]=(y,x);heapq.heappush(pq,(new,u,v))
     if end is None:return [0.]*9
     spill=best[end];base=z[start]
-    depth=spill-base;site_depth=spill-z[cy,cx]
-    if depth<10 or site_depth<=2:return [0.,0.,0.,max(0,depth),max(0,site_depth),0.,0.,0.,0.]
-    ids,k=label(finite&(z<spill),structure=np.ones((3,3)))
+    depth=spill-base
+    # Open valleys support a shallow, continuously drained 30 m layer even when the sill is lower.
+    top=base+30.;site_depth=top-z[cy,cx]
+    if np.nanquantile(z,.9)-base<50:return [0.]*9
+    if site_depth<=2:return [0.,0.,0.,max(0,depth),max(0,site_depth),0.,0.,0.,0.]
+    ids,k=label(finite&(z<top),structure=np.ones((3,3)))
     basin=ids==ids[start]
     if ids[start]==0 or not basin[cy,cx]:return [0.,0.,0.,depth,site_depth,0.,0.,0.,0.]
-    area=basin.sum()*8100.;volume=np.sum(spill-z[basin])*8100.
+    area=basin.sum()*8100.;volume=np.sum(top-z[basin])*8100.
     # D8 downhill paths to the enclosed floor; sinks outside basin are excluded.
     receiver=np.full(n*m,-1,dtype=int);slope=np.zeros(n*m)
     for y in range(1,n-1):
@@ -107,14 +110,14 @@ def geom(z):
     width=0
     for j in range(-10,11):
         iy,ix=np.rint(np.array([sy,sx])+j*normal).astype(int)
-        if 0<=iy<n and 0<=ix<m and finite[iy,ix] and z[iy,ix]<=spill+10:width+=90
+        if 0<=iy<n and 0<=ix<m and finite[iy,ix] and z[iy,ix]<=top:width+=90
     az=np.arctan2(end[1]-start[1],end[0]-start[0])
-    return [area,volume,source,depth,site_depth,max(90.,width),mean_slope,np.sin(az),np.cos(az)]
+    return [area,volume,source,max(0,depth),site_depth,max(90.,width) if spill<top else 0.,mean_slope,np.sin(az),np.cos(az)]
 if __name__=="__main__":
     # Synthetic enclosed bowl and monotonic open slope: no labels involved.
     yy,xx=np.indices((21,21));test=100+((yy-10)**2+(xx-10)**2)*.5
     assert geom(test)[0]>0
-    assert geom(xx*10.)[0]==0
+    assert geom(np.zeros_like(xx,dtype=float))[0]==0
     rows=[]
     for r in s.itertuples():
         xy=np.arange(-5400,5401,90);X,Y=np.meshgrid(xy,xy)
