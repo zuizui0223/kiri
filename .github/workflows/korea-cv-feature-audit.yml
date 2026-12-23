@@ -1,0 +1,33 @@
+name: Audit frozen feature contract and correct basin geometry transfer
+on:
+  push:
+    branches: [analysis/korea-frozen-basin-transfer-20261223]
+    paths: ['local/korea_cv_feature_audit.py','.github/workflows/korea-cv-feature-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51309859627, name: korea-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51310257158, name: korea-cv-geometry, github-token: '${{ github.token }}', path: terrain}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51310257158, pattern: 'korea-cv-weather-*', github-token: '${{ github.token }}', path: weather, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275617466, name: japan-night-external-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51308509947, name: cv-frequency-results, github-token: '${{ github.token }}', path: frequency}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51308905983, name: cv-frequency-attribution, github-token: '${{ github.token }}', path: attribution}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51303778546, name: cv-results, github-token: '${{ github.token }}', path: japan_cv}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/korea_cv_feature_audit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: korea-cv-feature-audit, path: out, if-no-files-found: error}
