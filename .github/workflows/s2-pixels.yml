@@ -1,0 +1,46 @@
+name: S2 matched pixel replay
+on:
+  push:
+    branches: [analysis/s2-pixels-20261223]
+    paths: ['scripts/s2_pixels.py','.github/workflows/s2-pixels.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tiles: ${{ steps.m.outputs.tiles }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-inventory, path: inv}
+      - run: pip install numpy pandas
+
+      - id: m
+        run: |
+          cat inv/summary.json
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          a=[p.name[:5] for p in sorted(Path('out').glob('*.csv.gz'))]
+          assert len(set(a))==95
+          print('tiles='+json.dumps(sorted(a,key=lambda t:t not in ['54SUE','53SPU','54TVM','52SFA','54SWF','53SNU'])))
+          PY
+  paired:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        tile: ${{ fromJSON(needs.plan.outputs.tiles) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-inventory, path: inv}
+      - run: pip install -q numpy pandas rasterio pyproj requests
+      - run: python scripts/s2_pixels.py ${{ matrix.tile }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pixels-${{ matrix.tile }}', path: pixels/, if-no-files-found: error}
