@@ -1,0 +1,35 @@
+name: Japan mountain species distribution cloud comparison
+on:
+  push:
+    branches: [analysis/s2-mountains-20261223]
+    paths: [scripts/mountains.py,.github/workflows/mountains.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas requests rasterio pyproj scipy scikit-learn tabulate
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-records, path: data}
+      - run: curl -fLsS --retry 4 --max-time 480 https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_2.5m_bio.zip -o bio.zip && unzip -tq bio.zip
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51296476674, pattern: 'ee-*', merge-multiple: true, path: ee}
+      - run: test "$(ls ee/*.tif | wc -l)" -eq 12
+      - run: python -u -m scripts.mountains
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mountain-scores, path: eco/}
+      - run: |
+          echo "Source $GITHUB_SHA run $GITHUB_RUN_ID" >> eco/README.md
+          git add -f eco
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Held mountain scores only"
+          git push origin HEAD:results/s2-mountains-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
