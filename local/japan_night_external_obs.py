@@ -30,7 +30,8 @@ def code(v,lo,hi):
     return n.between(lo,hi)&x.str[1].isin(["0","1","4","5","9"])
 def read(r):
     try:
-        b=get(f"https://www.ncei.noaa.gov/data/global-hourly/access/2023/{r.id}.csv")
+        b=get(f"https://noaa-global-hourly-pds.s3.amazonaws.com/2023/{r.id}.csv")
+        if b is not None and b[:200].lstrip().startswith(b"<"):raise ValueError("non-CSV response: "+repr(b[:120]))
         if b is None:return r.id,"404",0,None
         x=pd.read_csv(io.BytesIO(b),dtype=str,low_memory=False)
         if not {"VIS","DATE"}.issubset(x):return r.id,"missing fields",0,None
