@@ -1,0 +1,43 @@
+name: Frozen inversion-strength correction Japan fog holdout
+on:
+  push:
+    branches: [analysis/japan-inversion-strength-transfer-20261223]
+    paths: ['local/japan_strength_terrain.py','local/japan_strength_fit.py','.github/workflows/japan-strength-fit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Await profile workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..180}; do
+            status=$(gh api repos/${{ github.repository }}/actions/runs/51251856493 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/${{ github.repository }}/actions/runs/51251856493 --jq '.conclusion')" = success
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50590954616, github-token: '${{ github.token }}', path: frozen, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50996584065, name: japan-axis-fog-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 50614022616, name: dynamic-outlet-results, github-token: '${{ github.token }}', path: outlet}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51244013563, name: inversion-strength-depth-results, github-token: '${{ github.token }}', path: calibration}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51251856493, pattern: 'strength-input-*', github-token: '${{ github.token }}', path: inputs, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_strength_terrain.py
+      - run: python -u local/japan_strength_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: japan-strength-results, path: out, if-no-files-found: error}
