@@ -1,0 +1,18 @@
+name: Independent US valley inversion profile reconstruction
+on:
+  push:
+    branches: [analysis/inversion-profile-transfer-20261223]
+    paths: ['local/igra_valley_inversion.py','.github/workflows/igra-valley-inversion.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy pandas scipy xarray gcsfs zarr rasterio
+      - run: python -u local/igra_valley_inversion.py
+      - uses: actions/upload-artifact@v4
+        with: {name: igra-valley-inversion-results, path: out, if-no-files-found: error}
