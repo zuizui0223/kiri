@@ -1,0 +1,38 @@
+name: Stewartia species differences
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/stewartia_species.py', '.github/workflows/stewartia-species.yml']
+permissions:
+  contents: write
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 0ece1c66894d3b4bd7800271482005c5df487b22, path: frozen, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: (cd frozen && pip install -q -r requirements-mci.txt) && pip install -q scipy pyproj
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-records, path: rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, pattern: 'jp-pts-*', path: pts}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 49945854061, pattern: 'global-month-*', path: acc}
+      - run: PYTHONPATH=frozen python scripts/stewartia_species.py
+      - name: Publish aggregates (no coordinates)
+        run: |
+          cd res
+          printf '\nRun %s, commit %s. Aggregates only; record coordinates are not published.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/stewartia-species
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Stewartia species differences, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/stewartia-species
