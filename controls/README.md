@@ -1,0 +1,16 @@
+# Reproducibility of 20 m SCL differences inside 100 m
+Input runs 51274984887 (matched original moments, 2018–21 and 2022–25, equal month weight) and 51275131162 (ESA WorldCover 2021 v200, Copernicus GLO-30 DSM). Original sample and observation filters in docs/SPLIT.md. Compare 25 pixels within each complete 100 m square. Remove group means from every predictor and response. Four 10 m sample centres per 20 m pixel estimate class fractions. Use bilinearly sampled heights and derivatives of the 30 m surface, not independent 20 m ground measurements. Include height and slope with squares, downslope east and north components weighted by sine of slope and second harmonics. Snow = SCL 11 percent, square root and presence. Invalid covariate squares excluded in all comparisons. Coverage counts are 100 m squares, not independent replicates.
+For 22 blocks, leave out each 300 km EPSG:6933 block and exclude training tile centres within 250 projected km of its tile centres. Fit linear nuisance models separately for early and late anomalies on training tiles and regress late residuals on early residuals there. Test residual correlation and proportional MSE reduction over the nuisance-only model on held-out tiles. gain_vs_raw uses unadjusted late anomaly sum of squares as denominator. Intervals resample test blocks 5000 times holding fits fixed. Descriptive follow-up, no multiplicity adjustment.
+Early_snow uses only first-period SCL snow and static maps. Both_snow uses both snow histories for retrospective control only. Summer uses June–September cloud frequency with both annual snow controls. Uniform_no_snow requires a single non-water class at all 100 sample centres and no detected snow in either period. Forest_no_snow additionally requires class 10. These subsets change the target population. Snow and clouds share a classifier; WorldCover also uses Sentinel-2. Residual replication need not be meteorological or fog.
+
+
+| model           |   groups |        r |     r_lo |     r_hi |     gain |   gain_lo |   gain_hi |   gain_vs_raw |   positive_blocks |   blocks |
+|:----------------|---------:|---------:|---------:|---------:|---------:|----------:|----------:|--------------:|------------------:|---------:|
+| raw             |  2203200 | 0.232759 | 0.193223 | 0.277153 | 0.051179 |  0.031711 |  0.071463 |      0.051179 |                17 |       22 |
+| terrain_cover   |  2203200 | 0.210345 | 0.173455 | 0.252023 | 0.041547 |  0.025265 |  0.058357 |      0.040382 |                17 |       22 |
+| early_snow      |  2203200 | 0.209922 | 0.172646 | 0.251771 | 0.041346 |  0.025022 |  0.058283 |      0.040157 |                17 |       22 |
+| both_snow       |  2203200 | 0.210983 | 0.174471 | 0.252337 | 0.041847 |  0.025673 |  0.058579 |      0.040596 |                17 |       22 |
+| summer          |  2203200 | 0.123988 | 0.100507 | 0.146729 | 0.014342 |  0.008465 |  0.019748 |      0.014105 |                15 |       22 |
+| uniform_no_snow |   561420 | 0.10974  | 0.077177 | 0.147528 | 0.009515 |  0.001447 |  0.018827 |      0.009484 |                12 |       20 |
+| forest_no_snow  |   524327 | 0.030918 | 0.026378 | 0.042163 | 0.000897 |  0.000591 |  0.001627 |      0.000894 |                20 |       20 |
+Source 191d581a300537412eef1ac73015cd7f6f28699d run 51275402980
