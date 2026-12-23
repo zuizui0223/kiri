@@ -1,0 +1,21 @@
+name: Freeze 2025 visibility holdout for basin moisture
+on:
+  push:
+    branches: [analysis/japan-dynamic-basin-moisture-20261223]
+    paths: ['local/japan_dynamic_2025_obs.py','.github/workflows/japan-dynamic-obs.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas requests
+      - run: python -u local/japan_dynamic_2025_obs.py
+      - uses: actions/upload-artifact@v4
+        with: {name: dynamic-2025-obs, path: out, if-no-files-found: error}
