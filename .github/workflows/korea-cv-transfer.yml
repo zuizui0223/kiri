@@ -37,7 +37,7 @@ jobs:
       - run: pip install -q numpy pandas xarray zarr gcsfs
       - run: python -u local/korea_cv_weather.py ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
-        with: {name: korea-cv-weather-${{ matrix.shard }}, path: out, if-no-files-found: error}
+        with: {name: 'korea-cv-weather-${{ matrix.shard }}', path: out, if-no-files-found: error}
   evaluate:
     needs: weather
     runs-on: ubuntu-latest
