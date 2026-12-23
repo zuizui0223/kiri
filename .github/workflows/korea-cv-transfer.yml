@@ -1,0 +1,63 @@
+name: Frozen Korean external transfer of Japanese valley frequency models
+on:
+  push:
+    branches: [analysis/korea-frozen-basin-transfer-20261223]
+    paths: ['local/korea_cv_dem.py','local/korea_cv_weather.py','local/korea_cv_fit.py','.github/workflows/korea-cv-transfer.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51309859627, name: korea-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas scipy requests rasterio
+      - run: python -u local/korea_cv_dem.py
+      - uses: actions/upload-artifact@v4
+        with: {name: korea-cv-geometry, path: out, if-no-files-found: error}
+  weather:
+    needs: geometry
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51309859627, name: korea-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {name: korea-cv-geometry, path: terrain}
+      - run: mkdir cv; cp terrain/cv_geometry.csv cv/
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u local/korea_cv_weather.py ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: korea-cv-weather-${{ matrix.shard }}, path: out, if-no-files-found: error}
+  evaluate:
+    needs: weather
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51309859627, name: korea-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {name: korea-cv-geometry, path: terrain}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'korea-cv-weather-*', path: weather, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275617466, name: japan-night-external-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51308509947, name: cv-frequency-results, github-token: '${{ github.token }}', path: frequency}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51308905983, name: cv-frequency-attribution, github-token: '${{ github.token }}', path: attribution}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/korea_cv_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: korea-cv-results, path: out, if-no-files-found: error}
