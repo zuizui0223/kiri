@@ -1,0 +1,42 @@
+name: Frozen multiscale basin test with 2024 temporal holdout
+on:
+  push:
+    branches: [analysis/japan-multiscale-basin-transfer-20261223]
+    paths: ['local/japan_multiscale_fit.py','.github/workflows/japan-multiscale-fit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Await weather extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..180}; do
+            status=$(gh api repos/${{ github.repository }}/actions/runs/51296404636 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/${{ github.repository }}/actions/runs/51296404636 --jq '.conclusion')" = success
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275617466, name: japan-night-external-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296310540, name: multiscale-terrain, github-token: '${{ github.token }}', path: terrain}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296310540, name: multiscale-2024-obs, github-token: '${{ github.token }}', path: obs}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296404636, pattern: 'multiscale-weather-*', github-token: '${{ github.token }}', path: weather, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_multiscale_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: multiscale-basin-results, path: out, if-no-files-found: error}
