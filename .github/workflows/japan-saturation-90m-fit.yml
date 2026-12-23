@@ -1,0 +1,38 @@
+name: Frozen fog model external 90m terrain correction
+on:
+  push:
+    branches: [analysis/japan-90m-saturation-transfer-20261223]
+    paths: ['local/japan_saturation_90m_fit.py','.github/workflows/japan-saturation-90m-fit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Await weather extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..180}; do
+            status=$(gh api repos/${{ github.repository }}/actions/runs/51288827804 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/${{ github.repository }}/actions/runs/51288827804 --jq '.conclusion')" = success
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275617466, name: japan-night-external-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51288680707, name: japan-saturation-dem, github-token: '${{ github.token }}', path: terrain}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51288827804, pattern: 'terrain-weather-*', github-token: '${{ github.token }}', path: weather, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_saturation_90m_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: japan-90m-saturation-results, path: out, if-no-files-found: error}
