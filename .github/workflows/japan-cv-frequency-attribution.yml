@@ -1,0 +1,21 @@
+name: Attribute frequency gain to physical contrast or broad basin shape
+on:
+  push:
+    branches: [analysis/japan-basin-frequency-separation-20261223]
+    paths: ['local/japan_cv_frequency_attribution.py','.github/workflows/japan-cv-frequency-attribution.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51303778546, name: cv-results, github-token: '${{ github.token }}', path: input}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_cv_frequency_attribution.py
+      - uses: actions/upload-artifact@v4
+        with: {name: cv-frequency-attribution, path: out, if-no-files-found: error}
