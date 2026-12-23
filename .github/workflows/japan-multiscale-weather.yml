@@ -1,0 +1,40 @@
+name: Multiscale cold-pool hourly ERA5 2023 and 2024
+on:
+  push:
+    branches: [analysis/japan-multiscale-basin-transfer-20261223]
+    paths: ['local/japan_multiscale_weather.py','.github/workflows/japan-multiscale-weather.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Await geometry and holdout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..150}; do
+            status=$(gh api repos/${{ github.repository }}/actions/runs/51296310540 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/${{ github.repository }}/actions/runs/51296310540 --jq '.conclusion')" = success
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296310540, name: multiscale-terrain, github-token: '${{ github.token }}', path: terrain}
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u local/japan_multiscale_weather.py ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'multiscale-weather-${{ matrix.shard }}', path: out, if-no-files-found: error}
