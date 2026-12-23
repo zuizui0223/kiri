@@ -1,0 +1,23 @@
+name: S2 buffered replication
+on:
+  push:
+    branches: [analysis/s2-buffer-20261223]
+    paths: ['scripts/s2_transfer.py','.github/workflows/s2-transfer.yml']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas pyproj tabulate
+      - run: python scripts/s2_transfer.py
+        env:
+          OPENBLAS_NUM_THREADS: 1
+      - run: |
+          echo "Source $GITHUB_SHA run $GITHUB_RUN_ID" >> transfer/README.md
+          git add -f transfer
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Spatial transfer of split S2 anomalies"
+          git push origin HEAD:results/s2-buffer-$GITHUB_RUN_ID
+      - uses: actions/upload-artifact@v4
+        with: {name: s2-transfer, path: transfer/}
