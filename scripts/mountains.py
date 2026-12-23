@@ -1,5 +1,5 @@
 """Japan mountain presence-background comparison; output aggregates only."""
-import os,sys,time,zipfile,tempfile,shutil,json,math
+import requests,os,sys,time,zipfile,tempfile,shutil,json,math
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import pandas as pd,numpy as np
@@ -105,7 +105,15 @@ def elevation(p):
     def get(group):
         (x,y),a=group
         try:
-            with rio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_MAX_RETRY='2'),rio.open(sc.glo90(int(x),int(y))) as src:
+            for attempt in range(3):
+                try:
+                    res=requests.get(sc.glo90(int(x),int(y)),timeout=(8,30))
+                    if res.status_code==404:return None
+                    res.raise_for_status()
+                    break
+                except Exception:
+                    if attempt==2:raise
+            with rio.io.MemoryFile(res.content) as mem,mem.open() as src:
                 z=src.read(1).astype('f')
                 c,r=(~src.transform)*(a.lon.values,a.lat.values)
                 i=np.clip(r.astype(int),0,z.shape[0]-1);j=np.clip(c.astype(int),0,z.shape[1]-1)
@@ -115,7 +123,7 @@ def elevation(p):
 
 def extract():
     global P
-    P=occurrences()
+    P=pd.read_pickle("records.pkl")
     rng=np.random.default_rng(20261223)
     # Uniform-area background on equal-area grid near the national land footprint
     tr=Transformer.from_crs(4326,6933,always_xy=True)
@@ -125,6 +133,14 @@ def extract():
     lon,lat=Transformer.from_crs(6933,4326,always_xy=True).transform(*xy.T)
     bg=pd.DataFrame(dict(lon=lon,lat=lat,taxon='random'))
     P=pd.concat([P,bg],ignore_index=True)
+    P=P.join(elevation(P),how='inner')
+    P=P[(P.z>=200)&(P.z<4000)&(P.relief>=200)].reset_index(drop=True)
+    print(P.taxon.value_counts())
+    P.to_pickle("mountain.pkl")
+
+def gettiles(start,end):
+    global P
+    P=pd.read_pickle("mountain.pkl")
     items=[]
     for page in range(1,10):
         a=jf.get(jf.API+f'runs/{jf.RUN}/artifacts?per_page=100&page={page}',headers=jf.AUTH).json()['artifacts']
@@ -133,13 +149,18 @@ def extract():
     assert len(items)==149,len(items)
     frames=[]
     with ThreadPoolExecutor(5) as pool:
-        for i,v in enumerate(pool.map(cog,sorted(items))):
+        for i,v in enumerate(pool.map(cog,sorted(items)[start:end])):
             if v is not None:frames.append(v)
             if i%10==0:print('S2',i,flush=True)
+    pd.concat(frames).to_pickle(f"tiles{start}.pkl")
+
+def combine():
+    P=pd.read_pickle("mountain.pkl")
+    frames=[pd.read_pickle(f"tiles{i}.pkl") for i in range(0,149,30)]
     f=pd.concat(frames).sort_values('edge').drop_duplicates('idx',keep='last').set_index('idx')
     p=P.join(f,how='inner')
     print('S2 matched',p.taxon.value_counts(),flush=True)
-    p=p.join(elevation(p),how='inner')
+
     p=p[(p.z>=200)&(p.z<4000)&(p.relief>=200)&(p.snow<=1)].copy()
     with zipfile.ZipFile('bio.zip') as z:
         for i in [1,6,12,19]:
@@ -254,7 +275,7 @@ def summarize(r):
     return pd.DataFrame(rows,columns='taxon background precision model regions cases controls auc delta lo hi vsEE vsEElo vsEEhi wins loss loss_gain_pct'.split())
 
 def main():
-    p=assign(extract())
+    p=assign(combine())
     p['known']=p.unc.between(1,1000)
     p['fine']=p.unc.between(1,100)
     p['precise']=p.unc.between(1,20)
@@ -264,7 +285,7 @@ def main():
     res=[]
     for t,b in TARGETS.items():
         for bg in ['random',b]:
-            for prec in [0,1000,100]:
+            for prec in [0,1000,100,20]:
                 res.extend(pair(p,t,bg,prec))
     r=pd.DataFrame(res,columns='taxon background precision region model cases controls train_cases train_controls auc loss'.split())
     r.to_csv(out/'folds.csv',index=False)
@@ -273,4 +294,8 @@ def main():
     h=s[(s.precision==0)&(s.background=='random')]
     print(h.to_string(),flush=True)
     (out/'README.md').write_text(Path('docs/mountains.md').read_text()+'\n\n'+q.to_markdown()+'\n\n'+h.round(5).to_markdown(index=False)+'\n')
-if __name__=='__main__':main()
+if __name__=='__main__':
+    if sys.argv[1]=='occ':occurrences().to_pickle('records.pkl')
+    elif sys.argv[1]=='dem':extract()
+    elif sys.argv[1]=='tiles':gettiles(int(sys.argv[2]),int(sys.argv[2])+30)
+    else:main()
