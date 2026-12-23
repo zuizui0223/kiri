@@ -1,0 +1,49 @@
+name: S2 controlled replication
+on:
+  push:
+    branches: [analysis/s2-control-20261223]
+    paths: ['scripts/s2_control.py','.github/workflows/s2-control.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas pyproj tabulate
+      - name: Check upstream outputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 51274984887 51275131162; do
+            while true; do
+              state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '.conclusion // .status' || echo retry)
+              echo "$id $state"
+              case "$state" in
+                success) break ;;
+                failure|cancelled|timed_out|skipped|action_required) exit 1 ;;
+              esac
+              sleep 90
+            done
+          done
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51274984887, pattern: 'pixels-*', merge-multiple: true, path: pix}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51275131162, pattern: 'terrain-*', merge-multiple: true, path: ter}
+      - run: |
+          mkdir inputs
+          for f in pix/*.npz; do mv "$f" "inputs/$(basename "$f" .npz)_p.npz"; done
+          for f in ter/*.npz; do mv "$f" "inputs/$(basename "$f" .npz)_t.npz"; done
+          python scripts/s2_control.py
+        env:
+          OPENBLAS_NUM_THREADS: 1
+      - uses: actions/upload-artifact@v4
+        with: {name: controlled-s2, path: controls/}
+      - run: |
+          echo "Source $GITHUB_SHA run $GITHUB_RUN_ID" >> controls/README.md
+          git add -f controls
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Controlled S2 replication on held-out spatial blocks"
+          git push origin HEAD:results/s2-control-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
