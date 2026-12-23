@@ -1,0 +1,81 @@
+name: Conservative valley control-volume validation 2022 2024 2025
+on:
+  push:
+    branches: [analysis/japan-basin-control-volume-20261223]
+    paths: ['local/japan_cv_dem.py','local/japan_cv_obs22.py','local/japan_cv_weather.py','local/japan_cv_fit.py','.github/workflows/japan-control-volume.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas scipy requests rasterio
+      - run: python -u local/japan_cv_dem.py
+      - uses: actions/upload-artifact@v4
+        with: {name: cv-geometry, path: out, if-no-files-found: error}
+  observation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas requests
+      - run: python -u local/japan_cv_obs22.py
+      - uses: actions/upload-artifact@v4
+        with: {name: cv-obs22, path: out, if-no-files-found: error}
+  fetch:
+    needs: geometry
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296310540, name: multiscale-terrain, github-token: '${{ github.token }}', path: terrain}
+      - uses: actions/download-artifact@v4
+        with: {name: cv-geometry, path: cv}
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u local/japan_cv_weather.py ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cv-weather-${{ matrix.shard }}', path: out, if-no-files-found: error}
+  validate:
+    needs: [fetch, observation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275617466, name: japan-night-external-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275241648, name: japan-night-external-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296310540, name: multiscale-terrain, github-token: '${{ github.token }}', path: terrain}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296310540, name: multiscale-2024-obs, github-token: '${{ github.token }}', path: obs24}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51300028544, name: dynamic-2025-obs, github-token: '${{ github.token }}', path: obs25}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51296598538, name: multiscale-basin-results, github-token: '${{ github.token }}', path: prior_multi}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'cv-weather-*', path: weather, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: cv-geometry, path: cv}
+      - uses: actions/download-artifact@v4
+        with: {name: cv-obs22, path: obs22}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u local/japan_cv_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: cv-results, path: out, if-no-files-found: error}
