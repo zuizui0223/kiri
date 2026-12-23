@@ -32,22 +32,46 @@ def occurrences():
             sources.append((t,m.get('acceptedUsageKey') or m['usageKey'],50 if t=='bryo' else 15))
     audit=[]
     rows=[]
-    for taxon,key,cap in sources:
-        def page(off):
-            return api('occurrence/search',taxonKey=key,country='JP',year='1970,2025',hasCoordinate='true',hasGeospatialIssue='false',occurrenceStatus='PRESENT',limit=300,offset=int(off))
-        d=page(0)
-        pages=np.unique(np.linspace(0,min(330,max(0,(d['count']-1)//300)),cap).round().astype(int))*300
+    def page(task):
+        taxon,key,year,off=task
+        for i in range(2):
+            try:
+                r=requests.get('https://api.gbif.org/v1/occurrence/search',params=dict(taxonKey=key,country='JP',year=year,hasCoordinate='true',hasGeospatialIssue='false',occurrenceStatus='PRESENT',limit=300,offset=off),timeout=(5,12))
+                r.raise_for_status()
+                return r.json()
+            except Exception: time.sleep(i+1)
+        return None
+    def consume(task,d):
+        taxon,key,year,off=task
         start=len(rows)
-        with ThreadPoolExecutor(3) as pool:
-            for v in [d,*pool.map(page,pages[1:])]:
-                for a in v['results']:
-                    if a.get('basisOfRecord') not in ('PRESERVED_SPECIMEN','HUMAN_OBSERVATION','OBSERVATION'): continue
-                    if (a.get('establishmentMeans') or '').upper() in ('MANAGED','INTRODUCED','INVASIVE','NATURALISED','CULTIVATED'):continue
-                    if taxon=='lichen_bg' and a.get('genus') in ['Usnea','Alectoria','Bryoria']:continue
-                    rows.append([a['key'],taxon,a['decimalLatitude'],a['decimalLongitude'],a.get('coordinateUncertaintyInMeters'),key])
-        print(taxon,key,d['count'],len(rows)-start,flush=True)
-        audit.append([taxon,key,d['count'],len(rows)-start,len(pages)])
-    pd.DataFrame(audit,columns=['taxon','key','available','sampled','pages']).to_csv(out/'sources.csv',index=False)
+        for a in d['results'] if d else []:
+            if a.get('basisOfRecord') not in ('PRESERVED_SPECIMEN','HUMAN_OBSERVATION','OBSERVATION'):continue
+            if (a.get('establishmentMeans') or '').upper() in ('MANAGED','INTRODUCED','INVASIVE','NATURALISED','CULTIVATED'):continue
+            if taxon=='lichen_bg' and a.get('genus') in ['Usnea','Alectoria','Bryoria']:continue
+            rows.append([a['key'],taxon,a['decimalLatitude'],a['decimalLongitude'],a.get('coordinateUncertaintyInMeters'),key])
+        audit.append([taxon,key,year,off,d['count'] if d else -1,len(rows)-start,int(d is not None)])
+    # Stratify large groups by year. Avoid deep pagination for control taxa and broad phyla.
+    tasks=[]
+    for taxon,key,cap in sources:
+        if taxon in ['fern_bg','fern'] or (taxon=='bryo' and key not in [4663,6118]):
+            years=[str(y) for y in range(1970,2026)]
+        else:years=['1970,2025']
+        for year in years:tasks.append((taxon,key,year,0))
+    with ThreadPoolExecutor(4) as pool:
+        rest=[]
+        for task,d in zip(tasks,pool.map(page,tasks)):
+            consume(task,d)
+            if not d:continue
+            taxon,key,year,_=task
+            cap=1 if taxon=='fern_bg' or (taxon=='bryo' and year!='1970,2025') else 15 if taxon=='tree_bg' else 40
+            rest.extend((taxon,key,year,off) for off in range(300,min(cap*300,d['count']),300))
+        print('Year queries',len(tasks),'follow-up',len(rest),flush=True)
+        for task,d in zip(rest,pool.map(page,rest)):consume(task,d)
+        retry=[tuple(a[:4]) for a in audit if not a[-1]]
+        for task,d in zip(retry,pool.map(page,retry)):consume(task,d)
+    aa=pd.DataFrame(audit,columns=['taxon','key','period','offset','available','retained','ok']).drop_duplicates(['taxon','key','period','offset'],keep='last')
+    aa.to_csv(out/'sources.csv',index=False)
+    print(aa.groupby('taxon').agg({'ok':['sum','size'],'retained':'sum'}))
     p=pd.concat([trees,pd.DataFrame(rows,columns=['key','taxon','lat','lon','unc','source'])],ignore_index=True).drop_duplicates('key')
     p=p[(p.unc.isna()|(p.unc<=1000))&p.lon.between(122,147)&p.lat.between(23,47)].copy()
     p=p.sort_values('unc').drop_duplicates(['taxon','lon','lat']).reset_index(drop=True)
