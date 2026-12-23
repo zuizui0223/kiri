@@ -266,7 +266,7 @@ def pair(p,taxon,bg,precision):
         # Equal weight to classes inside each training region
         sub=d[train]
         w=(1/sub.groupby(['region','label']).label.transform('size')).to_numpy()
-        w*=len(w)/w.sum()
+        w=w*len(w)/w.sum()
         base=StandardScaler().fit(features[train],sample_weight=w)
         F=np.clip(base.transform(features),-5,5)
         y0=y[train]
