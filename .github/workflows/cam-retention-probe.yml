@@ -1,0 +1,12 @@
+name: Camera retention probe
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/cam_retention_probe.py', '.github/workflows/cam-retention-probe.yml']
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests && python scripts/cam_retention_probe.py
