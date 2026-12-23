@@ -1,0 +1,67 @@
+name: Japan S2 split-period spatial replication
+on:
+  push:
+    branches: [analysis/s2-split-20261223]
+    paths: ['scripts/split.py','.github/workflows/split.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tiles: ${{ steps.m.outputs.tiles }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-inventory, path: inv}
+      - run: pip install numpy pandas
+      - run: python scripts/split.py test
+      - id: m
+        run: |
+          cat inv/summary.json
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          a=json.load(open('inv/matrix.json'))
+          assert len(set(a))==149
+          print('tiles='+json.dumps(sorted(a,key=lambda t:t not in ['54SUE','53SPU','54TVM','52SFA','54SWF','53SNU'])))
+          PY
+  paired:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        tile: ${{ fromJSON(needs.plan.outputs.tiles) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-inventory, path: inv}
+      - run: pip install -q numpy pandas rasterio pyproj requests
+      - run: python scripts/split.py ${{ matrix.tile }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pair-${{ matrix.tile }}', path: out/, if-no-files-found: error}
+  report:
+    needs: paired
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'pair-*', merge-multiple: true, path: out}
+      - run: pip install -q numpy pandas tabulate
+      - run: python scripts/split.py summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: replication, path: out/}
+      - run: |
+          cp docs/SPLIT.md out/
+          echo "Run $GITHUB_RUN_ID source $GITHUB_SHA" >> out/README.md
+          git add -f out
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Paired S2 results $GITHUB_RUN_ID"
+          git push origin HEAD:results/s2-split-$GITHUB_RUN_ID
