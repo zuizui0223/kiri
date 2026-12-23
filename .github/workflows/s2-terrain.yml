@@ -1,0 +1,45 @@
+name: S2 terrain and land cover
+on:
+  push:
+    branches: [analysis/s2-terrain-20261223]
+    paths: ['scripts/s2_terrain.py','.github/workflows/s2-terrain.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tiles: ${{ steps.m.outputs.tiles }}
+    steps:
+      - uses: actions/checkout@v4
+
+
+      - id: m
+        run: |
+
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          a=[p.name[:5] for p in sorted(Path('out').glob('*.csv.gz'))]
+          assert len(set(a))==95
+          print('tiles='+json.dumps(sorted(a,key=lambda t:t not in ['54SUE','53SPU','54TVM','52SFA','54SWF','53SNU'])))
+          PY
+      - run: pip install -q numpy pandas rasterio scipy pyproj
+      - run: |
+          python scripts/s2_terrain.py $(python -c "import pathlib;print(max(pathlib.Path('out').glob('*.csv.gz'), key=lambda p:p.stat().st_size).name[:5])")
+  paired:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        tile: ${{ fromJSON(needs.plan.outputs.tiles) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas rasterio scipy pyproj
+      - run: python scripts/s2_terrain.py ${{ matrix.tile }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'terrain-${{ matrix.tile }}', path: terrain/, if-no-files-found: error}
