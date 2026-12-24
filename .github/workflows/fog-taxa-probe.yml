@@ -1,0 +1,14 @@
+name: Fog taxa probe
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/fog-taxa-probe.yml']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests && python scripts/fog_taxa.py probe
