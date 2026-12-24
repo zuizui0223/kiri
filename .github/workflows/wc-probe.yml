@@ -1,0 +1,27 @@
+name: WorldCover quality probe
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/wc-probe.yml']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          pip install -q rasterio requests
+          python - <<'P'
+          import requests, re, rasterio
+          B="https://esa-worldcover.s3.eu-central-1.amazonaws.com/"
+          P="v200/2021/inputquality/"
+          g=lambda **k: requests.get(B,params={"list-type":"2",**k}).text
+          t=g(prefix=P,**{"max-keys":"6"}); print("OUT",re.findall("<Key>([^<]+)</Key><.*?<Size>(\d+)",t)[:6], re.findall("<Key>([^<]+)</Key>",t))
+          keys=[];tok=None
+          while True:
+              t=g(prefix=P,**({"continuation-token":tok} if tok else {})); keys+=re.findall("<Key>([^<]+)</Key>",t); m=re.search("<NextContinuationToken>([^<]+)",t)
+              if not m: break
+              tok=m[1]
+          print("OUT total",len(keys)); J=[k for k in keys if "N33E1" in k or "N36E13" in k]; print("OUT",J)
+          for k in [k for k in J if "N33E129" in k][:2]:
+              with rasterio.open("/vsicurl/"+B+k) as s: print("OUT",k,s.count,s.dtypes,s.res,s.nodata,s.descriptions,s.tags(),[list(x) for x in s.sample([(130.5,33.2),(131.1,32.9),(130.45,33.58)])])
+          P
