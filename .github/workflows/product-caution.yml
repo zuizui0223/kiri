@@ -1,0 +1,51 @@
+name: Product - caution flags
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['product/caution.py', 'product/caution.env', '.github/workflows/product-caution.yml']
+permissions: {contents: write, actions: read}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', SRC_RUN: '50450289907', GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR}
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7,8,9]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio scipy pyproj
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51517894072, name: fog-records, path: fog_rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51517894072, pattern: 'fog-s2-*', path: fog_s2}
+      - run: |
+          set -eo pipefail; . product/caution.env; mkdir -p out
+          gh api "repos/$GH_REPO/actions/runs/$SRC_RUN/artifacts" --paginate -q '.artifacts[]|select(.name|startswith("jp-cog-"))|.name' | sort | awk "NR%10==${{ matrix.k }}" > n.txt
+          while read n; do rm -rf dl; gh run download "$SRC_RUN" -n "$n" -D dl </dev/null; python product/caution.py "$MODE" dl/*_s2cloud_20m.tif out $DB $DW </dev/null
+            if [ "$MODE" = build ]; then gh release upload s2-japan-cloud-v1 out/*.tif --clobber; (cd out; sha256sum *.tif >> sums.txt; rm *.tif); fi
+          done < n.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: 'caution-${{ matrix.k }}', path: out}
+  finish:
+    needs: tiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'caution-*', path: c}
+      - run: |
+          . product/caution.env
+          if [ "$MODE" = build ]; then cat c/*/sums.txt | sort -k2 > SHA256SUMS_caution.txt; echo "OUT files $(wc -l < SHA256SUMS_caution.txt)"; gh release upload s2-japan-cloud-v1 SHA256SUMS_caution.txt --clobber; exit; fi
+          pip install -q pandas; python - <<'P'
+          import pandas as pd,glob
+          d=pd.concat([pd.read_csv(f) for f in glob.glob('c/*/*.csv')]).dropna(subset=['fine']); print('OUT n',len(d))
+          B=[-1,0,20,40,60,100,200,1e9]
+          for v,o in (('db','dw'),('dw','db')):
+              t=d[d[o]>200]                                   # away from the other surface
+              g=t.groupby(pd.cut(t[v],B)).fine.agg(['size','mean','median']); print('OUT',v); [print('OUT ',i,int(r['size']),round(r['mean'],2),round(r['median'],2)) for i,r in g.iterrows()]
+          s=d[d.name.isin(["Ipomoea pes-caprae","Scaevola taccada","Vitex rotundifolia","Calystegia soldanella","Tetragonia tetragonoides"])]
+          for D in (0,40,60,100):
+              for E in (0,40,60,100):
+                  k=(d.db>D)&(d.dw>E); q=s[(s.db>D)&(s.dw>E)]; print(f'OUT mask bare {D} water {E}: kept {k.mean():.3f}, beach kept n {len(q)} mean {q.fine.mean():.2f}, all kept mean {d[k].fine.mean():.2f}')
+          P
