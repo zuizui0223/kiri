@@ -54,7 +54,8 @@ def get(path, **params):
             return r.json()
         except requests.HTTPError:
             raise
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            print("GBIF retry", k, type(e).__name__, params.get("offset"), flush=True)
             if k == 9:
                 raise
             time.sleep(10 * (k + 1))
@@ -73,14 +74,14 @@ BASE = dict(country="JP", hasCoordinate="true", hasGeospatialIssue="false")
 
 
 def partitions(taxon):
-    """Lat/lon boxes over Japan with <= 90,000 records each (search offsets stop at 100,000)."""
+    """Lat/lon boxes over Japan with <= 10,000 records each (deep offsets are very slow and stop at 100,000)."""
     out, stack = [], [(a, a + 1.0, 122.0, 154.0) for a in np.arange(20.0, 46.0, 1.0)]
     while stack:
         a, b, c, d = stack.pop()
         n = get("occurrence/search", decimalLatitude=f"{a},{b}", decimalLongitude=f"{c},{d}", limit=0, taxonKey=taxon, **BASE)["count"]
         if n == 0:
             continue
-        if n > 90000:
+        if n > 10000 and max(b - a, d - c) > 0.02:
             if d - c >= b - a:
                 stack += [(a, b, c, (c + d) / 2), (a, b, (c + d) / 2, d)]
             else:
@@ -106,17 +107,38 @@ def page(taxon, box, off):
                  family=x.get("familyKey"), genus=x.get("genusKey")) for x in res if keep(x)]
 
 
+CACHE = Path("fog_cache")
+T0 = time.time()
+BUDGET_S = 75 * 60
+
+
+def cached(name, fn):
+    f = CACHE / f"{name}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    if time.time() - T0 > BUDGET_S:
+        print("time budget reached; rerun resumes from the cache", flush=True)
+        raise SystemExit(75)
+    v = fn()
+    CACHE.mkdir(exist_ok=True)
+    f.write_text(json.dumps(v))
+    return v
+
+
 def fetch_taxon(taxon, pages_total=None):
-    parts = partitions(taxon)
+    rng = np.random.default_rng(taxon)                      # fixed per taxon, so a resumed job draws the same pages
+    parts = [(tuple(b), n) for b, n in cached(f"parts_{taxon}", lambda: partitions(taxon))]
     total = sum(n for _, n in parts)
-    jobs = []
-    for box, n in parts:
-        offs = np.arange(0, n, 300)
-        if pages_total is not None:
-            k = int(min(len(offs), max(1, round(pages_total * n / total))))
-            offs = np.sort(RNG.choice(offs, k, replace=False))
-        jobs += [(box, int(o)) for o in offs]
-    rows = [r for j in jobs for r in page(taxon, *j)]
+    jobs = [(box, int(o)) for box, n in parts for o in range(0, min(n, 99900), 300)]
+    print("taxon", taxon, "partitions", len(parts), "largest", max(n for _, n in parts), "pages available", len(jobs),
+          f"{time.time() - T0:.0f}s", flush=True)
+    if pages_total is not None and len(jobs) > pages_total:      # uniform over all pages, so proportional to record density
+        jobs = [jobs[i] for i in np.sort(rng.choice(len(jobs), pages_total, replace=False))]
+    rows = []
+    for i, (box, off) in enumerate(jobs):
+        rows += cached(f"p_{taxon}_{'_'.join(map(str, box))}_{off}", lambda: page(taxon, box, off))
+        if i % 20 == 0:
+            print("page", i, "/", len(jobs), f"{time.time() - T0:.0f}s", flush=True)
     d = pd.DataFrame(rows).drop_duplicates("key")
     print("taxon", taxon, "partitions", len(parts), "records in GBIF", total, "pages", len(jobs), "kept", len(d), flush=True)
     return d, dict(partitions=len(parts), gbif=int(total), pages=len(jobs), kept=int(len(d)))

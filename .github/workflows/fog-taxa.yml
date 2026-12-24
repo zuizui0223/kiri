@@ -19,7 +19,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q numpy pandas requests && python scripts/fog_taxa.py fetch
+      - uses: actions/cache/restore@v4
+        with: {path: fog_cache, key: 'fog-gbif-${{ github.run_id }}-${{ github.run_attempt }}', restore-keys: 'fog-gbif-'}
+      - run: pip install -q numpy pandas requests && python -u scripts/fog_taxa.py fetch
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: fog_cache, key: 'fog-gbif-${{ github.run_id }}-${{ github.run_attempt }}'}
       - uses: actions/upload-artifact@v4
         with: {name: fog-records, path: fog_rec, retention-days: 30}
   s2:
