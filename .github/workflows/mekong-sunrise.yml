@@ -1,0 +1,28 @@
+name: Mekong surface histories with sunrise crossing
+on:
+  push:
+    branches: [analysis/half-mekong-20261224]
+    paths: ['.github/workflows/mekong-sunrise.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51517807239, name: mekong-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51517990024, github-token: '${{ github.token }}', name: mekong-cv-geometry, path: terrain}
+      - run: mkdir cv; cp terrain/cv_geometry.csv cv/
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u local/mekong_weather.py ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'mekong-cv-weather-${{ matrix.shard }}', path: out, if-no-files-found: error}
