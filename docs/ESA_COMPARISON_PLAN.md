@@ -9,3 +9,4 @@ ESA：WorldCover 2021 v200のInputQuality第3バンド＝2021年のSentinel-2観
 ## E2 山の霧（前回の表A〜C、年平均どうし）：Spearmanを並べる（記述）。
 ## E3 細かい成分と地表の種類
 植物解析で使った約9.2万地点で、60 m値−約1 km平均をkiriとESAで比べる。WorldCoverの土地被覆ごとの平均と、海岸植物（グンバイヒルガオ、クサトベラ、ハマゴウ、ハマヒルガオ、ツルナ）の地点の平均。裸地・市街地で両方高ければ、元のSCLの誤判定と読む。
+- 入手元（結果を見る前の追記）：公式の公開S3には見本1枚しかなく、Microsoft Planetary ComputerのESA WorldCover 2021から取得する。

@@ -1,5 +1,5 @@
 """kiri S2 cloud frequency vs ESA WorldCover InputQuality (docs/ESA_COMPARISON_PLAN.md). Aggregates only."""
-import glob, json, sys
+import glob, sys
 from pathlib import Path
 import numpy as np, pandas as pd, rasterio, requests
 from rasterio.windows import Window
@@ -9,9 +9,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_benchmark as pb
 from s2_ground import CLOUDY
 
-B = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/"
 CLS = {10: "樹林", 20: "低木", 30: "草地", 40: "耕地", 50: "市街地", 60: "裸地・疎植生", 80: "水面", 90: "湿地"}
 BEACH = ["Ipomoea pes-caprae", "Scaevola taccada", "Vitex rotundifolia", "Calystegia soldanella", "Tetragonia tetragonoides"]
+
+
+def pc(name, b, a):
+    """Signed asset from Microsoft Planetary Computer's open ESA WorldCover 2021 collection (S3 holds one sample tile only)."""
+    P = "https://planetarycomputer.microsoft.com/api/"
+    if not hasattr(pc, "tok"): pc.tok = requests.get(P + "sas/v1/token/esa-worldcover", timeout=60).json()["token"]
+    j = requests.get(P + "stac/v1/search", params={"collections": "esa-worldcover", "bbox": f"{b + 1},{a + 1},{b + 1.1},{a + 1.1}", "limit": 10}, timeout=60).json()
+    it = [f for f in j["features"] if "2021_v200" in f["id"]]
+    if not it: return None
+    if not hasattr(pc, "shown"): pc.shown = 1; print("OUT assets", it[0]["id"], list(it[0]["assets"]))
+    r = requests.get(it[0]["assets"][name]["href"] + "?" + pc.tok, timeout=900)
+    return r.content if r.ok else print("OUT http", r.status_code)
 
 
 def esa(lon, lat, fine=False):
@@ -22,9 +33,9 @@ def esa(lon, lat, fine=False):
     for a, b in sorted(set(zip(la0, lo0))):
         i = np.flatnonzero((la0 == a) & (lo0 == b))
         n = f"ESA_WorldCover_10m_2021_v200_N{a:02d}E{b:03d}_"
-        r = requests.get(B + "inputquality/" + n + "InputQuality.tif", timeout=300)
-        if not r.ok: print("OUT miss", n, r.status_code); continue
-        Path("t.tif").write_bytes(r.content)
+        c = pc("input_quality", b, a)
+        if not c: print("OUT miss", n, len(i)); continue
+        Path("t.tif").write_bytes(c)
         with rasterio.open("t.tif") as s:
             q = s.read(3).astype(np.float32); m = s.read(2)
             R, C = (np.array(x) for x in rasterio.transform.rowcol(s.transform, lon[i], lat[i]))
@@ -34,7 +45,7 @@ def esa(lon, lat, fine=False):
         if fine:
             w = ndimage.uniform_filter(ok.astype(np.float32), 17); k = ndimage.uniform_filter(f, 17)
             o.loc[i, "esa1k"] = np.where(w[R, C] > .3, k[R, C] / np.maximum(w[R, C], 1e-6), np.nan)
-            r = requests.get(B + "map/" + n + "Map.tif", timeout=600); Path("t.tif").write_bytes(r.content)
+            Path("t.tif").write_bytes(pc("map", b, a))
             with rasterio.open("t.tif") as s:
                 R, C = (np.clip(np.array(x), 0, s.height - 1) for x in rasterio.transform.rowcol(s.transform, lon[i], lat[i]))
                 v = np.zeros(len(i))
