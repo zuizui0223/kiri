@@ -16,7 +16,6 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -41,15 +40,25 @@ RNG = np.random.default_rng(20261224)
 
 
 def get(path, **params):
-    for k in range(6):
+    """Polite GBIF call: sequential, short pause, long back-off on 429 (honours Retry-After)."""
+    for k in range(10):
         try:
+            time.sleep(0.4)
             r = requests.get(f"{API}/{path}", params=params, timeout=(15, 120))
+            if r.status_code == 429:
+                wait = float(r.headers.get("Retry-After", 0) or 0) or 20 * (k + 1)
+                print("GBIF 429, waiting", wait, flush=True)
+                time.sleep(wait)
+                continue
             r.raise_for_status()
             return r.json()
+        except requests.HTTPError:
+            raise
         except Exception:  # noqa: BLE001
-            if k == 5:
+            if k == 9:
                 raise
-            time.sleep(5 * (k + 1))
+            time.sleep(10 * (k + 1))
+    raise RuntimeError("GBIF: too many 429 responses")
 
 
 def probe():
@@ -107,8 +116,7 @@ def fetch_taxon(taxon, pages_total=None):
             k = int(min(len(offs), max(1, round(pages_total * n / total))))
             offs = np.sort(RNG.choice(offs, k, replace=False))
         jobs += [(box, int(o)) for o in offs]
-    with ThreadPoolExecutor(4) as ex:
-        rows = [r for rs in ex.map(lambda j: page(taxon, *j), jobs) for r in rs]
+    rows = [r for j in jobs for r in page(taxon, *j)]
     d = pd.DataFrame(rows).drop_duplicates("key")
     print("taxon", taxon, "partitions", len(parts), "records in GBIF", total, "pages", len(jobs), "kept", len(d), flush=True)
     return d, dict(partitions=len(parts), gbif=int(total), pages=len(jobs), kept=int(len(d)))
