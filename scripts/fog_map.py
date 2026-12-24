@@ -1,4 +1,4 @@
-"""90 m fog-abundance index for Japan (docs/FOG_MAP90_PLAN.md). train | tiles K N | finish"""
+"""90 m fog-abundance index for Japan, terrain-interpolated reference version (docs/FOG_MAP90_PLAN.md). train | tiles K N | finish"""
 import sys, glob
 from pathlib import Path
 import numpy as np, pandas as pd, rasterio as rio
