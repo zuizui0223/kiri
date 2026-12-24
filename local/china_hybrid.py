@@ -5,7 +5,7 @@ from sklearn.metrics import average_precision_score as ap,roc_auc_score as auc
 out=Path("out");out.mkdir(exist_ok=True)
 from scipy.stats import rankdata
 from scipy.optimize import brentq
-sites=pd.read_csv("prior/sites.csv")[["station","ELEVATION"]].drop_duplicates()
+sites=pd.read_csv("prior/sites.csv")[["station","region","ELEVATION"]].drop_duplicates()
 d=pd.read_csv("prior/matched.csv.gz").query("support=='observed'").reset_index(drop=True)
 assert len(d)==63739 and d.fog.sum()==1010 and not d.duplicated(["station","utc"]).any()
 assert len(sites)==46 and d.station.nunique()==46
