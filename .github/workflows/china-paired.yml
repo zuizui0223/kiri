@@ -1,0 +1,36 @@
+name: Compare frozen contrast, horizontal and lee on east China
+on:
+  push:
+    branches: [analysis/east-china-contrast-lee-20261224]
+    paths: ['local/china_lee.py','local/china_fit.py','.github/workflows/china-paired.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488610514, name: china-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488749981, name: china-cv-geometry, github-token: '${{ github.token }}', path: terrain}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488749981, pattern: 'china-cv-weather-*', github-token: '${{ github.token }}', path: weather, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51275617466, name: japan-night-external-results, github-token: '${{ github.token }}', path: prior}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51308509947, name: cv-frequency-results, github-token: '${{ github.token }}', path: frequency}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51308905983, name: cv-frequency-attribution, github-token: '${{ github.token }}', path: attribution}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488749981, name: china-tiles, github-token: '${{ github.token }}', path: frozen}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488749981, pattern: 'met-*', github-token: '${{ github.token }}', path: met, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: OPENBLAS_NUM_THREADS=1 python -u local/china_lee.py
+      - run: OPENBLAS_NUM_THREADS=1 python -u local/china_fit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: china-paired, path: out, if-no-files-found: error}
