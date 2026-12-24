@@ -1,0 +1,58 @@
+name: East China control volume and upstream transport inputs
+on:
+  push:
+    branches: [analysis/east-china-contrast-lee-20261224]
+    paths: ['local/china_dem.py','local/korea_cv_weather.py','local/china_met.py','.github/workflows/china-cv-transfer.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488610514, name: china-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas scipy requests rasterio
+      - run: python -u local/china_dem.py
+      - uses: actions/upload-artifact@v4
+        with: {name: china-cv-geometry, path: out, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: china-tiles, path: tiles, if-no-files-found: error}
+  weather:
+    needs: geometry
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488610514, name: china-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - uses: actions/download-artifact@v4
+        with: {name: china-cv-geometry, path: terrain}
+      - run: mkdir cv; cp terrain/cv_geometry.csv cv/
+      - run: pip install -q numpy pandas xarray zarr gcsfs
+      - run: python -u local/korea_cv_weather.py ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: china-cv-weather-${{ matrix.shard }}, path: out, if-no-files-found: error}
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51488610514, name: china-cv-stations, github-token: '${{ github.token }}', path: stations}
+      - run: pip install -q numpy pandas xarray gcsfs zarr
+      - run: python -u local/china_met.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'met-${{ matrix.part }}', path: out, if-no-files-found: error}
