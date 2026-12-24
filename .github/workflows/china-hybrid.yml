@@ -1,0 +1,21 @@
+name: China fixed timing and rate test
+on:
+  push:
+    branches: [analysis/china-timing-rate-20261224]
+    paths: ['local/china_hybrid.py','.github/workflows/china-hybrid.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51490041425, name: china-paired, github-token: '${{ github.token }}', path: prior}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: OPENBLAS_NUM_THREADS=1 python -u local/china_hybrid.py
+      - uses: actions/upload-artifact@v4
+        with: {name: china-hybrid, path: out, if-no-files-found: error}
