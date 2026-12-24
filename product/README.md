@@ -33,3 +33,6 @@ Copernicus Sentinel data 2018–2025（Earth Search、AWS）、Copernicus DEM GL
 海岸植物の記録地点で、S2の雲頻度が周囲約1 kmの平均より最大約4ポイント高く、MODISでは逆に低い。明るい砂浜などの誤判定が疑われる（docs/PLANT_SCREEN_RESULTS.md）。海岸付近の画素は使わないか、別に検証すること。
 
 海岸の誤判定は、同じSCLを使うESA WorldCover InputQualityにも見られる（docs/ESA_COMPARISON_RESULTS.md）。裸地・砂浜では周囲より平均約2ポイント高い。
+
+## 注意層（2026-12-24、リリースに追加）
+`kiri_s2cloud_v1_<タイル>_caution_20m.tif`（uint8、欠測255）。ビット：1 裸地から40 m以内、2 水面を含む、4 年の積雪割合5%以上、8 有効観測50回未満。雲の値は補正していない。作り方は docs/CAUTION_LAYER_PLAN.md、権利は docs/RIGHTS_AND_LICENSE.md。
