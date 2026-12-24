@@ -1,8 +1,6 @@
 name: Fog map 90 m
 on:
-  push:
-    branches: ['analysis/kyushu-precision-20261221']
-    paths: ['scripts/fog_map.py', '.github/workflows/fog-map.yml']
+  workflow_dispatch:
 permissions: {contents: write, actions: read}
 env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
 jobs:

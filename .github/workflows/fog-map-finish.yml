@@ -1,0 +1,32 @@
+name: Fog map 90 m finish
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/fog_map.py', '.github/workflows/fog-map-finish.yml']
+permissions: {contents: write, actions: read}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+jobs:
+  finish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2 joblib requests rasterio pyproj shapely opencv-python-headless matplotlib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51613647618, name: map-model, path: model}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51613647618, pattern: 'map-t-*', path: map}
+      - run: python -u -W ignore scripts/fog_map.py finish
+      - uses: actions/upload-artifact@v4
+        with: {name: fog-index-90m, path: rel, retention-days: 90}
+      - run: |
+          (cd rel && sha256sum *.tif > SHA256SUMS.txt)
+          printf 'Terrain-interpolated reference version (v0). Band 1: fog abundance index, fog-day equivalent x10. Band 2: 1 = outside the conditions covered by training stations. Fog on mountains is strongly underestimated (Aso observed 189, map 65). Not observed fog days.' > n.md
+          gh release view fog-index-90m-v0 >/dev/null 2>&1 || gh release create fog-index-90m-v0 --draft --title "kiri fog index Japan 90 m, reference v0" -F n.md --target analysis/kyushu-precision-20261221
+          gh release upload fog-index-90m-v0 rel/* --clobber
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/fog-map; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Fog map"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/fog-map

@@ -158,12 +158,16 @@ def finish():
     s = pd.read_csv("model/st.csv", dtype={"sid": str}).merge(pd.concat([pd.read_csv(f, dtype={"sid": str}) for f in glob.glob("map/**/st_*.csv", recursive=True)]), on="sid", suffixes=("", "_g")); ok = a[0] < 65535; tr, te = s[s.used], s[~s.used]
     md = ["# 霧の多さの指数 90 m（参考版 v0）", "", "作り方：docs/FOG_MAP90_PLAN.md", "", f"陸の画素 {ok.sum():,}、学習局の条件の範囲外 {100 * (a[1][ok] == 1).mean():.0f}%。", "", f"整合：学習局{len(tr)}局で、地図の値と局の特徴から直接出した値の順位相関 {spearmanr(tr['map'], tr.fit)[0]:.2f}、差の中央値 {np.median(abs(tr['map'] - tr.fit)):.1f}日。", "",
           f"## 学習に使っていない{len(te)}局での確認", "", f"順位相関 {spearmanr(te['map'], te.days)[0]:.2f}、平均絶対誤差 {abs(te['map'] - te.days).mean():.1f}日（中央値だけの予測なら {abs(te.days - tr.days.median()).mean():.1f}日）", "", "|局|標高|実測|地図|範囲外|", "|---|---:|---:|---:|---|"] + [f"|{q['name']}|{q.elev:.0f}|{q.days:.0f}|{q['map']:.0f}|{'はい' if q.out else ''}|" for _, q in te.sort_values("days", ascending=False).iterrows()]
+    from scipy.stats import rankdata
+    def share(i, j):
+        z, _ = dem_block(i, j, 0); k = (np.abs(t.c - j) >= 0); r0, c0 = int(round((t.f - i - 1) * 1200)), int(round((j - t.c) * 1200)); v = a[0][r0:r0 + 1200, c0:c0 + 1200]; g = (v < 65535) & k; return spearmanr(v[g][::97], z[g][::97])[0]
+    md += ["", f"参考（事後）：未使用局での順位相関 標高だけ {spearmanr(te.elev, te.days)[0]:.2f}、阿蘇山を除く地図 {spearmanr(te[te.elev < 500]['map'], te[te.elev < 500].days)[0]:.2f}。地図と標高の順位相関（1度四方の中）：" + "、".join(f"{n} {share(*q):.2f}" for n, q in (("屋久島", (30, 130)), ("阿蘇", (32, 131)), ("日光", (36, 139)), ("北海道東部", (43, 144))))]
     F = pd.read_csv("model/feat.csv", dtype={"sid": str}).merge(s, on="sid", suffixes=("", "_m")); md += ["", "特徴の整合（局の特徴 対 地図の特徴、順位相関が0.95未満）：" + ("、".join(f"{c} {v:.2f}" for c in FE if c in F and (v := spearmanr(F[c], F[c + '_m'], nan_policy='omit')[0]) < .95) or "なし"), ""]
     def fig(name, w, title):
         i, j = [int(round(v)) for v in ((t.f - w[3]) / -t.e, (w[0] - t.c) / t.a)]; h, l = int((w[3] - w[1]) / -t.e), int((w[2] - w[0]) / t.a); q = a[:, i:i + h, j:j + l]; st_ = max(1, h // 1800); q = q[:, ::st_, ::st_]; v = np.where(q[0] < 65535, q[0] / 10., np.nan)
         f, ax = plt.subplots(figsize=(8, 8 * h / l / np.cos(np.radians((w[1] + w[3]) / 2)) + .6), dpi=150); im = ax.imshow(v, extent=(w[0], w[2], w[1], w[3]), cmap="viridis", norm=LogNorm(3, 200), aspect=1 / np.cos(np.radians((w[1] + w[3]) / 2)), interpolation="nearest")
-        u = np.where((q[1] == 1) & (q[0] < 65535), 1., np.nan); ax.contourf(u, levels=[.5, 1.5], extent=(w[0], w[2], w[3], w[1]), hatches=["////"], colors="none", alpha=0) if np.isfinite(u).any() else None
-        f.colorbar(im, ax=ax, shrink=.7, label="Fog index (fog-day equivalent, log scale)"); ax.set_title(title + "  (hatched: outside training conditions)", fontsize=9); f.tight_layout(); f.savefig(f"res/{name}.png"); plt.close(f)
+        g = np.where((q[1] == 1) & (q[0] < 65535), 1., np.nan); ax.imshow(g, extent=(w[0], w[2], w[1], w[3]), cmap="gray", vmin=0, vmax=1.6, alpha=.45, aspect=ax.get_aspect(), interpolation="nearest")
+        f.colorbar(im, ax=ax, shrink=.7, label="Fog index (fog-day equivalent, log scale)"); ax.set_title(title + "  (greyed: outside training conditions)", fontsize=9); f.tight_layout(); f.savefig(f"res/{name}.png"); plt.close(f)
     fig("yakushima", (130.35, 30.2, 130.72, 30.5), "Yakushima 90 m"); fig("aso", (130.85, 32.75, 131.3, 33.1), "Aso 90 m"); fig("nikko", (139.2, 36.6, 139.75, 36.95), "Nikko 90 m"); fig("kyushu", (129.3, 30.1, 132.2, 34.0), "Kyushu"); fig("japan", (128, 30, 146, 45.7), "Japan")
     Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
 
