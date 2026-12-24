@@ -1,8 +1,5 @@
 name: Fog taxa positive control
 on:
-  push:
-    branches: ['analysis/kyushu-precision-20261221']
-    paths: ['scripts/fog_taxa.py', '.github/workflows/fog-taxa.yml']
   workflow_dispatch:
 permissions:
   contents: write

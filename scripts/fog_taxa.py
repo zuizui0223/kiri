@@ -240,11 +240,15 @@ def stage_s2(chunk, nchunks, out: Path):
         ok = np.isfinite(z)
         k = 17                                              # ~1 km square window on the 60 m grid
         zm = ndimage.uniform_filter(np.where(ok, z, 0), k, mode="constant") / np.maximum(ndimage.uniform_filter(ok.astype(np.float32), k, mode="constant"), 1e-6)
+        vg = np.where(good, fld["jja"], np.nan)
+        vo = np.isfinite(vg)
+        share = ndimage.uniform_filter(vo.astype(np.float32), k, mode="constant")
+        v1k = np.where(share > .3, ndimage.uniform_filter(np.where(vo, vg, 0).astype(np.float32), k, mode="constant") / np.maximum(share, 1e-6), np.nan)
         ci, ri = np.floor(col[ins]).astype(int), np.floor(row[ins]).astype(int)
         part = pd.DataFrame(dict(uid=d.uid.values[ins], tile=tile, edge_m=edge[ins],
                                  v60_jja=np.where(good[ri, ci], fld["jja"][ri, ci], np.nan),
                                  v60_djf=np.where(good[ri, ci], fld["djf"][ri, ci], np.nan),
-                                 z60=z[ri, ci], tpi=z[ri, ci] - zm[ri, ci]))
+                                 v1k_jja=v1k[ri, ci], z60=z[ri, ci], tpi=z[ri, ci] - zm[ri, ci]))
         rows.append(part)
         print("tile", tile, "records", len(part), flush=True)
     pd.concat(rows).to_csv(out / f"s2_{chunk}.csv", index=False) if rows else pd.DataFrame(columns=["uid"]).to_csv(out / f"s2_{chunk}.csv", index=False)

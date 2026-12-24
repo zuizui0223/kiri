@@ -1,0 +1,92 @@
+name: Plant screen
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/plant_screen.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/cache/restore@v4
+        with: {path: screen_cache, key: 'screen-gbif-${{ github.run_id }}-${{ github.run_attempt }}', restore-keys: 'screen-gbif-'}
+      - run: pip install -q numpy pandas requests && python -u scripts/plant_screen.py fetch
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: screen_cache, key: 'screen-gbif-${{ github.run_id }}-${{ github.run_attempt }}'}
+      - uses: actions/upload-artifact@v4
+        with: {name: fog-records, path: fog_rec, retention-days: 30}
+  s2:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio pyproj scipy requests
+      - uses: actions/download-artifact@v4
+        with: {name: fog-records, path: fog_rec}
+      - run: python scripts/fog_taxa.py s2 --chunk ${{ matrix.chunk }}/8
+      - uses: actions/upload-artifact@v4
+        with: {name: 'fog-s2-${{ matrix.chunk }}', path: fog_s2_out, retention-days: 30}
+  clim:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio pyproj requests
+      - uses: actions/download-artifact@v4
+        with: {name: fog-records, path: fog_rec}
+      - run: python scripts/fog_taxa.py clim
+      - uses: actions/upload-artifact@v4
+        with: {name: fog-clim, path: fog_clim, retention-days: 30}
+  stats:
+    needs: [s2, clim]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 0ece1c66894d3b4bd7800271482005c5df487b22, path: frozen, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: (cd frozen && pip install -q -r requirements-mci.txt) && pip install -q scipy pyproj scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {name: fog-records, path: fog_rec}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'fog-s2-*', path: fog_s2}
+      - uses: actions/download-artifact@v4
+        with: {name: fog-clim, path: fog_clim}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-records, path: rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, pattern: 'jp-pts-*', path: pts}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 49945854061, pattern: 'global-month-*', path: acc}
+      - run: PYTHONPATH=frozen python scripts/plant_screen.py stats
+      - name: Publish aggregates (no coordinates)
+        run: |
+          cd res
+          printf '\nRun %s, commit %s. GBIF occurrence data; CHELSA V2.1; EarthEnv MODIS cloud. Aggregates only; record coordinates are not published.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/plant-screen
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Plant screen, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/plant-screen
