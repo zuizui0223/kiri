@@ -38,7 +38,7 @@ def main():
     mode, path, out = sys.argv[1], sys.argv[2], Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
     tile = Path(path).name.split("_")[0]
     with rio.open(path) as s:
-        names, crs, tr, shape, prof = [n.lower() for n in s.descriptions], s.crs, s.transform, s.shape, s.profile
+        names, crs, tr, shape = [n.lower() for n in s.descriptions], s.crs, s.transform, s.shape
         nv = s.read(names.index("n_valid") + 1); snow = s.read(names.index("snow_annual") + 1); c = s.read(1)
     b, w = surface(crs, tr, shape); db, dw = dist(b, tr), dist(w, tr)
     if mode == "measure":
