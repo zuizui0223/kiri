@@ -31,3 +31,5 @@ Copernicus Sentinel data 2018–2025（Earth Search、AWS）、Copernicus DEM GL
 
 ## 既知の問題：海岸（2026-12-24）
 海岸植物の記録地点で、S2の雲頻度が周囲約1 kmの平均より最大約4ポイント高く、MODISでは逆に低い。明るい砂浜などの誤判定が疑われる（docs/PLANT_SCREEN_RESULTS.md）。海岸付近の画素は使わないか、別に検証すること。
+
+海岸の誤判定は、同じSCLを使うESA WorldCover InputQualityにも見られる（docs/ESA_COMPARISON_RESULTS.md）。裸地・砂浜では周囲より平均約2ポイント高い。
