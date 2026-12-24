@@ -28,3 +28,6 @@
 
 ## 出典
 Copernicus Sentinel data 2018–2025（Earth Search、AWS）、Copernicus DEM GLO-90、ESA WorldCover 2021、Copernicus Climate Change Service ERA5、気象庁、NOAA NCEI、台湾中央気象署。
+
+## 既知の問題：海岸（2026-12-24）
+海岸植物の記録地点で、S2の雲頻度が周囲約1 kmの平均より最大約4ポイント高く、MODISでは逆に低い。明るい砂浜などの誤判定が疑われる（docs/PLANT_SCREEN_RESULTS.md）。海岸付近の画素は使わないか、別に検証すること。
