@@ -1,8 +1,6 @@
 name: Fog ML models
 on:
-  push:
-    branches: ['analysis/kyushu-precision-20261221']
-    paths: ['scripts/fog_ml_model.py', '.github/workflows/fog-ml-model.yml']
+  workflow_dispatch:
 permissions: {contents: write, actions: read}
 env: {SRC: '51529578567'}
 jobs:

@@ -46,7 +46,7 @@ def features(X, z, zlo, zhi, elev, sza):
     return pd.DataFrame(f)
 
 
-def load():
+def load(everything=False):
     st = pd.concat([pd.read_csv(f, dtype={"sid": str}) for f in glob.glob("s2st/**/stations.csv", recursive=True)])[["sid", "lat", "lon", "elev"]]
     tw = pd.read_csv(glob.glob("sc/**/stations.csv", recursive=True)[0], dtype={"sid": str}); st = pd.concat([st, tw[tw.country == "TW"][["sid", "lat", "lon", "elev"]]])
     import fog_ml_extract as fx
@@ -57,20 +57,21 @@ def load():
     R, XX, Z = [], [], []
     for f in sorted(glob.glob("f/**/rows_*.csv.gz", recursive=True)):
         d = pd.read_csv(f, dtype={"sid": str}); x = np.load(f.replace("rows_", "x_").replace(".csv.gz", ".npz"))["x"]
-        assert len(d) == len(x); d["t"] = pd.to_datetime(d.t, utc=True); d["i"] = np.arange(len(d)); d = d.merge(T, on=["sid", "t"]); x = x[d.i.values]
+        assert len(d) == len(x); d["t"] = pd.to_datetime(d.t, utc=True); d["i"] = np.arange(len(d)); d = d.merge(T, on=["sid", "t"], how="left" if everything else "inner"); d = d[d.sid.isin(st.index)]; x = x[d.i.values]
         s = st.loc[d.sid]; r, c = s.r.values - B[0], s.c.values - B[2]; I = r[:, None, None] + off[None, :, None], c[:, None, None] + off[None, None, :]
         d["elev"], d["lat"], d["lon"] = s.elev.values, s.lat.values, s.lon.values
         z = D["mean"][I]; F = pd.concat([features(x[k:k + 4000], z[k:k + 4000], D["lo"][I][k:k + 4000], D["hi"][I][k:k + 4000], d.elev.values[k:k + 4000].astype(np.float32), d.sza.values[k:k + 4000])
                                          for k in range(0, len(d), 4000)], ignore_index=True)
-        R.append(pd.concat([d.drop(columns=["i", "elev", "sza"]).reset_index(drop=True), F], axis=1)); XX.append(x)
-        Z.append(((z - d.elev.values[:, None, None]) / 500).astype(np.float16)); print("loaded", f, len(d), int(d.fog.sum()), flush=True)
+        R.append(pd.concat([d.drop(columns=["i", "elev", "sza"]).reset_index(drop=True), F], axis=1))
+        if not everything: XX.append(x); Z.append(((z - d.elev.values[:, None, None]) / 500).astype(np.float16))
+        print("loaded", f, len(d), int(d.fog.sum()), flush=True)
     d = pd.concat(R, ignore_index=True); e = lambda v: d[v].to_numpy(float)  # noqa: E731
     d["dpd"] = e("2m_temperature") - e("2m_dewpoint_temperature"); d["wind"] = np.hypot(e("10m_u_component_of_wind"), e("10m_v_component_of_wind"))
     zs = e("geopotential_at_surface") / 9.80665; d["e5_dz"] = d.elev - zs; d["cbh_minus_elev"] = e("cloud_base_height") + zs - d.elev
     d["sst_t"] = e("skin_temperature") - e("2m_temperature"); d["t_adj"] = e("2m_temperature") - 273.15 - .0065 * d.e5_dz
     d["b13_minus_t"] = d.b13 - 273.15 - d.t_adj; d["dpd_adj"] = d.dpd - (.0065 - .0018) * d.e5_dz; h = (d.t.dt.hour + d.lon / 15) % 24
     d["hs"], d["hc"] = np.sin(h * np.pi / 12), np.cos(h * np.pi / 12); y = d.t.dt.dayofyear * 2 * np.pi / 365; d["ds"], d["dc"] = np.sin(y), np.cos(y)
-    return d, np.concatenate(XX), np.concatenate(Z)
+    return d if everything else (d, np.concatenate(XX), np.concatenate(Z))
 
 
 ERA = ["dpd", "dpd_adj", "wind", "boundary_layer_height", "cbh_minus_elev", "low_cloud_cover", "total_precipitation", "sst_t", "t_adj", "e5_dz"]
