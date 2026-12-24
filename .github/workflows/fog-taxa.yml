@@ -76,6 +76,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: fog-clim, path: fog_clim}
       - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-records, path: rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, pattern: 'jp-pts-*', path: pts}
+      - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 49945854061, pattern: 'global-month-*', path: acc}
       - run: PYTHONPATH=frozen python scripts/fog_taxa.py stats
       - name: Publish aggregates (no coordinates)
