@@ -1,8 +1,5 @@
 name: Himawari 500 m test
-on:
-  push:
-    branches: ['analysis/kyushu-precision-20261221']
-    paths: ['scripts/hima500.py', '.github/workflows/hima500.yml']
+on: workflow_dispatch
 permissions: {contents: write, actions: read}
 concurrency: {group: hima500, cancel-in-progress: true}
 env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
