@@ -1,0 +1,27 @@
+name: Fine Japan 100 m draft release
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/fine-japan-release.yml']
+permissions: {contents: write, actions: read}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51753883786, name: fj-out, path: rel}
+      - run: |
+          pip install -q rasterio numpy
+          python - <<'P'
+          import glob, numpy as np, rasterio as rio
+          for f in sorted(glob.glob("rel/*.tif")):
+              with rio.open(f) as s:
+                  print("OUT", f, s.shape, s.crs, s.bounds, s.count)
+                  for i, d in enumerate(s.descriptions, 1): a = s.read(i); v = a[a != s.nodata] if s.nodata is not None else a[a > 0]; print("OUT  ", d, v.size, v.min(), round(float(v.mean()), 1), v.max())
+          P
+          cp product/SLOPE_CLOUD_100M.md rel/README.md; (cd rel && sha256sum * > SHA256SUMS.txt)
+          gh release view slope-cloud-100m-v1 >/dev/null 2>&1 || gh release create slope-cloud-100m-v1 --draft --title "kiri slope cloud v1: 10:30 low-cloud frequency, Japan 100 m (May-Oct)" -F product/SLOPE_CLOUD_100M.md --target analysis/kyushu-precision-20261221
+          gh release upload slope-cloud-100m-v1 rel/* --clobber
+          gh release view slope-cloud-100m-v1 --json isDraft,assets -q '"OUT draft=\(.isDraft)", (.assets[]|"OUT \(.name) \(.size)")'
