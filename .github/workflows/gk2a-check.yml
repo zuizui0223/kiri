@@ -11,11 +11,16 @@ jobs:
       - run: |
           pip install -q requests
           python - <<'P'
-          import requests, re
-          def pre(p):
-              r = requests.get(f"https://noaa-gk2a-pds.s3.amazonaws.com/?list-type=2&delimiter=/&prefix={p}", timeout=60); return re.findall(r"<Prefix>([^<]+)</Prefix>", r.text)[1:], re.findall(r"<Key>([^<]+)</Key>", r.text)[:4]
-          for p in ("", "AMI/", "AMI/L1B/", "AMI/L2/", "AMI/L1B/FD/202606/01/03/"): print("OUT", repr(p), pre(p))
-          for u in ("https://nmsc.kma.go.kr/enhome/html/base/cmm/selectPage.do?page=satellite.gk2a.fact", "https://datasvc.nmsc.kma.go.kr/datasvc/html/main/main.do?lang=en", "https://api.nmsc.kma.go.kr:9080/api/GK2A/LE2/FOG/EA/dataList?sDate=202606010000&eDate=202606010100&format=json"):
-              try: r = requests.get(u, timeout=40); print("OUT", u[:80], r.status_code, len(r.content), re.sub(r"\s+", " ", r.text)[:200])
-              except Exception as e: print("OUT", u[:80], type(e).__name__, str(e)[:120])
+          import requests, re, json
+          H = {"User-Agent": "Mozilla/5.0 (research data access)"}
+          for d in ("09950", "09953", "09954", "10158", "09945"):
+              try:
+                  r = requests.get(f"https://doi.org/10.57760/sciencedb.{d}", headers=H, timeout=60, allow_redirects=True); print("OUT", d, r.status_code, r.url, len(r.content))
+              except Exception as e: print("OUT", d, type(e).__name__, str(e)[:150])
+              try:
+                  r = requests.get(f"https://api.datacite.org/dois/10.57760/sciencedb.{d}", timeout=60); a = r.json().get("data", {}).get("attributes", {}); print("OUT datacite", d, a.get("url"), a.get("rightsList"), a.get("sizes"), [t["title"] for t in a.get("titles", [])], (a.get("descriptions") or [{}])[0].get("description", "")[:900])
+              except Exception as e: print("OUT datacite", d, type(e).__name__, str(e)[:150])
+          for u in ("https://www.scidb.cn/api/sdb-query-service/query?queryCode=&q=NJIAS%20Himawari", "https://www.scidb.cn/en/detail?dataSetId=10.57760/sciencedb.09950", "https://www.scidb.cn/api/sdb-dataset-service/open/dataset/doi?doi=10.57760/sciencedb.09950"):
+              try: r = requests.get(u, headers=H, timeout=60); print("OUT", u[:90], r.status_code, len(r.content), re.sub(r"\s+", " ", r.text)[:500])
+              except Exception as e: print("OUT", u[:90], type(e).__name__, str(e)[:150])
           P
