@@ -14,7 +14,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-rel, path: a}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51774541752, name: fj-out, path: b}
+        with: {github-token: '${{ github.token }}', run-id: 51753883786, name: fj-out, path: b}
       - run: |
           mkdir -p pkg && cp release/slope-cloud-v1.1/* pkg/
           mv a/kiri_slope_cloud_v0_japan_500m.tif pkg/kiri_slope_cloud_500m.tif
@@ -34,4 +34,4 @@ jobs:
           sha256sum * > /tmp/S && mv /tmp/S SHA256SUMS.txt; sha256sum -c SHA256SUMS.txt | grep -vc OK | sed 's/^/OUT checksum problems: /' || true
           ls -l | awk '{print "OUT", $5, $9}'
       - uses: actions/upload-artifact@v4
-        with: {name: slope-cloud-v1.1, path: pkg, retention-days: 90, compression-level: 0}
+        with: {name: slope-cloud-v1.1-with-v1-100m, path: pkg, retention-days: 90, compression-level: 0}

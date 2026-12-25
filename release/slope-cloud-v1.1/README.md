@@ -28,11 +28,11 @@
 | warm_high | 上空の雲で隠れた割合 |
 | warm_corrected | 5〜10月。上空の雲で隠れた時刻を除いて数えた頻度（値は大きくなるが、「同じ標高での差」の模様はwarmとほぼ同じ） |
 
-**V1からの変更**：観測の時刻数を約2倍（4,125→8,170）に増やし、晴天の基準を衛星ごとに分けました。`warm_corrected` を加えました。雲の判定方法は同じです。100 m版の精度はV1と変わりません。
+**V1からの変更**：観測の時刻数を約2倍（4,125→8,170）に増やし、晴天の基準を衛星ごとに分けました。`warm_corrected` を加えました。雲の判定方法は同じです。**100 m版の3ファイルはV1と同じもの**です（2023年8月〜2026年7月の画像から作成）。新しいデータで作り直しても精度の向上を確かめられなかったため、替えていません。
 
 **精度**
 - 500 m版：山のある緯度経度1°の74区画のうち、71区画（96%）が合格しました。基準は、日付を2組に分けた相関が0.5以上で、Sentinel-2との相関の95%区間が0より上であることです。「同じ標高での差」の相関の中央値は、日付の2組で0.86、Sentinel-2と0.58、ひまわり8号の期間と9号の期間で0.80でした。
-- 100 m版：開発に使っていない4つの山の森林で、Landsatと比べました。周囲約2.5 kmとの差の相関は平均0.47（Landsatの雑音を補正すると0.83）で、標高だけの0.39、500 m版の0.26を上回りました。
+- 100 m版：開発に使っていない4つの山の森林で、Landsatと比べました。周囲約2.5 kmとの差の相関は平均0.47（Landsatの雑音を補正すると0.83）で、標高だけの0.39、V1の500 m版の0.28を上回りました。
 - 表は `validation_*.csv` にあります。
 
 **注意**
@@ -46,12 +46,12 @@
 ## English
 Share of daytime observations with visible low cloud, from Himawari-8 (August 2020 – November 2022) and Himawari-9 (August 2023 – November 2026) images four times a day (08:00, 10:30, 12:00, 15:00 JST). The "equal-elevation difference" layers subtract the mean of the surrounding land at the same elevation, so cloud and elevation can be separated in ecological analyses.
 
-- **Changes from V1:** about twice as many observation times (4,125 to 8,170), a separate clear-sky reference for each satellite, and the new layer `warm_corrected`. The cloud test itself is unchanged, and the accuracy of the 100 m product is the same as in V1.
+- **Changes from V1:** about twice as many observation times (4,125 to 8,170), a separate clear-sky reference for each satellite, and the new layer `warm_corrected`. The cloud test itself is unchanged. **The three 100 m files are identical to V1** (made from August 2023 – July 2026 images): rebuilding them with the longer record gave no demonstrable improvement.
 - **Values:** multiply by 0.0001 to get a fraction (terra in R does this by itself). Nodata: 65535 (frequency), −32768 (difference). EPSG:4326, Cloud Optimized GeoTIFF.
 - **Main layer:** `warm` (May–October). Winter and spring layers are for reference only because of snow.
 - **Quality:** use areas with check = 1 (500 m) or 1 = forest (100 m).
 - **Accuracy (500 m):** 71 of 74 one-degree mountain cells (96%) passed: split-half correlation ≥ 0.5 and a positive 95% interval for the correlation with Sentinel-2. Median correlations of the equal-elevation difference: 0.86 (split halves), 0.58 (Sentinel-2) and 0.80 (Himawari-8 years against Himawari-9 years).
-- **Accuracy (100 m):** in forests of four mountains never used in development, correlation with Landsat for differences within ~2.5 km averaged 0.47 (0.83 after correcting for Landsat noise), against 0.39 for elevation alone and 0.26 for the 500 m product.
+- **Accuracy (100 m):** in forests of four mountains never used in development, correlation with Landsat for differences within ~2.5 km averaged 0.47 (0.83 after correcting for Landsat noise), against 0.39 for elevation alone and 0.28 for the V1 500 m product.
 - **Limits:** daytime only; five years for May–July and seven for August–October, not a climatological normal. Low cloud hidden under high cloud (about 50% of May–October observations) is counted as absent in all layers except `warm_corrected`, which leaves those times out. The effective detail of the 500 m product is about 2.5 km (tested in Kyushu). The 100 m product is an estimate that adds terrain- and Sentinel-2-based detail to the Himawari mean; use it for 10:30 only. Lakes are included in the 500 m product.
 
 ## Use / 使い方
