@@ -14,30 +14,26 @@ jobs:
           cat > /tmp/p.py <<'P'
           import requests, time, zlib, sys
           H = {"User-Agent": "Mozilla/5.0 (research data access)"}
-          F = "ded30e802f74219d44745a45ff07bb4a"; S = 6 << 20
-          def part(a):
-              for k in range(6):
-                  t = time.time()
+          F = "ded30e802f74219d44745a45ff07bb4a"; T0 = time.time()
+          def stream(pos=0, end=31 << 20):
+              bad = 0
+              while pos < end and time.time() - T0 < 720:
                   try:
-                      r = requests.get(f"https://china.scidb.cn/download?fileId={F}", headers={**H, "Range": f"bytes={a*S}-{(a+1)*S-1}"}, timeout=120)
-                      print("OUT part", a, r.status_code, len(r.content), round(time.time() - t, 1), {q: v for q, v in r.headers.items() if "limit" in q.lower() or "retry" in q.lower()}, flush=True)
-                      if r.status_code == 206 and len(r.content) == S: return r.content
-                      if r.status_code == 429: print("OUT 429", r.text[:200]); time.sleep(int(r.headers.get("Retry-After", 30)))
-                  except Exception as e: print("OUT", type(e).__name__, flush=True)
-              sys.exit("no part")
-          o = zlib.decompressobj(31); i = zlib.decompressobj(31); buf = b""; out = open("one.nc", "wb"); n = 0; log = []; left = None
-          for a in range(5):
-              c = part(a)
-              for q in range(0, len(c), 1 << 16):
-                  buf += o.decompress(c[q:q + (1 << 16)])
-                  if left is None:
-                      while len(buf) >= 1024:      # tar headers
-                          name = buf[:100].split(b"\0")[0].decode(); size = int(buf[124:135], 8); buf = buf[512:]
-                          if name.endswith(".gz"): left = size; print("OUT member", name, size); break
-                  if left:
-                      x = buf[:left]; buf = buf[len(x):]; left -= len(x); d = i.decompress(x); n += len(d); out.write(d); log.append((a * S + q, n))
+                      with requests.get(f"https://china.scidb.cn/download?fileId={F}", headers={**H, "Range": f"bytes={pos}-{end-1}"}, timeout=60, stream=True) as r:
+                          if r.status_code != 206: print("OUT status", r.status_code, dict(r.headers)); time.sleep(int(r.headers.get("Retry-After", 30))); continue
+                          for c in r.iter_content(1 << 16): pos += len(c); yield c
+                  except Exception as e: bad += 1; print("OUT", type(e).__name__, "at", pos, round(time.time() - T0), flush=True); time.sleep(5)
+          o = zlib.decompressobj(31); i = zlib.decompressobj(31); buf = b""; out = open("one.nc", "wb"); n = m = 0; log = []; left = None
+          for c in stream():
+              m += len(c); buf += o.decompress(c)
+              if left is None:
+                  while len(buf) >= 1024:
+                      name = buf[:100].split(b"\0")[0].decode(); size = int(buf[124:135], 8); buf = buf[512:]
+                      if name.endswith(".gz"): left = size; print("OUT member", name, size, flush=True); break
+              if left:
+                  x = buf[:left]; buf = buf[len(x):]; left -= len(x); d = i.decompress(x); n += len(d); out.write(d); log.append((round(m / 1e6, 1), round(n / 1e6, 1), round(time.time() - T0)))
               if left == 0: break
-          print("OUT bytes in/out", log[::60], log[-1], left); out.close()
+          print("OUT MB in/out/s", log[::40], log[-1], left); out.close()
           P
           python -I /tmp/p.py
           python - <<'P'
