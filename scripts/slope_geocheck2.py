@@ -19,9 +19,9 @@ def view(lat, lon):
     a, o = np.radians(lat), np.radians(lon); e = np.array([-np.sin(o), np.cos(o), 0]); n = np.array([-np.sin(a) * np.cos(o), -np.sin(a) * np.sin(o), np.cos(a)]); u = np.array([np.cos(a) * np.cos(o), np.cos(a) * np.sin(o), np.sin(a)]); s = np.radians(140.7); d = 42164 * np.array([np.cos(s), np.sin(s), 0]) - 6371 * u; d /= np.linalg.norm(d); return np.array([d @ e, d @ n, d @ u])
 
 
-def clear(files, q):
+def clear(files, q, use=None):
     """12th percentile of clear brightness by hour from one month of codes."""
-    T = pd.to_datetime(np.load(files["m"])["t"], format="ISO8601"); hr = np.asarray(T.hour); G = {h: np.full((sj.NR, sj.NC), np.nan, np.float32) for h in HM}
+    T = pd.to_datetime(np.load(files["m"])["t"], format="ISO8601"); hr = np.asarray(T.hour); hr = hr if use is None else np.where(use, hr, -1); G = {h: np.full((sj.NR, sj.NC), np.nan, np.float32) for h in HM}
     for k, ix in enumerate(np.array_split(np.arange(len(q["z"])), sj.NCH)):
         a = np.load(files[k])["a"]
         for h in G: b = a[hr == h].copy(); b[b == 253] = 255; b.sort(0); n = (b < 255).sum(0); c = b[np.floor(.12 * np.maximum(n - 1, 0)).astype(int), np.arange(len(ix))].astype(np.float32); G[h][q["i"][ix], q["j"][ix]] = np.where((n >= 10) & (c < 60), c, np.nan)

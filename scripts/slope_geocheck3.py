@@ -27,8 +27,9 @@ def cover(w, s):
 def main(tag):
     os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="3"); q = np.load("p/px.npz"); Z = np.zeros((sj.NR, sj.NC), np.float32); Z[q["i"], q["j"]] = q["z"]; W = {k: cover(*v) for k, v in SITES.items()}; R = []
     for f in sorted(glob.glob("o/**/m_*.npz", recursive=True)):
-        mo = Path(f).stem[2:]; files = {k: str(Path(f).parent / f"c{k}_{mo}.npz") for k in range(sj.NCH)}; files["m"] = f; sat = int(np.median(np.load(f)["s"])) if "s" in np.load(f).files else 9; G = g2.clear(files, q)
-        for key, (w, s) in SITES.items():
+        mo = Path(f).stem[2:]; files = {k: str(Path(f).parent / f"c{k}_{mo}.npz") for k in range(sj.NCH)}; files["m"] = f; sv_ = np.load(f)["s"] if "s" in np.load(f).files else np.full(len(np.load(f)["t"]), 9)
+        for sat, (key, (w, s)) in ((a, b) for a in np.unique(sv_) for b in SITES.items()):
+            if key == next(iter(SITES)): G = g2.clear(files, q, sv_ == sat)
             i, j = int(round((sj.N - s - .5) / sj.D)), int(round((w - sj.W) / sj.D)); sl = np.s_[i:i + 100, j:j + 100]; zz = Z[sl]; flat = (maximum_filter(zz, 3) - minimum_filter(zz, 3) < 40) & (zz > 0)
             for h, M in G.items():
                 S = {(a, b): M[i + a:i + a + 100, j + b:j + b + 100] for a in range(-H, H + 1) for b in range(-H, H + 1)}; m = flat & np.logical_and.reduce([np.isfinite(x) for x in S.values()])
@@ -42,6 +43,19 @@ def main(tag):
     D = pd.DataFrame(R); Path("res").mkdir(exist_ok=True); D.round(4).to_csv(f"res/geocheck3_{tag}.csv", index=False); U = D[D.peak > .4]; print("OUT all", len(D), "usable", len(U)); print("OUT dy, dx: map pixels (0.005 deg), south / east positive. drow, dcol: B03 image pixels to add")
     def show(by): x = U.groupby(by).agg(n=("dy", "size"), dy=("dy", "median"), dx=("dx", "median"), drow=("drow", "median"), dcol=("dcol", "median"), drow_iqr=("drow", lambda v: v.quantile(.75) - v.quantile(.25)), dcol_iqr=("dcol", lambda v: v.quantile(.75) - v.quantile(.25)), peak=("peak", "mean"), zero=("zero", "mean")); print("OUT by", by); print(x.round(3).to_string())
     for by in (["sat"], ["sat", "hour"], ["month"], ["sat", "region"]): show(by)
+
+
+    if tag == "after":                                                       # gate: what is left after the correction
+        x = U.groupby(["sat", "hour"])[["dy", "dx"]].median(); bad = x[(x.abs() > .25).any(axis=1)]; print("OUT left over the limit of 0.25:", len(bad)); print(bad.to_string()); assert len(U) > 100 and not len(bad), "position still off"
+        return
+    T = []; cal = U.month.str[5:].astype(int)                                # table of corrections by month, satellite and hour
+    for (mo, sat) in sorted({(r.month, r.sat) for r in D.itertuples()} | {(Path(f).stem[2:], int(a)) for f in glob.glob("o/**/m_*.npz", recursive=True) for a in (np.unique(np.load(f)["s"]) if "s" in np.load(f).files else [9])}):
+        for h in g2.HM:
+            b = (U.sat == sat) & (U.hour == h); m = int(mo[5:]); near = cal.isin([(m - 2) % 12 + 1, m, m % 12 + 1]); x, how = U[b & (U.month == mo)], "month"
+            if len(x) < 6: x, how = U[b & near], "season"
+            if len(x) < 6: x, how = U[b], "hour"
+            T.append(dict(month=mo, sat=sat, hour=h, n=len(x), source=how, drow=x.drow.median(), dcol=x.dcol.median()))
+    T = pd.DataFrame(T); T.round(4).to_csv("res/geo_offsets.csv", index=False); print("OUT table", len(T), T.source.value_counts().to_dict(), "largest", T[["drow", "dcol"]].abs().max().round(2).to_dict()); assert np.isfinite(T[["drow", "dcol"]]).all().all()
 
 
 if __name__ == "__main__": main(sys.argv[1])

@@ -12,6 +12,10 @@ def geo():
     q = np.load("p/px.npz"); la, lo, z = sj.latc(q["i"]), sj.lonc(q["j"]), q["z"].astype(np.float32); R, C = sj.nav(la, lo, z); R1, C1 = sj.nav(la, lo, z + 1000); return dict(la=la, lo=lo, z=z, R=R, C=C, dR=(R1 - R) / 1000, dC=(C1 - C) / 1000)
 
 
+def offsets():
+    T = pd.read_csv(next(Path("geo").rglob("geo_offsets.csv"))); return {(r.month, r.sat, r.hour): (r.drow / 4, r.dcol / 4) for r in T.itertuples()}
+
+
 def load(t, G, tmp):
     import fsspec, h5py
     from satpy import Scene
@@ -51,11 +55,13 @@ def place(D, G, mu):
     f = np.isfinite(hp); base, p1 = sample(R, C), sample(*pos(h1)); w = np.where(f, hp, h1); p2 = sample(*pos(w)); return base, p1, p2, high, (float(v1.mean()), float(f.mean()), float((f & ~v1 & ~high).mean()), float((v1 & ~f).mean()), float(np.hypot(dR, dC)[f] @ (hp - z)[f] / max(f.sum(), 1) * 2))
 
 
-def one(t, G, tmp):
+def one(t, G, tmp, off=None):
     order = (8, 9) if t < datetime(2022, 12, 13, tzinfo=timezone.utc) else (9, 8); err = None
     for s in order:
         sc.H9 = sv.B[s]
-        try: return (*place(load(t, G, tmp), G, sj.cosz(t, G["la"], G["lo"])), s)
+        g = G
+        if off is not None: a, b = off[(f"{t:%Y-%m}", s, t.hour)]; g = {**G, "R": G["R"] + a, "C": G["C"] + b}              # ground position of this satellite, month and hour
+        try: return (*place(load(t, g, tmp), g, sj.cosz(t, G["la"], G["lo"])), s)
         except IOError as e: err = err or e
     raise err
 
@@ -70,14 +76,14 @@ def probe():
 
 
 def extract(month):
-    tmp = Path("tmp"); tmp.mkdir(exist_ok=True); G = geo(); ds = sj.zarr(); A1, A2, H, T, V, S, Q = [], [], [], [], [], [], []; ts = sj.times(month)
+    tmp = Path("tmp"); tmp.mkdir(exist_ok=True); G = geo(); ds = sj.zarr(); A0, A1, A2, H, T, V, S, Q = [], [], [], [], [], [], [], []; ts = sj.times(month); off = offsets()
     for t in ts:
         try:
-            with ThreadPoolExecutor(2) as ex: f = ex.submit(sj.wind, ds, t); _, p1, p2, h, sh, s = one(t, G, tmp); v = f.result()
+            with ThreadPoolExecutor(2) as ex: f = ex.submit(sj.wind, ds, t); p0, p1, p2, h, sh, s = one(t, G, tmp, off); v = f.result()
         except Exception as e: print("OUT FAIL", t, type(e).__name__, str(e)[:100], flush=True); continue  # noqa: BLE001
-        A1.append(p1); A2.append(p2); H.append(np.packbits(h)); T.append(t.isoformat()); V.append(v); S.append(s); Q.append(sh)
+        A0.append(p0); A1.append(p1); A2.append(p2); H.append(np.packbits(h)); T.append(t.isoformat()); V.append(v); S.append(s); Q.append(sh)
     H = np.unpackbits(np.array(H), axis=1)[:, :len(G["z"])]
-    for p, A in (("p1", np.array(A1)), ("p2", np.array(A2))):
+    for p, A in (("p0", np.array(A0)), ("p1", np.array(A1)), ("p2", np.array(A2))):
         Path(p).mkdir(exist_ok=True)
         for c, k in enumerate(np.array_split(np.arange(len(G["z"])), sv.NCH)): np.savez_compressed(f"{p}/c{c}_{month}.npz", a=A[:, k], h=np.packbits(H[:, k], axis=1))
         np.savez_compressed(f"{p}/m_{month}.npz", t=np.array(T), v=np.array(V), s=np.array(S))
@@ -113,7 +119,7 @@ def compare():
     """Choose P1 or P2 with Sentinel-2, then test it against V1.1 with Landsat."""
     import rasterio as rio, rasterio.windows, fine100 as ff, fine_japan as fj  # noqa: F401
     from scipy.ndimage import uniform_filter
-    rng = np.random.default_rng(0); q = np.load("p/px.npz"); z = np.zeros((sj.NR, sj.NC), np.float32); z[q["i"], q["j"]] = q["z"]; hill = z >= 200; L = {k: layers(d, q) for k, d in (("V1.1", "st0"), ("P1", "st1"), ("P2", "st2"))}; S = np.zeros_like(z); C = np.zeros_like(z); names = list(L); md = ["# V1.2：視差の補正を全期間に入れた結果", "", "手順：docs/SLOPE_V12_FULL_PLAN.md", ""]
+    rng = np.random.default_rng(0); q = np.load("p/px.npz"); z = np.zeros((sj.NR, sj.NC), np.float32); z[q["i"], q["j"]] = q["z"]; hill = z >= 200; L = {k: layers(d, q) for k, d in (("V1.1", "stv"), ("P0", "st0"), ("P1", "st1"), ("P2", "st2"))}; S = np.zeros_like(z); C = np.zeros_like(z); names = list(L); md = ["# V1.2：視差の補正を全期間に入れた結果", "", "手順：docs/SLOPE_V12_FULL_PLAN.md", ""]
     for f in glob.glob("s2o/**/s2_*.npz", recursive=True): g = np.load(f); S += g["s"]; C += g["c"]
     S = np.where((C > 0) & (z > 0), S / np.maximum(C, 1), np.nan); rows, sh = [], []; cc = lambda x, y: float(np.corrcoef(x, y)[0, 1])  # noqa: E731
     for a in range(0, sj.NR, 200):
@@ -134,7 +140,7 @@ def compare():
     def bt(x, g): u = pd.DataFrame(dict(x=np.asarray(x, float), g=np.asarray(g))).dropna().groupby("g").x.agg(["sum", "count"]); ix = rng.integers(0, len(u), (10000, len(u))); b = u["sum"].to_numpy()[ix].sum(1) / u["count"].to_numpy()[ix].sum(1); return float(np.nanmean(x)), *map(float, np.quantile(b, [.025, .975])), int((np.asarray(x) > 0).sum()), int(np.isfinite(x).sum())
     F = lambda x: f"{x[0]:+.4f}（{x[1]:+.4f}〜{x[2]:+.4f}）、{x[3]}/{x[4]}"  # noqa: E731
     best = "P2" if D.s2_P2.mean() > D.s2_P1.mean() else "P1"; s2, t1 = bt((D[f"s2_{best}"] - D["s2_V1.1"]).to_numpy(), gr), bt((D[f"t1_{best}"] - D["t1_V1.1"]).to_numpy(), gr)
-    md += [f"## 1 方法の選択（Sentinel-2、{len(D)}区画）", "", "||V1.1|P1|P2|", "|---|---:|---:|---:|", "|Sentinel-2との相関|" + "|".join(f"{D['s2_' + k].mean():.4f}" for k in names) + "|", "|日付を分けた相関|" + "|".join(f"{D['t1_' + k].mean():.4f}" for k in names) + "|", "", f"選んだ方法：**{best}**。V1.1との差（2°区画のブートストラップ）：Sentinel-2 {F(s2)}、日付を分けた相関 {F(t1)}", ""]
+    md += [f"## 1 方法の選択（Sentinel-2、{len(D)}区画）", "", "||V1.1|P0 位置だけ|P1|P2|", "|---|---:|---:|---:|---:|", "|Sentinel-2との相関|" + "|".join(f"{D['s2_' + k].mean():.4f}" for k in names) + "|", "|日付を分けた相関|" + "|".join(f"{D['t1_' + k].mean():.4f}" for k in names) + "|", "", f"選んだ方法：**{best}**。V1.1との差（2°区画のブートストラップ）：Sentinel-2 {F(s2)}、日付を分けた相関 {F(t1)}", ""]
     X = pd.DataFrame(sh, columns="k dy dx r".split()).groupby(["k", "dy", "dx"]).r.mean(); md += ["## 位置ずれ（地図をずらしてSentinel-2と最もよく合う位置。行は南へ正、列は東へ正、1画素＝0.005°）", "", "|版|最もよく合う位置（南北, 東西）|そのときの相関|ずらさないとき|", "|---|---|---:|---:|"] + [f"|{k}|{X[k].idxmax()}|{X[k].max():.4f}|{X[k][(0, 0)]:.4f}|" for k in names] + [""]
     def landsat(root):
         R = []
@@ -151,8 +157,8 @@ def compare():
         return pd.DataFrame(R)
     out = {}; Path("res").mkdir(exist_ok=True)
     for root, ti in (("f", "2 Landsat、17山域、複数年の5〜10月（判定に使う）"), ("fs", "Landsat、季節と年をそろえた2024・2025年（記述）")):
-        E = landsat(root); E.round(4).to_csv(f"res/landsat_{root}.csv", index=False); md += [f"## {ti}", "", "|指標|V1.1|P1|P2|100 m版（参考）|選んだ方法−V1.1（95%区間）、上の山域|", "|---|---:|---:|---:|---:|---|"]
-        for me, g in E.groupby("metric", sort=False): out[(root, me)] = b = bt((g[best] - g["V1.1"]).to_numpy(), g.g); md.append(f"|{me}|" + "|".join(f"{g[k].mean():.4f}" for k in (*names, "100 m版")) + f"|{F(b)}|")
+        E = landsat(root); E.round(4).to_csv(f"res/landsat_{root}.csv", index=False); md += [f"## {ti}", "", "|指標|V1.1|P0 位置だけ|P1|P2|100 m版（参考）|選んだ方法−V1.1（95%区間）、上の山域|選んだ方法−P0|", "|---|---:|---:|---:|---:|---:|---|---|"]
+        for me, g in E.groupby("metric", sort=False): out[(root, me)] = b = bt((g[best] - g["V1.1"]).to_numpy(), g.g); md.append(f"|{me}|" + "|".join(f"{g[k].mean():.4f}" for k in (*names, "100 m版")) + f"|{F(b)}|{F(bt((g[best] - g['P0']).to_numpy(), g.g))}|")
         md.append("")
     a, b = out[("f", "約5 km")], out[("f", "約2.5 km")]; J = {"Landsat 約5 km": a[0] > 0 and a[1] >= -.005, "Landsat 約2.5 km": b[0] >= 0, "Sentinel-2": s2[0] > 0 and s2[1] >= -.005, "再現性": t1[0] >= -.02}
     md += ["## 判定", ""] + [f"- {k}：{'満たす' if v else '満たさない'}" for k, v in J.items()] + ["", f"→ **{best + ' を500 m版V1.2に採用' if all(J.values()) else '不採用。V1.1を続ける'}**", "", "## 時刻ごとの変化（検証なし、1°区画の平均）", "", "|時刻|V1.1の頻度|選んだ方法の頻度|同じ標高での差の相関|", "|---|---:|---:|---:|"] + [f"|{h[:2]}:{h[2:]}|{100 * D[f'm{h}_V1.1'].mean():.1f}%|{100 * D[f'm{h}_{best}'].mean():.1f}%|{D[f'{h}_{best}'].mean():.3f}|" for h in ("0800", "1030", "1200", "1500")]

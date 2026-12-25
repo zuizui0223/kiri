@@ -39,14 +39,38 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51792196627, name: slope-cloud-v1.1-with-v1-100m, path: v11}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51762779791, pattern: 'sv-st-*', path: st0}
-      - run: cp -r st0 st1; cp -r st0 st2
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, pattern: 'sv-st-*', path: stv}
+      - run: for i in 0 1 2; do cp -r stv st$i; done
       - run: python -u -W ignore scripts/slope_v12_full.py compare
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51774541752, name: fj-out, path: fj}
       - run: python -u -W ignore scripts/slope_v12_full.py compare100
+  geo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, pattern: 'sv-20*', path: o/v}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-2023-*', path: o/2023}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-2024-*', path: o/2024}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-2025-*', path: o/2025}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-2026-*', path: o/2026}
+      - run: rm -rf o/2025/sj-2025-10 o/2025/sj-2025-11; ls o/* | head -90; df -h . | tail -1
+      - run: python -u -W ignore scripts/slope_geocheck3.py before
+      - uses: actions/upload-artifact@v4
+        with: {name: geo-offsets, path: res, retention-days: 90}
   extract:
-    needs: [probe, codetest]
+    needs: [probe, codetest, geo]
     strategy: {fail-fast: false, max-parallel: 18, matrix: {month: ['2020-08', '2020-09', '2020-10', '2020-11', '2020-12', '2021-01', '2021-02', '2021-03', '2021-04', '2021-05', '2021-06', '2021-07', '2021-08', '2021-09', '2021-10', '2021-11', '2021-12', '2022-01', '2022-02', '2022-03', '2022-04', '2022-05', '2022-06', '2022-07', '2022-08', '2022-09', '2022-10', '2022-11', '2023-08', '2023-09', '2023-10', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']}}
     runs-on: ubuntu-latest
     timeout-minutes: 330
@@ -57,14 +81,81 @@ jobs:
       - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {name: geo-offsets, path: geo}
       - run: python -u -W ignore scripts/slope_v12_full.py extract ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pp0-${{ matrix.month }}', path: p0, retention-days: 90, if-no-files-found: error}
       - uses: actions/upload-artifact@v4
         with: {name: 'pp1-${{ matrix.month }}', path: p1, retention-days: 90, if-no-files-found: error}
       - uses: actions/upload-artifact@v4
         with: {name: 'pp2-${{ matrix.month }}', path: p2, retention-days: 90, if-no-files-found: error}
-  stats:
+  geoafter:
     needs: extract
-    strategy: {fail-fast: false, max-parallel: 18, matrix: {v: [1, 2], k: [0,1,2,3,4,5,6,7,8,9]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2020-08', path: o/2020-08}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2020-10', path: o/2020-10}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2021-05', path: o/2021-05}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2021-07', path: o/2021-07}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2021-08', path: o/2021-08}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2021-10', path: o/2021-10}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2022-05', path: o/2022-05}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2022-07', path: o/2022-07}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2022-08', path: o/2022-08}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2022-10', path: o/2022-10}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2023-08', path: o/2023-08}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2023-10', path: o/2023-10}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2024-05', path: o/2024-05}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2024-07', path: o/2024-07}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2024-08', path: o/2024-08}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2024-10', path: o/2024-10}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2025-05', path: o/2025-05}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2025-07', path: o/2025-07}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2025-08', path: o/2025-08}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2025-10', path: o/2025-10}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2026-05', path: o/2026-05}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2026-07', path: o/2026-07}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2026-08', path: o/2026-08}
+      - uses: actions/download-artifact@v4
+        with: {name: 'pp0-2026-10', path: o/2026-10}
+      - run: python -u -W ignore scripts/slope_geocheck3.py after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: geo-after, path: res, retention-days: 90}
+  stats:
+    needs: geoafter
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {v: [0, 1, 2], k: [0,1,2,3,4,5,6,7,8,9]}}
     runs-on: ubuntu-latest
     timeout-minutes: 250
     steps:
@@ -102,7 +193,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51792196627, name: slope-cloud-v1.1-with-v1-100m, path: v11}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51762779791, pattern: 'sv-st-*', path: st0}
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, pattern: 'sv-st-*', path: stv}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'fv-st0-*', path: st0}
       - uses: actions/download-artifact@v4
         with: {pattern: 'fv-st1-*', path: st1}
       - uses: actions/download-artifact@v4
