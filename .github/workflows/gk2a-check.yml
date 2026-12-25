@@ -7,24 +7,42 @@ permissions: {contents: read}
 jobs:
   a:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 14
     steps:
       - run: |
           pip install -q requests
-          python - <<'P'
-          import requests, re
+          cat > /tmp/p.py <<'P'
+          import requests, json, time
           H = {"User-Agent": "Mozilla/5.0 (research data access)"}
-          t = requests.get("https://www.scidb.cn/en/detail?dataSetId=b0a51c2fbed047b8b1ca5937f991d39a", headers=H, timeout=60).text
-          for k in ("distribution", "contentUrl", "cr:FileObject", "contentSize", "encodingFormat", "Croissant", "croissant", "login", "Login", "downloadUrl", "exportUrl", "gin-sdb", "/api/"):
-              m = [t[max(0, x.start()-200):x.start()+500].replace("\n", " ") for x in re.finditer(re.escape(k), t)]; print("OUT", k, len(m), m[:2] if k in ("distribution", "contentUrl") else [y[150:420] for y in m[:4]])
-          js = sorted(set(re.findall(r'(?:src|href)="([^"]+\.js)"', t))); print("OUT js", len(js), js[:40])
-          S = set()
-          for s in js:
-              if s.startswith("//"): s = "https:" + s
-              elif s.startswith("/"): s = "https://www.scidb.cn" + s
-              if "scidb" not in s: continue
-              try: b = requests.get(s, headers=H, timeout=60).text
-              except Exception as e: print("OUT", s, e); continue
-              for x in re.finditer(r"childrenFileList|/public/file|download\?fileId|croissant|getFileTree|filetree", b): S.add(b[max(0, x.start()-160):x.start()+200])
-          for x in list(S)[:24]: print("OUT code", x.replace("\n", " "))
+          D = "b0a51c2fbed047b8b1ca5937f991d39a"
+          B = "https://www.scidb.cn/api/gin-sdb-filetree/public/file/childrenFileListByPath"
+          got = None
+          def ls(v, path, n=8):
+              for kw in ({"json": 1}, {"data": 1}):
+                  body = {"dataSetId": D, "version": v, "path": path, "lastIndex": 0, "pageSize": n}
+                  r = requests.post(B, headers=H, timeout=60, **{k: body for k in kw}); print("OUT", v, path, list(kw), r.status_code, r.text[:1500])
+                  try:
+                      j = r.json()
+                      if j.get("data"): return j["data"]
+                  except Exception: pass
+          for v in ("V4", "V3", "V2", "V1"):
+              d = ls(v, "/" + v)
+              if d: got = (v, d); break
+          print("OUT got", bool(got))
+          if got:
+              d = got[1]; L = d if isinstance(d, list) else next((x for x in d.values() if isinstance(x, list)), [])
+              for x in L[:4]: print("OUT item", json.dumps(x)[:500])
+              f = next((x for x in L if x.get("type") == "file"), None)
+              if not f and L:
+                  d2 = ls(got[0], L[0].get("path") or f"/{got[0]}/{L[0].get('fileName') or L[0].get('label')}") or []; L2 = d2 if isinstance(d2, list) else next((x for x in d2.values() if isinstance(x, list)), []); f = next((x for x in L2 if x.get("type") == "file"), None)
+              if f:
+                  u = "https://china.scidb.cn/download?fileId=" + f["id"]; t = time.time()
+                  r = requests.get(u, headers={**H, "Range": "bytes=0-67108863"}, timeout=120, stream=True); print("OUT dl", r.status_code, r.url[:200], {k: r.headers.get(k) for k in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges", "Content-Disposition")})
+                  n = 0; b0 = b""
+                  for c in r.iter_content(1 << 20):
+                      if not b0: b0 = c[:600]
+                      n += len(c)
+                      if time.time() - t > 150 or n > 6.5e7: break
+                  print("OUT speed MB/s", n / 1e6 / (time.time() - t), n, b0[:200])
           P
+          python -I /tmp/p.py
