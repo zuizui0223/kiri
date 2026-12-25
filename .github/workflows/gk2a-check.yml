@@ -12,37 +12,33 @@ jobs:
       - run: |
           pip install -q requests
           cat > /tmp/p.py <<'P'
-          import requests, json, time
+          import requests, time, tarfile, io, sys
           H = {"User-Agent": "Mozilla/5.0 (research data access)"}
-          D = "b0a51c2fbed047b8b1ca5937f991d39a"
-          B = "https://www.scidb.cn/api/gin-sdb-filetree/public/file/childrenFileListByPath"
-          got = None
-          def ls(v, path, n=8):
-              for kw in ({"json": 1}, {"data": 1}):
-                  body = {"dataSetId": D, "version": v, "path": path, "lastIndex": 0, "pageSize": n}
-                  r = requests.post(B, headers=H, timeout=60, **{k: body for k in kw}); print("OUT", v, path, list(kw), r.status_code, r.text[:1500])
-                  try:
-                      j = r.json()
-                      if j.get("data"): return j["data"]
-                  except Exception: pass
-          for v in ("V4", "V3", "V2", "V1"):
-              d = ls(v, "/" + v)
-              if d: got = (v, d); break
-          print("OUT got", bool(got))
-          if got:
-              d = got[1]; L = d if isinstance(d, list) else next((x for x in d.values() if isinstance(x, list)), [])
-              for x in L[:4]: print("OUT item", json.dumps(x)[:500])
-              f = next((x for x in L if x.get("type") == "file"), None)
-              if not f and L:
-                  d2 = ls(got[0], L[0].get("path") or f"/{got[0]}/{L[0].get('fileName') or L[0].get('label')}") or []; L2 = d2 if isinstance(d2, list) else next((x for x in d2.values() if isinstance(x, list)), []); f = next((x for x in L2 if x.get("type") == "file"), None)
-              if f:
-                  u = "https://china.scidb.cn/download?fileId=" + f["id"]; t = time.time()
-                  r = requests.get(u, headers={**H, "Range": "bytes=0-67108863"}, timeout=120, stream=True); print("OUT dl", r.status_code, r.url[:200], {k: r.headers.get(k) for k in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges", "Content-Disposition")})
-                  n = 0; b0 = b""
-                  for c in r.iter_content(1 << 20):
-                      if not b0: b0 = c[:600]
-                      n += len(c)
-                      if time.time() - t > 150 or n > 6.5e7: break
-                  print("OUT speed MB/s", n / 1e6 / (time.time() - t), n, b0[:200])
+          g = lambda i, **k: requests.get("https://china.scidb.cn/download?fileId=" + i, headers=H, timeout=180, **k)
+          r = g("09710b7a4eb2e91be656290b9c3c020d"); open("guide.pdf", "wb").write(r.content); print("OUT guide", r.status_code, len(r.content), r.headers.get("Content-Type"), r.url[:120])
+          t = time.time(); r = g("ded30e802f74219d44745a45ff07bb4a", stream=True); print("OUT dl", r.status_code, r.url[:160], {k: r.headers.get(k) for k in ("Content-Type", "Content-Length", "Accept-Ranges", "Content-Disposition")})
+          class C(io.RawIOBase):
+              n = 0
+              def readable(s): return True
+              def readinto(s, b):
+                  d = r.raw.read(len(b)); b[:len(d)] = d; s.n += len(d); return len(d)
+          c = C(); k = 0
+          with tarfile.open(fileobj=io.BufferedReader(c, 1 << 20), mode="r|gz") as tf:
+              for m in tf:
+                  print("OUT member", m.name, m.size, "read MB", round(c.n / 1e6, 1), "s", round(time.time() - t, 1), flush=True)
+                  if m.isfile():
+                      k += 1
+                      if k == 4: open("one.nc", "wb").write(tf.extractfile(m).read())
+                  if k >= 5 or time.time() - t > 420: break
           P
           python -I /tmp/p.py
+          pip install -q pypdf netCDF4
+          python - <<'P'
+          import os
+          from pypdf import PdfReader
+          x = "\n".join(p.extract_text() for p in PdfReader("guide.pdf").pages); print("OUT GUIDE", " | ".join(x.split("\n"))[:9000])
+          if os.path.exists("one.nc"):
+              import netCDF4 as nc
+              d = nc.Dataset("one.nc"); print("OUT nc", {k: str(v)[:80] for k, v in d.__dict__.items()})
+              for k, v in d.variables.items(): print("OUT var", k, v.dtype, v.shape, {a: str(getattr(v, a))[:120] for a in v.ncattrs()})
+          P
