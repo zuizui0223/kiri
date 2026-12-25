@@ -7,46 +7,50 @@ permissions: {contents: read}
 jobs:
   a:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 14
     steps:
       - run: |
-          pip install -q requests pypdf netCDF4
+          pip install -q requests h5py netCDF4
           cat > /tmp/p.py <<'P'
-          import requests, time, tarfile, io, zlib, gzip
-          from concurrent.futures import ThreadPoolExecutor
+          import requests, time, zlib, sys
           H = {"User-Agent": "Mozilla/5.0 (research data access)"}
-          open("guide.pdf", "wb").write(requests.get("https://china.scidb.cn/download?fileId=09710b7a4eb2e91be656290b9c3c020d", headers=H, timeout=180).content)
-          F = "ded30e802f74219d44745a45ff07bb4a"; S = 1 << 20
-          def part(a, host="china"):
-              t = time.time()
-              for k in range(4):
+          F = "ded30e802f74219d44745a45ff07bb4a"; S = 6 << 20
+          def part(a):
+              for k in range(6):
+                  t = time.time()
                   try:
-                      r = requests.get(f"https://{host}.scidb.cn/download?fileId={F}", headers={**H, "Range": f"bytes={a*S}-{(a+1)*S-1}"}, timeout=60)
-                      if r.status_code == 206 and len(r.content) == S: return r.content, time.time() - t, k
-                      st = r.status_code, len(r.content)
-                  except Exception as e: st = type(e).__name__
-              return None, time.time() - t, st
-          for h in ("china", "download"):
-              x = part(0, h); print("OUT host", h, x[0] is not None, round(x[1], 1), x[2], flush=True)
-          t = time.time()
-          with ThreadPoolExecutor(8) as ex: P = list(ex.map(part, range(30)))
-          print("OUT 30 MB in", round(time.time() - t, 1), "s; ok", sum(p[0] is not None for p in P), "per part s", [round(p[1]) for p in P], [p[2] for p in P], flush=True)
-          if all(p[0] for p in P):
-              raw = zlib.decompressobj(31).decompress(b"".join(p[0] for p in P)); print("OUT raw", len(raw))
-              with tarfile.open(fileobj=io.BytesIO(raw), mode="r|") as tf:
-                  for m in tf:
-                      print("OUT member", m.name, m.size)
-                      if m.isfile(): open("one.nc", "wb").write(gzip.decompress(tf.extractfile(m).read())); break
+                      r = requests.get(f"https://china.scidb.cn/download?fileId={F}", headers={**H, "Range": f"bytes={a*S}-{(a+1)*S-1}"}, timeout=120)
+                      print("OUT part", a, r.status_code, len(r.content), round(time.time() - t, 1), {q: v for q, v in r.headers.items() if "limit" in q.lower() or "retry" in q.lower()}, flush=True)
+                      if r.status_code == 206 and len(r.content) == S: return r.content
+                      if r.status_code == 429: print("OUT 429", r.text[:200]); time.sleep(int(r.headers.get("Retry-After", 30)))
+                  except Exception as e: print("OUT", type(e).__name__, flush=True)
+              sys.exit("no part")
+          o = zlib.decompressobj(31); i = zlib.decompressobj(31); buf = b""; out = open("one.nc", "wb"); n = 0; log = []; left = None
+          for a in range(5):
+              c = part(a)
+              for q in range(0, len(c), 1 << 16):
+                  buf += o.decompress(c[q:q + (1 << 16)])
+                  if left is None:
+                      while len(buf) >= 1024:      # tar headers
+                          name = buf[:100].split(b"\0")[0].decode(); size = int(buf[124:135], 8); buf = buf[512:]
+                          if name.endswith(".gz"): left = size; print("OUT member", name, size); break
+                  if left:
+                      x = buf[:left]; buf = buf[len(x):]; left -= len(x); d = i.decompress(x); n += len(d); out.write(d); log.append((a * S + q, n))
+              if left == 0: break
+          print("OUT bytes in/out", log[::60], log[-1], left); out.close()
           P
           python -I /tmp/p.py
           python - <<'P'
-          import os
-          from pypdf import PdfReader
-          x = "\n".join(p.extract_text() for p in PdfReader("guide.pdf").pages); print("OUT GUIDE", " | ".join(x.split("\n"))[:9000])
-          if os.path.exists("one.nc"):
-              import netCDF4 as nc, numpy as np
-              d = nc.Dataset("one.nc"); print("OUT nc", {k: str(v)[:80] for k, v in d.__dict__.items()})
-              for k, v in d.variables.items(): print("OUT var", k, v.dtype, v.shape, {a: str(getattr(v, a))[:120] for a in v.ncattrs()})
+          b = open("one.nc", "rb").read(); print("OUT magic", b[:8], len(b))
+          import netCDF4 as nc, numpy as np
+          try:
+              d = nc.Dataset("one.nc"); print("OUT nc", d.data_model, {k: str(v)[:80] for k, v in d.__dict__.items()}, {k: len(v) for k, v in d.dimensions.items()})
+              for k, v in d.variables.items(): print("OUT var", k, v.dtype, v.shape, v.chunking() if d.data_model.startswith("NETCDF4") else "", {a: str(getattr(v, a))[:100] for a in v.ncattrs()})
               for k in d.variables:
                   if "og" in k: a = np.ma.filled(d[k][:], -1); print("OUT", k, np.unique(a, return_counts=True))
+          except Exception as e: print("OUT err", e)
+          try:
+              import h5py
+              h = h5py.File("one.nc"); print("OUT offsets", {k: (h[k].id.get_offset() or h[k].id.get_chunk_info(0).byte_offset, h[k].id.get_storage_size()) for k in h if hasattr(h[k], "shape")})
+          except Exception as e: print("OUT h5", e)
           P
