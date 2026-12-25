@@ -1,4 +1,4 @@
-"""100 m low-cloud structure in mountains from Sentinel-2, Landsat and the GSI 10 m DEM (docs/FINE100_PLAN.md). extract REGION | score"""
+"""100 m low-cloud structure in mountains from Sentinel-2, Landsat and the GSI 10 m DEM (docs/FINE100_PLAN.md). extract REGION | score | extra REGION | variants"""
 import sys, glob, time, io, warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -194,10 +194,10 @@ def score():
         if b == "": ok1 = lo(Q[:, 4] - best) > 0
         else: ok2 = lo(Q[:, 4]) > 0 and np.median(Q[:, 7]) >= .5
     md += ["## 判定", "", f"(i) 全体の細かい差：{'満たす' if ok1 else '満たさない'}　(ii) 500 m内の差：{'満たす' if ok2 else '満たさない'} → " + ("全国の100 m版へ進む" if ok1 and ok2 else "500 m版の改善にとどめる" if ok1 else "やめる")]
-    Path("res").mkdir(exist_ok=True); show = [k for k in ("yakushima", "ishizuchi", "kitaalps", "nikko") if k in REG]; f, ax = plt.subplots(4, len(show), figsize=(5.2 * len(show), 18), dpi=100, squeeze=False)
     from matplotlib import font_manager as fm
     for q in fm.findSystemFonts():
         if "NotoSansCJK-Regular" in q: fm.fontManager.addfont(q); plt.rcParams["font.family"] = "Noto Sans CJK JP"
+    Path("res").mkdir(exist_ok=True); show = [k for k in ("yakushima", "ishizuchi", "kitaalps", "nikko") if k in REG]; f, ax = plt.subplots(4, len(show), figsize=(5.2 * len(show), 18), dpi=100, squeeze=False)
     for c, k in enumerate(show):
         H, W, ls, s2, z, m = REG[k]; g = d[d.key == k]; ext = (RG[k][1], RG[k][3], RG[k][2], RG[k][4])
         for r_, (n, t) in enumerate((("hm", "ひまわり500 m"), ("P4", "組み合わせ100 m（この山は学習に不使用）"), ("ls", "Landsatの観測（正解）"), ("s2", "Sentinel-2の観測"))):
@@ -205,4 +205,59 @@ def score():
     f.tight_layout(); f.savefig("res/fine100.png"); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
 
 
-if __name__ == "__main__": score() if sys.argv[1] == "score" else extract(sys.argv[2])
+def glo30(key, pad=.05):
+    """Copernicus GLO-30 on the same 0.0001-degree grid as gsi()."""
+    import rasterio as rio
+    from rasterio.warp import reproject, Resampling
+    from rasterio.transform import from_origin
+    _, w, s, e, n = RG[key]; w, s, e, n = w - pad, s - pad, e + pad, n + pad; h, wd = int(round((n - s) / 1e-4)), int(round((e - w) / 1e-4)); o = np.zeros((h, wd), np.float32)
+    for a in range(int(np.floor(s)), int(np.ceil(n))):
+        for b in range(int(np.floor(w)), int(np.ceil(e))):
+            t = f"Copernicus_DSM_COG_10_N{a:02d}_00_E{b:03d}_00_DEM"
+            try: f = rio.open(f"/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/{t}/{t}.tif")
+            except rio.errors.RasterioIOError: continue
+            with f: q = np.full((h, wd), np.nan, np.float32); reproject(rio.band(f, 1), q, dst_transform=from_origin(w, n, 1e-4, 1e-4), dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); o = np.where(np.isfinite(q), q, o)
+    return o, int(round(pad / D))
+
+
+def extra(key):
+    import subprocess, shutil, mgrs, rasterio as rio
+    from rasterio.warp import reproject, Resampling
+    H, W, tr = grid(key); _, w, s, e, n = RG[key]; z, m = glo30(key); O = {"g_" + k: v for k, v in terrain(z, m, s).items()}; M = mgrs.MGRS(); tl = sorted({M.toMGRS(a, b, MGRSPrecision=0) for a in np.linspace(s, n, 9) for b in np.linspace(w, e, 9)}); S, C = np.zeros((H, W)), np.zeros((H, W))
+    for t in tl:
+        shutil.rmtree("dl", ignore_errors=True); subprocess.run(["gh", "run", "download", "50450289907", "-n", f"jp-cog-{t}", "-D", "dl"], capture_output=True); f = glob.glob("dl/*_s2cloud_20m.tif")
+        if not f: print("OUT no COG", t); continue
+        with rio.open(f[0]) as r:
+            ds = [x or "" for x in r.descriptions]; g = []
+            for b in ("cloud_JJA", "cloud_SON"): a = r.read(ds.index(b) + 1).astype(np.float32); a[a == 65535] = np.nan; q = np.full((H, W), np.nan, np.float32); reproject(a, q, src_transform=r.transform, src_crs=r.crs, src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.average); g.append(q * 1e-4)
+        v = (g[0] + g[1]) / 2; k = np.isfinite(v); S[k] += v[k]; C[k] += 1
+    O["s2c"] = np.where(C > 0, S / np.maximum(C, 1), np.nan).astype(np.float32); Path("g").mkdir(exist_ok=True); np.savez_compressed(f"g/g_{key}.npz", **O); print("OUT", key, tl, "COG finite %.2f" % np.isfinite(O["s2c"]).mean(), "dem max", O["g_z"].max())
+
+
+def variants():
+    import rasterio as rio
+    from rasterio.warp import reproject, Resampling
+    from sklearn.ensemble import HistGradientBoostingRegressor as G
+    rng = np.random.default_rng(0); hm = rio.open(glob.glob("rel/**/kiri_slope_cloud_v0_japan_500m.tif", recursive=True)[0]); bi = list(hm.descriptions).index("warm_1030") + 1; X = []
+    for key in RG:
+        q, g = np.load(glob.glob(f"f/**/f_{key}.npz", recursive=True)[0]), np.load(glob.glob(f"g/**/g_{key}.npz", recursive=True)[0]); H, W, tr = grid(key); p = np.full((H, W), np.nan, np.float32); reproject(rio.band(hm, bi), p, dst_transform=tr, dst_crs="EPSG:4326", src_nodata=65535, dst_nodata=np.nan, resampling=Resampling.bilinear); p = p * 1e-4
+        m = (q["tree"] >= .8) & (q["ls_clr"] < .08) & (q["s2_clr"] < .08) & np.isfinite(q["ls"] + q["s2"] + q["ls_a"] + q["ls_b"] + p + g["s2c"]) & (q["t_z"] > 100); d = {}
+        for n, a in dict(ls=q["ls"], la=q["ls_a"], lb=q["ls_b"], s2=q["s2"], sc=g["s2c"], hm=p, z=q["t_z"], gz=g["g_z"], lc=q["ls_clr"], cc=q["s2_clr"]).items():
+            b = box(a, m); d[n] = a - b
+            if n in ("s2", "sc", "la"): d[n + "3"], d[n + "7"] = box(a, m, (3, 3)) - b, box(a, m, (7, 7)) - b
+        d["lcr"], d["ccr"] = q["ls_clr"], q["s2_clr"]
+        for k in q.files: d.update({k: q[k]} if k.startswith("t_") else {})
+        for k in g.files: d.update({k: g[k]} if k.startswith("g_") else {})
+        i, j = np.nonzero(m & np.isfinite(d["ls"] + d["hm"])); f = pd.DataFrame({k: v[i, j] for k, v in d.items()}); f["key"] = key; X.append(f)
+    d = pd.concat(X, ignore_index=True); keys = list(RG); T10, T30 = [c for c in d if c.startswith("t_")] + ["z"], [c for c in d if c.startswith("g_")] + ["gz"]; S2, SC, LA = (["%s%s" % (a, b) for b in ("", "3", "7")] for a in ("s2", "sc", "la"))
+    V = dict(V0=(T10 + S2 + ["hm"], "ls"), V1=(T30 + S2 + ["hm"], "ls"), V2=(T10 + SC + ["hm"], "ls"), V3=(T10 + S2 + ["hm"], "lb"), V4=(T10 + S2 + LA + ["hm"], "lb"), V5=(T10 + S2 + ["hm", "lc", "cc", "lcr", "ccr"], "ls"), V6=(T10, "ls")); R = {}; cap = 60_000; ix = {k: np.flatnonzero(d.key == k) for k in keys}
+    for v, (c, y) in V.items():
+        A, Y = d[c].to_numpy(np.float32), d[y].to_numpy(np.float32); r = []
+        for k in keys: tr = np.concatenate([rng.choice(ix[o], min(cap, len(ix[o])), replace=False) for o in keys if o != k]); r.append(float(np.corrcoef(G(max_iter=300, learning_rate=.05, max_leaf_nodes=31, min_samples_leaf=200, l2_regularization=1., random_state=0).fit(A[tr], Y[tr]).predict(A[ix[k]]), Y[ix[k]])[0, 1]))
+        R[v] = np.array(r); print("OUT", v, "%.3f" % np.mean(r), flush=True)
+    bs = rng.integers(0, len(keys), (5000, len(keys))); D_ = lambda a, b: "%+.3f（%+.3f〜%+.3f）" % ((R[a] - R[b]).mean(), *np.quantile((R[a] - R[b])[bs].mean(1), [.025, .975])); NM = dict(V0="10 m標高＋S2＋ひまわり", V1="30 m標高に替える", V2="S2を既存の全国版に替える", V3="V0でLandsat偶数年を予測", V4="V3＋Landsat奇数年", V5="V0＋地面の明るさ", V6="10 m標高だけ")  # noqa: E731
+    md = ["# 全国100 m版の入力を選ぶ比較", "", "手順：docs/FINE100_PLAN.md（後半）。相関（抜いた範囲のLandsat、周囲2.5 kmとの差）", "", "|版|" + "|".join(RG[k][0] for k in keys) + "|平均|", "|---|" + "---:|" * (len(keys) + 1)] + [f"|{v} {NM[v]}|" + "|".join(f"{x:.2f}" for x in R[v]) + f"|{R[v].mean():.3f}|" for v in V]
+    md += ["", f"- 30 m − 10 m：{D_('V1', 'V0')}", f"- 既存のS2 − 新しいS2：{D_('V2', 'V0')}", f"- Landsatの観測を足す：{D_('V4', 'V3')}", f"- 地面の明るさを足す：{D_('V5', 'V0')}", f"- 観測あり − 標高だけ：{D_('V0', 'V6')}"]; Path("res").mkdir(exist_ok=True); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
+
+
+if __name__ == "__main__": dict(score=score, variants=variants)[sys.argv[1]]() if len(sys.argv) == 2 else dict(extract=extract, extra=extra)[sys.argv[1]](sys.argv[2])
