@@ -1,0 +1,26 @@
+name: Plant screen 2 stats
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/plant2-stats.yml']
+permissions: {contents: write, actions: read}
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj scikit-learn matplotlib h5py beautifulsoup4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-records, path: fog_rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51753883786, name: fj-out, path: fj}
+      - run: python -u -W ignore scripts/plant2.py stats
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/plant2; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Plant screen 2"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/plant2
