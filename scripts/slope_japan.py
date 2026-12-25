@@ -72,9 +72,9 @@ def one(t, R, C, lat, lon, z, tmp):
     if not np.isfinite(o["B03"]).any(): raise IOError("empty window")
     mu = cosz(t, lat, lon); a = np.nan_to_num(o["B03"], nan=-999); v = mc(a, [(R + .5) * 4 - .5 - r0 * 4, (C + .5) * 4 - .5 - c0 * 4], order=1); w3 = mc(uniform_filter(a, 4, origin=-2)[::4, ::4], [R - r0, C - c0], order=1); w5 = mc(np.nan_to_num(o["B05"], nan=-999), [R - r0, C - c0], order=1)
     ok = (v >= 0) & (mu > .15) & (w3 > 0) & (w5 >= 0); m = np.maximum(mu, .15); ref, b3, b5 = v / m * 2, w3 / m / 100, w5 / m / 100; nd = (b3 - b5) / np.maximum(b3 + b5, 1e-3); snow = (b3 > .15) & ((nd > .4) | ((nd > .2) & (b3 < .45)))
-    k = [x for x in sc.s3_keys(f"AHI-L2-FLDK-Clouds/{t:%Y/%m/%d/%H%M}/") if "AHI-CHGT_" in x]
+    k = [x for x in sc.s3_keys(f"AHI-L2-FLDK-Clouds/{t:%Y/%m/%d/%H%M}/") if "AHI-CHGT_" in x or "CLOUD_HEIGHT" in x]
     if not k: raise IOError("no CHGT")
-    with fsspec.filesystem("http", block_size=2 ** 20).open(f"{sc.H9}/{k[0]}") as fh, h5py.File(fh) as f: h = np.asarray(f["CldTopHght"][r0:r1, c0:c1], np.float32)[np.round(R).astype(int) - r0, np.round(C).astype(int) - c0]
+    with fsspec.filesystem("http", block_size=2 ** 20).open(f"{sc.H9}/{k[0]}") as fh, h5py.File(fh) as f: h = np.asarray(f["CldTopHght" if "CldTopHght" in f else next(v for v in f if "hght" in v.lower() or "height" in v.lower())][r0:r1, c0:c1], np.float32)[np.round(R).astype(int) - r0, np.round(C).astype(int) - c0]
     return np.where(ok, np.where(snow, 253, np.clip(ref, 0, 250)), 255).astype(np.uint8), np.where(h >= 0, h, 0) > np.maximum(4000, z + 2000)
 
 
