@@ -1,0 +1,31 @@
+name: NJIAS comparison post
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/njias-post.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: njias-post, cancel-in-progress: true}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py netCDF4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-s2-*', path: s2o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51774398329, name: nj-truth, path: tr}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51774398329, pattern: 'nj-k-*', path: k}
+      - uses: actions/cache/restore@v4
+        with: {path: n, key: 'njias-n-${{ github.run_id }}', restore-keys: 'njias-n-'}
+      - run: python -u -W ignore scripts/njias_compare.py score
+      - run: |
+          mv res_post.csv res/; cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/njias; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "NJIAS comparison"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/njias
