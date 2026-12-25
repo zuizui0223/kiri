@@ -1,0 +1,10 @@
+# Read the cloud layers at points. terra applies the scale (0.0001) by itself. install.packages("terra")
+library(terra)
+pts <- vect(data.frame(lon = c(130.505, 138.727), lat = c(30.336, 35.361)), geom = c("lon", "lat"), crs = "EPSG:4326")
+freq <- rast("kiri_slope_cloud_500m.tif")
+diff <- rast("kiri_slope_cloud_500m_equal_elevation_difference.tif")
+qual <- rast("kiri_slope_cloud_500m_quality.tif")[[1]]
+print(names(freq))
+print(data.frame(check = extract(qual, pts)[, 2], warm = extract(freq[["warm"]], pts)[, 2], difference = extract(diff, pts)[, 2]))
+# Use only the areas that passed the check, for example as a predictor in a distribution model
+predictor <- mask(diff, qual, maskvalues = c(0, 2, 3))
