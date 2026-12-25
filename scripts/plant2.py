@@ -65,14 +65,19 @@ def group(d, A, B, y, X, n=10000):
     F = np.abs(RNG.choice([-1., 1.], (n, len(ub))) @ m); ra, ca, rb, cb = np.bincount(b[g], r[g], len(ub)), np.bincount(b[g], minlength=len(ub)), np.bincount(b[~g], r[~g], len(ub)), np.bincount(b[~g], minlength=len(ub)); i = RNG.integers(0, len(ub), (2000, len(ub))); bs = ra[i].sum(1) / np.maximum(ca[i].sum(1), 1) - rb[i].sum(1) / np.maximum(cb[i].sum(1), 1); return 100 * T, *(100 * np.quantile(bs, [.025, .975])), (1 + (F >= abs(T)).sum()) / (1 + n), int(na), int(nb_)
 
 
-def stats():
+def load():
     import rasterio as rio, stewartia_species as ss
-    from plant_screen import bh
     d = ft.records(); L = np.load("lay/layers.npz"); ix = np.full((sj.NR, sj.NC), -1); ix[L["i"], L["j"]] = np.arange(len(L["i"])); i, j = np.floor((sj.N - d.lat) / sj.D).astype(int), np.floor((d.lon - sj.W) / sj.D).astype(int); ok = i.between(0, sj.NR - 1) & j.between(0, sj.NC - 1); k = np.where(ok, ix[i.clip(0, sj.NR - 1), j.clip(0, sj.NC - 1)], -1); n0 = len(d); d = d[k >= 0].reset_index(drop=True); k = k[k >= 0]
     for n in L.files:
         if n not in "ij": d[n] = L[n][k]
     d = d[(d.z >= 300) & np.isfinite(d.d_warm)].reset_index(drop=True); d["z1"], d["z2"] = d.z / 1000, (d.z / 1000) ** 2; d["block"] = ss.blocks(d); d["fine"] = np.nan; m = (d.unc <= 100).to_numpy()
     with rio.open(glob.glob("fj/**/kiri_slope_cloud_v1_equal_elevation_difference_100m.tif", recursive=True)[0]) as f: v = np.array([x[0] for x in f.sample(list(zip(d.lon[m], d.lat[m])), indexes=1)], float); d.loc[m, "fine"] = np.where(v > -32768, v * 1e-4, np.nan)
+    return d, n0, m
+
+
+def stats():
+    from plant_screen import bh
+    d, n0, m = load()
     sp, _ = pd.factorize(d.sp); blk = d.block.to_numpy(); md = ["# 同じ標高でも雲の多い斜面に偏る植物：結果", "", "手順：docs/PLANT_SCREEN2_PLAN.md。取得：" + open(glob.glob("fog_rec/**/fetch_meta.json", recursive=True)[0]).read(), "", f"取得 {n0:,}（種×区画）→ 標高300 m以上 {len(d):,}、種 {d.sp.nunique():,}、50 km区画 {d.block.nunique()}。誤差100 m以内 {int(m.sum()):,}。群：{d.grp.value_counts().to_dict()}", "", "## A 再現性（種の効果が、別の場所でも同じ向きに出るか）", "", "|雲の層|補正|相関（2.5〜97.5%）|偶然の97.5%点|種数|満たす|", "|---|---|---|---:|---:|---|"]; res = {}
     for y, l, ms, need in (("d_warm", "**昼（5〜10月）**", ("M1", "M2", "M3"), 10), ("d_warm_0800", "8時", ("M1", "M3"), 10), ("d_warm_1500", "15時", ("M1", "M3"), 10), ("d_modis", "公開のMODIS", ("M1", "M3"), 10), ("fine", "100 m版（誤差100 m以内）", ("M1", "M3"), 8)):
         for mo in ms:
@@ -93,4 +98,22 @@ def stats():
     Path("res").mkdir(exist_ok=True); T[use].drop(columns="id").round(4).sort_values("e_M1", ascending=False).to_csv("res/species.csv", index=False); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
 
 
-if __name__ == "__main__": dict(fetch=fetch, layers=layers, stats=stats)[sys.argv[1]]()
+def hymeno():
+    d, _, _ = load(); d = d[(d.grp == "vascular") & (d.cls == ft.POLYPOD)].reset_index(drop=True); d["site"] = d.lat.round(2).astype(str) + "_" + d.lon.round(2).astype(str); H = d.family == ft.HYMENO; fm = lambda x: f"{x[0]:+.2f}（{x[1]:+.2f}〜{x[2]:+.2f}）|{x[3]:.4f}" if x else "件数不足|"  # noqa: E731
+    top = d.dataset.value_counts(); print("OUT datasets fern/hymeno", {k[:8]: (int(v), int((H & (d.dataset == k)).sum())) for k, v in top.head(6).items()}); big = [k for k in top.index if top[k] >= 100]; ds = []
+    for q, k in enumerate(big[:-1]): d[f"ds{q}"] = (d.dataset == k).astype(float); ds.append(f"ds{q}")
+    md = ["# コケシノブ科の確認", "", "手順：docs/PLANT_SCREEN2_PLAN.md（後半）", "", f"コケシノブ科 {int(H.sum())}件、{d.name[H].nunique()}種、{d.site[H].nunique()}地点、50 km区画 {d.block[H].nunique()}。平均標高 {d.z[H].mean():.0f} m（ほかのシダ {d.z[~H].mean():.0f} m）", "", "|確認|件数|M1（pp）|p|M3（pp）|p|", "|---|---:|---|---:|---|---:|"]; R = {}
+    def add(l, x, y="d_warm", ex=()): h = x.family == ft.HYMENO; r = [group(x, h, ~h, y, MOD[m] + list(ex)) for m in ("M1", "M3")]; R[l] = r; md.append(f"|{l}|{int(h.sum())}／{int((~h).sum())}|" + "|".join(fm(v) for v in r) + "|")
+    add("元の結果", d); add("1 地点ごとに1件", d.assign(k=np.where(H, "H", d.family.astype(str))).drop_duplicates(["k", "site"]).reset_index(drop=True)); add("2 出どころを揃える", d, ex=ds); b = d.copy(); import stewartia_species as ss; b["block"] = ss.blocks(d, 100); add("4 区画100 km", b); add("5 誤差100 m以内", d[d.unc <= 100].reset_index(drop=True)); add("5 誤差100 m超", d[d.unc > 100].reset_index(drop=True))
+    for y, l in (("d_warm_0800", "8時"), ("d_warm_1500", "15時"), ("d_modis", "公開のMODIS"), ("fine", "100 m版（誤差100 m以内）")): add("6 " + l, d, y)
+    lo = []
+    for k in d.block[H].unique(): x = d[d.block != k].reset_index(drop=True); h = x.family == ft.HYMENO; lo.append([group(x, h, ~h, "d_warm", MOD[m], 200)[0] for m in ("M1", "M3")])
+    lo = np.array(lo); md += ["", f"3 区画を1つ抜いたとき：M1 {lo[:, 0].min():+.2f}〜{lo[:, 0].max():+.2f}、M3 {lo[:, 1].min():+.2f}〜{lo[:, 1].max():+.2f}（{len(lo)}通り）", "", "## 特異性（ほかのシダの科、50件以上）", "", "|科|件数|M1（pp）|p|M3（pp）|p|", "|---|---:|---|---:|---|---:|"]; F = []
+    for k, n in d.family.value_counts().items():
+        if n >= 50: h = d.family == k; r = [group(d, h, ~h, "d_warm", MOD[m]) for m in ("M1", "M3")]; F.append((ft.get(f"species/{int(k)}").get("canonicalName"), int(n), r))
+    F.sort(key=lambda x: -x[2][0][0]); md += [f"|{a}|{n}|{fm(r[0])}|{fm(r[1])}|" for a, n, r in F]; g = lambda l, m: R[l][m]  # noqa: E731
+    ok = all(g(l, 0)[1] > 0 for l in ("1 地点ごとに1件", "2 出どころを揃える", "4 区画100 km")) and lo[:, 0].min() > 0 and all(g(l, 1)[3] < .05 for l in ("1 地点ごとに1件", "2 出どころを揃える", "4 区画100 km")); md += ["", f"判定：{'頑健' if ok else '暫定'}。コケシノブ科の順位（M1）{[x[0] for x in F].index('Hymenophyllaceae') + 1}／{len(F)}科"]
+    Path("res").mkdir(exist_ok=True); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
+
+
+if __name__ == "__main__": dict(fetch=fetch, layers=layers, stats=stats, hymeno=hymeno)[sys.argv[1]]()
