@@ -1,0 +1,26 @@
+name: Himawari 500 m diag
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/hima500-diag.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py beautifulsoup4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51704225705, pattern: 'h5-*', path: h}
+      - run: |
+          cat > /tmp/d.py <<'P'
+          import glob, sys, numpy as np
+          sys.path.insert(0, "scripts")
+          import hima500 as hm
+          for f in sorted(glob.glob("h/**/h_*.npz", recursive=True)):
+              q = np.load(f); z, a = q["z"], q["a"]
+              print("OUT", f[-11:-4], len(a), [int(((hm.LON>w)&(hm.LON<e)&(hm.LAT>s)&(hm.LAT<n)&(z>=200)).sum()) for w,e,s,n in hm.REG.values()], ["%.2f" % (a[:, (hm.LON>w)&(hm.LON<e)&(hm.LAT>s)&(hm.LAT<n)]==255).mean() for w,e,s,n in hm.REG.values()], flush=True)
+          P
+          python -W ignore /tmp/d.py
