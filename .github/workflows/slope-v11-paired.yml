@@ -1,0 +1,72 @@
+name: V1.1 paired duration validation
+on:
+  push:
+    branches: ['analysis/v1.1-duration-validation-20261225']
+    paths: ['.github/workflows/slope-v11-paired.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: slope-v11-paired-audit
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  await-expanded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Wait for the existing expanded-period calculation (do not restart)
+        run: gh run watch 51762779791 --repo "$GH_REPO" --interval 60 --exit-status
+  paired500:
+    needs: await-expanded
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj scikit-learn==1.7.2 joblib pillow mgrs
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-st-*', path: st0}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-s2-*', path: s2o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, pattern: 'sv-st-*', path: st}
+      - run: python -u scripts/slope_v11_paired_audit.py 500
+      - uses: actions/upload-artifact@v4
+        with: {name: paired-v11-500m, path: audit, retention-days: 90}
+      - run: |
+          echo '### 500 m paired common-support validation' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"; cat audit/summary500.json >> "$GITHUB_STEP_SUMMARY"; echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+  paired100:
+    needs: await-expanded
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj scikit-learn==1.7.2 joblib pillow mgrs
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-rel, path: oldmap}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-rel, path: newmap}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51753883786, name: fj-out, path: oldfine}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, name: fj-model, path: model}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - run: python -u scripts/slope_v11_paired_audit.py tiles
+      - run: python -u scripts/slope_v11_paired_audit.py 100
+      - uses: actions/upload-artifact@v4
+        with: {name: paired-v11-100m, path: audit, retention-days: 90}
+      - run: |
+          echo '### Frozen 100 m model: four untouched Landsat mountains' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"; cat audit/summary100.json >> "$GITHUB_STEP_SUMMARY"; echo '~~~' >> "$GITHUB_STEP_SUMMARY"
