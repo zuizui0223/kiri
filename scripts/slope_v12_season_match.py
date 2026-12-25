@@ -61,7 +61,7 @@ def extract(month):
         except Exception as e:
             print("FAIL",t,type(e).__name__,str(e)[:120],flush=True);continue
         A.append(a); B.append(b); H.append(np.packbits(h)); V.append(v); T.append(t.isoformat())
-    assert len(T)>=20,(month,len(T))
+    assert len(T)>=(10 if month=="2025-10" else 20),(month,len(T))   # no Himawari-9 images from 2025-10-12 (docs/SLOPE_V12_CONTROLS_PLAN.md)
     A=np.array(A);B=np.array(B);H=np.unpackbits(np.array(H),axis=1)[:,:len(z)]
     for k,ix in enumerate(np.array_split(np.arange(len(z)),sj.NCH)):
         np.savez_compressed(f"o/c{k}_{month}.npz",a=A[:,ix],b=B[:,ix],h=np.packbits(H[:,ix],axis=1))
