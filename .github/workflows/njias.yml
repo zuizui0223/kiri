@@ -1,0 +1,74 @@
+name: NJIAS comparison
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/njias.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: njias, cancel-in-progress: true}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py netCDF4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj scikit-learn==1.7.2 joblib
+      - uses: actions/cache/restore@v4
+        with: {path: n, key: 'njias-n-${{ github.run_id }}', restore-keys: 'njias-n-'}
+      - run: python -u -W ignore scripts/njias_compare.py fetch
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: n, key: 'njias-n-${{ github.run_id }}-${{ github.run_attempt }}'}
+  truth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py netCDF4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, name: s2g-stations, path: s2st}
+      - run: python -u -W ignore scripts/njias_compare.py truth
+      - uses: actions/upload-artifact@v4
+        with: {name: nj-truth, path: tr, retention-days: 90}
+  kiri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy: {fail-fast: false, max-parallel: 16, matrix: {month: ['2021-04', '2021-05', '2021-06', '2021-07', '2021-08', '2021-09', '2021-10', '2021-11', '2022-04', '2022-05', '2022-06', '2022-07', '2022-08', '2022-09', '2022-10', '2022-11']}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py netCDF4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/njias_compare.py kiri ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'nj-k-${{ matrix.month }}', path: k, retention-days: 90}
+  score:
+    needs: [fetch, truth, kiri]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py netCDF4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-s2-*', path: s2o}
+      - uses: actions/download-artifact@v4
+        with: {name: nj-truth, path: tr}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'nj-k-*', path: k}
+      - uses: actions/cache/restore@v4
+        with: {path: n, key: 'njias-n-${{ github.run_id }}', restore-keys: 'njias-n-'}
+      - run: python -u -W ignore scripts/njias_compare.py score
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/njias; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "NJIAS comparison"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/njias
