@@ -1,0 +1,40 @@
+name: Fine 100 m test
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/fine100.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: fine100, cancel-in-progress: true}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: {fail-fast: false, matrix: {region: ['yakushima', 'kyushu', 'ishizuchi', 'tsurugi', 'odai', 'hakusan', 'kitaalps', 'minamialps', 'nikko', 'iide', 'hayachine', 'hidaka', 'daisetsu']}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn matplotlib
+      - run: python -u -W ignore scripts/fine100.py extract ${{ matrix.region }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'fine-${{ matrix.region }}', path: f, retention-days: 90}
+  score:
+    needs: extract
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn matplotlib
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-rel, path: rel}
+      - run: sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+      - run: python -u -W ignore scripts/fine100.py score
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/fine100; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Fine 100 m test"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/fine100
