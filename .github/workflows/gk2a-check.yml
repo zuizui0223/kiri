@@ -7,20 +7,20 @@ permissions: {contents: read}
 jobs:
   a:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - run: |
           pip install -q requests
           python - <<'P'
-          import requests, re, json
+          import requests, re
           H = {"User-Agent": "Mozilla/5.0 (research data access)"}
-          for d in ("09950", "09953", "09954", "10158", "09945"):
-              try:
-                  r = requests.get(f"https://doi.org/10.57760/sciencedb.{d}", headers=H, timeout=60, allow_redirects=True); print("OUT", d, r.status_code, r.url, len(r.content))
-              except Exception as e: print("OUT", d, type(e).__name__, str(e)[:150])
-              try:
-                  r = requests.get(f"https://api.datacite.org/dois/10.57760/sciencedb.{d}", timeout=60); a = r.json().get("data", {}).get("attributes", {}); print("OUT datacite", d, a.get("url"), a.get("rightsList"), a.get("sizes"), [t["title"] for t in a.get("titles", [])], (a.get("descriptions") or [{}])[0].get("description", "")[:900])
-              except Exception as e: print("OUT datacite", d, type(e).__name__, str(e)[:150])
-          for u in ("https://www.scidb.cn/api/sdb-query-service/query?queryCode=&q=NJIAS%20Himawari", "https://www.scidb.cn/en/detail?dataSetId=10.57760/sciencedb.09950", "https://www.scidb.cn/api/sdb-dataset-service/open/dataset/doi?doi=10.57760/sciencedb.09950"):
-              try: r = requests.get(u, headers=H, timeout=60); print("OUT", u[:90], r.status_code, len(r.content), re.sub(r"\s+", " ", r.text)[:500])
-              except Exception as e: print("OUT", u[:90], type(e).__name__, str(e)[:150])
+          t = requests.get("https://www.scidb.cn/en/detail?dataSetId=b0a51c2fbed047b8b1ca5937f991d39a", headers=H, timeout=60).text
+          i = t.find("__NUXT__"); print("OUT nuxt", i, re.sub(r"\s+", " ", t[i:i+2500]))
+          for k in ("fileId", "fileName", "ftp", "FTP", "download?", "download.scidb", "dataSetStatus", "isLogin", "applyDownload", ".nc", ".hdf", ".tar", ".zip"):
+              m = [t[max(0, x.start()-120):x.start()+200].replace("\n", " ") for x in re.finditer(re.escape(k), t)][:2]; print("OUT", k, t.count(k), m)
+          for u in ("https://www.scidb.cn/api/gin-sdb-filetree/public/file/childrenFileListByPath?dataSetId=b0a51c2fbed047b8b1ca5937f991d39a&version=V2&path=/V2&lastFileName=&pageSize=20",
+                    "https://www.scidb.cn/api/gin-sdb-filetree/public/file/childrenFileListByPath?dataSetId=b0a51c2fbed047b8b1ca5937f991d39a&version=V4&path=/V4&lastFileName=&pageSize=20",
+                    "https://www.scidb.cn/robots.txt"):
+              try: r = requests.get(u, headers=H, timeout=60); print("OUT", u[-90:], r.status_code, r.text[:1800])
+              except Exception as e: print("OUT", u[-90:], type(e).__name__, str(e)[:150])
           P
