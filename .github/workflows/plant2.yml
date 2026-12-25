@@ -1,0 +1,39 @@
+name: Plant screen 2
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/plant2.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: plant2, cancel-in-progress: false}
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj scikit-learn matplotlib h5py beautifulsoup4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-rel, path: rel}
+      - run: python -u -W ignore scripts/plant2.py layers
+      - uses: actions/upload-artifact@v4
+        with: {name: p2-layers, path: lay, retention-days: 90}
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj scikit-learn matplotlib h5py beautifulsoup4
+      - uses: actions/cache/restore@v4
+        with: {path: p2_cache, key: 'p2-gbif-${{ github.run_id }}-${{ github.run_attempt }}', restore-keys: 'p2-gbif-'}
+      - run: python -u scripts/plant2.py fetch
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: p2_cache, key: 'p2-gbif-${{ github.run_id }}-${{ github.run_attempt }}'}
+      - uses: actions/upload-artifact@v4
+        with: {name: p2-records, path: fog_rec, retention-days: 30}
