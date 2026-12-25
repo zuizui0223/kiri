@@ -1,0 +1,32 @@
+name: V1.2 ground position check
+on:
+  push:
+    branches: ['analysis/v1.2-parallax-wind-20261225']
+    paths: ['.github/workflows/slope-geocheck.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  geo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2021-08, path: o/a}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2021-09, path: o/b}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2024-08, path: o/c}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2024-09, path: o/d}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - run: python -u -W ignore scripts/slope_geocheck.py
+      - uses: actions/upload-artifact@v4
+        with: {name: geocheck, path: res, retention-days: 90}
