@@ -1,0 +1,21 @@
+name: GK2A archive check
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/gk2a-check.yml']
+permissions: {contents: read}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          pip install -q requests
+          python - <<'P'
+          import requests, re
+          def pre(p):
+              r = requests.get(f"https://noaa-gk2a-pds.s3.amazonaws.com/?list-type=2&delimiter=/&prefix={p}", timeout=60); return re.findall(r"<Prefix>([^<]+)</Prefix>", r.text)[1:], re.findall(r"<Key>([^<]+)</Key>", r.text)[:4]
+          for p in ("", "AMI/", "AMI/L1B/", "AMI/L2/", "AMI/L1B/FD/202606/01/03/"): print("OUT", repr(p), pre(p))
+          for u in ("https://nmsc.kma.go.kr/enhome/html/base/cmm/selectPage.do?page=satellite.gk2a.fact", "https://datasvc.nmsc.kma.go.kr/datasvc/html/main/main.do?lang=en", "https://api.nmsc.kma.go.kr:9080/api/GK2A/LE2/FOG/EA/dataList?sDate=202606010000&eDate=202606010100&format=json"):
+              try: r = requests.get(u, timeout=40); print("OUT", u[:80], r.status_code, len(r.content), re.sub(r"\s+", " ", r.text)[:200])
+              except Exception as e: print("OUT", u[:80], type(e).__name__, str(e)[:120])
+          P
