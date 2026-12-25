@@ -1,0 +1,54 @@
+name: Kyushu high-precision fog inventory
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/kyushu_inventory.py', '.github/workflows/kyushu-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kyushu-inventory
+  cancel-in-progress: true
+env:
+  PIP: numpy pandas requests beautifulsoup4 rasterio tabulate
+  GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+  CPL_VSIL_CURL_ALLOWED_EXTENSIONS: .tif
+jobs:
+  part:
+    strategy:
+      fail-fast: false
+      matrix: {cmd: [msm, himawari, amedas]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - run: python scripts/kyushu_inventory.py ${{ matrix.cmd }} --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ky-${{ matrix.cmd }}', path: out, retention-days: 90}
+  summary:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install $PIP
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'ky-*', merge-multiple: true, path: out}
+      - run: python scripts/kyushu_inventory.py summary --out out
+      - uses: actions/upload-artifact@v4
+        with: {name: ky-summary, path: out, retention-days: 90}
+      - name: Publish (no coordinates)
+        run: |
+          mkdir pub && cp out/README.md out/msm.csv out/himawari.csv out/amedas_inventory.csv pub/ 2>/dev/null || true
+          cd pub
+          printf '\nRun %s, commit %s. Station coordinates are kept in workflow artifacts only.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/kyushu-inventory
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Kyushu inventory, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/kyushu-inventory

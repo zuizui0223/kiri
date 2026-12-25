@@ -1,0 +1,94 @@
+name: Product - Sentinel-2 cloud frequency 20 m (preserve tiles, overview)
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/product-s2.yml', 'product/s2_overview.py']
+permissions:
+  contents: write
+  actions: read
+env:
+  SRC_RUN: '50450289907'
+  TAG: s2-japan-cloud-v1
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {chunks: '${{ steps.p.outputs.chunks }}'}
+    steps:
+      - id: p
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$SRC_RUN/artifacts" --paginate -q '.artifacts[]|select(.name|startswith("jp-cog-"))|.name' | sort > names.txt
+          wc -l names.txt
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          n=[l.strip()[7:] for l in open('names.txt') if l.strip()]
+          k=15; chunks=[' '.join(n[i::k]) for i in range(k)]
+          print('chunks='+json.dumps(chunks))
+          PY
+      - name: Draft release
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "kiri Sentinel-2 daytime cloud frequency, Japan, 20 m, 2018–2025 (v1, draft)" --notes-file - <<'TXT'
+          Per-MGRS-tile COGs (native UTM, 20 m). Bands (uint16, nodata 65535): cloud_annual, cloud_DJF, cloud_MAM, cloud_JJA, cloud_SON, cirrus_annual, snow_annual (fractions ×10000), n_valid (count).
+          Cloud = Sentinel-2 L2A SCL classes 8/9 over valid classes 2–11, all scenes 2018–2025, Earth Search (AWS). Daytime overpass only (~10:30 local).
+          Ground check (91 airports, per scene): κ 0.65, hit rate 0.80, false alarm 0.08; station frequency rank 0.69; 7 pp low because thin cirrus is excluded. Not a fog layer.
+          Contains modified Copernicus Sentinel data 2018–2025.
+          TXT
+          fi
+  copy:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: {chunk: '${{ fromJSON(needs.plan.outputs.chunks) }}'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy rasterio
+      - run: |
+          set -e
+          mkdir -p up ov
+          first=1
+          for t in ${{ matrix.chunk }}; do
+            rm -rf dl && gh run download "$SRC_RUN" -n "jp-cog-$t" -D dl
+            f=$(ls dl/*_s2cloud_20m.tif | head -1)
+            if [ $first = 1 ]; then gdalinfo -nomd "$f" 2>/dev/null | head -30 || python -c "import rasterio as r;s=r.open('$f');print(s.profile, s.descriptions)"; first=0; fi
+            dest="up/kiri_s2cloud_v1_${t}_20m.tif"
+            mv "$f" "$dest"
+            python product/s2_overview.py "$dest" ov
+            sha256sum "$dest" | sed 's#up/##' >> up/sha256_part.txt
+            gh release upload "$TAG" "$dest" --clobber
+            rm -f "$dest"
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: 's2ov-${{ strategy.job-index }}', path: 'ov/', retention-days: 30}
+      - uses: actions/upload-artifact@v4
+        with: {name: 's2sha-${{ strategy.job-index }}', path: 'up/sha256_part.txt', retention-days: 30}
+  mosaic:
+    needs: copy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy rasterio
+      - uses: actions/download-artifact@v4
+        with: {pattern: 's2ov-*', merge-multiple: true, path: ov}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 's2sha-*', path: sha}
+      - run: |
+          set -e
+          sudo apt-get -qq update && sudo apt-get -qq install -y gdal-bin >/dev/null
+          ls ov | wc -l
+          for v in cloud nvalid; do
+            gdalbuildvrt -q -srcnodata 65535 -vrtnodata 65535 $v.vrt ov/*_${v}_100m.tif
+            gdal_translate -q -of COG -co COMPRESS=DEFLATE -co PREDICTOR=2 $v.vrt kiri_s2cloud_v1_japan_${v}_100m.tif
+          done
+          cat sha/*/sha256_part.txt | sort -k2 > SHA256SUMS_tiles.txt
+          wc -l SHA256SUMS_tiles.txt
+          gdalinfo -stats kiri_s2cloud_v1_japan_cloud_100m.tif | grep -E 'Size is|STATISTICS_(MEAN|MAXIMUM|MINIMUM)|Pixel Size'
+          gh release upload "$TAG" kiri_s2cloud_v1_japan_cloud_100m.tif kiri_s2cloud_v1_japan_nvalid_100m.tif SHA256SUMS_tiles.txt --clobber -R "$GH_REPO"

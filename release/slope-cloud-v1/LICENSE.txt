@@ -1,0 +1,6 @@
+kiri slope cloud V1 (c) 2026 zuizui0223
+
+This dataset is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Parts derived from third-party data remain subject to the notices in ATTRIBUTION.md, which must be kept when the data are redistributed.

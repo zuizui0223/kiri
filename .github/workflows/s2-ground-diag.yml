@@ -1,0 +1,26 @@
+name: S2 ground validation diagnostics
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/s2_ground_diag.py', '.github/workflows/s2-ground-diag.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, name: s2g-stations, path: out}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, pattern: 's2g-m-*', merge-multiple: true, path: in}
+      - run: python scripts/s2_ground_diag.py
+      - name: Add to results branch
+        run: |
+          git fetch -q origin results/s2-ground && git checkout -q -B results/s2-ground origin/results/s2-ground
+          cp res/diagnostics.md . && git config user.name "github-actions" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add diagnostics.md && git commit -q -m "Diagnostics (not pre-registered), run $GITHUB_RUN_ID" && git push -q origin HEAD:results/s2-ground

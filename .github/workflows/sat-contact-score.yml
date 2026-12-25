@@ -1,0 +1,33 @@
+name: Satellite contact ablation scoring
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/sat-contact-score.yml']
+permissions:
+  contents: write
+  actions: read
+env:
+  SRC_RUN: '50682704129'
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.SRC_RUN }}', name: sc-stations, path: out}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.SRC_RUN }}', pattern: 'sc-truth-*', merge-multiple: true, path: truth}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.SRC_RUN }}', pattern: 'sc-f-*', merge-multiple: true, path: in}
+      - run: python scripts/sat_contact.py score --inp in --stations out/stations.csv --truth truth --out res
+      - name: Publish (no coordinates)
+        run: |
+          cd res
+          printf '\nExtraction run %s; scoring run %s, commit %s.\n' "$SRC_RUN" "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/sat-contact
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Satellite contact ablation, scoring run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/sat-contact

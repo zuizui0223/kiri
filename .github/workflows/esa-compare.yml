@@ -1,0 +1,30 @@
+name: ESA comparison
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/esa_compare.py', '.github/workflows/esa-compare.yml']
+permissions: {contents: write, actions: read}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50597772655, name: mt-summary, path: inv}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, pattern: 's2g-m-*', merge-multiple: true, path: s2m}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, name: s2g-stations, path: s2st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51517894072, name: fog-records, path: fog_rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51517894072, pattern: 'fog-s2-*', path: fog_s2}
+      - run: python -u scripts/esa_compare.py
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/esa-compare; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "ESA comparison"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/esa-compare

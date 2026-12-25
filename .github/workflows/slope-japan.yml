@@ -1,0 +1,100 @@
+name: Slope cloud Japan 500 m
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/slope-japan.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: slope-japan, cancel-in-progress: true}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj
+      - run: python -u -W ignore scripts/slope_japan.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sj-px', path: p, retention-days: 90}
+  probe:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj
+      - uses: actions/download-artifact@v4
+        with: {name: sj-px, path: p}
+      - run: python -u -W ignore scripts/slope_japan.py probe
+  extract:
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {month: ['2023-08', '2023-09', '2023-10', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07']}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj
+      - uses: actions/download-artifact@v4
+        with: {name: sj-px, path: p}
+      - run: python -u -W ignore scripts/slope_japan.py extract ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sj-${{ matrix.month }}', path: o, retention-days: 90}
+  s2:
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {k: [0,1,2,3,4,5]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj
+      - run: python -u -W ignore scripts/slope_japan.py s2 ${{ matrix.k }} 6
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sj-s2-${{ matrix.k }}', path: s2o, retention-days: 90}
+  stats:
+    needs: extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {k: [0,1,2,3,4,5,6,7,8,9]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj
+      - uses: actions/download-artifact@v4
+        with: {name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'sj-20*', path: o}
+      - run: python -u -W ignore scripts/slope_japan.py stats ${{ matrix.k }} 10
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sj-st-${{ matrix.k }}', path: st, retention-days: 90}
+  merge:
+    needs: [stats, s2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj
+      - uses: actions/download-artifact@v4
+        with: {name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'sj-st-*', path: st}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'sj-s2-*', path: s2o}
+      - run: sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+      - run: python -u -W ignore scripts/slope_japan.py merge
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sj-rel', path: rel, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/slope-japan; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Slope cloud Japan"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/slope-japan

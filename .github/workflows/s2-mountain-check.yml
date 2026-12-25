@@ -1,0 +1,30 @@
+name: Sentinel-2 mountain pixel check
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/s2_mountain_check.py', '.github/workflows/s2-mountain-check.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests h5py fsspec aiohttp
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, name: s2g-stations, path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, pattern: 's2g-m-*', merge-multiple: true, path: s2m}
+      - run: python scripts/s2_mountain_check.py
+      - name: Publish
+        run: |
+          cd res
+          printf '\nRun %s, commit %s.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/s2-mountain-check
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "S2 mountain pixel check, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/s2-mountain-check

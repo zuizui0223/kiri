@@ -1,0 +1,20 @@
+name: Plant screen diagnostics
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/plant_screen_diag.py']
+permissions: {contents: read, actions: read}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas pyproj requests
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51517894072, name: fog-records, path: fog_rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51517894072, pattern: 'fog-s2-*', path: fog_s2}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51517894072, name: fog-clim, path: fog_clim}
+      - run: python -u scripts/plant_screen_diag.py

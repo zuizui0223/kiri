@@ -1,0 +1,33 @@
+name: Stewartia elevation checks
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/stewartia_elevation.py', '.github/workflows/stewartia-elevation.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas pyproj
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-records, path: rec}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, pattern: 'jp-pts-*', path: pts}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51466655187, pattern: 'val-*', path: val}
+      - run: python scripts/stewartia_elevation.py
+      - name: Publish aggregates (no coordinates)
+        run: |
+          cd res
+          printf '\nRun %s, commit %s. Per-record values from run 51466655187. Aggregates only; record coordinates are not published.\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> README.md
+          git init -q -b results/stewartia-elevation
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "Stewartia elevation checks, run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/stewartia-elevation

@@ -1,0 +1,35 @@
+name: Fog frequency
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['scripts/fog_freq.py', '.github/workflows/fog-freq.yml']
+permissions: {contents: write, actions: read}
+env: {SRC: '51529578567'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests rasterio pyproj
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, name: s2g-stations, path: s2st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-stations', path: sc}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, name: sc-truth-codis, path: tr/codis}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.SRC }}', name: ml-truth, path: tr/isd}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.SRC }}', name: ml-dem, path: dem}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.SRC }}', pattern: 'ml-f-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50597772655, name: mt-summary, path: inv}
+      - run: python -u -W ignore scripts/fog_freq.py
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/fog-freq; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Fog frequency"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/fog-freq

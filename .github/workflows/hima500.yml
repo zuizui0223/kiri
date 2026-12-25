@@ -1,0 +1,68 @@
+name: Himawari 500 m test
+on:
+  push:
+    branches: ['analysis/kyushu-precision-20261221']
+    paths: ['.github/workflows/hima500.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: hima500, cancel-in-progress: true}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray satpy pyresample rasterio beautifulsoup4 matplotlib pyproj
+      - run: python -u -W ignore scripts/hima500.py extract 2024-10 60
+  extract:
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 450
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {month: ['2023-08', '2023-09', '2023-10', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12']}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray satpy pyresample rasterio beautifulsoup4 matplotlib pyproj
+      - run: python -u -W ignore scripts/hima500.py extract ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'h5-${{ matrix.month }}', path: h, retention-days: 90}
+  stats:
+    needs: extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray satpy pyresample rasterio beautifulsoup4 matplotlib pyproj
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'h5-*', path: h}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51529578567, name: ml-truth, path: tr}
+      - run: for t in 52RFU 52RGU 52RFV 52RGV 52SEA 52SFA 52SGA 52SEB 52SFB 52SGB; do gh run download 50450289907 -n jp-cog-$t -D s2/$t || echo "MISSING $t"; done
+      - run: python -u -W ignore scripts/hima500.py stats
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/hima500; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Himawari 500 m"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/hima500
+  fit:
+    needs: stats
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q scikit-learn numpy pandas scipy requests h5py fsspec aiohttp xarray satpy pyresample rasterio beautifulsoup4 matplotlib pyproj
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'h5-*', path: h}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51708834517, pattern: 'e5-*', path: e}
+      - run: python -u -W ignore scripts/slope_model.py fit
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b results/slope-model; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Slope cloud model"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/slope-model
