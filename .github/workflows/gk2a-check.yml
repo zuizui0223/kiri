@@ -7,38 +7,46 @@ permissions: {contents: read}
 jobs:
   a:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 9
     steps:
       - run: |
-          pip install -q requests
+          pip install -q requests pypdf netCDF4
           cat > /tmp/p.py <<'P'
-          import requests, time, tarfile, io, sys
+          import requests, time, tarfile, io, zlib, gzip
+          from concurrent.futures import ThreadPoolExecutor
           H = {"User-Agent": "Mozilla/5.0 (research data access)"}
-          g = lambda i, **k: requests.get("https://china.scidb.cn/download?fileId=" + i, headers=H, timeout=180, **k)
-          r = g("09710b7a4eb2e91be656290b9c3c020d"); open("guide.pdf", "wb").write(r.content); print("OUT guide", r.status_code, len(r.content), r.headers.get("Content-Type"), r.url[:120])
-          t = time.time(); r = g("ded30e802f74219d44745a45ff07bb4a", stream=True); print("OUT dl", r.status_code, r.url[:160], {k: r.headers.get(k) for k in ("Content-Type", "Content-Length", "Accept-Ranges", "Content-Disposition")})
-          class C(io.RawIOBase):
-              n = 0
-              def readable(s): return True
-              def readinto(s, b):
-                  d = r.raw.read(len(b)); b[:len(d)] = d; s.n += len(d); return len(d)
-          c = C(); k = 0
-          with tarfile.open(fileobj=io.BufferedReader(c, 1 << 20), mode="r|gz") as tf:
-              for m in tf:
-                  print("OUT member", m.name, m.size, "read MB", round(c.n / 1e6, 1), "s", round(time.time() - t, 1), flush=True)
-                  if m.isfile():
-                      k += 1
-                      if k == 4: open("one.nc", "wb").write(tf.extractfile(m).read())
-                  if k >= 5 or time.time() - t > 420: break
+          open("guide.pdf", "wb").write(requests.get("https://china.scidb.cn/download?fileId=09710b7a4eb2e91be656290b9c3c020d", headers=H, timeout=180).content)
+          F = "ded30e802f74219d44745a45ff07bb4a"; S = 1 << 20
+          def part(a, host="china"):
+              t = time.time()
+              for k in range(4):
+                  try:
+                      r = requests.get(f"https://{host}.scidb.cn/download?fileId={F}", headers={**H, "Range": f"bytes={a*S}-{(a+1)*S-1}"}, timeout=60)
+                      if r.status_code == 206 and len(r.content) == S: return r.content, time.time() - t, k
+                      st = r.status_code, len(r.content)
+                  except Exception as e: st = type(e).__name__
+              return None, time.time() - t, st
+          for h in ("china", "download"):
+              x = part(0, h); print("OUT host", h, x[0] is not None, round(x[1], 1), x[2], flush=True)
+          t = time.time()
+          with ThreadPoolExecutor(8) as ex: P = list(ex.map(part, range(30)))
+          print("OUT 30 MB in", round(time.time() - t, 1), "s; ok", sum(p[0] is not None for p in P), "per part s", [round(p[1]) for p in P], [p[2] for p in P], flush=True)
+          if all(p[0] for p in P):
+              raw = zlib.decompressobj(31).decompress(b"".join(p[0] for p in P)); print("OUT raw", len(raw))
+              with tarfile.open(fileobj=io.BytesIO(raw), mode="r|") as tf:
+                  for m in tf:
+                      print("OUT member", m.name, m.size)
+                      if m.isfile(): open("one.nc", "wb").write(gzip.decompress(tf.extractfile(m).read())); break
           P
           python -I /tmp/p.py
-          pip install -q pypdf netCDF4
           python - <<'P'
           import os
           from pypdf import PdfReader
           x = "\n".join(p.extract_text() for p in PdfReader("guide.pdf").pages); print("OUT GUIDE", " | ".join(x.split("\n"))[:9000])
           if os.path.exists("one.nc"):
-              import netCDF4 as nc
+              import netCDF4 as nc, numpy as np
               d = nc.Dataset("one.nc"); print("OUT nc", {k: str(v)[:80] for k, v in d.__dict__.items()})
               for k, v in d.variables.items(): print("OUT var", k, v.dtype, v.shape, {a: str(getattr(v, a))[:120] for a in v.ncattrs()})
+              for k in d.variables:
+                  if "og" in k: a = np.ma.filled(d[k][:], -1); print("OUT", k, np.unique(a, return_counts=True))
           P
