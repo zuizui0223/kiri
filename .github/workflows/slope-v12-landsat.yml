@@ -1,0 +1,35 @@
+name: V1.2 independent Landsat and local refinement
+on:
+  push:
+    branches: ['analysis/v1.2-parallax-wind-20261225']
+    paths: ['.github/workflows/slope-v12-landsat.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib h5py beautifulsoup4 xarray "zarr>=3" gcsfs fsspec aiohttp
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-s2-*', path: s2o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51794974240, pattern: 'pw-st-*', path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51792196627, name: slope-cloud-v1.1-with-v1-100m, path: v11}
+      - run: python -u scripts/slope_v12_landsat.py
+      - uses: actions/upload-artifact@v4
+        with: {name: pw-independent-landsat, path: res, retention-days: 90, if-no-files-found: error}
+      - run: |
+          echo '### Landsat cross-sensor independent assessment' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+          cat res/landsat_summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
