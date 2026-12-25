@@ -16,17 +16,43 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2021-08, path: o/a}
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2020-08, path: o/2020-08}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2021-09, path: o/b}
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2020-10, path: o/2020-10}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2024-08, path: o/c}
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2021-05, path: o/2021-05}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2024-09, path: o/d}
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2021-07, path: o/2021-07}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2021-09, path: o/2021-09}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2022-05, path: o/2022-05}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2022-08, path: o/2022-08}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2022-10, path: o/2022-10}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51762779791, name: sv-2026-09, path: o/2026-09}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2023-08, path: o/2023-08}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2023-10, path: o/2023-10}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2024-05, path: o/2024-05}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2024-07, path: o/2024-07}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2024-09, path: o/2024-09}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2025-05, path: o/2025-05}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2025-08, path: o/2025-08}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-2026-05, path: o/2026-05}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
-      - run: python -u -W ignore scripts/slope_geocheck.py
+      - run: python -u -W ignore scripts/slope_geocheck2.py before
       - uses: actions/upload-artifact@v4
-        with: {name: geocheck, path: res, retention-days: 90}
+        with: {name: geocheck2, path: res, retention-days: 90}
