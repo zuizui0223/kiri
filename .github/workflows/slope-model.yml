@@ -1,8 +1,6 @@
 name: Slope cloud model
 on:
-  push:
-    branches: ['analysis/kyushu-precision-20261221']
-    paths: ['.github/workflows/slope-model.yml']
+  workflow_dispatch:
 permissions: {contents: write, actions: read}
 concurrency: {group: slope-model, cancel-in-progress: true}
 env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}

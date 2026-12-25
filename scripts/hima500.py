@@ -44,7 +44,8 @@ def one(t, R, C, tmp):
     with ThreadPoolExecutor(2) as ex: fs = list(ex.map(dl, ks))
     s = Scene(reader="ahi_hsd", filenames=fs); s.load(["B03"])
     r, c = (R + .5) * 4 - .5, (C + .5) * 4 - .5; r0, r1, c0, c1 = int(r.min()) - 4, int(r.max()) + 5, int(c.min()) - 4, int(c.max()) + 5
-    a = np.asarray(s["B03"][r0 - 2200:r1 - 2200, c0:c1].values, np.float32); shp = s["B03"].shape
+    shp = s["B03"].shape; o0 = 0 if shp[0] == 22000 else 2200; a = np.asarray(s["B03"][r0 - o0:r1 - o0, c0:c1].values, np.float32)   # satpy pads to the full disk
+    if not np.isfinite(a).any(): raise IOError("empty B03 window")
     for p in fs: Path(p).unlink()
     v = map_coordinates(np.nan_to_num(a, nan=-999), [r - r0, c - c0], order=1); g = 2 * np.pi / 365 * (t.timetuple().tm_yday - 1 + (t.hour + t.minute / 60 - 12) / 24)
     de = .006918 - .399912 * np.cos(g) + .070257 * np.sin(g) - .006758 * np.cos(2 * g) + .000907 * np.sin(2 * g); eq = 229.18 * (.000075 + .001868 * np.cos(g) - .032077 * np.sin(g) - .014615 * np.cos(2 * g) - .040849 * np.sin(2 * g))
@@ -57,6 +58,15 @@ def one(t, R, C, tmp):
     return np.where(np.isfinite(ref), np.clip(ref, 0, 254), 255).astype(np.uint8), (np.where(h >= 0, h, 0) > 4000), shp
 
 
+def coast(A, z):
+    """Stop unless the dark composite matches the coastline within 1 pixel (500 m)."""
+    q = np.nanpercentile(np.where(A == 255, np.nan, A.astype(np.float32)), 8, axis=0) / 200; l = (z > 0).astype(float); n = 8; c = np.full((2 * n + 1,) * 2, np.nan); f = np.clip(np.nan_to_num(q, nan=.3), 0, .2)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1): c[i + n, j + n] = np.corrcoef(np.roll(l, (i, j), (0, 1))[n:-n, n:-n].ravel(), f[n:-n, n:-n].ravel())[0, 1]
+    b = np.unravel_index(np.nanargmax(c), c.shape); d = (int(b[0]) - n, int(b[1]) - n); print("OUT coast: land %.3f sea %.3f, r %.2f at no shift, best %.2f at shift %s (rows down, cols right)" % (np.median(q[z > 20]), np.median(q[z == 0]), c[n, n], np.nanmax(c), d), flush=True)
+    if max(map(abs, d)) > 1 or c[n, n] < .4: raise SystemExit("geolocation check failed")
+
+
 def extract(month, limit=None):
     z = dem(); R, C = nav(z); p = pd.Period(month, "M"); d0 = datetime(2023, 8, 1, tzinfo=timezone.utc); tmp = Path("tmp"); tmp.mkdir(exist_ok=True); A, H, TT = [], [], []
     T = [datetime(p.year, p.month, d, h, m, tzinfo=timezone.utc) for d in range(1, p.days_in_month + 1) for h, m in HM]; T = [t for t in T if (t - d0).days % 2 == 0]
@@ -67,7 +77,7 @@ def extract(month, limit=None):
         except Exception as e: print("OUT FAIL", t, type(e).__name__, str(e)[:100], flush=True); continue  # noqa: BLE001
         A.append(a); H.append(np.packbits(h)); TT.append(t.isoformat()); print("TIME", t, shp, f"{time.time() - t0:.0f}s median refl {np.median(a[a < 255]) / 200 if (a < 255).any() else np.nan:.2f}", flush=True)
     if limit:                                      # geolocation: sea is darker than land in the darkest composite
-        q = np.min(np.array(A), 0) / 200.; print("OUT min composite land %.3f sea %.3f" % (np.median(q[z > 20]), np.median(q[z == 0]))); return
+        coast(np.array(A), z); return
     Path("h").mkdir(exist_ok=True); np.savez_compressed(f"h/h_{month}.npz", a=np.array(A), h=np.array(H), t=np.array(TT), z=z); print("OUT", month, len(A), "of", len(T))
 
 
@@ -110,7 +120,7 @@ def s2grid():
 def stats():
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     rng = np.random.default_rng(0); Z = [np.load(f) for f in sorted(glob.glob("h/**/h_*.npz", recursive=True))]; z = Z[0]["z"]; a = np.concatenate([q["a"] for q in Z]); sh = z.shape
-    hi = np.unpackbits(np.concatenate([q["h"] for q in Z]), axis=1)[:, :z.size].reshape(-1, *sh).astype(bool); t = pd.to_datetime(np.concatenate([q["t"] for q in Z]), format="ISO8601"); hod, mon = np.asarray(t.hour), np.asarray(t.month)
+    hi = np.unpackbits(np.concatenate([q["h"] for q in Z]), axis=1)[:, :z.size].reshape(-1, *sh).astype(bool); t = pd.to_datetime(np.concatenate([q["t"] for q in Z]), format="ISO8601"); coast(a[::12], z); hod, mon = np.asarray(t.hour), np.asarray(t.month)
     half = np.asarray((t - pd.Timestamp("2023-08-01", tz="UTC")).days // 10 % 2).astype(bool); al = np.ones(len(t), bool); F, FA, FB, F1 = (freq(a, hi, hod, mon, s) for s in (al, half, ~half, hod == 1)); s2 = s2grid()
     dy, dx = np.gradient(z, D * 111320, D * 111320 * np.cos(np.radians(32))); slope, asp = np.hypot(dx, dy), np.degrees(np.arctan2(-dx, dy)) % 360     # row axis points south; aspect = downslope direction, 0 = north
     md = ["# ひまわり500 m：同じ標高での低い雲の違い", "", "手順：docs/HIMA500_PLAN.md", "", f"使った時刻 {len(t)}（2組 {half.sum()}・{(~half).sum()}）", "", "|範囲|画素|雲の頻度|標高で説明できる割合|同じ標高での差のSD（pp）|T1 再現性|T2 Sentinel-2と|細かい差：SD（pp）|細かい差 T1|細かい差 T2|", "|---|---:|---:|---:|---:|---|---|---:|---|---|"]; ok = [0, 0]; q = lambda c: "%.2f（%.2f〜%.2f）" % c  # noqa: E731
