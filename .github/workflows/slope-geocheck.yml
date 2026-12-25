@@ -53,6 +53,6 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
-      - run: python -u -W ignore scripts/slope_geocheck2.py before
+      - run: python -u -W ignore scripts/slope_geocheck3.py before
       - uses: actions/upload-artifact@v4
-        with: {name: geocheck2, path: res, retention-days: 90}
+        with: {name: geocheck3, path: res, retention-days: 90}
