@@ -1,0 +1,11 @@
+# Fixed-mean redistribution of mountain cloud frequency
+
+[Scoring workflow](https://github.com/zuizui0223/kiri/actions/runs/51956216125) · [Frozen inputs](https://github.com/zuizui0223/kiri/actions/runs/51953618048) · [Input definitions](../hidden_v13/README.md)
+
+The primary estimator is fixed = mean(visible) + raw − mean(raw) within each mountain. Raw is the prior cross-fitted satellite tree completion using ERA5 vertical cloud and liquid water profiles, cloud base and upwind terrain. Visible omits high-cloud occlusions. Means weight sites equally and use all 1,040 sampled sites with complete May–October support across 16 mountains at 10:30 JST (2024 and 2025 pooled, months weighted equally), before intersecting with the Landsat proxy. Two of the original 1,042 sites lack full support. No clipping was necessary. The mean constraint is checked to 1e-12. The forest evaluation subset need not have the same mean. This additive adjustment preserves the tree's site order by construction.
+
+Against the released V1.2 500 m warm_1030 map, fixed reduces MAE by 9.62 percentage points and increases mean within-mountain Spearman correlation by 0.111. Both metrics improve in six of nine mountains. Daisetsu has higher error, Nikko and Yatsugatake lower rank correlation. Omitting five-site Ishizuchi (min10) leaves a +0.038 rank estimate with a 95% interval spanning zero. Both incremental gains over visible alone also have intervals spanning zero. The prior reference panel was reused and Landsat brightness includes high clouds. These results cannot establish accuracy below opaque cloud. The public product spans a longer period. Baseline is the matched-time V1.2 rule.
+
+The separate artificial masks use 1,042 sites in each year, all sampled times and the prior opposite-year masks. Full redistribution trails visible alone on both metrics in both years. Half (a 50/50 blend with visible) improves both in this diagnostic. Treat this sensitivity as exploratory.
+
+Scores report site-weighted absolute error in percentage points, average within-mountain rank correlation and signed bias. Paired intervals use fixed minus reference and 10,000 whole-mountain bootstrap draws with frozen predictions. Ranks and errors are reported individually in areas.csv. The workflow artifact includes site predictions. No public raster was modified.
