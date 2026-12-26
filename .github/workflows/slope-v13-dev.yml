@@ -33,8 +33,11 @@ jobs:
       - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51806351919, pattern: 'p${{ matrix.v }}-*', path: o}
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          get() { for n in 1 2 3 4; do gh run download 51806351919 -R ${{ github.repository }} -n p${{ matrix.v }}-$1 -D o/$1 && return 0; rm -rf o/$1; sleep 20; done; exit 1; }
+          export -f get; echo 2020-08 2020-09 2020-10 2020-11 2020-12 2021-01 2021-02 2021-03 2021-04 2021-05 2021-06 2021-07 2021-08 2021-09 2021-10 2021-11 2021-12 2022-01 2022-02 2022-03 2022-04 2022-05 2022-06 2022-07 2022-08 2022-09 2022-10 2022-11 2023-08 2023-09 2023-10 2023-11 2023-12 2024-01 2024-02 2024-03 2024-04 2024-05 2024-06 2024-07 2024-08 2024-09 2024-10 2024-11 2024-12 2025-01 2025-02 2025-03 2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2026-01 2026-02 2026-03 2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10 2026-11 | tr ' ' '\n' | xargs -P 5 -I{} bash -c 'get {}'
+          ls o | wc -l
       - run: df -h / | tail -1
       - run: python -u -W ignore scripts/slope_v13.py classify ${{ matrix.v }} ${{ matrix.k }}
       - uses: actions/upload-artifact@v4
