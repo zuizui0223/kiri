@@ -1,0 +1,18 @@
+name: Held-out mountain strength versus fixed half
+on:
+  push:
+    branches: [analysis/hidden-adaptive-20261226]
+    paths: ['.github/workflows/hidden-adaptive.yml','scripts/hidden_adaptive.py']
+permissions: {contents: read, actions: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958132931, name: nested, path: input}
+      - run: pip install -q numpy pandas scipy
+      - run: python scripts/hidden_adaptive.py
+      - uses: actions/upload-artifact@v4
+        with: {name: adaptive-results, path: scores, if-no-files-found: error}
