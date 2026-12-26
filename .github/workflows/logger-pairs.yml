@@ -1,0 +1,26 @@
+name: Logger pairs candidates
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/logger-pairs.yml', 'scripts/logger_pairs.py']
+permissions: {contents: read, actions: read}
+concurrency: {group: logger-pairs, cancel-in-progress: true}
+jobs:
+  cand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj scikit-learn matplotlib h5py beautifulsoup4 mgrs joblib osmium geopandas
+      - run: curl -sSfL --retry 4 -o kyushu.osm.pbf https://download.geofabrik.de/asia/japan/kyushu-latest.osm.pbf && ls -la kyushu.osm.pbf
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, pattern: 'v13-st-*', path: st3}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: v13-fj-out, path: fj}
+      - run: python -u -W ignore scripts/logger_pairs.py
+      - uses: actions/upload-artifact@v4
+        with: {name: logger-cand, path: "cand.pkl\npeaks.csv", retention-days: 90}
