@@ -1,0 +1,15 @@
+name: Japanese ground cloud layer observations for upper-cloud validation
+on:
+  push:
+    branches: [analysis/v13-hidden-cloud-20261226]
+    paths: ['scripts/hidden_obs.py','.github/workflows/hidden-obs.yml']
+permissions: {contents: read}
+jobs:
+  observations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas requests
+      - run: python -u scripts/hidden_obs.py
+      - uses: actions/upload-artifact@v4
+        with: {name: hidden-obs, path: obs, if-no-files-found: error}
