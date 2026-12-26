@@ -1,0 +1,20 @@
+name: Verified historical CloudSat CALIPSO orbits
+on:
+  push:
+    branches: [analysis/vertical-overlap-20261227]
+    paths: ['.github/workflows/vertical-ccm.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0, 23, 47, 70, 95]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q requests h5py numpy fsspec
+      - run: python -u scripts/vertical_ccm.py ${{ matrix.index }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'orbit-${{ matrix.index }}', path: orbit, retention-days: 2}
