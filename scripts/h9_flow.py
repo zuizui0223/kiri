@@ -71,7 +71,7 @@ def side(images,xy,wind,sign):
         # Before: reverse flow points backward. After: reverse flow points forward.
         vel=sign*back*(2000/600)
         diff=norm(vel-wind)
-        res[ok]=np.column_stack([near,lag*10,diff,norm(vel),fb])[ok]
+        res[ok]=np.column_stack([near,np.full(n,lag*10),diff,norm(vel),fb])[ok]
     return res
 
 ev["pilot"]=(ev.utc.dt.hour==1)&ev.utc.dt.day.isin([1,7,11,17,21,27])
