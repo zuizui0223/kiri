@@ -1,0 +1,79 @@
+name: Physical regime MoE for cloud ceiling and fog
+on:
+  push:
+    branches: ['analysis/dogma-microphysics-japan-20261226']
+    paths: ['.github/workflows/dogma-regime-moe.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+concurrency:
+  group: dogma-regime-moe
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+jobs:
+  ceiling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn xgboost catboost xarray "zarr>=3" gcsfs
+      - run: python scripts/dogma_regime_moe.py test
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51888372102, name: dogma-microphysics-validation, path: source}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u scripts/dogma_regime_moe.py prepare --panel ceiling
+      - run: python -u scripts/dogma_regime_moe.py score --panel ceiling
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: moe-ceiling, path: moeout, retention-days: 90}
+  fog-features:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        month: ['2024-01','2024-04','2024-07','2024-10','2025-01','2025-04','2025-07','2025-12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests xarray "zarr>=3" gcsfs
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, name: s2g-stations, path: s2st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, name: sc-stations, path: sc}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51529578567, name: ml-truth, path: tr/isd}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51529578567, name: ml-dem, path: dem}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51529578567, name: 'ml-f-${{ matrix.month }}', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u scripts/dogma_regime_moe.py prepare --panel fog
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'moe-fog-features-${{ matrix.month }}', path: moeout, retention-days: 90}
+  fog-score:
+    needs: fog-features
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn xgboost catboost
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'moe-fog-features-*', path: parts}
+      - run: find parts -type f
+      - run: python -u scripts/dogma_regime_moe.py score --panel fog
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: moe-fog, path: moeout, retention-days: 90}
