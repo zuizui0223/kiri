@@ -1,0 +1,22 @@
+name: Match historical vertical retrievals to ERA5
+on:
+  push:
+    branches: [analysis/vertical-overlap-20261227]
+    paths: ['.github/workflows/vertical-pairs.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0,23,47,70,95]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999377584, name: 'orbit-${{ matrix.index }}', path: orbit}
+      - run: pip install -q numpy pandas xarray zarr gcsfs h5py
+      - run: python -u scripts/vertical_pairs.py ${{ matrix.index }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pair-${{ matrix.index }}', path: colloc, if-no-files-found: error}
