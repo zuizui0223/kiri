@@ -1,0 +1,109 @@
+"""Fog as plants meet it: saturated, rain-free air on slopes under low cloud (docs/PLANT_FOG_PLAN.md). fetch | score"""
+import sys, glob, json, re, time, io, csv
+from pathlib import Path
+import numpy as np, pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import slope_japan as sj, slope_v1 as sv
+B = "https://www.data.jma.go.jp/risk/obsdl/"; PREF = [*range(11, 25), *range(31, 37), *range(40, 47), *range(48, 58), *range(60, 70), *range(71, 75), *range(81, 89), 91]; HRS = list(range(7, 16)); MON = [(y, m) for y in (2024, 2025, 2026) for m in range(5, 11)]
+
+
+def dist(a, o, A, O): return 111.2 * np.hypot(A - a, (O - o) * np.cos(np.radians(a)))
+
+
+def stations(S):
+    R = []
+    for p in PREF:
+        r = S.post(B + "top/station", data=dict(pd=str(p)), timeout=60); r.raise_for_status(); r.encoding = "utf-8"
+        for m in r.json()["markers"]:
+            if m.get("kind") != "station" or m.get("small") or m.get("ended") or m["kansoku"][5] != "1": continue
+            t = m["title"]; g = lambda k: (lambda x: float(x[1]) + float(x[2]) / 60)(re.search(k + r"：(\d+)度([\d.]+)分", t)); R.append(dict(id=m["stid"], name=m["stname"], pref=p, lat=g("北緯"), lon=g("東経"), z=float(re.search(r"標高：(-?[\d.]+)m", t)[1])))  # noqa: E731
+        time.sleep(3)
+    return pd.DataFrame(R).drop_duplicates("id").reset_index(drop=True)
+
+
+def fetch():
+    import requests
+    S = requests.Session(); S.headers["User-Agent"] = "kiri research (github.com/zuizui0223/kiri)"; S.get(B + "index.php", timeout=60); D = stations(S); print("OUT humidity stations", len(D), "at or above 400 m", int((D.z >= 400).sum()), "500 m", int((D.z >= 500).sum())); hi = D[(D.z >= 400) & D.lat.between(28, 46)]; low = set(); near = {}
+    for r in hi.itertuples(): d = dist(r.lat, r.lon, D.lat, D.lon); k = D[(d <= 60) & (D.z <= 400) & (D.z <= r.z - 200)].index; k = k[np.argsort(d[k])][:5]; near[r.id] = [(D.id[i], float(d[i])) for i in k]; low |= set(D.id[k])
+    U = D[D.id.isin(set(hi.id) | low)].reset_index(drop=True); print("OUT sites", len(hi), "with lowland partners", sum(len(v) > 0 for v in near.values()), "lowland", len(low), "total", len(U), flush=True); Path("am").mkdir(exist_ok=True); U.to_csv("am/stations.csv", index=False); json.dump(near, open("am/near.json", "w")); bad = 0
+    for y, mo in MON:
+        nd = pd.Period(f"{y}-{mo:02d}").days_in_month; X = np.full((len(U), nd, len(HRS), 3), np.nan, np.float32); step = 40; q = [list(range(a, min(a + step, len(U)))) for a in range(0, len(U), step)]
+        while q:
+            ix = q.pop(0); f = dict(stationNumList=json.dumps(list(U.id[ix])), aggrgPeriod="9", elementNumList=json.dumps([["201", ""], ["101", ""], ["605", ""]]), interAnnualType="1", ymdList=json.dumps([str(y), str(y), str(mo), str(mo), "1", str(nd)]), option="[]", downloadFlag="true", rmkFlag="1", disconnectFlag="1", youbiFlag="0", fukenFlag="0", kijiFlag="0", csvFlag="1", jikantaiFlag="1", jikantaiList=json.dumps([HRS[0], HRS[-1]]), ymdLiteral="1"); r = S.post(B + "show/table", data=f, timeout=300); time.sleep(12)
+            if r.status_code != 200 or "attachment" not in (r.headers.get("Content-Disposition") or ""):
+                bad += 1; print("OUT refused", y, mo, len(ix), r.status_code, re.sub(r"<[^>]+>|\s+", " ", r.text)[:200], flush=True)
+                if bad > 12: raise SystemExit("too many refusals; stopping")
+                time.sleep(60); q[:0] = [ix[:len(ix) // 2], ix[len(ix) // 2:]] if len(ix) > 1 else []; continue
+            T = list(csv.reader(io.StringIO(r.content.decode("cp932")))); h = next(i for i, x in enumerate(T) if len(x) > 1 and x[0].startswith("年月日")); nm, el, sub = T[h - 1], T[h], next(x for x in T[h + 1:h + 4] if "品質情報" in x); col, c = [], 1
+            while c < len(el):
+                e = c + 1
+                while e < len(el) and sub[e]: e += 1
+                col.append((nm[c], el[c], c, c + sub[c:e].index("品質情報"))); c = e
+            assert len(col) == 3 * len(ix), (len(col), len(ix))
+            for k, (n, e, c, qc) in enumerate(col):
+                s = ix[k // 3]; assert n.split("（")[0] == U.name[s].split("（")[0], (n, U.name[s]); v = ["気温", "降水量", "相対湿度"].index(re.match(r"[^(（]+", e)[0])
+                for x in T[h + 1:]:
+                    if len(x) == len(el) and x[0][:2] == "20" and x[c] and x[qc] in ("8", "5"): d_, hh = x[0].split(" "); X[s, int(d_.split("/")[2]) - 1, int(hh.split(":")[0]) - HRS[0], v] = float(x[c])
+        np.savez_compressed(f"am/am_{y}-{mo:02d}.npz", x=X); ok = np.isfinite(X[..., 2]).mean((1, 2)) > .5; print("OUT", y, mo, "stations with humidity", int(ok.sum()), "sites", int(ok[U.id.isin(set(hi.id))].sum()), "saturated share at sites %.3f" % np.nanmean(X[U.id.isin(set(hi.id)).to_numpy()][..., 2] >= 98), flush=True)
+
+
+def table():
+    """One row per site and kiri time."""
+    U = pd.read_csv("am/stations.csv"); near = json.load(open("am/near.json")); pos = {s: i for i, s in enumerate(U.id)}; q = np.load("p/px.npz"); fl = np.full((sj.NR, sj.NC), -1, np.int64); fl[q["i"], q["j"]] = np.arange(len(q["z"])); zz = np.full((sj.NR, sj.NC), np.nan, np.float32); zz[q["i"], q["j"]] = q["z"]; H = U[U.id.isin(near)].copy(); i, j = np.round((sj.N - H.lat) / sj.D - .5).astype(int), np.round((H.lon - sj.W) / sj.D - .5).astype(int); H["px"] = fl[i, j]; H["zpx"] = zz[i, j]; H["rel5"] = [H.z.iloc[n] - np.nanmin(zz[a - 10:a + 11, b - 11:b + 12]) for n, (a, b) in enumerate(zip(i, j))]; H = H[H.px >= 0]; ch = np.array_split(np.arange(len(q["z"])), sv.NCH); wc = np.array([next(k for k, c in enumerate(ch) if c[0] <= p <= c[-1]) for p in H.px]); R = []
+    for y, mo in MON:
+        m = f"{y}-{mo:02d}"; F = glob.glob(f"am/**/am_{m}.npz", recursive=True); G = glob.glob(f"hh/**/hh_{m}.npz", recursive=True)
+        if not F or not G: print("OUT skip", m); continue
+        X = np.load(F[0])["x"]; T = pd.to_datetime(np.load(G[0])["t"], format="ISO8601"); J = T + pd.Timedelta(hours=9); C = np.empty((len(T), len(H)), np.uint8)
+        for k in set(wc): a = np.load(glob.glob(f"cl/**/p2_{m}_{k}.npz", recursive=True)[0])["y"]; w = np.flatnonzero(wc == k); C[:, w] = a[:, H.px.to_numpy()[w] - ch[k][0]]
+        t, p, r = X[..., 0], X[..., 1], X[..., 2]; g = lambda v, d, a, b: (v[:, d, a - HRS[0]] + v[:, d, b - HRS[0]]) / 2  # noqa: E731
+        es = lambda x: .6108 * np.exp(17.27 * x / (x + 237.3))  # noqa: E731
+        for n, j_ in enumerate(J):
+            if j_.month != mo or j_.year != y: continue
+            a, b = {8: (8, 8), 10: (10, 11), 12: (12, 12), 15: (15, 15)}[j_.hour]; d = j_.day - 1; tt, rr = g(t, d, a, b), g(r, d, a, b); pr = p[:, d, b - HRS[0]] + p[:, d, b - 1 - HRS[0]]; e = np.log(np.clip(rr, 1, 100) / 100) + 17.27 * tt / (tt + 237.3); td = 237.3 * e / (17.27 - e); lcl = U.z.to_numpy() + 125 * (tt - td)
+            for k, s in enumerate(H.id):
+                u = pos[s]; w = [(1 / max(x[1], 5), lcl[pos[x[0]]]) for x in near[s] if np.isfinite(lcl[pos[x[0]]])]; R.append((s, m, j_.hour, f"{j_:%Y%m%d%H}", C[n, k], tt[u], rr[u], pr[u], sum(x * y_ for x, y_ in w) / sum(x for x, _ in w) if w else np.nan, len(w)))
+    D = pd.DataFrame(R, columns="id ym hour time cls t rh rain base nb".split()).merge(H["id name lat lon z zpx rel5".split()], on="id"); D["vpd"] = es(D.t) * (1 - D.rh / 100); return D
+
+
+def score():
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.pipeline import make_pipeline
+    from sklearn.model_selection import GroupKFold
+    from sklearn.metrics import average_precision_score
+    from scipy.stats import spearmanr
+    rng = np.random.default_rng(0); A = table(); A["g"] = (A.lat // 2 * 1000 + A.lon // 2).astype(int); fuji = A.z > 3000; print("OUT rows", len(A), "sites", A.id.nunique(), "classes", A.cls.value_counts().to_dict()); D = A[~fuji & A.rh.notna() & A.t.notna() & A.rain.notna()]; see = D[D.cls <= 1].copy(); dry = see[see.rain == 0].copy(); Path("res").mkdir(exist_ok=True)
+    def boot(f, d, key="g", n=10000):
+        """f maps a frame of additive counts per group to a statistic."""
+        s = d.groupby(key).sum(numeric_only=True); v = s.to_numpy(float); ix = rng.integers(0, len(v), (n, len(v))); x = [f(dict(zip(s.columns, v[k].sum(0)))) for k in ix]; return f(dict(zip(s.columns, v.sum(0)))), *np.nanquantile(x, [.025, .975])
+    fm = lambda x, d=3: f"{x[0]:+.{d}f}（{x[1]:+.{d}f}〜{x[2]:+.{d}f}）"  # noqa: E731
+    # question 1
+    def fe(y, d):
+        d = d.assign(y=d[y].astype(float), x=(d.cls == 1).astype(float)); a, b = d.id + d.ym.str[5:] + d.hour.astype(str), d.g.astype(str) + d.time
+        for _ in range(30):
+            for k in (a, b): d["y"] -= d.groupby(k).y.transform("mean"); d["x"] -= d.groupby(k).x.transform("mean")
+        d["xy"], d["xx"] = d.x * d.y, d.x ** 2; return boot(lambda s: s["xy"] / s["xx"], d[["g", "xy", "xx"]])
+    dry["r95"], dry["r98"] = 100. * (dry.rh >= 95), 100. * (dry.rh >= 98); Q1 = {n: fe(k, dry) for n, k in (("飽差（kPa）", "vpd"), ("気温（℃）", "t"), ("湿度（%）", "rh"), ("湿度95%以上（ポイント）", "r95"), ("湿度98%以上（ポイント）", "r98"))}; mv = dry.groupby("cls").vpd.mean(); q1 = Q1["飽差（kPa）"][2] < 0
+    # question 2
+    E = dry[dry.base.notna()].copy(); E["m"] = E.z - E.base; E["c"] = (E.cls == 1).astype(int); E["k"] = (E.m >= 0).astype(int)
+    kap = lambda s, p: (lambda n, po, pe: (po - pe) / (1 - pe) if pe < 1 else np.nan)(s["n"], (s[p + "h"] + s["n"] - s[p + "f"] - s["y"]) / s["n"], ((s[p + "h"] + s[p + "f"]) * s["y"] + (s["n"] - s[p + "h"] - s[p + "f"]) * (s["n"] - s["y"])) / s["n"] ** 2)  # noqa: E731
+    def rules(e, y):
+        e = e.assign(y=y.astype(int), n=1); P = {"S0": e.c, "S1": e.k, "S2": e.c * e.k}
+        for p, v in P.items(): e[p + "h"], e[p + "f"] = v * e.y, v * (1 - e.y)
+        c = ["g", "y", "n", *(p + x for p in P for x in "hf")]; o = {p: boot(lambda s, p=p: kap(s, p), e[c], n=4000) for p in P}; o["d0"], o["d1"] = (boot(lambda s, p=p: kap(s, "S2") - kap(s, p), e[c], n=4000) for p in ("S0", "S1")); s = e[c].sum(); return o, {p: (s[p + "h"] / s.y, s[p + "f"] / (s[p + "h"] + s[p + "f"])) for p in P}, int(s.y), int(s.n)
+    Rm, HF, ny, nn = rules(E, E.rh >= 98); up = E.groupby("id").rh.transform(lambda x: x.quantile(.995)) - 2; al = D[(D.cls <= 1) & D.base.notna()].copy(); al["m"] = al.z - al.base; al["c"] = (al.cls == 1).astype(int); al["k"] = (al.m >= 0).astype(int)
+    alt = [("湿度95%以上", E, E.rh >= 95), ("地点ごとの上限−2", E, E.rh >= up), ("降水ありも含む、98%以上", al, al.rh >= 98), ("標高600 m以上", E[E.z >= 600], E[E.z >= 600].rh >= 98), ("谷（5 km内の最低点から150 m未満）", E[E.rel5 < 150], E[E.rel5 < 150].rh >= 98), ("斜面・尾根（150 m以上）", E[E.rel5 >= 150], E[E.rel5 >= 150].rh >= 98)] + [(f"{h}時台", E[E.hour == h], E[E.hour == h].rh >= 98) for h in (8, 10, 12, 15)]; AL = [(n, *rules(e, y)) for n, e, y in alt if y.sum() >= 10]
+    y = (E.rh >= 98).to_numpy().astype(int); ms = np.clip(E.m, -2500, 1500).to_numpy() / 1000; base = np.column_stack([E.z / 1000, (E.z / 1000) ** 2, *[(E.ym.str[5:] == f"{m:02d}") for m in range(6, 11)], *[E.hour == h for h in (10, 12, 15)]]).astype(float); mg = np.column_stack([ms, ms ** 2, ms ** 3]); c = E.c.to_numpy()[:, None].astype(float); XX = {"M0": base, "M1": np.hstack([base, mg]), "M2": np.hstack([base, c]), "M3": np.hstack([base, mg, c, c * mg])}; P = {k: np.zeros(len(E)) for k in XX}; CU = {k: np.zeros(len(E), int) for k in XX}
+    for tr, te in GroupKFold(8).split(base, y, E.g):
+        for k, X in XX.items(): M = make_pipeline(StandardScaler(), LogisticRegression(C=1., max_iter=2000)).fit(X[tr], y[tr]); P[k][te] = M.predict_proba(X[te])[:, 1]; pt = M.predict_proba(X[tr])[:, 1]; CU[k][te] = P[k][te] >= np.quantile(pt, 1 - y[tr].mean())
+    L = {k: -(y * np.log(np.clip(p, 1e-6, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-6, 1))) for k, p in P.items()}; w = pd.DataFrame(dict(g=E.g.to_numpy(), n=1., **L)); LL = {k: float(v.mean()) for k, v in L.items()}; dl = {k: boot(lambda s, k=k: (s["M3"] - s[k]) / s[k] * 100, w) for k in ("M0", "M1", "M2")}; st = pd.DataFrame(dict(id=E.id.to_numpy(), name=E.name.to_numpy(), z=E.z.to_numpy(), rel5=E.rel5.to_numpy(), n=1, y=y, cloud=E.c.to_numpy(), contact=(E.c * E.k).to_numpy(), **P)).groupby(["id", "name", "z", "rel5"]).agg({"n": "sum", "y": "mean", "cloud": "mean", "contact": "mean", **{k: "mean" for k in P}}).reset_index(); s = st[st.n >= 200]; FR = {k: (float(spearmanr(s[k], s.y)[0]), float((s[k] - s.y).abs().mean() * 100) if k[0] == "M" else np.nan) for k in ("cloud", "contact", *P)}
+    kp = {}
+    for k in P: o = dict(n=len(y), y=y.sum(), xh=(CU[k] * y).sum(), xf=(CU[k] * (1 - y)).sum()); kp[k] = kap(o, "x")
+    a = Rm["d0"][1] > 0 and Rm["d1"][1] > 0 and Rm["S2"][0] > .17; b = dl["M1"][2] < 0 and dl["M2"][2] < 0; cc = FR["M3"][0] >= .5 and FR["M3"][0] > FR["M0"][0]; yes = lambda x: "満たす" if x else "満たさない"  # noqa: E731
+    nh = lambda o: "|".join(f"{o[p][0]:.3f}" for p in ("S0", "S1", "S2"))  # noqa: E731
+    md = ["# 植物が受ける霧：山の湿度計による検証", "", "手順：docs/PLANT_FOG_PLAN.md", "", f"2024〜2026年5〜10月。山の地点 {D.id.nunique()}（標高{D.z.min():.0f}〜{D.z.max():.0f} m、500 m以上 {D[D.z >= 500].id.nunique()}、1,000 m以上 {D[D.z >= 1000].id.nunique()}）。kiriが地表まで見通せた無降水の時刻 {len(dry):,}。上空の雲で見えない時刻は {100 * (D.cls == 2).mean():.0f}%。", "", "## 問い1：低い雲の下では、近くの晴れた地点より乾きが弱いか", "", "|無降水のとき|低い雲−晴れ（同じ地点・月・時刻、同じ日時の近くの地点と比較）|", "|---|---|"] + [f"|{n}|{fm(x, 2)}|" for n, x in Q1.items()] + ["", f"単純な平均の飽差：晴れ {mv.get(0, np.nan):.2f} kPa、低い雲 {mv.get(1, np.nan):.2f} kPa。→ **{'合格' if q1 else '不合格'}**", "", f"## 問い2：斜面が雲の中（無降水・湿度98%以上）の時刻（{ny:,}/{nn:,}）", "", "|規則（調整なし）|κ（95%区間）|当たり|空振り|", "|---|---|---:|---:|"] + [f"|{n}|{fm(Rm[p])}|{HF[p][0]:.2f}|{HF[p][1]:.2f}|" for p, n in (("S0", "S0 低い雲がある"), ("S1", "S1 標高≧雲底"), ("S2", "S2 両方"))] + [f"|S2−S0|{fm(Rm['d0'])}|||", f"|S2−S1|{fm(Rm['d1'])}|||", "", "|統計モデル（別の地域で採点）|対数損失|平均適合率|κ|地点の頻度：順位相関|平均絶対誤差（ポイント）|", "|---|---:|---:|---:|---:|---:|"] + [f"|{n}|{LL[k]:.4f}|{average_precision_score(y, P[k]):.3f}|{kp[k]:.3f}|{FR[k][0]:.2f}|{FR[k][1]:.1f}|" for k, n in (("M0", "M0 標高・月・時刻"), ("M1", "M1 ＋雲底"), ("M2", "M2 M0＋低い雲"), ("M3", "M3 すべて"))]
+    md += ["", "M3の対数損失の変化（%）：" + "、".join(f"対{k} {fm(v, 1)}" for k, v in dl.items()), "", f"地点の頻度との順位相関（{len(s)}地点）：低い雲だけ {FR['cloud'][0]:.2f}、規則S2 {FR['contact'][0]:.2f}", "", "## 地図に進む条件", "", f"- (a) 規則：{yes(a)}", f"- (b) 統計モデル：{yes(b)}", f"- (c) 地点の頻度：{yes(cc)}", "", f"→ **{'地図に進む' if a and b and cc else '一部だけ満たす' if a or b or cc else '地図に進まない'}**", "", "## 副次", "", "|条件|件数|κ S0|S1|S2|", "|---|---:|---:|---:|---:|"] + [f"|{n}|{k:,}/{t:,}|{nh(o)}|" for n, o, _, k, t in AL]
+    st.round(4).to_csv("res/sites.csv", index=False); json.dump(dict(a=bool(a), b=bool(b), c=bool(cc), q1=bool(q1)), open("res/decision.json", "w")); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
+
+
+if __name__ == "__main__": {"fetch": fetch, "score": score}[sys.argv[1]]()

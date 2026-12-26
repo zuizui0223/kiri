@@ -1,0 +1,20 @@
+name: Mountain humidity fetch
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/plant-fog-fetch.yml']
+permissions: {contents: read}
+concurrency: {group: plant-fog-fetch, cancel-in-progress: false}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - run: python -u -W ignore scripts/plant_fog.py fetch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: am-obs, path: am, retention-days: 90, if-no-files-found: error}
