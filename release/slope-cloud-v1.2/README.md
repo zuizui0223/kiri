@@ -29,7 +29,7 @@
 | warm_corrected | 5〜10月。上空の雲で隠れた時刻を除いて数えた頻度（値は大きくなるが、「同じ標高での差」の模様はwarmとほぼ同じ） |
 
 **V1.1からの変更：雲の位置を直しました。V1・V1.1より、こちらを使ってください。**
-- 画像の位置：V1・V1.1では、ひまわりの画像が地面に対して最大で数百 m（8号は平均で西へ約0.4 km、9号は朝に西・午後に東）ずれていました。雲のない地面の模様を使い、年月・衛星・時刻ごとに直しました。直した後の残りは約20 m以内です。
+- 画像の位置：V1・V1.1では、ひまわりの画像が地面に対して最大で数百 m（8号は平均で西へ約0.4 km、9号は朝に西・午後に東）ずれていました。雲のない地面の模様を使い、年月・衛星・時刻ごとに直しました。5・7・8・10月の画像で測り直すと、残りのずれの中央値は、どの衛星・時刻でも約20 m以内でした（冬は雪のため確かめていません）。
 - 雲の高さによる見かけのずれ（視差）：衛星は南から斜めに見るため、雲は実際より北に写ります。雲頂高度を使って戻しました。V1・V1.1は地面の高さの分だけを直していました。
 - 100 m版も、新しい500 m版から作り直しました。
 - 頻度の平均はほとんど変わりません。変わるのは雲の多い場所の位置です。期間、時刻、雲の判定方法はV1.1と同じです。
@@ -52,7 +52,7 @@
 ## English
 Share of daytime observations with visible low cloud, from Himawari-8 (August 2020 – November 2022) and Himawari-9 (August 2023 – November 2026) images four times a day (08:00, 10:30, 12:00, 15:00 JST). The "equal-elevation difference" layers subtract the mean of the surrounding land at the same elevation, so cloud and elevation can be separated in ecological analyses.
 
-- **Changes from V1.1: cloud positions are corrected. Please use this version instead of V1 and V1.1.** (1) The Himawari images were displaced on the ground by up to several hundred metres in V1 and V1.1 (Himawari-8 about 0.4 km west on average; Himawari-9 west in the morning and east in the afternoon). They are now corrected by month, satellite and hour from cloud-free ground patterns; about 20 m or less remains. (2) The apparent northward shift of clouds caused by their height (parallax) is corrected with cloud-top heights; earlier versions corrected only for terrain height. (3) The 100 m product is rebuilt from the new 500 m product. Mean frequencies hardly change; the places with more cloud move. Period, hours and cloud test are the same as in V1.1.
+- **Changes from V1.1: cloud positions are corrected. Please use this version instead of V1 and V1.1.** (1) The Himawari images were displaced on the ground by up to several hundred metres in V1 and V1.1 (Himawari-8 about 0.4 km west on average; Himawari-9 west in the morning and east in the afternoon). They are now corrected by month, satellite and hour from cloud-free ground patterns; when measured again in May, July, August and October, the median remaining shift was about 20 m or less for every satellite and hour (not checked in winter because of snow). (2) The apparent northward shift of clouds caused by their height (parallax) is corrected with cloud-top heights; earlier versions corrected only for terrain height. (3) The 100 m product is rebuilt from the new 500 m product. Mean frequencies hardly change; the places with more cloud move. Period, hours and cloud test are the same as in V1.1.
 - **Values:** multiply by 0.0001 to get a fraction (terra in R does this by itself). Nodata: 65535 (frequency), −32768 (difference). EPSG:4326, Cloud Optimized GeoTIFF.
 - **Main layer:** `warm` (May–October). Winter and spring layers are for reference only because of snow.
 - **Quality:** use areas with check = 1 (500 m) or 1 = forest (100 m).
@@ -68,6 +68,6 @@ CC BY 4.0. Keep the notices in `ATTRIBUTION.md`. 出典表記（`ATTRIBUTION.md`
 
 > zuizui0223 (2026) kiri slope cloud V1.2: daytime low-cloud frequency on the mountain slopes of Japan (500 m and 100 m). https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v1.2
 
-Methods and full results / 手法と全結果: https://github.com/zuizui0223/kiri/tree/analysis/v1.2-parallax-wind-20261225/docs (`SLOPE_V12_FULL_*`, `SLOPE_JAPAN_*`, `SLOPE_V1_*`, `FINE100_*`, `FINE_JAPAN_*`)
+Methods and full results / 手法と全結果: https://github.com/zuizui0223/kiri/tree/slope-cloud-v1.2/docs (`SLOPE_V12_FULL_*`, `SLOPE_JAPAN_*`, `SLOPE_V1_*`, `FINE100_*`, `FINE_JAPAN_*`)
 
 `validation_500m_cells.csv`: lat, lon = south-west corner of the 1° cell; n = pixels ≥ 200 m; r2 = share of variance explained by elevation; t1 = split-half correlation; t2, t2lo = correlation with Sentinel-2 and its lower 95% limit; t_h8_h9 = correlation between the Himawari-8 and Himawari-9 periods; ok = passed.
