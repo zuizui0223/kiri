@@ -1,0 +1,78 @@
+name: V1.3 residual northward displacement and directional terrain
+on:
+  push:
+    branches: ['analysis/v1.3-northshift-wind-20261226']
+    paths: ['.github/workflows/slope-v13-northshift-wind.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        month: ['2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - run: python -u scripts/slope_v13_extract.py extract ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v13-month-${{ matrix.month }}', path: o, retention-days: 60, if-no-files-found: error}
+  stats:
+    needs: extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: {k: [0,1,2,3,4,5,6,7,8,9]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'v13-month-*', path: o}
+      - run: python -u scripts/slope_v13_extract.py stats ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v13-st-${{ matrix.k }}', path: st, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: stats
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-s2-*', path: s2o}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'v13-st-*', path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51801305147, pattern: 'season-ls-*', path: fs}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51869026762, name: slope-cloud-v1.2, path: v12}
+      - run: python -u scripts/slope_v13_score.py
+      - uses: actions/upload-artifact@v4
+        with: {name: v13-northshift-wind-validation, path: res, retention-days: 90, if-no-files-found: error}
+      - run: |
+          echo '### V1.3 paired diagnosis and independent validation' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+          cat res/summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
