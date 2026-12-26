@@ -1,0 +1,50 @@
+name: V1.4 event-level humidity and inversion validation
+on:
+  push:
+    branches: [analysis/v14-weather-event-20261227]
+    paths: ['.github/workflows/hidden-v14-weather-event.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Wait for humidity extraction to finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 120); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51988835706" --jq '.status')
+            if [ "$state" = completed ]; then
+              result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51988835706" --jq '.conclusion')
+              test "$result" = success
+              exit
+            fi
+            echo "humidity: $state"; sleep 30
+          done
+          exit 1
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953231387, name: hidden-fit, path: pred}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953231387, name: hidden-validation, path: prior}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: era}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958952232, pattern: 'inv-*', path: inv}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51988835706, pattern: 'rh-*', path: rh}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51939816593, name: slope-cloud-v1.3, path: v13}
+      - run: |
+          find v13 -name '*.zip' -exec unzip -q -o {} -d v13 \;
+          pip install -q numpy pandas scipy scikit-learn rasterio
+          python -u scripts/hidden_v14_weather_event.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: hidden-v14-weather-event-validation, path: results, retention-days: 90}
