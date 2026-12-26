@@ -1,0 +1,34 @@
+name: Ten-minute bidirectional Farneback tracking
+on:
+  push:
+    branches: [analysis/hidden-10min-20261227]
+    paths: ['.github/workflows/h9-flow.yml','scripts/h9_flow.py','scripts/h9_score.py']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51996282260, name: tracking, path: tracking, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51997321448, pattern: 'wind-*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51997423144, pattern: 'seq-*', path: seq, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51997655411, name: oct-2025-10, path: seq, merge-multiple: true}
+      - run: pip install -q numpy pandas opencv-python-headless
+      - run: python -u scripts/h9_flow.py
+      - uses: actions/upload-artifact@v4
+        with: {name: h9-tracks, path: opt, if-no-files-found: error}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958132931, name: nested, path: input}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51959399078, name: local-results, path: prior}
+      - run: pip install -q scipy
+      - run: python scripts/h9_score.py
+      - uses: actions/upload-artifact@v4
+        with: {name: h9-scores, path: scores, if-no-files-found: error}
