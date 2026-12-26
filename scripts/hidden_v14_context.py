@@ -16,14 +16,14 @@ MODELS={'ref':BASE,'matched':BASE,'temporal':BASE+T,'spatial':BASE+S,'context':B
 def temporal(d,avail):
     d=d.copy().sort_values(['station','utc'])
     v=d.baseline.where(avail.reindex(d.index))
-    h=d.utc.astype('int64')/3.6e12
+    h=d.utc.astype('datetime64[ns]').astype('int64')/3.6e12
     h=h.where(v.notna())
     keys=[d.station,d.day]
     for k,x in [('prev',v),('next',v),('prev_gap',h),('next_gap',h)]:
         before=k.startswith('prev')
         a=x.groupby(keys).ffill() if before else x.groupby(keys).bfill()
         a=a.groupby(keys).shift(1 if before else -1)
-        if k.endswith('gap'):a=abs(d.utc.astype('int64')/3.6e12-a)
+        if k.endswith('gap'):a=abs(d.utc.astype('datetime64[ns]').astype('int64')/3.6e12-a)
         d[k]=a
     return d[T].reindex(avail.index)
 def spatial(d,avail,loc):
@@ -35,8 +35,7 @@ def spatial(d,avail,loc):
         n=len(xy)
         if n<2:continue
         dist,ix=cKDTree(xy).query(xy,k=min(n,9))
-        dist,ix=dist[:,1:],ix[:,1:]
-        wt=np.where(dist<=8,1/np.maximum(dist,0.5),0)
+        wt=np.where((dist<=8)&(ix!=np.arange(n)[:,None]),1/np.maximum(dist,0.5),0)
         v=g.baseline.where(avail.reindex(g.index))
         p=g.assign(value=v).pivot(index='utc',columns='station',values='value').reindex(columns=stations)
         arr=p.to_numpy()[:,ix]
