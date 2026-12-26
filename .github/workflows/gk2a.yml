@@ -8,26 +8,8 @@ concurrency: {group: gk2a, cancel-in-progress: true}
 env: {PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib'}
 jobs:
   # fetch ran in 51959916701 (20 months) and 51964330666 (2025-06): python scripts/gk2a.py fetch MONTH
-  classify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: eval pip install -q $PK
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51959916701, pattern: 'gk-20*', path: g}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51964330666, pattern: 'gk-20*', path: g}
-      - run: ls g | wc -l && [ $(ls g | wc -l) = 21 ]
-      - run: python -u -W ignore scripts/gk2a.py classify
-      - uses: actions/upload-artifact@v4
-        with: {name: gk-class, path: gy, retention-days: 90, if-no-files-found: error}
+  # classify ran in 51966786031
   count:
-    needs: classify
     strategy: {fail-fast: false, matrix: {y: [2023, 2024, 2025, 2026]}}
     runs-on: ubuntu-latest
     timeout-minutes: 200
@@ -50,7 +32,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51892222809, name: 'v13-y-${{ matrix.y }}', path: y}
       - uses: actions/download-artifact@v4
-        with: {name: gk-class, path: gy}
+        with: {github-token: '${{ github.token }}', run-id: 51966786031, name: gk-class, path: gy}
       - run: python -u -W ignore scripts/gk2a.py count ${{ matrix.y }}
       - uses: actions/upload-artifact@v4
         with: {name: 'gk-count-${{ matrix.y }}', path: ct, retention-days: 90, if-no-files-found: error}
@@ -68,7 +50,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: 'gk-count-*', path: ct}
       - uses: actions/download-artifact@v4
-        with: {name: gk-class, path: gy}
+        with: {github-token: '${{ github.token }}', run-id: 51966786031, name: gk-class, path: gy}
       - run: python -u -W ignore scripts/gk2a.py score
       - uses: actions/upload-artifact@v4
         with: {name: gk-score, path: res, retention-days: 90}

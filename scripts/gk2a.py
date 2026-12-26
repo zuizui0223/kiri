@@ -75,6 +75,11 @@ def classify():
     [np.savez_compressed(f"gy/t_{m}.npz", t=M[i]["t"]) for i, m in enumerate(mo)]
 
 
+def offs():
+    """Ground position by month and hour: median over at least six flat sites, else the median of the hour."""
+    D = pd.read_csv(glob.glob("gy/**/position.csv", recursive=True)[0]); D = D[D.peak > .4]; return lambda m, h: [float(v) for v in (lambda x: x if len(x) >= 6 else D[D.hour == h])(D[(D.month == m) & (D.hour == h)])[["dy", "dx"]].median()]
+
+
 class Look:
     """Reads the GK2A pixel that shows the cloud above each ground pixel."""
     def __init__(s, q):
@@ -93,21 +98,21 @@ class Look:
 
 def count(year):
     import slope_v13 as v13, slope_v12_full as v12
-    q = np.load("p/px.npz"); G = v12.geo(); Mv = v13.Mover(G, q); L = Look(q); P = len(q["z"]); O = v12.offsets(); off = json.load(open(glob.glob("gy/**/position.json", recursive=True)[0])); IF = {h: L.index(L.fixed(), off[str(h)]) for h in HRS}; print("OUT mean fixed height above ground %.0f m, displacement %.2f pixels" % ((L.fixed() - L.z).mean(), np.hypot(L.ula, L.ulo).mean() * 1200 / sj.D)); names = [*VER, *HV]
+    q = np.load("p/px.npz"); G = v12.geo(); Mv = v13.Mover(G, q); L = Look(q); P = len(q["z"]); O = v12.offsets(); of = offs(); HF = L.fixed(); print("OUT mean fixed height above ground %.0f m, displacement %.2f pixels" % ((HF - L.z).mean(), np.hypot(L.ula, L.ulo).mean() * 1200 / sj.D)); names = [*VER, *HV]
     N = np.zeros((2, P), np.uint16); K = {v: np.zeros((2, P), np.uint16) for v in names}; N2 = np.zeros(P, np.uint16); K2 = {v: np.zeros((2, P), np.uint16) for v in names}; hs = []
     for f in sorted(glob.glob(f"gy/**/t_{year}-*.npz", recursive=True)):
-        m = Path(f).stem[2:]; tg = [pd.Timestamp(str(x)) for x in np.load(f)["t"]]; yg = np.concatenate([np.load(str(Path(f).parent / f"y{k}_{m}.npz"))["y"] for k in range(sj.NCH)], 1); h = np.load(glob.glob(f"hh/**/hh_{m}.npz", recursive=True)[0]); T = list(pd.to_datetime(h["t"], format="ISO8601")); HH = h["h"]
+        m = Path(f).stem[2:]; off = {h: of(m, h) for h in HRS}; IF = {h: L.index(HF, off[h]) for h in HRS}; tg = [pd.Timestamp(str(x)) for x in np.load(f)["t"]]; yg = np.concatenate([np.load(str(Path(f).parent / f"y{k}_{m}.npz"))["y"] for k in range(sj.NCH)], 1); h = np.load(glob.glob(f"hh/**/hh_{m}.npz", recursive=True)[0]); T = list(pd.to_datetime(h["t"], format="ISO8601")); HH = h["h"]
         C = {"V1.2": np.concatenate([np.load(glob.glob(f"cl/**/p2_{m}_{k}.npz", recursive=True)[0])["y"] for k in range(sv.NCH)], 1), "V1.3": np.concatenate([np.load(glob.glob(f"y/**/c{k}_{m}.npz", recursive=True)[0])["y"] for k in range(sv.NCH)], 1)}; hold = {}
         for a, t in enumerate(tg):
             if t not in T: continue
             i = T.index(t); hk = HRS.index(t.hour); jst = t + pd.Timedelta(hours=9)
             if jst.month not in WARM: continue
-            if h["ok"][i]: _, H = Mv.index(Mv.field(HH[i]), O[(f"{t:%Y-%m}", int(h["s"][i]), t.hour)], 0); hs.append((float((H - L.z)[C["V1.3"][i] == 1].mean()), hk)); ik = L.index(H, off[str(t.hour)])
+            if h["ok"][i]: _, H = Mv.index(Mv.field(HH[i]), O[(f"{t:%Y-%m}", int(h["s"][i]), t.hour)], 0); hs.append((float((H - L.z)[C["V1.3"][i] == 1].mean()), hk)); ik = L.index(H, off[t.hour])
             else: ik = IF[t.hour]
             Y = {v: C[v][i] for v in VER}; Y["fix"], Y["kiri"] = (np.where(x >= 0, yg[a][x], 255) for x in (IF[t.hour], ik)); w = np.logical_and.reduce([Y[v] <= 1 for v in names]); N[hk] += w; [np.add(K[v][hk], w & (Y[v] == 1), out=K[v][hk], casting="unsafe") for v in names]; d = f"{jst:%Y%m%d}"; Y["w"] = w
             if d in hold and hold[d][0] != hk: w2 = w & hold[d][1]["w"]; N2 += w2; [np.add(K2[v][x], w2 & (Z[v] == 1), out=K2[v][x], casting="unsafe") for x, Z in ((hk, Y), hold[d]) for v in names]; hold.pop(d)
             else: hold[d] = (hk, Y)
-        print("OUT", m, len(tg), "scenes; median n", np.median(N, 1), flush=True)
+        print("OUT", m, len(tg), "scenes; position", {h: np.round(v, 2).tolist() for h, v in off.items()}, "median n", np.median(N, 1), flush=True)
     hs = np.array(hs); print("OUT mean kiri cloud height above ground (m)", {HRS[k]: round(float(np.nanmean(hs[hs[:, 1] == k, 0]))) for k in (0, 1) if (hs[:, 1] == k).any()}); Path("ct").mkdir(exist_ok=True); np.savez_compressed(f"ct/ct_{year}.npz", N=N, N2=N2, **{f"K_{v}": x for v, x in K.items()}, **{f"K2_{v}": x for v, x in K2.items()})
 
 
@@ -148,8 +153,8 @@ def score():
     D = pd.DataFrame(R); gr = (D.lat // 2 * 1000 + D.lon // 2).to_numpy()
     def bt(x): u = pd.DataFrame(dict(x=np.asarray(x, float), g=gr)).dropna().groupby("g").x.agg(["sum", "count"]); ix = rng.integers(0, len(u), (10000, len(u))); b = u["sum"].to_numpy()[ix].sum(1) / u["count"].to_numpy()[ix].sum(1); return float(np.nanmean(x)), *map(float, np.quantile(b, [.025, .975])), int((np.asarray(x) > 0).sum()), int(np.isfinite(np.asarray(x, float)).sum())
     fm = lambda x: f"{x[0]:+.3f}（{x[1]:+.3f}〜{x[2]:+.3f}）、正 {x[3]}/{x[4]}"; HN = ("8:00", "10:30", "8:00−10:30"); MN = {"a": "標高と日当たりをそろえた差（主）", "z": "同じ標高での差", "5": "約5 kmより細かい部分"}; UN = {"fix": "一定の高さ（主）", "kiri": "V1.3の雲頂高度"}  # noqa: E731
-    m8, m10, dd = (bt(D[f"V1.3_fix_{k}_a"]) for k in (0, 1, 2)); pas = m8[1] > 0 and m8[3] >= .8 * m8[4]; same = m8[0] >= .8 * m10[0]; X = pd.DataFrame(sh, columns="k u dy dx r".split()).groupby(["k", "u", "dy", "dx"]).r.mean(); pos = json.load(open(glob.glob("gy/**/position.json", recursive=True)[0]))
-    md = ["# 8時の地図の検証：GK2A（2023年8月〜2026年10月、5〜10月）", "", "手順：docs/SLOPE_GK2A_PLAN.md", "", f"区画 {len(D)}、画素あたりの共通の観測（中央値）8:00 {np.median(S['N'][0]):.0f}回、10:30 {np.median(S['N'][1]):.0f}回、両方 {np.median(S['N2']):.0f}回", "", "GK2Aの地上位置のずれ（南北, 東西、500 m格子の画素）：" + "、".join(f"{HN[i]} {pos[str(h)][0]:+.2f}, {pos[str(h)][1]:+.2f}" for i, h in enumerate(HRS)) + "（補正済み）", "", "## V1.3との相関", "", "|指標|GK2Aの雲の高さ|8:00|10:30|8:00−10:30|", "|---|---|---|---|---|"] + [f"|{MN[e]}|{UN[u]}|" + "|".join(fm(bt(D[f"V1.3_{u}_{k}_{e}"])) for k in (0, 1, 2)) + "|" for e in ("a", "z", "5") for u in HV]
+    m8, m10, dd = (bt(D[f"V1.3_fix_{k}_a"]) for k in (0, 1, 2)); pas = m8[1] > 0 and m8[3] >= .8 * m8[4]; same = m8[0] >= .8 * m10[0]; X = pd.DataFrame(sh, columns="k u dy dx r".split()).groupby(["k", "u", "dy", "dx"]).r.mean(); of = offs(); mm_ = [Path(f).stem[2:] for f in sorted(glob.glob("gy/**/t_*.npz", recursive=True))]; pos = {h: np.array([of(m, h) for m in mm_]) for h in HRS}
+    md = ["# 8時の地図の検証：GK2A（2023年8月〜2026年10月、5〜10月）", "", "手順：docs/SLOPE_GK2A_PLAN.md", "", f"区画 {len(D)}、画素あたりの共通の観測（中央値）8:00 {np.median(S['N'][0]):.0f}回、10:30 {np.median(S['N'][1]):.0f}回、両方 {np.median(S['N2']):.0f}回", "", "GK2Aの地上位置のずれ（月ごとの範囲、500 m格子の画素）：" + "、".join(f"{HN[i]} 南北 {pos[h][:, 0].min():+.2f}〜{pos[h][:, 0].max():+.2f}・東西 {pos[h][:, 1].min():+.2f}〜{pos[h][:, 1].max():+.2f}" for i, h in enumerate(HRS)) + "（月と時刻ごとに補正済み）", "", "## V1.3との相関", "", "|指標|GK2Aの雲の高さ|8:00|10:30|8:00−10:30|", "|---|---|---|---|---|"] + [f"|{MN[e]}|{UN[u]}|" + "|".join(fm(bt(D[f"V1.3_{u}_{k}_{e}"])) for k in (0, 1, 2)) + "|" for e in ("a", "z", "5") for u in HV]
     md += ["", "## V1.3−V1.2（一定の高さ）", "", "|指標|8:00|10:30|", "|---|---|---|"] + [f"|{MN[e]}|" + "|".join(fm(bt(D[f"V1.3_fix_{k}_{e}"] - D[f"V1.2_fix_{k}_{e}"])) for k in (0, 1)) + "|" for e in ("a", "z", "5")] + ["", "## 補助", "", "|時刻|V1.3の頻度|GK2Aの頻度（一定の高さ）|V1.3と日当たりの相関|最もよく合う位置（一定の高さ）|（V1.3の雲頂高度）|", "|---|---:|---:|---:|---|---|"] + [f"|{HN[k]}|{100 * D[f'm_V1.3_{k}'].mean():.1f}%|{100 * D[f'm_fix_{k}'].mean():.1f}%|{D[f'sun_V1.3_{k}'].mean():+.3f}|" + "|".join(f"{tuple(int(i) for i in X[(k, u)].idxmax())}（{X[(k, u)][(0, 0)]:.3f}→{X[(k, u)].max():.3f}）" for u in HV) + "|" for k in (0, 1)] + ["", f"V1.3の8:00と、GK2Aの8:00・10:30との相関：{D.same.mean():.3f}・{D.cross.mean():.3f}（差 {fm(bt(D.same - D.cross))}）", "", "## 判定", "", f"1. 8:00：下限が0より上かつ8割以上の区画で正 → {'満たす' if pas else '満たさない'}。10:30の8割以上（{m8[0]:.3f} / {m10[0]:.3f} = {m8[0] / m10[0]:.2f}）→ {'満たす' if same else '満たさない'}", f"2. 8時だけの特徴：{'満たす' if dd[1] > 0 else '満たさない'}", "", f"→ **{'8時の地図も、10時30分と同じ程度に雲の場所を表している' if pas and same else '8時の地図は雲の場所を表しているが、10時30分より弱い' if pas else '8時の地図は確かめられない'}。{'8時だけの特徴も本物' if dd[1] > 0 else '8時だけの特徴は確かめられない'}。**"]
     Path("res").mkdir(exist_ok=True); D.round(4).to_csv("res/gk2a_cells.csv", index=False); X.round(4).to_csv("res/gk2a_shift.csv"); [Path("res/position.csv").write_bytes(Path(f).read_bytes()) for f in glob.glob("gy/**/position.csv", recursive=True)]; Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md)); low = D.sort_values("V1.3_fix_0_a")[["lat", "lon", "n_0", "V1.3_fix_0_a", "V1.3_fix_1_a"]].head(8); print("OUT lowest cells"); print(low.round(3).to_string(index=False))
 
