@@ -146,4 +146,29 @@ def follow():
     Path("res").mkdir(exist_ok=True); E.drop(columns="px").round(4).to_csv("res/station_dryness.csv"); json.dump(dict(A=bool(okA), B=bool(okB), hour={n: x[0] for n, x, *_ in SB}), open("res/follow.json", "w")); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
 
 
-if __name__ == "__main__": {"fetch": fetch, "score": score, "follow": follow}[sys.argv[1]]()
+def near():
+    """Test C: close pairs of stations, and what the map adds to public cloud and climate layers."""
+    import rasterio as rio, fog_freq as ff, stewartia_climate as cl
+    rng = np.random.default_rng(0); q = np.load("p/px.npz"); A = table(); A["g"] = (A.lat // 2 * 1000 + A.lon // 2).astype(int); A = A[(A.z < 3000) & A.vpd.notna() & (A.rain == 0)]; S = A.drop_duplicates("id")["id name g lat lon z px".split()].set_index("id"); fm = lambda x, d=3: f"{x[0]:+.{d}f}（{x[1]:+.{d}f}〜{x[2]:+.{d}f}）"  # noqa: E731
+    def boot(f, d, n=10000): s = d.groupby("g").sum(numeric_only=True); v = s.to_numpy(float); ix = rng.integers(0, len(v), (n, len(v))); x = [f(dict(zip(s.columns, v[k].sum(0)))) for k in ix]; return f(dict(zip(s.columns, v.sum(0)))), *np.nanquantile(x, [.025, .975])
+    with rio.open(next(Path("rel3").rglob("kiri_slope_cloud_v0_japan_500m.tif"))) as r: b = r.read(1).astype(np.float32); S["kiri"] = np.where(b < 65535, b * 1e-3, np.nan)[q["i"][S.px], q["j"][S.px]]          # per 10 points
+    V = A.pivot_table(index="time", columns="id", values="vpd"); R = []; I = list(S.index)
+    for a in range(len(I)):
+        for b_ in range(a + 1, len(I)):
+            x, y = S.loc[I[a]], S.loc[I[b_]]; d = float(dist(x.lat, x.lon, y.lat, y.lon))
+            if d > 40: continue
+            k = V[I[a]].notna() & V[I[b_]].notna()
+            if k.sum() >= 300: R.append(dict(g=x.g, d=d, n=int(k.sum()), dy=float((V[I[a]] - V[I[b_]])[k].mean()), dz=(x.z - y.z) / 100, df=x.kiri - y.kiri))
+    P = pd.DataFrame(R).dropna()
+    def pr(e): m = e.assign(zz=e.dz ** 2, ff=e.df ** 2, zf=e.dz * e.df, zy=e.dz * e.dy, fy=e.df * e.dy)["g zz ff zf zy fy".split()]; return boot(lambda s: (s["zz"] * s["fy"] - s["zf"] * s["zy"]) / (s["zz"] * s["ff"] - s["zf"] ** 2), m), len(e), len(set(e.g)), float(e.df.abs().median() * 10)
+    C1 = {k: pr(P[P.d <= k]) for k in (40, 20)}
+    S["modis"] = ff.earthenv(S.lon.to_numpy(), S.lat.to_numpy())[1] * 10; lo, la = S.lon.to_numpy(), S.lat.to_numpy(); G = {v: np.stack([cl.to_units(v, *cl.fetch_sample(f"{v}/CHELSA_{v}_{m:02d}_1981-2010_V.2.1.tif", lo, la)) for m in range(5, 11)]) for v in ("tas", "hurs", "pr")}; print("OUT medians", {k: float(np.nanmedian(v)) for k, v in G.items()}); S["cvpd"] = (.6108 * np.exp(17.27 * G["tas"] / (G["tas"] + 237.3)) * (1 - G["hurs"] / 100)).mean(0); S["cpr"] = G["pr"].mean(0) / 100
+    D = pd.read_csv("dry.csv").set_index("id"); S["dry"] = D.dry; E = S.dropna(subset="dry kiri modis cvpd cpr".split()).copy(); E["z"] /= 100; E = E[E.groupby("g").z.transform("size") >= 2]; c = "dry z kiri modis cvpd cpr".split(); E[c] -= E.groupby("g")[c].transform("mean")
+    MM = {"標高": ["z"], "標高＋MODISの雲": ["z", "modis"], "標高＋CHELSAの飽差・降水": ["z", "cvpd", "cpr"], "標高＋kiri": ["z", "kiri"], "標高＋公開データすべて": ["z", "modis", "cvpd", "cpr"], "標高＋公開データすべて＋kiri": ["z", "modis", "cvpd", "cpr", "kiri"]}; O = {}
+    for n, c in MM.items(): O[n] = pd.Series({g: float(((lambda te, w: te.dry - te[c].to_numpy() @ w)(E[E.g == g], np.linalg.lstsq(E[E.g != g][c].to_numpy(), E[E.g != g].dry.to_numpy(), rcond=None)[0]) ** 2).sum()) for g in E.g.unique()})
+    O = pd.DataFrame(O); W = pd.DataFrame(dict(g=O.index, a=O["標高＋公開データすべて"].to_numpy(), b=O["標高＋公開データすべて＋kiri"].to_numpy())); de = boot(lambda s: (np.sqrt(s["b"] / s["a"]) - 1) * 100, W); full = np.linalg.lstsq(E[MM["標高＋公開データすべて＋kiri"]].to_numpy(), E.dry.to_numpy(), rcond=None)[0][-1]; o1, o2 = C1[40][0][2] < 0, de[2] < 0
+    md = ["# 検定C：近い地点どうしと、公開データに足す価値", "", "手順：docs/PLANT_FOG_PLAN.md の「頑健性の検定C」", "", "## C1 近い地点どうし", "", "|距離|組/区画|頻度の差の中央値（ポイント）|頻度10ポイントあたりの飽差（kPa、標高差を入れた上で）|", "|---|---|---:|---|"] + [f"|{k} km以内|{x[1]}/{x[2]}|{x[3]:.1f}|{fm(x[0])}|" for k, x in C1.items()] + ["", f"→ **{'合格' if o1 else '不合格'}**", "", f"## C2 公開データとの比較（{len(E)}地点、{E.g.nunique()}区画、取り置いた区画の誤差、kPa）", "", "|モデル|誤差|標高だけとの差（%）|", "|---|---:|---:|"] + [f"|{n}|{np.sqrt(O[n].sum() / len(E)):.4f}|{100 * (np.sqrt(O[n].sum() / O['標高'].sum()) - 1):+.1f}|" for n in MM] + ["", f"公開データすべてにkiriを足したときの誤差の変化：{fm(de, 1)}%。kiriの係数 {full:+.3f} kPa/10ポイント。→ **{'合格' if o2 else '不合格'}**"]
+    Path("res").mkdir(exist_ok=True); P.round(4).to_csv("res/pairs.csv", index=False); json.dump(dict(C1=bool(o1), C2=bool(o2)), open("res/near.json", "w")); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md))
+
+
+if __name__ == "__main__": {"fetch": fetch, "score": score, "follow": follow, "near": near}[sys.argv[1]]()

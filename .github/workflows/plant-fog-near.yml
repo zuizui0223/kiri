@@ -1,0 +1,55 @@
+name: Close pairs and public layers
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/plant-fog-near.yml']
+permissions: {contents: write, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51889928722, name: am-obs, path: am}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: hh-2024, path: hh/2024}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: cl-old-2024, path: cl/a2024}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: cl-p2-rest-2024, path: cl/b2024}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: hh-2025, path: hh/2025}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: cl-old-2025, path: cl/a2025}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: cl-p2-rest-2025, path: cl/b2025}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: hh-2026, path: hh/2026}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: cl-old-2026, path: cl/a2026}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: cl-p2-rest-2026, path: cl/b2026}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: v13-y-2024, path: y/2024}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: v13-y-2025, path: y/2025}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: v13-y-2026, path: y/2026}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: v13-rel, path: rel3}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: fv-rel, path: rel2}
+      - run: git fetch -q origin results/plant-fog-dryness && git show FETCH_HEAD:station_dryness.csv > dry.csv
+      - run: python -u -W ignore scripts/plant_fog.py near
+      - uses: actions/upload-artifact@v4
+        with: {name: plant-fog-near, path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Close pairs and public layers"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/plant-fog-near
