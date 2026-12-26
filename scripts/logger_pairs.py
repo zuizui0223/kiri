@@ -1,5 +1,5 @@
 """Pairs of forest slopes in Kyushu at the same height but with different low-cloud frequency (docs/LOGGER_PAIRS_PLAN.md). Coordinates go to the artifact and the log, not to Git."""
-import sys, glob, io, json, re, time, zipfile
+import sys, io, zipfile
 from pathlib import Path
 import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
