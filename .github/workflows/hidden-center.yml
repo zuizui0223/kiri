@@ -1,0 +1,20 @@
+name: Fixed visible mean mountain redistribution
+on:
+  push:
+    branches: [analysis/hidden-fixed-mean-20261226]
+    paths: ['scripts/hidden_center.py','.github/workflows/hidden-center.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-validation, path: results}
+      - run: pip install -q pandas numpy scipy
+      - run: python scripts/hidden_center.py
+      - uses: actions/upload-artifact@v4
+        with: {name: fixed-mean, path: centered, if-no-files-found: error}
