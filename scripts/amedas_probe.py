@@ -1,0 +1,9 @@
+"""What JMA humidity observations exist in the mountains, and how the public download page may be used."""
+import re, json, requests
+S = requests.Session(); S.headers["User-Agent"] = "kiri research (github.com/zuizui0223/kiri)"
+t = S.get("https://www.jma.go.jp/bosai/amedas/const/amedastable.json", timeout=60).json(); print("OUT stations", len(t)); k = list(t)[0]; print("OUT sample", k, json.dumps(t[k], ensure_ascii=False))
+H = {c: v for c, v in t.items() if len(v.get("elems", "")) >= 7 and v["elems"][6] != "0"}; print("OUT humidity stations", len(H)); al = sorted((v["alt"], v["kjName"], v["type"]) for v in H.values()); [print("OUT >=", a, sum(x[0] >= a for x in al)) for a in (200, 300, 400, 500, 700, 800, 1000, 1200, 1500)]; print("OUT highest", al[-45:])
+for u in ("https://www.data.jma.go.jp/risk/obsdl/index.php", "https://www.data.jma.go.jp/risk/obsdl/top/help2.html", "https://www.data.jma.go.jp/risk/obsdl/top/help3.html", "https://www.data.jma.go.jp/risk/obsdl/top/help.html", "https://www.data.jma.go.jp/robots.txt"):
+    r = S.get(u, timeout=60); r.encoding = r.apparent_encoding; x = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", r.text, flags=re.S)); print("OUT ##", u, r.status_code, len(r.text)); [print("OUT  ..", x[max(0, m.start() - 160):m.end() + 200]) for m in list(re.finditer("自動|アクセス|上限|大量|ツール|プログラム|Disallow", x))[:8]]
+r = S.post("https://www.data.jma.go.jp/risk/obsdl/top/element", data=dict(aggrgPeriod="9", isTypeNumber="1"), timeout=60); x = r.text; print("OUT elements", r.status_code, len(x)); print("OUT", re.findall(r'(?:name|id|value)="[^"]*"[^>]*>\s*(?:<[^>]+>)*\s*([^<]{2,20})', x)[:60]); print("OUT", re.findall(r'<input[^>]+>', x)[:40])
+r = S.post("https://www.data.jma.go.jp/risk/obsdl/top/station", data=dict(pd="48"), timeout=60); x = r.text; print("OUT station page", r.status_code, len(x)); i = x.find("stid"); print("OUT", x[i - 300:i + 1500])
