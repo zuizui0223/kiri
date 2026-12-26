@@ -1,3 +1,7 @@
+> **[V1.2 をご利用ください / Use V1.2](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v1.2)**  
+> V1・V1.1には最大数百 m の位置ずれがあります。V1.2では衛星画像の位置と雲頂高度による視差を補正しました。  
+> V1 and V1.1 can be displaced by several hundred metres. V1.2 corrects image registration and cloud-height parallax.
+
 # kiri slope cloud V1.1
 **Daytime low-cloud frequency on the mountain slopes of Japan (500 m and 100 m)**
 日本の山の斜面に、昼に低い雲がかかる頻度（500 m・100 m）

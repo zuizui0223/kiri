@@ -1,0 +1,52 @@
+name: Check the published V1.2 ZIP and derive the upper-cloud sensitivity map
+on:
+  workflow_dispatch:
+  push:
+    branches: [docs/v12-usage-20261226]
+    paths: ['docs/v12/audit.py','.github/workflows/v12-sensitivity.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Verify the public archive and all member checksums
+        run: |
+          curl -fsSL --retry 3 https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.2/slope-cloud-v1.2.zip -o v12.zip
+          echo "f33f3e08535566499c70d891e902c477e3463c7f0cd0bc54a3243774973670f7  v12.zip" | sha256sum -c -
+          unzip -q v12.zip -d dataset
+          cd dataset
+          sha256sum -c SHA256SUMS.txt
+      - name: Recalculate maps and compare all 72 validation cells
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-gdal python3-matplotlib python3-scipy
+          cd dataset
+          /usr/bin/python3 ../docs/v12/audit.py
+          /usr/bin/python3 - <<'PY'
+          import numpy as np
+          from osgeo import gdal
+          def cells(p):return np.loadtxt(p,delimiter=",",skiprows=1)
+          a=cells("sensitivity_by_cell.csv")
+          assert a.shape==(72,7) and a[:,2].sum()==898267
+          np.testing.assert_allclose(a,cells("../docs/v12/sensitivity_by_cell.csv"),atol=0.00011)
+          d=gdal.Open("kiri_v12_sensitivity.tif")
+          assert (d.RasterXSize,d.RasterYSize,d.RasterCount)==(5000,4400,3)
+          assert (d.GetRasterBand(3).ReadAsArray()!=-9999).sum()==898267
+          PY
+          cp ../docs/v12/README.md .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kiri-v12-sensitivity
+          path: |
+            dataset/kiri_v12_sensitivity.tif
+            dataset/comparison.jpg
+            dataset/sensitivity_by_cell.csv
+            dataset/README.md
+            dataset/ATTRIBUTION.md
+            dataset/LICENSE.txt
+            dataset/CITATION.cff
+          if-no-files-found: error
