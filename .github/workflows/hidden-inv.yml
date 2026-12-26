@@ -1,0 +1,26 @@
+name: ERA5 inversion position at mountain sites
+on:
+  push:
+    branches: [analysis/hidden-local-20261226]
+    paths: ['.github/workflows/hidden-inv.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  era:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        month: ["2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10"]
+        part: [0,1]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51727407577, name: sj-px, github-token: '${{ github.token }}', path: p}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51952618272, name: hidden-sites, github-token: '${{ github.token }}', path: obs}
+      - run: pip install -q numpy pandas scipy xarray gcsfs zarr
+      - run: python -u scripts/hidden_inv.py ${{ matrix.month }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'inv-${{ matrix.month }}-${{ matrix.part }}', path: result, if-no-files-found: error}
