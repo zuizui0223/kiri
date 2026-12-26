@@ -1,0 +1,150 @@
+name: Physical MoE ablation and unseen months
+on:
+  push:
+    branches: ['analysis/dogma-microphysics-japan-20261226']
+    paths: ['.github/workflows/dogma-moe-ablation.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+concurrency: {group: dogma-moe-ablation, cancel-in-progress: false}
+env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '2', MKL_NUM_THREADS: '2'}
+jobs:
+  ceiling-ablation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn xgboost catboost
+      - run: python scripts/dogma_moe_ablation.py --test
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51923487194, name: 'moe-ceiling', path: train}
+      - run: python -u scripts/dogma_moe_ablation.py --task ceiling --mode cv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ceiling-ablation', path: ablationout, retention-days: 90}
+  fog-holdout-feature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: {month: ['2024-02','2024-08','2024-11','2025-05']}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests xarray "zarr>=3" gcsfs
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50675814891, name: 's2g-stations', path: s2st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, name: 'sc-stations', path: sc}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51529578567, name: 'ml-truth', path: tr/isd}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51529578567, name: 'ml-dem', path: dem}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51529578567, name: 'ml-f-${{ matrix.month }}', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: 'sj-px', path: p}
+      - run: python -u scripts/dogma_regime_moe.py prepare --panel fog
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'moe-fog-holdout-${{ matrix.month }}', path: moeout, retention-days: 90}
+  fog-ablation-transfer:
+    needs: fog-holdout-feature
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn xgboost catboost
+      - name: Wait for frozen discovery extraction
+        run: |
+          for i in $(seq 1 120); do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51923487194" --jq '.status') || status=unknown
+            echo "Discovery $status"
+            if [ "$status" = completed ]; then break; fi
+            sleep 60
+          done
+          gh run download 51923487194 --repo "$GITHUB_REPOSITORY" --pattern 'moe-fog-features-*' --dir train
+          find train -name features.csv.gz
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'moe-fog-holdout-*', path: holdout}
+      - run: python -u scripts/dogma_moe_ablation.py --task fog --models xgb,cat,hist --mode both
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'fog-ablation-transfer', path: ablationout, retention-days: 90}
+  ceiling-station-holdout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: {KIRI_SAMPLE_START: '2026-07-01', KIRI_SAMPLE_END: '2026-08-31'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests xarray "zarr>=3" gcsfs h5py fsspec aiohttp beautifulsoup4
+      - run: python scripts/dogma_microphysics_japan.py test
+      - run: python -u scripts/dogma_microphysics_japan.py prep
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ceiling-holdout-stations', path: dogout, retention-days: 90}
+  ceiling-extract-holdout:
+    needs: ceiling-station-holdout
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    env: {KIRI_SAMPLE_START: '2026-07-01', KIRI_SAMPLE_END: '2026-08-31'}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: {part: [0,1,2,3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests xarray "zarr>=3" gcsfs h5py fsspec aiohttp beautifulsoup4
+      - uses: actions/download-artifact@v4
+        with: {name: ceiling-holdout-stations, path: inputs}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: 'sj-px', path: p}
+      - run: python -u scripts/dogma_microphysics_japan.py extract --part ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ceiling-holdout-part-${{ matrix.part }}', path: dogout, retention-days: 90}
+  ceiling-transfer:
+    needs: ceiling-extract-holdout
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn xgboost catboost requests xarray "zarr>=3" gcsfs h5py fsspec
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'ceiling-holdout-part-*', path: parts}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: 'sj-px', path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51923487194, name: 'moe-ceiling', path: train}
+      - run: |
+          python -u scripts/dogma_microphysics_japan.py score
+          mkdir -p source holdout
+          if [ -f dogout/matched.csv ]; then
+            cp dogout/matched.csv source/
+            python -u scripts/dogma_regime_moe.py prepare --panel ceiling
+            cp moeout/features.csv.gz holdout/
+          fi
+          python -u scripts/dogma_moe_ablation.py --task ceiling --mode transfer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ceiling-unseen-month-transfer', path: ablationout, retention-days: 90}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ceiling-holdout-matchups', path: dogout, retention-days: 90}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ceiling-holdout-features', path: moeout, retention-days: 90}
