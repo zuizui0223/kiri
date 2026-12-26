@@ -44,9 +44,10 @@ a["baseline"]=(a.code==1).astype(float)
 a["fold"]=a.area.map({k:i%5 for i,k in enumerate(sorted(a.area.unique()))})
 a["slot"]=a.utc.dt.strftime("%m%d%H%M")
 # Paired negative control: use counterpart year's actual upper cloud as a mask on visible slope pixels.
-a["other"]=4045-a.yr
+a["other"]=4049-a.yr
 slope=a[a.panel=="slope"].copy()
 slope=slope.merge(slope[["station","yr","slot","hidden"]].rename(columns={"yr":"other","hidden":"fake"}),on=["station","other","slot"],how="left",validate="1:1")
+assert slope.fake.eq(1).any() and slope.fake.eq(0).any()
 m=pd.read_csv("obs/metar.csv.gz")
 m["time"]=pd.to_datetime(m.t,utc=True).dt.tz_localize(None).astype("datetime64[ns]")
 loc.to_csv(out/"grid.csv",index=False)

@@ -27,7 +27,7 @@ def evaluate(label,year,s,models,base,ref="truth",minimum=5):
         rows.append([label,year,k,len(s),len(r),s[ref].mean(),s[k].mean(),100*(s[k]-s[ref]).abs().mean(),rho(s[ref],s[k]),r[k].mean()])
     for k in models:
         if k==base:continue
-        for key,v in [("MAE_pp",100*((s[k]-s[ref]).abs()-(s[base]-s[ref]).abs()).groupby(s.area).agg(["sum","count"])),("rho",r[k]-r[base])]:
+        for key,v in [("MAE_pp",(100*((s[k]-s[ref]).abs()-(s[base]-s[ref]).abs())).groupby(s.area).agg(["sum","count"])),("rho",r[k]-r[base])]:
             if len(v)<2:continue
             ix=rng.integers(len(v),size=(3000,len(v)))
             if key=="rho":
@@ -59,6 +59,7 @@ for yr,t in d[(d.hidden==0)&d.fake.notna()].groupby("yr"):
     st=t.groupby("station")[["baseline","fake","zero","filled","visible"]].mean().rename(columns={"baseline":"truth"}).join(loc[["area"]])
     st=st.loc[t.groupby("station").size()>=30]
     evaluate("artificial",yr,st,["zero","visible","filled"],"zero")
+assert {x[1] for x in rows if x[0]=="artificial"}=={2024,2025}
 # Landsat is a spatial proxy, not truth for what is underneath an opaque cloud.
 RG={"yakushima": ("屋久島", 130.36, 30.21, 130.70, 30.47), "kyushu": ("九州山地", 131.0, 32.35, 131.4, 32.70), "ishizuchi": ("石鎚", 133.0, 33.62, 133.4, 33.92), "tsurugi": ("剣山", 133.9, 33.7, 134.25, 34.0), "odai": ("大台ヶ原", 135.9, 34.0, 136.25, 34.35),
       "hakusan": ("白山", 136.6, 36.0, 136.95, 36.3), "kitaalps": ("北アルプス", 137.5, 36.2, 137.85, 36.65), "minamialps": ("南アルプス", 138.05, 35.45, 138.4, 35.85), "nikko": ("日光", 139.3, 36.6, 139.7, 36.95), "iide": ("飯豊・朝日", 139.65, 37.8, 140.0, 38.3),
