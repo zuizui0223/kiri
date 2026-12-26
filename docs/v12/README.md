@@ -1,5 +1,7 @@
 # V1.2 上層雲の影響を調べる補助データ
 
+> 新しい版があります：[V1.3](../v13/README.md)。A newer version is available.
+
 [元データ](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v1.2) · [作成コード](https://github.com/zuizui0223/kiri/blob/main/docs/v12/audit.py) · [区画別集計](https://github.com/zuizui0223/kiri/blob/main/docs/v12/sensitivity_by_cell.csv)
 
 V1.2の500 m格子で、5〜10月に上層雲が下を隠した時刻の扱いを変えた場合の差を示します。値が大きい場所では、2通りの頻度で解析を繰り返し、推定結果の変化を確認してください。差の大きさだけでは、真の低層雲頻度や推定誤差は分かりません。
