@@ -11,7 +11,7 @@ jobs:
     steps:
       - run: |
           pip install -q requests h5py fsspec aiohttp numpy
-          cat > /tmp/p.py <<'P'
+          mkdir -p /tmp/s; cat > /tmp/s/p.py <<'P'
           import requests, re, time, fsspec, h5py, numpy as np
           def ls(b, p, d="/", n=1000):
               r = requests.get(f"https://{b}.s3.amazonaws.com/", params={"list-type": 2, "prefix": p, "delimiter": d, "max-keys": n}, timeout=60); return re.findall(r"<Prefix>([^<]+)</Prefix>", r.text)[1:], list(zip(re.findall(r"<Key>([^<]+)</Key>", r.text), map(int, re.findall(r"<Size>(\d+)</Size>", r.text)))), r.status_code
@@ -37,4 +37,4 @@ jobs:
                   for q in f:
                       if hasattr(f[q], "shape"): print("OUT var", q, f[q].shape, f[q].dtype, {z: str(f[q].attrs[z])[:70] for z in f[q].attrs if z in ("long_name", "flag_meanings", "units", "_FillValue")})
           P
-          python -I /tmp/p.py
+          cd /tmp/s && python p.py
