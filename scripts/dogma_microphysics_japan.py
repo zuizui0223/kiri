@@ -1,5 +1,5 @@
 """Fixed Japan daytime pilot. Source schema and failures are explicit; unresolved is NaN."""
-import argparse, io, json, re, tarfile, hashlib
+import argparse, io, json, re, tarfile, hashlib, os
 from datetime import datetime, timezone
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +9,11 @@ from scipy.stats import spearmanr
 from sklearn.metrics import average_precision_score, roc_auc_score, cohen_kappa_score
 
 OUT=Path("dogout"); B="noaa-nesdis-n20-pds"
+START=os.getenv("KIRI_SAMPLE_START","2026-09-25"); END=os.getenv("KIRI_SAMPLE_END","2026-12-26")
+def sample_days():
+    days=pd.date_range(START,END)
+    if os.getenv("KIRI_SAMPLE_START"):return days[days.dayofweek==0]
+    return days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
 PRODS=("CloudMask","CloudDCOMP","CloudHeight","CloudBase")
 def xyz(a,o):
     a,o=np.radians(a),np.radians(o)
@@ -105,7 +110,7 @@ def read_station(s):
             print("NOAA_NON_CSV",s,u,str(e)[:100],flush=True)
     if a is None:return pd.DataFrame()
     a["t"]=pd.to_datetime(a.DATE,utc=True,errors="coerce")
-    a=a[a.t.between("2026-09-25","2026-12-27")].copy()
+    a=a[a.t.between(START,str((pd.Timestamp(END)+pd.Timedelta(days=1)).date()))].copy()
     if not len(a): return pd.DataFrame()
     def col(c):return a[c].fillna("") if c in a else pd.Series("",index=a.index)
     vis=col("VIS").str.split(","); v=pd.to_numeric(vis.str[0],errors="coerce")
@@ -135,7 +140,7 @@ def jma_fallback():
             if s["elev"]>=250 and s["end_year"]>=2026:
                 s.update(prec_no=p,sid="JMA"+str(s["block_no"]));stations.append(s)
     S=pd.DataFrame(stations).drop_duplicates("sid") if stations else pd.DataFrame(columns=["sid","lat","lon","elev"])
-    days=pd.date_range("2026-09-25","2026-12-26");days=days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
+    days=sample_days()
     def one(st):
         rows=[]
         for day in days:
@@ -185,7 +190,7 @@ def iem_panel():
         rows.append(dict(sid="IEM:"+sid,station=sid,name=p.get("sname",p.get("name","")),lat=coords[1],lon=coords[0],elev=p.get("elevation",p.get("elev",np.nan))))
     S=pd.DataFrame(rows);S.elev=pd.to_numeric(S.elev,errors="coerce")
     S=S[S.lat.between(24,46)&S.lon.between(122,147)].dropna(subset=["elev"]).drop_duplicates("sid")
-    days=pd.date_range("2026-09-25","2026-12-26");days=days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
+    days=sample_days()
     def one(day):
         end=day+pd.Timedelta(days=1)
         params=[("network","JP__ASOS"),("data","all"),("year1",day.year),("month1",day.month),("day1",day.day),("year2",end.year),("month2",end.month),("day2",end.day),("tz","Etc/UTC"),("format","onlycomma"),("latlon","yes"),("elev","yes"),("missing","M"),("trace","T"),("direct","no"),("report_type",3),("report_type",4)]
@@ -256,7 +261,7 @@ def probe():
     (OUT/"satellite_schema.json").write_text(json.dumps(report,indent=2))
 def extraction(part):
     OUT.mkdir(exist_ok=True)
-    days=pd.date_range("2026-09-25","2026-12-26"); days=days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
+    days=sample_days()
     days=np.array_split(days,4)[part]
     st=pd.read_csv("inputs/stations.csv",dtype={"sid":str}); obs=pd.read_csv("inputs/obs.csv",dtype={"sid":str});obs.t=pd.to_datetime(obs.t,utc=True)
     st=st[st.sid.isin(obs.sid)].reset_index(drop=True)
