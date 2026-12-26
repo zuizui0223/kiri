@@ -1,0 +1,5 @@
+mountain,pixels,r_elevation_only,r_500m_product,r_100m_product,landsat_reliability,r_100m_noise_corrected
+Tanzawa,58200,0.61,0.60,0.76,0.68,0.92
+Yatsugatake,57464,0.30,0.26,0.44,0.23,0.91
+Hikosan,61772,0.37,0.26,0.42,0.28,0.79
+Hachimantai-Iwate,84257,0.28,0.16,0.31,0.18,0.75

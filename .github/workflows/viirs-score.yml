@@ -23,10 +23,12 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 51883493812, name: cl-p2-rest-2026, path: cl/b}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51884349916, pattern: 'vi-*', path: vi}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: v13-y-2026, path: y}
       - run: python -u -W ignore scripts/viirs.py score
       - uses: actions/upload-artifact@v4
         with: {name: viirs-score, path: res, retention-days: 90}
       - run: |
           cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
           git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A; git commit -qm "VIIRS afternoon check"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/viirs-afternoon
+          git add -A; git commit -qm "VIIRS afternoon check"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/viirs-afternoon-v13
