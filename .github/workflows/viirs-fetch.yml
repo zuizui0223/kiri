@@ -1,0 +1,21 @@
+name: VIIRS fetch
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/viirs-fetch.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  fetch:
+    strategy: {fail-fast: false, max-parallel: 8, matrix: {sat: [npp, j01, j02], part: [0, 1, 2, 3]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/viirs.py fetch ${{ matrix.sat }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'vi-${{ matrix.sat }}-${{ matrix.part }}', path: vi, retention-days: 90, if-no-files-found: error}
