@@ -1,0 +1,13 @@
+name: GK2A probe
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/gk2a-probe.yml', 'scripts/gk2a_probe.py']
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests h5py fsspec aiohttp numpy && python -u scripts/gk2a_probe.py
