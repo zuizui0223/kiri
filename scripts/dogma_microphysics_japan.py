@@ -92,11 +92,18 @@ def station_meta():
     return s[(s.ctry=="JA")&s.lat.between(24,46)&s.lon.between(122,147)&s.elev.ge(0)].dropna(subset=["lat","lon","elev"]).reset_index(drop=True)
 def read_station(s):
     from mountain_truth import GH, get as req
-    r=req(GH.format(y=2026,sid=s),tries=2,sleep=0)
-    if r is None:
-        r=req(f"https://www.ncei.noaa.gov/data/global-hourly/access/2026/{s}.csv",tries=2,sleep=0)
-    if r is None:return pd.DataFrame()
-    a=pd.read_csv(io.StringIO(r.text),dtype=str,low_memory=False)
+    a=None
+    for u in [GH.format(y=2026,sid=s),f"https://www.ncei.noaa.gov/data/global-hourly/access/2026/{s}.csv"]:
+        try:
+            r=req(u,tries=2,sleep=0)
+            if r is None:continue
+            v=pd.read_csv(io.StringIO(r.text),dtype=str,low_memory=False)
+            if not {"DATE","VIS"}.issubset(v.columns):
+                print("NOAA_SCHEMA_REJECT",s,u,list(v.columns)[:5],flush=True);continue
+            a=v;break
+        except (pd.errors.ParserError,pd.errors.EmptyDataError,ValueError) as e:
+            print("NOAA_NON_CSV",s,u,str(e)[:100],flush=True)
+    if a is None:return pd.DataFrame()
     a["t"]=pd.to_datetime(a.DATE,utc=True,errors="coerce")
     a=a[a.t.between("2026-09-25","2026-12-27")].copy()
     if not len(a): return pd.DataFrame()
@@ -158,18 +165,95 @@ def jma_fallback():
     with ThreadPoolExecutor(4) as ex: a=list(ex.map(one,S.itertuples()))
     a=[x for x in a if len(x)]
     return S,pd.concat(a) if a else pd.DataFrame(columns=["sid","t","vis","fog","cbh_agl","report"])
+def iem_panel():
+    """Independent source transport for METAR cloud-ceiling height and visibility; not new airport sites by definition."""
+    base="https://mesonet.agron.iastate.edu"
+    alt="https://iem.weather.im"
+    features=None
+    for host in (base,alt):
+        try:
+            r=requests.get(host+"/geojson/network/JP__ASOS.geojson",timeout=45);r.raise_for_status()
+            features=r.json()["features"];break
+        except Exception as e: print("IEM_META_FAIL",host,str(e)[:120],flush=True)
+    if not features:
+        print("IEM metadata unavailable; cannot certify location",flush=True);return pd.DataFrame(),pd.DataFrame()
+    rows=[]
+    for x in features:
+        p=x["properties"];coords=x["geometry"]["coordinates"]
+        sid=str(p.get("sid",x.get("id",""))).strip()
+        if not sid:continue
+        rows.append(dict(sid="IEM:"+sid,station=sid,name=p.get("sname",p.get("name","")),lat=coords[1],lon=coords[0],elev=p.get("elevation",p.get("elev",np.nan))))
+    S=pd.DataFrame(rows);S.elev=pd.to_numeric(S.elev,errors="coerce")
+    S=S[S.lat.between(24,46)&S.lon.between(122,147)].dropna(subset=["elev"]).drop_duplicates("sid")
+    days=pd.date_range("2026-09-25","2026-12-26");days=days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
+    def one(day):
+        end=day+pd.Timedelta(days=1)
+        params=[("network","JP__ASOS"),("data","all"),("year1",day.year),("month1",day.month),("day1",day.day),("year2",end.year),("month2",end.month),("day2",end.day),("tz","Etc/UTC"),("format","onlycomma"),("latlon","yes"),("elev","yes"),("missing","M"),("trace","T"),("direct","no"),("report_type",3),("report_type",4)]
+        for host in (base,alt):
+            try:
+                rr=requests.get(host+"/cgi-bin/request/asos.py",params=params,timeout=100);rr.raise_for_status()
+                a=pd.read_csv(io.StringIO(rr.text),comment="#",dtype=str)
+                if not {"station","valid","vsby","skyc1","skyl1","wxcodes"}.issubset(a.columns):raise ValueError(str(list(a.columns)[:12]))
+                a=a[a.station.isin(S.station)].copy();a["t"]=pd.to_datetime(a.valid,utc=True,errors="coerce");a=a[a.t.dt.hour.between(2,6)]
+                vis=pd.to_numeric(a.vsby,errors="coerce")*1609.344
+                wx=a.wxcodes.fillna("").str.upper();isfog=wx.str.contains(r"(?:^|\s)[+-]?(?:FZ)?FG(?:\s|$)",regex=True)
+                # MIFG, BCFG and PRFG are not general station fog; ambiguous low visibility is excluded.
+                fog=np.where((vis<1000)&isfog,1.,np.where((vis>=1000)&~isfog,0.,np.nan))
+                layer=[]
+                for k in range(1,5):
+                    h=pd.to_numeric(a.get(f"skyl{k}",pd.Series(np.nan,index=a.index)),errors="coerce")*.3048
+                    cv=a.get(f"skyc{k}",pd.Series("",index=a.index))
+                    layer.append(h.where(cv.isin(["BKN","OVC"])&h.between(0,10000)))
+                cb=pd.concat(layer,axis=1).min(axis=1)
+                out=pd.DataFrame(dict(sid="IEM:"+a.station,t=a.t,vis=vis,fog=fog,cbh_agl=cb,report="METAR_IEM",source="IEM"))
+                print("IEM",day.date(),len(out),"fog",int(out.fog.sum()),"CBH",int(out.cbh_agl.notna().sum()),flush=True);return out
+            except Exception as e:print("IEM_FAIL",day.date(),host,str(e)[:160],flush=True)
+        return pd.DataFrame()
+    with ThreadPoolExecutor(3) as ex: q=list(ex.map(one,days))
+    q=[x for x in q if len(x)]
+    return S,pd.concat(q,ignore_index=True) if q else pd.DataFrame()
 def prep():
-    OUT.mkdir(exist_ok=True);s=station_meta();s.to_csv(OUT/"stations.csv",index=False)
+    OUT.mkdir(exist_ok=True)
+    s=station_meta()
     with ThreadPoolExecutor(6) as ex: a=list(ex.map(read_station,s.sid))
     a=[x for x in a if len(x)]
-    if a:
-        o=pd.concat(a)
-    else:
-        print("NOAA current archive unavailable; using official JMA hourly observations",flush=True)
-        s,o=jma_fallback()
+    o=pd.concat(a,ignore_index=True) if a else pd.DataFrame(columns=["sid","t","vis","fog","cbh_agl","report"])
+    # Keep IEM as a separate supplementary airport cohort; do not count duplicate locations as distinct evidence.
+    s=s[s.sid.isin(o.sid)].copy();s["source"]="NOAA";o["source"]="NOAA"
+    iS,iO=iem_panel()
+    if len(iO):
+        iS=iS[iS.sid.isin(iO.sid)].copy()
+        if len(s):
+            dist,_=cKDTree(xyz(s.lat,s.lon)).query(xyz(iS.lat,iS.lon));iS=iS[dist*6371>2]
+        iO=iO[iO.sid.isin(iS.sid)];iS["source"]="IEM";s=pd.concat([s,iS],ignore_index=True);o=pd.concat([o,iO],ignore_index=True)
+    # JMA mountain visibility is not dependent on NOAA/IEM airport availability.
+    try:
+        jS,jO=jma_fallback()
+        if len(jO):
+            jS=jS[jS.sid.isin(jO.sid)].copy()
+            if len(s):
+                ds,_=cKDTree(xyz(s.lat,s.lon)).query(xyz(jS.lat,jS.lon));jS=jS[ds*6371>2]
+            jO=jO[jO.sid.isin(jS.sid)].copy();jS["source"]="JMA";jO["source"]="JMA"
+            s=pd.concat([s,jS],ignore_index=True);o=pd.concat([o,jO],ignore_index=True)
+    except Exception as e:print("JMA_PANEL_FAIL",str(e)[:200],flush=True)
     s.to_csv(OUT/"stations.csv",index=False);o.to_csv(OUT/"obs.csv",index=False)
     print("STATIONS",len(s),"with reports",o.sid.nunique(),"rows",len(o),"fog",int(o.fog.sum()),"CBH",int(o.cbh_agl.notna().sum()),flush=True)
+    if len(o):print("SOURCE_COUNTS",o.groupby("source").agg(rows=("sid","size"),sites=("sid","nunique"),fog=("fog","sum"),cbh=("cbh_agl","count")).to_string(),flush=True)
     if o.empty:print("NO matched-year observations; satellite retrieval schema audit only",flush=True)
+
+def probe():
+    OUT.mkdir(exist_ok=True); day=pd.Timestamp("2026-09-30")
+    ks={p:ls(p,day) for p in PRODS};common=sorted(set.intersection(*(set(ks[p]) for p in PRODS)))
+    print("PROBE_LIST",{p:len(v) for p,v in ks.items()},"common",len(common),flush=True)
+    with ThreadPoolExecutor(8) as ex: ok=list(ex.map(corners,[ks["CloudMask"][g] for g in common]))
+    chosen=[g for g,h in zip(common,ok) if h];print("PROBE_JAPAN",len(chosen),flush=True)
+    if not chosen:raise RuntimeError("no co-located Japan granules")
+    g=chosen[len(chosen)//2]; report={}
+    for p in PRODS:
+        with get(ks[p][g]) as f:
+            report[p]={n:{"shape":v.shape,"attrs":attrs(v)} for n,v in f.items() if isinstance(v,h5py.Dataset) and v.ndim==2}
+            print("PROBE_FIELDS",p,json.dumps(report[p]),flush=True)
+    (OUT/"satellite_schema.json").write_text(json.dumps(report,indent=2))
 def extraction(part):
     OUT.mkdir(exist_ok=True)
     days=pd.date_range("2026-09-25","2026-12-26"); days=days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
@@ -254,7 +338,7 @@ def extraction(part):
                         dogma=dog,micro=base,micro_f03=float(micro(tau[a,c],r[a,c],top1,.3)) if valid else np.nan,micro_f1=float(micro(tau[a,c],r[a,c],top1,1.)) if valid else np.nan,
                         noaa=ob,era=eb,lowcloud=-10000. if clear else min(3000-top1,top1-zst) if valid else np.nan,
                         dogma_score=sc(dog),micro_score=sc(base),noaa_score=sc(ob),era_score=sc(eb),
-                        fog=match.fog,visibility=match.vis,cbh_obs=float(match.cbh_agl)+zst if pd.notna(match.cbh_agl) else np.nan,report=match.report))
+                        fog=match.fog,visibility=match.vis,cbh_obs=float(match.cbh_agl)+zst if pd.notna(match.cbh_agl) else np.nan,report=match.report,source=match.get("source","unknown")))
                 audit.append(dict(granule=g,status="ok",rows=len(rows)))
             except Exception as e: print("GRANULE_FAIL",g,type(e).__name__,str(e)[:500],flush=True);audit.append(dict(granule=g,status=type(e).__name__+":"+str(e)[:300]))
             finally:
@@ -273,7 +357,7 @@ def scoring():
     d=pd.concat(a).sort_values("distance_km").drop_duplicates(["sid","obs_t"])
     d.to_csv(OUT/"matched.csv",index=False)
     rows=[]
-    for name,sub in [("mountain",d[d.elev>=500]),("mid",d[d.elev.between(250,499.999)]),("all",d)]:
+    for name,sub in [("mountain",d[d.elev>=500]),("mid",d[d.elev.between(250,499.999)]),("all",d)]+[(str(k),v) for k,v in d.groupby("source")]:
         for task,truth,models in [("base","cbh_obs",["dogma","micro","noaa","era"]),("fog","fog",["lowcloud","dogma_score","micro_score","noaa_score","era_score"])]:
             sample=sub[sub[truth].notna()].copy()
             for support in ["individual","common"]:
@@ -292,7 +376,7 @@ def scoring():
                     rows.append(row)
     # Pairwise common support, independent of other competitors. Bootstrap dates and sites separately.
     comparisons=[];rng=np.random.default_rng(20261226)
-    for group,sub in [("mountain",d[d.elev>=500]),("mid",d[d.elev.between(250,499.999)]),("all",d)]:
+    for group,sub in [("mountain",d[d.elev>=500]),("mid",d[d.elev.between(250,499.999)]),("all",d)]+[(str(k),v) for k,v in d.groupby("source")]:
         for truth,models,base_models in [("cbh_obs",["dogma","micro"],["noaa","era"]),("fog",["dogma_score","micro_score"],["lowcloud","noaa_score","era_score"])]:
             for m in models:
                 for b in base_models:
@@ -340,5 +424,5 @@ def camera():
     selected.to_csv(OUT/"camera_labels_BLIND.csv",index=False)
     print("BLIND_IMAGES",len(selected),"cameras",selected.cam.nunique(),flush=True)
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("mode",choices=["test","prep","extract","score","camera"]);p.add_argument("--part",type=int,default=0);a=p.parse_args()
-    {"test":test,"prep":prep,"extract":lambda:extraction(a.part),"score":scoring,"camera":camera}[a.mode]()
+    p=argparse.ArgumentParser();p.add_argument("mode",choices=["test","prep","extract","score","camera","probe"]);p.add_argument("--part",type=int,default=0);a=p.parse_args()
+    {"test":test,"prep":prep,"extract":lambda:extraction(a.part),"score":scoring,"camera":camera,"probe":probe}[a.mode]()
