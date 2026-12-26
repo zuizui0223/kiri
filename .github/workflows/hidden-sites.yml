@@ -1,0 +1,15 @@
+name: Hidden cloud site grid
+on:
+  push:
+    branches: [analysis/v13-hidden-cloud-20261226]
+    paths: ['scripts/hidden_sites.py']
+permissions: {contents: read}
+jobs:
+  grid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas requests
+      - run: python -u scripts/hidden_sites.py
+      - uses: actions/upload-artifact@v4
+        with: {name: hidden-sites, path: obs}
