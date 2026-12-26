@@ -8,9 +8,9 @@ concurrency: {group: gk2a, cancel-in-progress: true}
 env: {PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib'}
 jobs:
   fetch:
-    strategy: {fail-fast: false, max-parallel: 12, matrix: {m: ['2023-08','2023-09','2023-10','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10']}}
+    strategy: {fail-fast: false, max-parallel: 12, matrix: {m: ['2025-06']}}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +33,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
-        with: {pattern: 'gk-*', path: g}
+        with: {github-token: '${{ github.token }}', run-id: 51959916701, pattern: 'gk-20*', path: g}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'gk-20*', path: g}
+      - run: ls g | wc -l && [ $(ls g | wc -l) = 21 ]
       - run: python -u -W ignore scripts/gk2a.py classify
       - uses: actions/upload-artifact@v4
         with: {name: gk-class, path: gy, retention-days: 90, if-no-files-found: error}

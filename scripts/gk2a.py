@@ -2,7 +2,6 @@
 import sys, glob, re, json
 from pathlib import Path
 from datetime import datetime, timezone
-from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slope_japan as sj, slope_v1 as sv, hima500 as hm
@@ -35,10 +34,18 @@ def fetch(month):
                 mu = sj.cosz(t.to_pydatetime(), la, lo); v = mc(D, [R - w[0], C - w[2]], order=1); return np.where((v >= 0) & (mu > .15), np.clip(v / np.maximum(mu, .15) * 2, 0, 250), 255).astype(np.uint8)
             except Exception as e: err = e  # noqa: BLE001
         print("OUT FAIL", t, type(err).__name__, str(err)[:90], flush=True); return None
-    A, K = [], []
-    with ThreadPoolExecutor(3) as ex:
-        for t, a in zip(T, ex.map(one, T)):
-            if a is not None: A.append(a); K.append(t.isoformat())
+    import multiprocessing as mp, time                                       # one process per scene: a cut-off source file can stall the reader for ever
+    def work(n):
+        a = one(T[n])
+        if a is not None: np.save(f"tmp/{n}.npy", a)
+    Path("tmp").mkdir(exist_ok=True); run, todo = {}, list(range(len(T)))
+    while run or todo:
+        while todo and len(run) < 3: n = todo.pop(0); run[n] = (mp.get_context("fork").Process(target=work, args=(n,)), time.time()); run[n][0].start()
+        for n, (pr, t0) in list(run.items()):
+            if not pr.is_alive(): pr.join(); run.pop(n)
+            elif time.time() - t0 > 240: pr.kill(); pr.join(); run.pop(n); print("OUT TIMEOUT", T[n], flush=True)
+        time.sleep(.2)
+    G_ = [n for n in range(len(T)) if Path(f"tmp/{n}.npy").exists()]; A, K = [np.load(f"tmp/{n}.npy") for n in G_], [T[n].isoformat() for n in G_]
     A = np.array(A); Path("g").mkdir(exist_ok=True)
     for c, k in enumerate(np.array_split(np.arange(len(z)), sj.NCH)): np.savez_compressed(f"g/c{c}_{month}.npz", a=A[:, k])
     h = np.array([pd.Timestamp(t).hour for t in K]); np.savez_compressed(f"g/m_{month}.npz", t=np.array(K), s=np.full(len(K), 1)); print("OUT", month, "scenes", len(K), "of", len(T), "missing %.3f" % (A == 255).mean(), {int(x): "median code %.0f" % np.median(A[h == x][:, ::50][A[h == x][:, ::50] < 255]) for x in HRS if (h == x).any()})
