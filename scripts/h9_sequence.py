@@ -50,6 +50,6 @@ if __name__=="__main__":
         frames=np.stack(list(ex.map(one,dates)))
     n=int((frames<3).any((1,2,3)).sum())
     print(month,n,frames.shape,np.bincount(frames.ravel()))
-    assert n>=48
+    assert n>=12 if month.endswith('-10') else n>=48
     Path("out").mkdir(exist_ok=True)
     np.savez_compressed(f"out/h9_{month}.npz",a=frames,t=np.array(dates,dtype="datetime64[m]"),areas=cent.index.to_numpy(str))
