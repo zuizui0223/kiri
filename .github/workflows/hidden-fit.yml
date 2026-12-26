@@ -2,7 +2,7 @@ name: Hidden lower cloud transfer to held-out years and areas
 on:
   push:
     branches: [analysis/v13-hidden-cloud-20261226]
-    paths: ['.github/workflows/hidden-fit.yml','scripts/hidden_fit.py']
+    paths: ['.github/workflows/hidden-fit.yml','scripts/hidden_fit.py','scripts/hidden_eval.py']
 permissions: {contents: read, actions: read}
 jobs:
   fit:
@@ -23,3 +23,13 @@ jobs:
       - run: python -u scripts/hidden_fit.py
       - uses: actions/upload-artifact@v4
         with: {name: hidden-fit, path: out, if-no-files-found: error}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51801305147, pattern: 'season-ls-*', path: ls}
+      - run: |
+          curl -fsSL --retry 3 https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.2/slope-cloud-v1.2.zip -o v12.zip
+          echo "f33f3e08535566499c70d891e902c477e3463c7f0cd0bc54a3243774973670f7  v12.zip" | sha256sum -c -
+          unzip -q v12.zip -d v12
+          mv out pred
+          python -u scripts/hidden_eval.py
+      - uses: actions/upload-artifact@v4
+        with: {name: hidden-validation, path: results, if-no-files-found: error}

@@ -57,7 +57,7 @@ core=["elev","hour","month","speed"]
 vertical=["under","near","lower","middle","above","upper"]
 groups={"profile":vertical+["water_"+k for k in vertical],"base":["cb","contact","base_grid","no_base","zerr"],"terrain":["rise","barrier"]}
 allcols=core+sum(groups.values(),[])
-variants={"tree":allcols,**{"no_"+k:[f for f in allcols if f not in v] for k,v in groups.items()}}
+variants={"tree":allcols,**{"omit_"+k:[f for f in allcols if f not in v] for k,v in groups.items()}}
 def fit(train,cols,target):
     return HistGradientBoostingClassifier(max_iter=100,max_leaf_nodes=15,min_samples_leaf=45,l2_regularization=4,early_stopping=False,random_state=1226).fit(train[cols],train[target])
 for yr in [2024,2025]:
