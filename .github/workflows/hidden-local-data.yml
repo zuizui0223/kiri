@@ -1,0 +1,24 @@
+name: Build site-scale terrain and vertical contrasts
+on:
+  push:
+    branches: [analysis/hidden-local-20261226]
+    paths: ['.github/workflows/hidden-local-data.yml','scripts/hidden_local_data.py']
+permissions: {contents: read, actions: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958952232, pattern: 'inv-*', path: met, merge-multiple: true}
+      - run: pip install -q numpy pandas
+      - run: python scripts/hidden_local_data.py
+      - uses: actions/upload-artifact@v4
+        with: {name: local, path: local, if-no-files-found: error}
