@@ -1,0 +1,17 @@
+name: Identify published AC-TC variable and class mappings
+on:
+  push:
+    branches: [analysis/vertical-overlap-20261227]
+    paths: ['.github/workflows/vertical-class.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Check published EarthCARE4RCM variable names
+        run: |
+          curl -fsSL --retry 2 https://codeload.github.com/thirza-feenstra/EarthCARE4RCM/zip/refs/heads/main -o source.zip
+          unzip -q source.zip -d author
+          grep -inE 'target_classification|classif.*==|AC__TC|AC_TC|ACTC|simplif.*class|liquid.*class' $(find author -name '*.py') | cut -c 1-260 | head -100
