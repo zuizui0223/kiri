@@ -1,0 +1,51 @@
+name: Physical fog retrieval + tree comparison
+on:
+  push:
+    branches: ['analysis/dogma-microphysics-japan-20261226']
+    paths: ['.github/workflows/dogma-tree-benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dogma-tree-benchmark
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: '51888372102'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn lightgbm xgboost catboost
+      - run: python scripts/dogma_tree_benchmark.py --test
+      - name: Wait for immutable source artifact (bounded)
+        shell: bash
+        run: |
+          mkdir -p source treeout
+          for i in $(seq 1 180); do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.status') || status=unknown
+            echo "Source run $SOURCE_RUN status $status attempt $i"
+            if gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name dogma-microphysics-validation --dir source 2>/dev/null; then
+              echo "Source artifact downloaded"
+              break
+            fi
+            if [ "$status" = completed ]; then break; fi
+            sleep 90
+          done
+          if [ -f source/summary.json ]; then cat source/summary.json; cp source/summary.json treeout/source-summary.json; fi
+      - run: python -u scripts/dogma_tree_benchmark.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: dogma-tree-validation, path: treeout, retention-days: 90}
+      - if: always()
+        run: |
+          echo '### Physical retrieval + tree benchmark' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f treeout/summary.json ]; then cat treeout/summary.json >> "$GITHUB_STEP_SUMMARY"; fi
