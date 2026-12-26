@@ -1,0 +1,27 @@
+name: Vertical retrieval transfer versus fixed regional model
+on:
+  push:
+    branches: [analysis/vertical-overlap-20261227]
+    paths: ['.github/workflows/vertical-model.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999006262, pattern: 'vert-*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999766225, pattern: 'pair-*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51996282260, name: tracking, path: tracking, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958132931, name: nested, path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51959399078, name: local-results, path: prior, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u scripts/vertical_model.py
+      - uses: actions/upload-artifact@v4
+        with: {name: vertical-results, path: vertical_results, if-no-files-found: error}

@@ -58,6 +58,12 @@ def collocate(s):
 if __name__=="__main__":
     index=sys.argv[1]
     path=glob.glob("orbit/*.h5")[0]
+    with h5py.File(path) as f:
+        if "Retrieved/convergence_status" not in f:
+            print("Excluded orbit without convergence flags or elevation",path)
+            Path("colloc").mkdir(exist_ok=True)
+            Path("colloc/excluded.txt").write_text(path)
+            sys.exit(0)
     s=labels(path)
     s=s[~(s.lat.between(23,47)&s.lon.between(122,149))].copy()
     s["orbit"]=Path(path).name.split("_")[1]
