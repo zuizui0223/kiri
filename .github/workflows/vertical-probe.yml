@@ -1,0 +1,18 @@
+name: Vertical profile inventory
+on:
+  push:
+    branches: [analysis/vertical-overlap-20261227]
+    paths: ['.github/workflows/vertical-probe.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q requests numpy xarray zarr gcsfs
+      - run: python -u scripts/vertical_probe.py
+        env:
+          ESA_READY: ${{ secrets.MAAP_TOKEN != '' }}
+          NASA_READY: ${{ secrets.EARTHDATA_TOKEN != '' }}
+          JAXA_READY: ${{ secrets.GPORTAL_USER != '' }}
