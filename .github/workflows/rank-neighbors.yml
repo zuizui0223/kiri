@@ -1,0 +1,22 @@
+name: Mountain neighborhood and fixed forecast uncertainty checks
+on:
+  push:
+    branches: [analysis/local-rank-20261226]
+    paths: ['local/neighbors.py','.github/workflows/rank-neighbors.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51923832565, name: local-rank-results, github-token: '${{ github.token }}', path: out}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: OPENBLAS_NUM_THREADS=1 python local/neighbors.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rank-audit
+          path: out/*.csv
