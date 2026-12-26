@@ -48,13 +48,14 @@ def fetch(month):
     G_ = [n for n in range(len(T)) if Path(f"tmp/{n}.npy").exists()]; A, K = [np.load(f"tmp/{n}.npy") for n in G_], [T[n].isoformat() for n in G_]
     A = np.array(A); Path("g").mkdir(exist_ok=True)
     for c, k in enumerate(np.array_split(np.arange(len(z)), sj.NCH)): np.savez_compressed(f"g/c{c}_{month}.npz", a=A[:, k])
-    h = np.array([pd.Timestamp(t).hour for t in K]); np.savez_compressed(f"g/m_{month}.npz", t=np.array(K), s=np.full(len(K), 1)); print("OUT", month, "scenes", len(K), "of", len(T), "missing %.3f" % (A == 255).mean(), {int(x): "median code %.0f" % np.median(A[h == x][:, ::50][A[h == x][:, ::50] < 255]) for x in HRS if (h == x).any()})
+    h = np.array([pd.Timestamp(str(t)).hour for t in K]); np.savez_compressed(f"g/m_{month}.npz", t=np.array(K), s=np.full(len(K), 1)); print("OUT", month, "scenes", len(K), "of", len(T), "missing %.3f" % (A == 255).mean(), {int(x): "median code %.0f" % np.median(A[h == x][:, ::50][A[h == x][:, ::50] < 255]) for x in HRS if (h == x).any()})
 
 
 def classify():
     """Ground position against land cover (GK2A only), then the kiri rule with GK2A's own clear-sky brightness."""
     import slope_geocheck3 as g3, slope_geocheck2 as g2, os
     from scipy.ndimage import uniform_filter, maximum_filter, minimum_filter
+    g2.HM = {h: g2.HM[h] for h in HRS}
     os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="3"); q = np.load("p/px.npz"); Z = np.zeros((sj.NR, sj.NC), np.float32); Z[q["i"], q["j"]] = q["z"]; H = g3.H; W = {k: g3.cover(*v) for k, v in g3.SITES.items()}; F = sorted(glob.glob("g/**/m_*.npz", recursive=True)); R = []
     for f in F:
         mo = Path(f).stem[2:]; fl = {k: str(Path(f).parent / f"c{k}_{mo}.npz") for k in range(sj.NCH)}; fl["m"] = f; G = g2.clear(fl, q)
@@ -95,7 +96,7 @@ def count(year):
     q = np.load("p/px.npz"); G = v12.geo(); Mv = v13.Mover(G, q); L = Look(q); P = len(q["z"]); O = v12.offsets(); off = json.load(open(glob.glob("gy/**/position.json", recursive=True)[0])); IF = {h: L.index(L.fixed(), off[str(h)]) for h in HRS}; print("OUT mean fixed height above ground %.0f m, displacement %.2f pixels" % ((L.fixed() - L.z).mean(), np.hypot(L.ula, L.ulo).mean() * 1200 / sj.D)); names = [*VER, *HV]
     N = np.zeros((2, P), np.uint16); K = {v: np.zeros((2, P), np.uint16) for v in names}; N2 = np.zeros(P, np.uint16); K2 = {v: np.zeros((2, P), np.uint16) for v in names}; hs = []
     for f in sorted(glob.glob(f"gy/**/t_{year}-*.npz", recursive=True)):
-        m = Path(f).stem[2:]; tg = [pd.Timestamp(x) for x in np.load(f)["t"]]; yg = np.concatenate([np.load(str(Path(f).parent / f"y{k}_{m}.npz"))["y"] for k in range(sj.NCH)], 1); h = np.load(glob.glob(f"hh/**/hh_{m}.npz", recursive=True)[0]); T = list(pd.to_datetime(h["t"], format="ISO8601")); HH = h["h"]
+        m = Path(f).stem[2:]; tg = [pd.Timestamp(str(x)) for x in np.load(f)["t"]]; yg = np.concatenate([np.load(str(Path(f).parent / f"y{k}_{m}.npz"))["y"] for k in range(sj.NCH)], 1); h = np.load(glob.glob(f"hh/**/hh_{m}.npz", recursive=True)[0]); T = list(pd.to_datetime(h["t"], format="ISO8601")); HH = h["h"]
         C = {"V1.2": np.concatenate([np.load(glob.glob(f"cl/**/p2_{m}_{k}.npz", recursive=True)[0])["y"] for k in range(sv.NCH)], 1), "V1.3": np.concatenate([np.load(glob.glob(f"y/**/c{k}_{m}.npz", recursive=True)[0])["y"] for k in range(sv.NCH)], 1)}; hold = {}
         for a, t in enumerate(tg):
             if t not in T: continue
