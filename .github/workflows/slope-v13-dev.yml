@@ -34,7 +34,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51806351919, pattern: '${{ matrix.v == 'p0' && 'pp0' || 'pp2' }}-*', path: o}
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, pattern: 'p${{ matrix.v }}-*', path: o}
       - run: df -h / | tail -1
       - run: python -u -W ignore scripts/slope_v13.py classify ${{ matrix.v }} ${{ matrix.k }}
       - uses: actions/upload-artifact@v4
