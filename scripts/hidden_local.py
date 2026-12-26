@@ -117,7 +117,7 @@ def run(label,min_n):
         base="adaptive" if m=="local" else "local"
         e=(mae[m]-mae[base]).to_numpy()
         r=(rho[m]-rho[base]).to_numpy()
-        paired.append([tag,m,base,np.average(e,weights=n),*np.quantile(np.average(e[ix],axis=1,weights=n[ix]),[.025,.975]),r.mean(),*np.quantile(r[ix].mean(1),[.025,.975]),sum(e<0),sum(r>1e-10),sum((e<0)&(r>1e-10))])
+        paired.append([tag,m,base,np.average(e,weights=n),*np.quantile(np.average(e[ix],axis=1,weights=n[ix]),[.025,.975]),r.mean(),*np.quantile(r[ix].mean(1),[.025,.975]),sum(e< -1e-10),sum(r>1e-10),sum((e< -1e-10)&(r>1e-10))])
 cols="test area n model mae rho".split()
 for label in ["landsat","2024","2025"]:run(label,5)
 run("landsat",10)
