@@ -1,0 +1,14 @@
+name: Ten minute H9 checks
+on:
+  push:
+    branches: [analysis/hidden-10min-20261227]
+    paths: ['.github/workflows/h9-check.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy h5py requests fsspec aiohttp
+      - run: python -u scripts/h9_check.py
