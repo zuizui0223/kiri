@@ -1,0 +1,89 @@
+name: GK2A 08:00 check
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/gk2a.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: gk2a, cancel-in-progress: true}
+env: {PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib'}
+jobs:
+  fetch:
+    strategy: {fail-fast: false, max-parallel: 12, matrix: {m: ['2023-08','2023-09','2023-10','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10']}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/gk2a.py fetch ${{ matrix.m }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'gk-${{ matrix.m }}', path: g, retention-days: 90, if-no-files-found: error}
+  classify:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'gk-*', path: g}
+      - run: python -u -W ignore scripts/gk2a.py classify
+      - uses: actions/upload-artifact@v4
+        with: {name: gk-class, path: gy, retention-days: 90, if-no-files-found: error}
+  count:
+    needs: classify
+    strategy: {fail-fast: false, matrix: {y: [2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'hh-${{ matrix.y }}', path: hh}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'cl-old-${{ matrix.y }}', path: cl/a}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'cl-p2-rest-${{ matrix.y }}', path: cl/b}
+      - run: find cl -name '*.npz' ! -name 'p2_*' -delete
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: 'v13-y-${{ matrix.y }}', path: y}
+      - uses: actions/download-artifact@v4
+        with: {name: gk-class, path: gy}
+      - run: python -u -W ignore scripts/gk2a.py count ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'gk-count-${{ matrix.y }}', path: ct, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: count
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'gk-count-*', path: ct}
+      - uses: actions/download-artifact@v4
+        with: {name: gk-class, path: gy}
+      - run: python -u -W ignore scripts/gk2a.py score
+      - uses: actions/upload-artifact@v4
+        with: {name: gk-score, path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "GK2A 08:00 check"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/gk2a-morning
