@@ -1,0 +1,31 @@
+name: V1.4 missingness-aware cloud context validation
+on:
+  push:
+    branches: [analysis/v14-context-cloud-20261227]
+    paths: ['.github/workflows/hidden-v14-context.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953231387, name: hidden-fit, path: pred}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953231387, name: hidden-validation, path: prior}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: era}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51988835706, pattern: 'rh-*', path: rh}
+      - run: |
+          pip install -q numpy pandas scipy scikit-learn rasterio
+          python -u scripts/hidden_v14_context.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: hidden-v14-context-validation, path: results, retention-days: 90}
