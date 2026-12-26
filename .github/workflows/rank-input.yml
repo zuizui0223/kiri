@@ -31,3 +31,21 @@ jobs:
             locations.csv
             features.csv.gz
           if-no-files-found: error
+  score:
+    needs: extract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51517243117, name: china-hybrid, github-token: '${{ github.token }}', path: china}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51519423091, name: mekong-paired, github-token: '${{ github.token }}', path: mekong}
+      - uses: actions/download-artifact@v4
+        with: {name: geometry-china, path: china}
+      - uses: actions/download-artifact@v4
+        with: {name: geometry-mekong, path: mekong}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: OPENBLAS_NUM_THREADS=1 python -u local/local_rank.py
+      - uses: actions/upload-artifact@v4
+        with: {name: local-rank-results, path: out, if-no-files-found: error}

@@ -67,7 +67,9 @@ for part in range(20):
     xx,yy,dist,ridge=relief(X,Y,u,v)
     d["rise"]=(ridge[:,0]-ridge[:,-1])/500
     d["barrier"]=(ridge.max(1)-ridge[:,0])/500
-    z,c,l,temp=vals[:,:4]
+    assert vals.shape==(len(d),7,38)
+    z,c,l,temp=vals[:,:4].transpose(1,0,2)
+    assert np.all(np.diff(z,axis=1)>0)
     # Positive temperature rise from lowest model level within 500 m.
     d["inv"]=np.maximum(0,np.where(z-z[:,[0]]<=500,temp-temp[:,[0]],-np.inf).max(1))
     # First cloudy model level, not an observed cloud base.
