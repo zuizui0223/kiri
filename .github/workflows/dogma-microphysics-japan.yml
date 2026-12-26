@@ -13,7 +13,7 @@ permissions:
 jobs:
   station-prep:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,23 +23,20 @@ jobs:
       - run: python -u scripts/dogma_microphysics_japan.py prep
       - uses: actions/upload-artifact@v4
         with: {name: dogma-stations, path: dogout, retention-days: 90}
-  camera-review:
+  satellite-schema:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q numpy pandas scipy scikit-learn requests h5py fsspec pillow
-      - env: {GH_TOKEN: '${{ github.token }}'}
-        run: |
-          mkdir camera_archives
-          gh release download cams-202612 --pattern '*.tar' --dir camera_archives
-          python -u scripts/dogma_microphysics_japan.py camera
+      - run: pip install -q numpy pandas scipy scikit-learn requests h5py fsspec aiohttp
+      - run: python -u scripts/dogma_microphysics_japan.py probe
       - uses: actions/upload-artifact@v4
-        with: {name: dogma-camera-blind-review, path: dogout, retention-days: 90}
+        if: always()
+        with: {name: dogma-satellite-schema, path: dogout, retention-days: 90}
   extract:
-    needs: station-prep
+    needs: [station-prep, satellite-schema]
     strategy:
       fail-fast: false
       max-parallel: 2
