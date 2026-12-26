@@ -49,8 +49,10 @@ def terrain_lookup(d):
 def physics(d):
     import xarray as xr
     d=d.copy();d['t']=pd.to_datetime(d.t,utc=True);d['hourkey']=d.t.dt.round('h')
-    dem=terrain_lookup(d)
     for c in NEW:d[c]=np.nan
+    if d.empty:
+        print('NO_LABELED_MATCHUPS',flush=True);return d
+    dem=terrain_lookup(d)
     try: 
         ds=xr.open_zarr('gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3',chunks=None,storage_options={'token':'anon'})
         print('ERA schema', {v:ds[v].dims for v in ['temperature','geopotential']+SURF},flush=True)
