@@ -1,0 +1,28 @@
+name: Isolate Himawari-9 October scenes
+on:
+  push:
+    branches: [analysis/v13-hidden-cloud-20261226]
+    paths: ['.github/workflows/hidden-october.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  sat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        month: ["2024-10","2025-10"]
+        part: [0]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51727407577, name: sj-px, github-token: '${{ github.token }}', path: p}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51952618272, name: hidden-sites, github-token: '${{ github.token }}', path: obs}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51806351919, name: 'pp2-${{ matrix.month }}', github-token: '${{ github.token }}', path: raw}
+      - run: pip install -q numpy pandas scipy 
+      - run: python -u scripts/hidden_input.py sat ${{ matrix.month }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sat-${{ matrix.month }}-${{ matrix.part }}', path: result, if-no-files-found: error}

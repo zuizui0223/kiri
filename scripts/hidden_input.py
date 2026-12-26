@@ -37,8 +37,9 @@ def sat(month):
         sel=s.px.to_numpy()[k]-ix[0]
         with np.load(path/f"c{num}_{month}.npz") as f:
             a[:,k]=f["a"][:,sel];h[:,k]=np.unpackbits(f["h"],axis=1)[:,sel]
-    assert np.all(m["s"]==9)
-    np.savez_compressed(f"result/sat_{month}.npz",a=a,h=h,t=m["t"],station=s.station.to_numpy(str))
+    take=m["s"]==9
+    print("excluded H8",int((~take).sum()))
+    np.savez_compressed(f"result/sat_{month}.npz",a=a[take],h=h[take],t=m["t"][take],station=s.station.to_numpy(str))
     if month=="2024-05":s.to_csv("result/grid.csv",index=False)
     print(month,a.shape,h.mean())
 
