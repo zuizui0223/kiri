@@ -1,0 +1,13 @@
+# Can mountain-specific redistribution improve on a fixed 50%?
+
+[Tree fitting](https://github.com/zuizui0223/kiri/actions/runs/51958132931) and [strength estimation and validation](https://github.com/zuizui0223/kiri/actions/runs/51958295302). See [fixed-mean design](../hidden_fixed/README.md) for satellite definitions and coverage.
+
+For each mountain, prediction = visible + w × (fixed − visible), where fixed is the completed tree field centered on the visible-only mean. Means are over the entire eligible grid before validation matching. Full-grid mean drift was checked below 1e-12. Half uses w=0.5.
+
+The prior five mountain groups are retained. Each test group is excluded from tree fitting and strength training. To construct strength training examples we exclude both the outer group and the group being predicted from tree fitting, using opposite-year tree labels. Strength training uses 6–8 other mountains in the Landsat comparison. These are spatially held-out predictions on a previously examined benchmark, not observations from newly acquired mountain ranges.
+
+Within each training mountain, choose w on 0:0.05:1 minimizing MAE in fractions divided by 0.10 plus 1 minus Spearman rho, breaking ties toward half. Fit a ridge regression on these weights, centered at 0.5, with training-standardized features, slope penalty 8, intercept penalty 2 and output clipped to [0,1]. The learned constant uses the same intercept penalty. Four features are median site 90th–10th percentile ERA5 cloud-base proxy spread excluding absent bases, elevation range, combined spatial SD of site-mean upwind barrier and rise, and mean site occlusion share. Artificial panels use the simulated mask fraction and separate strength fits per year. Omission runs only remove inputs to the strength model.
+
+MAE in percentage points is weighted by sites. Rho averages within-mountain correlations equally. Paired intervals resample mountains 10,000 times with fixed predictions and do not capture refitting uncertainty. Differences are model minus ref. In areas.csv adaptive_weight and mean_drift refer to the adaptive estimator in every row.
+
+On the Landsat proxy, adaptive improves both point estimates vs half but only four of nine mountains improve both. Removing the five-site Ishizuchi panel and refitting reduces the rank gain from 0.052 to 0.010. The learned constant recovers most of the rank gain. Neither incremental difference vs the learned constant is conclusive. Artificial masking favors both adaptive metrics in 2025 only. Keep the 50% comparator pending independent validation. Landsat brightness cannot verify cloud layers beneath opaque upper clouds.
