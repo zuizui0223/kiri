@@ -1,0 +1,142 @@
+name: V1.3 cloud position, 10:30 test 2
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/slope-v13-dev2.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: slope-v13-dev2, cancel-in-progress: true}
+jobs:
+  ids:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - run: python -u scripts/get_artifacts.py list 51806351919,51881114551
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ids', path: ids, retention-days: 90, if-no-files-found: error}
+  old:
+    needs: ids
+    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {name: ids, path: ids}
+      - run: python -u scripts/get_artifacts.py cl 51881114551 'cl-p.-.-${{ matrix.y }}'
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-old-${{ matrix.y }}', path: cl, retention-days: 90, if-no-files-found: error}
+  classify2:
+    needs: ids
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {name: ids, path: ids}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u scripts/get_artifacts.py o 51806351919 'pp2-.*'
+      - run: df -h / | tail -1; for k in 3 4 5 6 7 8 9; do python -u -W ignore scripts/slope_v13.py classify p2 $k || exit 1; done
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-p2-rest-2020', path: cl/2020, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-p2-rest-2021', path: cl/2021, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-p2-rest-2022', path: cl/2022, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-p2-rest-2023', path: cl/2023, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-p2-rest-2024', path: cl/2024, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-p2-rest-2025', path: cl/2025, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cl-p2-rest-2026', path: cl/2026, retention-days: 90, if-no-files-found: error}
+  heights2:
+    needs: ids
+    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {name: ids, path: ids}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u scripts/get_artifacts.py hh 51881114551 'hh-${{ matrix.y }}-..'
+      - run: python -u scripts/get_artifacts.py o 51806351919 'pp0-${{ matrix.y }}-..'
+      - run: |
+          for d in o/pp0-*; do m=${d#o/pp0-}; [ -e hh/hh-$m/hh_$m.npz ] && continue; python -u -W ignore scripts/slope_v13.py heights $m || exit 1; done
+          find hh -name '*.npz' | wc -l
+      - uses: actions/upload-artifact@v4
+        with: {name: 'hh-${{ matrix.y }}', path: hh, retention-days: 90, if-no-files-found: error}
+  dev:
+    needs: [old, classify2, heights2]
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {month: ['2020-08', '2020-09', '2020-10', '2020-11', '2021-05', '2021-06', '2021-07', '2021-08', '2021-09', '2021-10', '2021-11', '2022-05', '2022-06', '2022-07', '2022-08', '2022-09', '2022-10', '2022-11', '2023-08', '2023-09', '2023-10', '2023-11', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - id: y
+        run: echo "y=$(echo ${{ matrix.month }} | cut -c1-4)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: {name: 'hh-${{ steps.y.outputs.y }}', path: hh}
+      - uses: actions/download-artifact@v4
+        with: {name: 'cl-old-${{ steps.y.outputs.y }}', path: cl/a}
+      - uses: actions/download-artifact@v4
+        with: {name: 'cl-p2-rest-${{ steps.y.outputs.y }}', path: cl/b}
+      - run: python -u -W ignore scripts/slope_v13.py dev ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'dv-${{ matrix.month }}', path: dv, retention-days: 90, if-no-files-found: error}
+  choose:
+    needs: dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'dv-*', path: dv}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-s2-*', path: s2o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - run: python -u -W ignore scripts/slope_v13.py choose
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v13-choice', path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "V1.3 10:30 test"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/slope-v13-dev
