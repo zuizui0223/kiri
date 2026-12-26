@@ -1,0 +1,52 @@
+region,new,g,metric,n,V1.2,V1.3
+yakushima,False,15_65,標高を除いた差,1425,0.7212,0.763
+yakushima,False,15_65,約2.5 km,1387,0.5252,0.5628
+yakushima,False,15_65,約5 km,1335,0.6135,0.6764
+kyushu,False,16_65,標高を除いた差,5406,0.5945,0.6707
+kyushu,False,16_65,約2.5 km,5401,0.2703,0.3467
+kyushu,False,16_65,約5 km,5406,0.3467,0.4825
+ishizuchi,False,16_66,標高を除いた差,4252,0.7381,0.7814
+ishizuchi,False,16_66,約2.5 km,4219,0.3441,0.4241
+ishizuchi,False,16_66,約5 km,4197,0.5145,0.6309
+tsurugi,False,16_66,標高を除いた差,4122,0.5127,0.6969
+tsurugi,False,16_66,約2.5 km,4122,0.301,0.4788
+tsurugi,False,16_66,約5 km,4122,0.3034,0.5915
+odai,False,17_67,標高を除いた差,4464,0.6062,0.6567
+odai,False,17_67,約2.5 km,4404,0.3906,0.4894
+odai,False,17_67,約5 km,4387,0.4536,0.6064
+hakusan,False,18_68,標高を除いた差,3663,0.7389,0.8011
+hakusan,False,18_68,約2.5 km,3629,0.3391,0.4537
+hakusan,False,18_68,約5 km,3621,0.444,0.5811
+kitaalps,False,18_68,標高を除いた差,4046,0.8448,0.8849
+kitaalps,False,18_68,約2.5 km,3787,0.6511,0.7321
+kitaalps,False,18_68,約5 km,3659,0.7471,0.8239
+minamialps,False,17_69,標高を除いた差,4993,0.8616,0.8932
+minamialps,False,17_69,約2.5 km,4918,0.4596,0.5776
+minamialps,False,17_69,約5 km,4913,0.627,0.7378
+nikko,False,18_69,標高を除いた差,5006,0.7974,0.8174
+nikko,False,18_69,約2.5 km,4965,0.4729,0.5281
+nikko,False,18_69,約5 km,4974,0.6454,0.6868
+iide,False,18_69,標高を除いた差,5932,0.7292,0.7674
+iide,False,18_69,約2.5 km,5853,0.484,0.5425
+iide,False,18_69,約5 km,5812,0.48,0.5659
+hayachine,False,19_70,標高を除いた差,4076,0.5337,0.5542
+hayachine,False,19_70,約2.5 km,4074,0.0849,0.0962
+hayachine,False,19_70,約5 km,4076,0.1146,0.1705
+hidaka,False,21_71,標高を除いた差,5812,0.5466,0.5952
+hidaka,False,21_71,約2.5 km,5758,0.1349,0.191
+hidaka,False,21_71,約5 km,5782,0.3339,0.4602
+daisetsu,False,21_71,標高を除いた差,4483,0.7853,0.779
+daisetsu,False,21_71,約2.5 km,4382,0.103,0.1251
+daisetsu,False,21_71,約5 km,4346,0.2897,0.3044
+tanzawa,True,17_69,標高を除いた差,2339,0.7716,0.8525
+tanzawa,True,17_69,約2.5 km,2255,0.2449,0.3388
+tanzawa,True,17_69,約5 km,2256,0.4171,0.5675
+yatsugatake,True,17_69,標高を除いた差,2657,0.6778,0.6693
+yatsugatake,True,17_69,約2.5 km,2516,0.2237,0.2309
+yatsugatake,True,17_69,約5 km,2519,0.3214,0.3603
+hikosan,True,16_65,標高を除いた差,2508,0.6661,0.7045
+hikosan,True,16_65,約2.5 km,2458,0.3651,0.363
+hikosan,True,16_65,約5 km,2460,0.3353,0.3678
+hachimantai,True,19_70,標高を除いた差,3646,0.5426,0.5917
+hachimantai,True,19_70,約2.5 km,3589,0.1758,0.1925
+hachimantai,True,19_70,約5 km,3614,0.1765,0.255
