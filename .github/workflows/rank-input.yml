@@ -1,0 +1,33 @@
+name: Extract windward relief, inversions and cloud base proxies
+on:
+  push:
+    branches: [analysis/local-rank-20261226]
+    paths: ['local/rank_features.py','.github/workflows/rank-input.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {panel: china, source: 51488749981}
+          - {panel: mekong, source: 51517990024}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {run-id: '${{ matrix.source }}', name: '${{ matrix.panel }}-tiles', github-token: '${{ github.token }}', path: frozen}
+      - uses: actions/download-artifact@v4
+        with: {run-id: '${{ matrix.source }}', pattern: 'met-*', github-token: '${{ github.token }}', path: met, merge-multiple: true}
+      - run: pip install -q numpy pandas
+      - run: python -u local/rank_features.py ${{ matrix.panel }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 'geometry-${{ matrix.panel }}'
+          path: |
+            locations.csv
+            features.csv.gz
+          if-no-files-found: error
