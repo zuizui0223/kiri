@@ -1,0 +1,23 @@
+name: Nested mountain tree predictions
+on:
+  push:
+    branches: [analysis/hidden-adaptive-20261226]
+    paths: ['.github/workflows/hidden-nested.yml','scripts/hidden_nested.py']
+permissions: {contents: read, actions: read}
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'sat-*', path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952873462, pattern: 'sat-*', path: input, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio
+      - run: python -u scripts/hidden_nested.py
+      - uses: actions/upload-artifact@v4
+        with: {name: nested, path: out, if-no-files-found: error}
