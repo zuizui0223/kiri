@@ -1,0 +1,20 @@
+name: Estimate bracketing low-cloud translations
+on:
+  push:
+    branches: [analysis/hidden-motion-20261227]
+    paths: ['scripts/hidden_motion.py','.github/workflows/hidden-motion.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51996149306, pattern: 'motion-*', path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51989080011, name: weather, path: weather}
+      - run: pip install -q numpy pandas scipy
+      - run: python -u scripts/hidden_motion.py
+      - uses: actions/upload-artifact@v4
+        with: {name: tracking, path: tracking, if-no-files-found: error}
