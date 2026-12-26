@@ -1,0 +1,33 @@
+name: Build fixed weather gates on masked observations
+on:
+  push:
+    branches: [analysis/hidden-weather-20261227]
+    paths: ['scripts/hidden_weather.py','.github/workflows/hidden-weather-data.yml','scripts/hidden_weather_data.py']
+permissions: {contents: read, actions: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958952232, pattern: 'inv-*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51988835706, pattern: 'rh-*', path: met, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy
+      - run: python scripts/hidden_weather_data.py
+      - uses: actions/upload-artifact@v4
+        with: {name: weather, path: weather, if-no-files-found: error}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958132931, name: nested, path: input}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51959399078, name: local-results, path: prior}
+      - run: python scripts/hidden_weather.py
+      - uses: actions/upload-artifact@v4
+        with: {name: weather-scores, path: scores, if-no-files-found: error}
