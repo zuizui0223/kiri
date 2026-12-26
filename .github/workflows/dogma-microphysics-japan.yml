@@ -1,0 +1,76 @@
+name: Japan DOGMA + cloud microphysics
+on:
+  push:
+    branches: ['analysis/dogma-microphysics-japan-20261226']
+    paths: ['.github/workflows/dogma-microphysics-japan.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  station-prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests h5py fsspec aiohttp
+      - run: python scripts/dogma_microphysics_japan.py test
+      - run: python -u scripts/dogma_microphysics_japan.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: dogma-stations, path: dogout, retention-days: 90}
+  camera-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests h5py fsspec pillow
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir camera_archives
+          gh release download cams-202612 --pattern '*.tar' --dir camera_archives
+          python -u scripts/dogma_microphysics_japan.py camera
+      - uses: actions/upload-artifact@v4
+        with: {name: dogma-camera-blind-review, path: dogout, retention-days: 90}
+  extract:
+    needs: station-prep
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: {part: [0,1,2,3]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: dogma-stations, path: inputs}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u scripts/dogma_microphysics_japan.py extract --part ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'dogma-part-${{ matrix.part }}', path: dogout, retention-days: 90}
+  score:
+    needs: extract
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests h5py fsspec
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'dogma-part-*', path: parts}
+      - run: python -u scripts/dogma_microphysics_japan.py score
+      - uses: actions/upload-artifact@v4
+        with: {name: dogma-microphysics-validation, path: dogout, retention-days: 90}
+      - run: |
+          echo '### Japan cloud base and fog pilot' >> "$GITHUB_STEP_SUMMARY"
+          cat dogout/summary.json >> "$GITHUB_STEP_SUMMARY"
