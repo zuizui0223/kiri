@@ -1,0 +1,22 @@
+name: Compare motion and stationary brackets to regional reference
+on:
+  push:
+    branches: [analysis/hidden-motion-20261227]
+    paths: ['scripts/motion_score.py','.github/workflows/motion-score.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51996282260, name: tracking, path: tracking}
+      - run: pip install -q numpy pandas scipy
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958132931, name: nested, path: input}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51959399078, name: local-results, path: prior}
+      - run: python scripts/motion_score.py
+      - uses: actions/upload-artifact@v4
+        with: {name: motion-scores, path: scores, if-no-files-found: error}
