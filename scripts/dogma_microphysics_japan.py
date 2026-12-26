@@ -89,10 +89,12 @@ def corners(k):
 def station_meta():
     from mountain_truth import isd_stations
     s=isd_stations()
-    return s[(s.ctry=="JA")&(s.END>="20260101")&s.lat.between(24,46)&s.lon.between(122,147)&s.elev.ge(0)].dropna(subset=["lat","lon","elev"]).reset_index(drop=True)
+    return s[(s.ctry=="JA")&s.lat.between(24,46)&s.lon.between(122,147)&s.elev.ge(0)].dropna(subset=["lat","lon","elev"]).reset_index(drop=True)
 def read_station(s):
     from mountain_truth import GH, get as req
     r=req(GH.format(y=2026,sid=s),tries=2,sleep=0)
+    if r is None:
+        r=req(f"https://www.ncei.noaa.gov/data/global-hourly/access/2026/{s}.csv",tries=2,sleep=0)
     if r is None:return pd.DataFrame()
     a=pd.read_csv(io.StringIO(r.text),dtype=str,low_memory=False)
     a["t"]=pd.to_datetime(a.DATE,utc=True,errors="coerce")
@@ -111,13 +113,63 @@ def read_station(s):
         layer.append(h.where(ok))
     cb=pd.concat(layer,axis=1).min(axis=1).where(col("REPORT_TYPE").isin(["FM-15","FM-16"]))
     return pd.DataFrame(dict(sid=s,t=a.t,vis=v.where(valid),fog=y,cbh_agl=cb,report=col("REPORT_TYPE"))).dropna(subset=["t"])
+def jma_fallback():
+    """Official hourly tables: visibility and explicitly reported fog, no cloud-base imputation."""
+    from mountain_truth import ETRN,get,parse_viewpoints,header_labels,parse_value
+    from bs4 import BeautifulSoup
+    top=get(f"{ETRN}/select/prefecture00.php")
+    if top is None:return pd.DataFrame(),pd.DataFrame()
+    prefs=sorted({int(p) for p in re.findall(r"prec_no=(\d{2})",top.text) if int(p)<99})
+    stations=[]
+    for p in prefs:
+        page=get(f"{ETRN}/select/prefecture.php?prec_no={p}&block_no=&year=&month=&day=&view=",sleep=.3)
+        if page is None:continue
+        for s in parse_viewpoints(page.content.decode("utf-8","replace")):
+            if s["elev"]>=250 and s["end_year"]>=2026:
+                s.update(prec_no=p,sid="JMA"+str(s["block_no"]));stations.append(s)
+    S=pd.DataFrame(stations).drop_duplicates("sid") if stations else pd.DataFrame(columns=["sid","lat","lon","elev"])
+    days=pd.date_range("2026-09-25","2026-12-26");days=days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
+    def one(st):
+        rows=[]
+        for day in days:
+            p=get(f"{ETRN}/view/hourly_s1.php?prec_no={st.prec_no}&block_no={st.block_no}&year={day.year}&month={day.month}&day={day.day}&view=",tries=2,sleep=.35)
+            if p is None:continue
+            tab=BeautifulSoup(p.content.decode("utf-8","replace"),"html.parser").select_one("#tablefix1")
+            if tab is None:continue
+            labels,rs=header_labels(tab)
+            vv=[i for i,x in enumerate(labels) if "視程" in x and "km" in x.lower()]
+            wx=[i for i,x in enumerate(labels) if "天気" in x]
+            if len(vv)!=1:continue
+            for tr in rs:
+                cells=tr.find_all(["td","th"])
+                if len(cells)!=len(labels):continue
+                hour=cells[0].get_text(strip=True)
+                if not hour.isdigit() or int(hour) not in range(11,17):continue
+                v,flag=parse_value(cells[vv[0]].get_text(strip=True))
+                if not np.isfinite(v) or v<0 or flag not in ("",")"):continue
+                w=""
+                if len(wx)==1:
+                    cell=cells[wx[0]];w=cell.get_text(strip=True)+" ".join(str(img.get("alt",""))+" "+str(img.get("title","")) for img in cell.find_all("img"))
+                f=("霧" in w and "霧雨" not in w)
+                y=1. if v<1 and f else 0. if v>=1 and not f else np.nan
+                t=(day+pd.Timedelta(hours=int(hour)-9)).tz_localize("UTC")
+                rows.append(dict(sid=st.sid,t=t,vis=v*1000,fog=y,cbh_agl=np.nan,report="JMA_hourly",wx=w))
+        print("JMA",st.sid,len(rows),flush=True);return pd.DataFrame(rows)
+    with ThreadPoolExecutor(4) as ex: a=list(ex.map(one,S.itertuples()))
+    a=[x for x in a if len(x)]
+    return S,pd.concat(a) if a else pd.DataFrame(columns=["sid","t","vis","fog","cbh_agl","report"])
 def prep():
     OUT.mkdir(exist_ok=True);s=station_meta();s.to_csv(OUT/"stations.csv",index=False)
     with ThreadPoolExecutor(6) as ex: a=list(ex.map(read_station,s.sid))
     a=[x for x in a if len(x)]
-    if a:pd.concat(a).to_csv(OUT/"obs.csv",index=False)
-    else: pd.DataFrame(columns=["sid","t","vis","fog","cbh_agl","report"]).to_csv(OUT/"obs.csv",index=False)
-    print("STATIONS",len(s),"with reports",len(a),flush=True)
+    if a:
+        o=pd.concat(a)
+    else:
+        print("NOAA current archive unavailable; using official JMA hourly observations",flush=True)
+        s,o=jma_fallback()
+    s.to_csv(OUT/"stations.csv",index=False);o.to_csv(OUT/"obs.csv",index=False)
+    print("STATIONS",len(s),"with reports",o.sid.nunique(),"rows",len(o),"fog",int(o.fog.sum()),"CBH",int(o.cbh_agl.notna().sum()),flush=True)
+    if o.empty:print("NO matched-year observations; satellite retrieval schema audit only",flush=True)
 def extraction(part):
     OUT.mkdir(exist_ok=True)
     days=pd.date_range("2026-09-25","2026-12-26"); days=days[(days.dayofweek.isin([0,3]))|(days>=pd.Timestamp("2026-12-21"))]
