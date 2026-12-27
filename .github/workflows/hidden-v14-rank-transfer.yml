@@ -1,0 +1,37 @@
+name: V1.4 fixed mean and held-out local shape
+on:
+  push:
+    branches: [analysis/v14-rank-transfer-20261227]
+    paths: ['.github/workflows/hidden-v14-rank-transfer.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999006262, pattern: 'vert-*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999766225, pattern: 'pair-*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52000299944, name: ec-pairs, path: data}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52038226382, pattern: 'new-pair-*', path: new}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: era}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958952232, pattern: 'inv-*', path: inv}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51988835706, pattern: 'rh-*', path: rh}
+      - run: |
+          pip install -q numpy pandas scipy scikit-learn rasterio
+          python -u scripts/hidden_v14_rank_transfer.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fixed-mean-rank-validation, path: results, retention-days: 90}
