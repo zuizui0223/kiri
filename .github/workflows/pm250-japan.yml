@@ -1,0 +1,189 @@
+name: Early-afternoon 250 m Japan
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/pm250-japan.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: pm250-japan, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  fetch:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {s: aqua, y: 2003, w: japan}
+          - {s: aqua, y: 2004, w: japan}
+          - {s: aqua, y: 2005, w: japan}
+          - {s: aqua, y: 2006, w: japan}
+          - {s: aqua, y: 2007, w: japan}
+          - {s: aqua, y: 2008, w: japan}
+          - {s: aqua, y: 2009, w: japan}
+          - {s: aqua, y: 2010, w: japan}
+          - {s: aqua, y: 2011, w: japan}
+          - {s: aqua, y: 2012, w: japan}
+          - {s: aqua, y: 2013, w: japan}
+          - {s: aqua, y: 2014, w: japan}
+          - {s: aqua, y: 2015, w: japan}
+          - {s: aqua, y: 2016, w: japan}
+          - {s: aqua, y: 2017, w: japan}
+          - {s: aqua, y: 2018, w: japan}
+          - {s: aqua, y: 2019, w: japan}
+          - {s: aqua, y: 2020, w: japan}
+          - {s: aqua, y: 2021, w: japan}
+          - {s: npp, y: 2022, w: h14}
+          - {s: npp, y: 2023, w: h14}
+          - {s: npp, y: 2024, w: h14}
+          - {s: npp, y: 2025, w: h14}
+          - {s: npp, y: 2026, w: h14}
+          - {s: j01, y: 2022, w: h14}
+          - {s: j01, y: 2023, w: h14}
+          - {s: j01, y: 2024, w: h14}
+          - {s: j01, y: 2025, w: h14}
+          - {s: j01, y: 2026, w: h14}
+          - {s: j02, y: 2024, w: h14}
+          - {s: j02, y: 2025, w: h14}
+          - {s: j02, y: 2026, w: h14}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/modis250.py ${{ matrix.w == 'japan' && 'japan' || 'fetch' }} ${{ matrix.y }} ${{ matrix.s }} ${{ matrix.w == 'h14' && 'h14' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: matrix.w == 'japan'
+        with: {name: 'aj-${{ matrix.y }}-0', path: mj0, retention-days: 90, if-no-files-found: error, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        if: matrix.w == 'japan'
+        with: {name: 'aj-${{ matrix.y }}-1', path: mj1, retention-days: 90, if-no-files-found: error, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        if: matrix.w == 'japan'
+        with: {name: 'aj-${{ matrix.y }}-2', path: mj2, retention-days: 90, if-no-files-found: error, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        if: matrix.w == 'japan'
+        with: {name: 'aj-${{ matrix.y }}-3', path: mj3, retention-days: 90, if-no-files-found: error, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        if: matrix.w == 'h14'
+        with: {name: 'vh-${{ matrix.s }}-${{ matrix.y }}', path: m, retention-days: 90, if-no-files-found: error}
+  area:
+    strategy: {fail-fast: false, max-parallel: 6, matrix: {k: [teshio, shiretoko, yurappu, goyo, abukuma, myoko, nogo, koya, daisen, nishichugoku, karst, fuji, kuju, amami]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/modis250.py area ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'h14-${{ matrix.k }}', path: f, retention-days: 90, if-no-files-found: error}
+  freq:
+    needs: fetch
+    strategy: {fail-fast: false, max-parallel: 4, matrix: {k: [0, 1, 2, 3]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'aj-*-${{ matrix.k }}', path: mj}
+      - run: python -u -W ignore scripts/modis250.py jfreq aqua && mv mf af
+      - uses: actions/upload-artifact@v4
+        with: {name: 'af-${{ matrix.k }}', path: af, retention-days: 90, if-no-files-found: error}
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52082910722, pattern: 'mo-*', path: m}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52091687122, pattern: 'pm-*', path: m}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51749713276, pattern: 'finex-*', path: g}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-rel, path: rel}
+      - run: python -u -W ignore scripts/modis250.py pmtrain
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pm-model', path: model, retention-days: 90, if-no-files-found: error}
+  tiles:
+    needs: [freq, train]
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-rel, path: rel}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52091681853, name: mm-model, path: model}
+      - uses: actions/download-artifact@v4
+        with: {name: pm-model, path: model}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52091681853, pattern: 'mf-*', path: mf}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'af-*', path: af}
+      - run: python -u -W ignore scripts/modis250.py jtiles ${{ matrix.k }} 24
+      - uses: actions/upload-artifact@v4
+        with: {name: 'tp-${{ matrix.k }}', path: tp, retention-days: 90, if-no-files-found: error}
+  map:
+    needs: [tiles, area, fetch]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+      - run: sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-rel, path: rel}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'tp-*', path: tp}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - run: python -u -W ignore scripts/modis250.py blend && rm -rf tp && python -u -W ignore scripts/fine_japan.py merge && rm -rf t *.dat && python -u -W ignore scripts/modis250.py pmout
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v15-am', path: out, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v15-pm', path: pm, retention-days: 90, if-no-files-found: error}
+      - run: mv f f0; mkdir f; mv f0 f/
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52062861878, pattern: 'h12-[a-z]*', path: f/h12}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'h14-*', path: f/h14}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'vh-*', path: m}
+      - run: |
+          mkdir z132; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.2/slope-cloud-v1.3.2.zip; unzip -q -j z.zip -d z132; rm z.zip
+          python -u -W ignore scripts/modis250.py jcheck; [ $(ls m | wc -l) = 13 ]; [ $(ls f/h14 | wc -l) = 14 ]; python -u -W ignore scripts/modis250.py final
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v15-check', path: fin, retention-days: 90, if-no-files-found: error}
+      - run: |
+          cp chk/README.md fin/README_16areas.md; cp chk/areas.csv fin/areas_16.csv; cp res/japan100.png fin/ || true; cd fin; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Final check on 14 areas never used before"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/holdout14
