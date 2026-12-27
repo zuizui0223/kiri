@@ -1,0 +1,22 @@
+name: Residual GK2A differences
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/residual.yml', 'scripts/residual.py']
+permissions: {contents: read, actions: read}
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy requests xarray rasterio shapely pyproj beautifulsoup4 h5py fsspec aiohttp gcsfs matplotlib pillow satpy "zarr>=3"
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52079643874, name: slope-cloud-v1.3.2, path: pkg}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, pattern: 'hr-*', path: ct}
+      - run: |
+          mkdir z131; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.1/slope-cloud-v1.3.1.zip; unzip -q -j z.zip -d z131
+          python -u -W ignore scripts/residual.py
