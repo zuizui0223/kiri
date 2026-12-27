@@ -27,8 +27,8 @@ jobs:
       - run: |
           for k in teshio shiretoko yurappu goyo abukuma myoko nogo koya daisen nishichugoku karst fuji kuju amami; do gh run download 52098907766 -n h14-$k -D f/h14/$k; done; ls f/h14 | wc -l
           mkdir z132; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.2/slope-cloud-v1.3.2.zip; unzip -q -j z.zip -d z132; rm z.zip
-          python -u -W ignore scripts/synop_low.py score > /dev/null; python -u -W ignore scripts/synop_low.py extra
+          python -u -W ignore scripts/synop_low.py score > /dev/null; python -u -W ignore scripts/synop_low.py extra > /dev/null; python -u -W ignore scripts/synop_low.py final
       - run: |
-          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README_mountain.md
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README_mountain.md; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README_formula.md
           git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -qm "Observers' low-cloud amounts, with mountain stations"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/synop-low

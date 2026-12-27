@@ -80,4 +80,22 @@ def extra():
     Path("res").mkdir(exist_ok=True); json.dump(dict(mountain=bool(ok)), open("res/verdict_mountain.json", "w")); Path("res/README_mountain.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
+def final():
+    """Leave-one-box-out choice between a constant share and a share that grows with elevation (second addendum of docs/SYNOP_LOW_PLAN.md)."""
+    A, H = coded("o/**/o_*.pkl"), coded("o/**/hill.pkl")
+    def st(D, hs, need): a = D[D.h.isin(hs)].groupby(["STATION", "m", "h"]).L.agg(["size", "mean"]).reset_index(); s = a.groupby("STATION").agg(c=("size", "size"), k=("size", "min"), n=("size", "sum"), T=("mean", "mean")); return s[(s.c == 6 * len(hs)) & (s.k >= need)]
+    co = lambda D: D.groupby("STATION").agg(lat=("LATITUDE", lambda v: float(pd.to_numeric(v).median())), lon=("LONGITUDE", lambda v: float(pd.to_numeric(v).median())), z=("ELEVATION", lambda v: float(pd.to_numeric(v).median())))  # noqa: E731
+    lo, y, hi = st(A, (9, 12, 15), 60), st(A, (9, 15), 60), st(H, (9, 15), 40); off = float((lo["T"] - y["T"].reindex(lo.index)).mean()); hi["T"] += off; lo = lo.join(co(A)); hi = hi.join(co(H)); lo = lo[~lo.index.isin(hi.index) & (lo.z < 400)]; lo["g"], hi["g"] = "低地", "山"; s = sample(pd.concat([lo, hi]).reset_index()); s = s[s.warm.notna()].reset_index(drop=True); s["zc"] = np.clip(s.z / 1000, 0, 2); ar = s.area.to_numpy(); w = 1 / np.sqrt(s.groupby("area").area.transform("size").to_numpy()); y_ = (s["T"] - s.warm).to_numpy(); reg = (s["shift"].fillna(s["shift"].mean()) - s["shift"].mean()).to_numpy(); X = {"π一定": np.stack([s.warm_high], 1), "πが標高で変わる": np.stack([s.warm_high, s.warm_high * s.zc], 1)}; X["πが標高で変わる＋3衛星の地域差"] = np.column_stack([X["πが標高で変わる"], reg]); f = lambda a, k: np.linalg.lstsq(a[k] * w[k, None], y_[k] * w[k], rcond=None)[0]; o = ["# 追補2：標高を入れた最終の式", "", "手順：docs/SYNOP_LOW_PLAN.md の追補2", "", f"地点 {len(s)}（低地 {int((s.g == '低地').sum())}、山 {int((s.g == '山').sum())}）、2度区画 {len(np.unique(ar))}。抜いた区画での予測", "", "|式|低地の誤差|低地のずれ|山の誤差|山のずれ|1,000 m以上のずれ|全体の相関|", "|---|---:|---:|---:|---:|---:|---:|"]; R = {}; lw, mt, h1 = (s.g == "低地").to_numpy(), (s.g == "山").to_numpy(), (s.z >= 1000).to_numpy()  # noqa: E731
+    for n, x in X.items():
+        p = np.zeros(len(s))
+        for a in np.unique(ar): k = ar == a; p[k] = np.clip(s.warm[k] + x[k] @ f(x, ~k), 0, 1)
+        e = 100 * (p - s["T"].to_numpy()); R[n] = (abs(e[lw]).mean(), e[lw].mean(), abs(e[mt]).mean(), e[mt].mean(), e[h1].mean()); o.append(f"|{n}|" + "|".join(f"{v:{'+' if i % 2 or i == 4 else ''}.2f}" for i, v in enumerate(R[n])) + f"|{np.corrcoef(p, s['T'])[0, 1]:.2f}|")
+        if n == "πが標高で変わる": keep = e
+    a, b = R["π一定"], R["πが標高で変わる"]; ok = b[2] < a[2] and abs(b[4]) <= 5 and b[0] <= a[0] + .3; al = np.ones(len(s), bool); B = f(X["πが標高で変わる"], al); C = f(X["π一定"], al); rng = np.random.default_rng(0); ua = np.unique(ar); bs = np.array([f(X["πが標高で変わる"], np.concatenate([np.flatnonzero(ar == q) for q in rng.choice(ua, len(ua))])) for _ in range(5000)]); ci = np.quantile(bs, [.025, .975], 0); o += ["", f"全地点で決めた値：π(z) ＝ {B[0]:.3f}（{ci[0, 0]:.3f}〜{ci[1, 0]:.3f}）＋ {B[1]:.3f}（{ci[0, 1]:.3f}〜{ci[1, 1]:.3f}）× z(km)。π一定なら {C[0]:.3f}", f"抜いた区画での誤差の分布（標高を入れた式、全地点）：5〜95%点 {np.quantile(keep, .05):+.1f}〜{np.quantile(keep, .95):+.1f}ポイント、標準偏差 {keep.std():.1f}", "", f"→ **{'標高を入れた式を採用' if ok else 'π一定の式を使う'}**", "", "## 年代差（同じ地点、9・12・15時、低地）", ""]
+    q = {k: st(A[A.t.dt.year.between(*k)], (9, 12, 15), 20)["T"] for k in ((1991, 1999), (2000, 2009), (2010, 2019))}
+    for u, v in (((1991, 1999), (2010, 2019)), ((1991, 1999), (2000, 2009))): d = (q[v] - q[u]).dropna(); o.append(f"- {u[0]}〜{u[1]}年 → {v[0]}〜{v[1]}年：{100 * d.mean():+.1f}ポイント（{len(d)}地点、標準偏差 {100 * d.std():.1f}）")
+    c = {k: st(H[H.t.dt.year.between(*k)], (9, 15), 15)["T"] for k in ((1973, 1986), (1987, 2009))}; d = (c[1987, 2009] - c[1973, 1986]).dropna(); o.append(f"- 山の地点、1973〜1986年 → 1987〜2009年：{100 * d.mean():+.1f}ポイント（{len(d)}地点、標準偏差 {100 * d.std():.1f}）")
+    Path("res").mkdir(exist_ok=True); json.dump(dict(elevation=bool(ok), a=float(B[0]), b=float(B[1]), const=float(C[0]), loo_mae=float(abs(keep).mean()), loo_sd=float(keep.std())), open("res/formula.json", "w")); Path("res/README_formula.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
 score = main
