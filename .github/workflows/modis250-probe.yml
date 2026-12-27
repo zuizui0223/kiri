@@ -1,0 +1,14 @@
+name: MODIS 250 m probe
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/modis250-probe.yml']
+permissions: {contents: read}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely
+      - run: python -u -W ignore scripts/modis250.py probe
