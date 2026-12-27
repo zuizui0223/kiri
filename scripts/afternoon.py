@@ -62,7 +62,7 @@ def score():
         ym = f"{m[:4]}-{m[4:]}"; g = glob.glob(f"y/**/m_{ym}.npz", recursive=True)
         if not g: print("OUT no Himawari classes for", ym); continue
         t = pd.to_datetime(np.load(g[0])["t"], format="ISO8601"); hid.update({(f"{x + pd.Timedelta(hours=9):%Y%m%d}", x.hour): (ym, i) for i, x in enumerate(t) if x.hour in (3, 6)})
-    a, b = np.zeros((2, P), np.float32), np.zeros((2, P), np.float32); par = np.array([pd.Timestamp(d).dayofyear % 2 for d in days]); ok = np.array([(d, 3) in hid and (d, 6) in hid for d in days]); print("OUT scenes", len(days), "with Himawari classes", int(ok.sum()))
+    a, b = np.zeros((2, P), np.float32), np.zeros((2, P), np.float32); par = np.array([pd.Timestamp(str(d)).dayofyear % 2 for d in days]); ok = np.array([(d, 3) in hid and (d, 6) in hid for d in days]); print("OUT scenes", len(days), "with Himawari classes", int(ok.sum()))
     for c, k in enumerate(np.array_split(np.arange(P), sv.NCH)):
         A = np.concatenate([np.load(str(Path(f).parent / f"a{c}_{n}.npz"))["a"] for f, n in zip(F, nm)]); y = sj.classify(A, np.zeros(A.shape, bool), sat, mon, np.ones(len(days), bool)); cache = {}
         for n in np.flatnonzero(ok):
@@ -74,7 +74,7 @@ def score():
             w = v[0] & v[1] & (y[n] <= 1); b[par[n], k] += w; a[par[n], k] += w & (y[n] == 1)
         print("OUT chunk", c, A.shape, "cloud %.3f" % (y[y < 255] == 1).mean(), flush=True)
     full = lambda x: (lambda o: (o.__setitem__((q["i"], q["j"]), x), o)[1])(np.full((sj.NR, sj.NC), np.nan, np.float32)); n = b.sum(0); V = full(np.where(n >= 40, a.sum(0) / np.maximum(n, 1), np.nan)); H = [full(np.where((n >= 40) & (b[s] >= 15), a[s] / np.maximum(b[s], 1), np.nan)) for s in (0, 1)]; hl = q["z"] >= 200; print("OUT looks used, median", np.median(n[hl]), "quartiles", np.quantile(n[hl], [.25, .75]), "coverage %.3f" % (n[hl] >= 40).mean(), "low share %.3f" % np.nanmean(V[hill]))  # noqa: E731
-    keys = ("warm_0800", "warm_1030", "warm_1200", "warm_1500"); L = v12.layers("st0", q, keys); GK = co.gk(q); C = {k: L[k] + co.W * co.hp(GK[k[5:]] - L[k]) for k in keys}; mk = lambda M: (M["warm_1200"] + M["warm_1500"]) / 2; X = {"V1.3.1": mk(L), "合成": mk(C), "GK2A": (GK["1200"] + GK["1500"]) / 2, "V1.3.1の10:30": L["warm_1030"], "V1.3.1の8:00": L["warm_0800"], "ref": H[1]}; R = []  # noqa: E731
+    keys = ("warm_0800", "warm_1030", "warm_1200", "warm_1500"); L = v12.layers("st0", q, keys); GK = {h: x for h, x in co.gk(q).items() if h[0] in "01"}; C = {k: L[k] + co.W * co.hp(GK[k[5:]] - L[k]) for k in keys}; mk = lambda M: (M["warm_1200"] + M["warm_1500"]) / 2; X = {"V1.3.1": mk(L), "合成": mk(C), "GK2A": (GK["1200"] + GK["1500"]) / 2, "V1.3.1の10:30": L["warm_1030"], "V1.3.1の8:00": L["warm_0800"], "ref": H[1]}; R = []  # noqa: E731
     for i in range(0, sj.NR, 200):
         for o in range(0, sj.NC, 200):
             s = np.s_[i:i + 200, o:o + 200]; m = hill[s] & np.isfinite(V[s]) & np.isfinite(H[0][s]) & np.logical_and.reduce([np.isfinite(x[s]) for x in X.values()])
