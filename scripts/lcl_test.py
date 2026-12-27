@@ -58,6 +58,7 @@ def forecasts(d):
 a=forecasts(japan())
 sat=pd.read_csv('new/sat.csv',parse_dates=['utc'])
 sat=sat[sat.bright.between(1,255)].copy()
+sat=sat[sat.bright.between(1,255)].copy()
 ref=sat.groupby('station').bright.transform(lambda x:x.quantile(.12))
 sat['terra']=((sat.bright>140)&(sat.bright>ref+40)).astype(float)
 a=a.merge(sat,on=['station','utc'],how='left',validate='1:1')
