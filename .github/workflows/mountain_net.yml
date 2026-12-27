@@ -1,0 +1,21 @@
+name: V132 mountain cloud observation inventory
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/mountain_net.py','.github/workflows/mountain_net.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio beautifulsoup4 netCDF4
+      - uses: actions/download-artifact@v4
+        with: {name: fixed-comparison, path: prior, github-token: '${{ github.token }}', run-id: 52089736198}
+
+      - run: python -u scripts/mountain_net.py
+      - uses: actions/upload-artifact@v4
+        with: {name: mountain_net, path: out, if-no-files-found: error}
