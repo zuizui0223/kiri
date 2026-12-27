@@ -52,7 +52,7 @@ def generate(tag):
     assert a.index.is_unique
     groups=a.groupby("area")
     w=ref.groupby("area").w.first()
-    a["base"]=a.area.map(groups.visible.mean())+a.area.map(w)*(a.raw-groups.raw.transform("mean"))
+    a["base"]=a.visible+a.area.map(w)*(a.raw-a.visible-(a.raw-a.visible).groupby(a.area).transform("mean"))
     assert np.allclose(a.loc[ref.index,"base"],ref.adaptive,atol=1e-10,rtol=0)
     a["test"]=tag
     a["truth"]=ref.truth
@@ -63,7 +63,11 @@ def generate(tag):
         tr=observed[observed.fold!=outer]
         assert set(tr.area).isdisjoint(te.area)
         offset=(tr.truth-tr.vertical).groupby(tr.area).mean().median()
-        folds.append([tag,outer,tr.area.nunique(),offset])
+        # Like-for-like area offsets trained only on other mountains.
+        # Neither target uses the previous site tree on the training areas.
+        visible_offset=(tr.truth-tr.visible).groupby(tr.area).mean().median()
+        folds.append([tag,outer,tr.area.nunique(),offset,visible_offset])
+        a.loc[te.index,"visible_offset"]=visible_offset
         a.loc[te.index,"offset"]=offset
     for area,t in a.groupby("area"):
         x=t.base.to_numpy()
@@ -75,6 +79,9 @@ def generate(tag):
         for name,target,spread in [
             ("base",mu,x.std()),("mean",sat,x.std()),("spread",mu,sd),
             ("both",sat,sd),("calibrated",sat+t.offset.iloc[0],sd),
+            ("base_cal",mu+t.visible_offset.iloc[0],x.std()),
+            ("spread_cal",mu+t.visible_offset.iloc[0],sd),
+            ("mean_cal",sat+t.offset.iloc[0],x.std()),
             ("half_spread",mu,(sd+x.std())/2)]:
             assert 0<target<1
             scale=min(spread,(1-target)/unit.max(),target/(-unit.min()))
@@ -85,7 +92,7 @@ def generate(tag):
             controls.append([tag,area,name,len(t),target,y.mean(),spread,scale])
     sites.append(a.reset_index())
     b=a.loc[ref.index]
-    models=["base","mean","spread","both","calibrated","half_spread"]
+    models=["base","mean","spread","both","calibrated","base_cal","spread_cal","mean_cal","half_spread"]
     for area,t in b.groupby("area"):
         for name in models:
             error=t[name]-t.truth
@@ -98,18 +105,19 @@ def generate(tag):
     ix=np.random.default_rng(1227).integers(len(n),size=(10000,len(n)))
     for name in models:
         t=results[results.model==name]
-        change=(diff[name]-diff.base).to_numpy()
-        draws=np.average(change[ix],axis=1,weights=n[ix])
-        metrics.append([tag,name,len(b),len(n),np.average(diff[name],weights=n),100*(b[name]-b.truth).mean(),t.rho.mean(),np.average(change,weights=n),*np.quantile(draws,[.025,.975]),sum(change< -1e-10)])
+        for comparator in ["base","base_cal","mean_cal","spread_cal"]:
+            change=(diff[name]-diff[comparator]).to_numpy()
+            draws=np.average(change[ix],axis=1,weights=n[ix])
+            metrics.append([tag,name,comparator,len(b),len(n),np.average(diff[name],weights=n),100*(b[name]-b.truth).mean(),t.rho.mean(),np.average(change,weights=n),*np.quantile(draws,[.025,.975]),sum(change< -1e-10)])
 
 cols="test area model n mae bias rho".split()
 for tag in ["landsat","min10"]:generate(tag)
 for file,data,header in [
-    ("metrics",metrics,"test model n areas mae bias rho delta_mae lo hi wins"),
+    ("metrics",metrics,"test model ref n areas mae bias rho delta_mae lo hi wins"),
     ("areas",rows," ".join(cols)),
     ("controls",controls,"test area model n target actual sd_target sd_actual"),
-    ("folds",folds,"test fold n_train offset")]:
+    ("folds",folds,"test fold n_train offset visible_offset")]:
     t=pd.DataFrame(data,columns=header.split())
     t.to_csv(out/(file+".csv"),index=False)
-    if file=="metrics":print(t.to_string(index=False))
+    if file=="metrics":print(t[t.ref=="base"].to_string(index=False))
 pd.concat(sites).to_csv(out/"sites.csv",index=False)
