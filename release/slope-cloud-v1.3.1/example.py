@@ -1,0 +1,21 @@
+"""Read the cloud layers at points (rasterio does not apply the scale by itself). pip install rasterio numpy"""
+import numpy as np
+import rasterio
+
+points = [(130.505, 30.336), (138.727, 35.361)]          # longitude, latitude: Yakushima (Miyanoura-dake), Mt. Fuji
+
+
+def read(path, layer=None):
+    with rasterio.open(path) as src:
+        band = 1 if layer is None else src.descriptions.index(layer) + 1
+        v = np.array([x[0] for x in src.sample(points, indexes=band)], float)
+        v[v == src.nodata] = np.nan
+        return v * src.scales[band - 1]
+
+
+quality = read("kiri_slope_cloud_500m_quality.tif", "cell_check_1ok_2untested_3failed_0below200m")
+warm = read("kiri_slope_cloud_500m.tif", "warm")                        # frequency, May-October daytime (0-1)
+diff = read("kiri_slope_cloud_500m_equal_elevation_difference.tif")     # minus the local mean at the same elevation
+fine = read("kiri_slope_cloud_100m.tif", "warm_1030")                   # 100 m, 10:30 local time
+for p, q, w, d, f in zip(points, quality, warm, diff, fine):
+    print(p, f"check={q:.0f} warm={w:.3f} difference={d:+.3f} 100m_1030={f:.3f}")
