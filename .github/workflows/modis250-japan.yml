@@ -1,4 +1,5 @@
 name: MODIS 250 m Japan
+# 2001 again: the instrument was off from mid-June to 2 July 2001, so some days have no image; the other years come from run 52087037464
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
@@ -11,7 +12,7 @@ env:
   PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
 jobs:
   fetch:
-    strategy: {fail-fast: false, max-parallel: 8, matrix: {k: [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019]}}
+    strategy: {fail-fast: false, max-parallel: 8, matrix: {k: [2001]}}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -43,6 +44,8 @@ jobs:
       - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
       - uses: actions/download-artifact@v4
         with: {pattern: 'mj-*-${{ matrix.k }}', path: mj}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52087037464, pattern: 'mj-20[01][0-9]-${{ matrix.k }}', path: mj}
       - run: python -u -W ignore scripts/modis250.py jfreq
       - uses: actions/upload-artifact@v4
         with: {name: 'mf-${{ matrix.k }}', path: mf, retention-days: 90, if-no-files-found: error}

@@ -8,10 +8,13 @@ G = 360 / 163840; LAY = "MODIS_Terra_CorrectedReflectance_TrueColor"; MAXD = 250
 A13 = {k: f.RG[k] for k in fj.DEV}; A16 = {**h.H12, **fj.NEW}; AR = {**A13, **A16}
 
 
+SATS = {"terra": (LAY, "OrbitTracks_Terra_Descending", 98.2, 98.88, -1), "aqua": ("MODIS_Aqua_CorrectedReflectance_TrueColor", "OrbitTracks_Aqua_Ascending", 98.2, 98.83, 1), "npp": ("VIIRS_SNPP_CorrectedReflectance_TrueColor", "OrbitTracks_Suomi_NPP_Ascending", 98.7, 101.44, 1), "j01": ("VIIRS_NOAA20_CorrectedReflectance_TrueColor", "OrbitTracks_NOAA-20_Ascending", 98.7, 101.44, 1), "j02": ("VIIRS_NOAA21_CorrectedReflectance_TrueColor", "OrbitTracks_NOAA-21_Ascending", 98.7, 101.44, 1)}; CUR = ["terra"]
+
+
 def shape(la):
-    """Longitude of the descending ground track relative to its longitude at 35 N (inclination 98.2 deg, period 98.88 min)."""
-    i = np.radians(98.2)
-    def g(a): u = np.arcsin(np.clip(np.sin(np.radians(a)) / np.sin(i), -1, 1)); return -(np.degrees(np.arctan2(np.cos(i) * np.sin(u), np.cos(u))) - u / (2 * np.pi) * 98.88 / 1436.07 * 360)
+    """Longitude of the ground track of the current satellite relative to its longitude at 35 N."""
+    _, _, inc, per, sg = SATS[CUR[0]]; i = np.radians(inc)
+    def g(a): u = np.arcsin(np.clip(np.sin(np.radians(a)) / np.sin(i), -1, 1)); return sg * (np.degrees(np.arctan2(np.cos(i) * np.sin(u), np.cos(u))) - u / (2 * np.pi) * per / 1436.07 * 360)
     return g(np.asarray(la, float)) - g(35.)
 
 
@@ -23,7 +26,7 @@ def near(L, la, lo):
 def track(S, d):
     """Longitudes at 35 N of the day's descending tracks between 110 and 160 E (the 34.5-35.5 N strip), and the scatter of the fitted lean."""
     from PIL import Image
-    b = af.get(S, "OrbitTracks_Terra_Descending", d, (110, 34.5, 160, 35.5), 5000, 100, "image/png")
+    b = af.get(S, SATS[CUR[0]][1], d, (110, 34.5, 160, 35.5), 5000, 100, "image/png")
     if not b: return [], np.nan
     x = np.asarray(Image.open(io.BytesIO(b)).convert("RGBA"))[..., 3] > 128; o = []
     for r in range(0, 100, 5): c = np.flatnonzero(x[r]); o += [(110 + float(v.mean()) / 100 - float(shape(35.5 - (r + .5) / 100))) for v in np.split(c, np.flatnonzero(np.diff(c) > 30) + 1) if 0 < len(v) < 60] if len(c) else []
@@ -38,7 +41,7 @@ def win(key, pad=4):
 
 def image(S, key, d, fmt="image/png"):
     from PIL import Image
-    c, r, w, k = win(key); b = af.get(S, LAY, d, (-180 + c * G, 90 - (r + k) * G, -180 + (c + w) * G, 90 - r * G), w, k, fmt)
+    c, r, w, k = win(key); b = af.get(S, SATS[CUR[0]][0], d, (-180 + c * G, 90 - (r + k) * G, -180 + (c + w) * G, 90 - r * G), w, k, fmt)
     return None if b is None else np.asarray(Image.open(io.BytesIO(b)).convert("RGB"))
 
 
@@ -49,6 +52,14 @@ def code(p):
 def session():
     import requests
     S = requests.Session(); S.headers["User-Agent"] = "kiri research (github.com/zuizui0223/kiri)"; return S
+
+
+def probe2():
+    S = session()
+    for sat, y in (("aqua", 2003), ("aqua", 2021), ("npp", 2022), ("npp", 2026), ("j01", 2022), ("j02", 2024), ("j02", 2026)):
+        CUR[0] = sat; n = 0
+        for d in pd.date_range(f"{y}-08-01", periods=8):
+            L, sc = track(S, d); q = {k: round(float(near(L, (a[2] + a[4]) / 2, (a[1] + a[3]) / 2))) for k, a in AR.items()} if L else {}; k = min(q, key=q.get) if q else None; p = image(S, k, d) if k else None; print("OUT", sat, f"{d:%Y-%m-%d}", np.round(L, 2).tolist(), "scatter %.3f" % sc, "| nearest area", k, q.get(k), "km, red codes", None if p is None else np.quantile(code(p), [.05, .5, .95]).tolist())
 
 
 def probe():
@@ -64,8 +75,8 @@ def probe():
         print("OUT", f"{d:%Y-%m-%d}", "distance %.0f km" % q, a.shape, "%.2f s" % t1, "WMS against the original tile: size", p.shape, "largest difference", int(abs(p - z).max()), "mean %.3f" % abs(p - z).mean(), "| red quantiles", np.quantile(code(a), [.05, .5, .95]).tolist(), "tile bytes", len(u.content))
 
 
-def fetch(year):
-    S = session(); D = pd.date_range(f"{year}-05-01", f"{year}-10-31"); O, T, N, nt = {k: [] for k in AR}, {k: [] for k in AR}, 0, 0
+def fetch(year, sat="terra"):
+    CUR[0] = sat; S = session(); D = pd.date_range(f"{year}-05-01", f"{year}-10-31"); O, T, N, nt = {k: [] for k in AR}, {k: [] for k in AR}, 0, 0
     for d in D:
         L, _ = track(S, d); nt += bool(L)
         for k, (_, w, s, e, n) in AR.items():
@@ -76,21 +87,27 @@ def fetch(year):
             if (c == 255).mean() > .5: continue
             O[k].append(c); T[k].append(f"{d:%Y%m%d}")
         if d.day == 1: print("OUT", f"{d:%Y-%m-%d}", "requests", N, flush=True)
-    Path("m").mkdir(exist_ok=True); np.savez_compressed(f"m/m_{year}.npz", **{f"a_{k}": np.array(v, np.uint8) for k, v in O.items() if v}, **{f"d_{k}": np.array(v) for k, v in T.items() if v}); print("OUT done", year, "days with a track", nt, "of", len(D), "requests", N, "scenes per area", {k: len(v) for k, v in T.items()})
+    Path("m").mkdir(exist_ok=True); np.savez_compressed(f"m/m_{year}.npz" if sat == "terra" else f"m/{sat}_{year}.npz", **{f"a_{k}": np.array(v, np.uint8) for k, v in O.items() if v}, **{f"d_{k}": np.array(v) for k, v in T.items() if v}); print("OUT done", year, "days with a track", nt, "of", len(D), "requests", N, "scenes per area", {k: len(v) for k, v in T.items()})
 
 
-def freq(key):
+def dephase(k, r, c):
+    """Take out the mean pattern that repeats every 8 pixels of the GIBS grid (JPEG blocks)."""
+    from scipy.ndimage import uniform_filter as uf
+    v = np.isfinite(k); a = np.where(v, k - uf(np.where(v, k, 0), 9) / np.maximum(uf(v.astype(np.float32), 9), 1e-6), np.nan); i, j = np.indices(k.shape); q = ((i + r) % 8) * 8 + (j + c) % 8; return k - np.array([np.nanmean(a[q == u]) for u in range(64)], np.float32)[q]
+
+
+def freq(key, pat="m", dp=False):
     """MODIS cloud frequency on the 100 m grid (all days, odd and even years) from the native 250 m pixels, and the number of days."""
     import rasterio as rio
     from rasterio.transform import from_origin
     from rasterio.warp import reproject, Resampling
     A, T = [], []
-    for x in sorted(glob.glob("m/**/m_*.npz", recursive=True)):
+    for x in sorted(glob.glob(f"m/**/{pat}_*.npz", recursive=True)):
         q = np.load(x)
         if f"a_{key}" in q.files: A.append(q[f"a_{key}"]); T += q[f"d_{key}"].astype(str).tolist()
     A = np.concatenate(A); T = pd.to_datetime(T); odd = np.asarray(T.year % 2 == 1); c, r, _, _ = win(key); H, W, tr = f.grid(key); src = from_origin(-180 + c * G, 90 - r * G, G, G); o, raw = [], []
     for sel in (np.ones(len(T), bool), odd, ~odd):
-        k, _, n = f.freq(A, T, sel); z = np.full((H, W), np.nan, np.float32); reproject(k, z, src_transform=src, src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); o.append(z); raw.append((k, n))
+        k, _, n = f.freq(A, T, sel); k = dephase(k, r, c) if dp else k; z = np.full((H, W), np.nan, np.float32); reproject(k, z, src_transform=src, src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); o.append(z); raw.append((k, n))
     return o, raw[0]
 
 
@@ -113,7 +130,7 @@ def tile(S, d, tx, ty):
             r = S.get(f"https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/{LAY}/default/{d:%Y-%m-%d}/250m/8/{ty}/{tx}.jpg", timeout=60)
             if r.status_code == 200: return code(np.asarray(Image.open(io.BytesIO(r.content)).convert("RGB")))
             err = r.status_code
-            if err == 404: break
+            if err == 404: return "gap"                                                                     # no image that day (the instrument was off)
         except Exception as e: err = type(e).__name__  # noqa: BLE001
         time.sleep(4 * (k + 1))
     print("OUT FAIL tile", f"{d:%Y-%m-%d}", tx, ty, err, flush=True); return None
@@ -123,7 +140,7 @@ def japan(year):
     """All production tiles for one year, days chosen by the distance of the tile centre as in the trial; sea set to unknown."""
     import slope_japan as sj
     from scipy.ndimage import binary_dilation
-    S = session(); L = subtiles(); q = np.load("p/px.npz"); land = np.zeros((sj.NR, sj.NC), bool); land[q["i"], q["j"]] = True; land = binary_dilation(land, iterations=2); O, T, SEA, nreq, fail = [[] for _ in L], [[] for _ in L], [], 0, 0
+    S = session(); L = subtiles(); q = np.load("p/px.npz"); land = np.zeros((sj.NR, sj.NC), bool); land[q["i"], q["j"]] = True; land = binary_dilation(land, iterations=2); O, T, SEA, nreq, fail, gap = [[] for _ in L], [[] for _ in L], [], 0, 0, 0
     for a, o in L: c, r, w, k = twin(a, o); la, lo = 90 - (r + np.arange(k) + .5) * G, -180 + (c + np.arange(w) + .5) * G; SEA.append(~land[np.clip(((sj.N - la) / sj.D).astype(int), 0, sj.NR - 1)][:, np.clip(((lo - sj.W) / sj.D).astype(int), 0, sj.NC - 1)])
     for d in pd.date_range(f"{year}-05-01", f"{year}-10-31"):
         t, _ = track(S, d); C = {}
@@ -133,14 +150,14 @@ def japan(year):
             c, r, w, k = twin(a, o); z = np.full((k, w), 255, np.uint8)
             for ty in range(r // 512, (r + k - 1) // 512 + 1):
                 for tx in range(c // 512, (c + w - 1) // 512 + 1):
-                    if (tx, ty) not in C: C[tx, ty] = tile(S, d, tx, ty); nreq += 1; fail += C[tx, ty] is None
+                    if (tx, ty) not in C: v = tile(S, d, tx, ty); nreq += 1; fail += v is None; gap += isinstance(v, str); C[tx, ty] = None if isinstance(v, str) else v
                     if C[tx, ty] is None: continue
                     y0, y1, x0, x1 = max(r, ty * 512), min(r + k, ty * 512 + 512), max(c, tx * 512), min(c + w, tx * 512 + 512); z[y0 - r:y1 - r, x0 - c:x1 - c] = C[tx, ty][y0 - ty * 512:y1 - ty * 512, x0 - tx * 512:x1 - tx * 512]
             if (z == 255).mean() > .5: continue
             z[SEA[n]] = 255; O[n].append(z); T[n].append(f"{d:%Y%m%d}")
         if d.day == 1: print("OUT", f"{d:%Y-%m-%d}", "tiles read", nreq, flush=True)
     for g in range(NG): Path(f"mj{g}").mkdir(exist_ok=True); ix = np.array_split(np.arange(len(L)), NG)[g]; np.savez_compressed(f"mj{g}/j_{year}.npz", **{f"a_{L[n][0]:.1f}_{L[n][1]:.1f}": np.array(O[n], np.uint8) for n in ix if O[n]}, **{f"d_{L[n][0]:.1f}_{L[n][1]:.1f}": np.array(T[n]) for n in ix if O[n]})
-    print("OUT done", year, "production tiles", len(L), "read", nreq, "failed", fail, "days per tile", np.quantile([len(x) for x in T], [0, .25, .5, .75, 1]).tolist()); assert fail < .01 * nreq
+    print("OUT done", year, "production tiles", len(L), "read", nreq, "failed", fail, "no image", gap, "days per tile", np.quantile([len(x) for x in T], [0, .25, .5, .75, 1]).tolist()); assert fail < .01 * nreq and gap < .15 * nreq
 
 
 def jfreq():
@@ -202,4 +219,5 @@ if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     if c == "extra": f.RG.update(AR); f.extra(a[0])
     elif c == "score": __import__("modis250_score").score()
-    else: {"probe": probe, "fetch": fetch, "japan": japan, "jfreq": jfreq, "jtrain": jtrain, "jtiles": lambda k, n: jtiles(int(k), int(n)), "jcheck": jcheck}[c](*a)
+    elif c == "pm": __import__("modis250_pm").score()
+    else: {"probe": probe, "probe2": probe2, "fetch": fetch, "japan": japan, "jfreq": jfreq, "jtrain": jtrain, "jtiles": lambda k, n: jtiles(int(k), int(n)), "jcheck": jcheck}[c](*a)
