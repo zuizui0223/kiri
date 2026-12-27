@@ -1,0 +1,25 @@
+name: Cloudnet external availability
+on:
+  push:
+    branches: [analysis/v14-external-lcl-20261227]
+    paths: ['.github/workflows/lcl-index.yml']
+permissions: {contents: read}
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          import json
+          get=lambda x:json.load(urlopen('https://cloudnet.fmi.fi/api/'+x))
+          sites={s['id']:s for s in get('sites')}
+          from collections import Counter
+          c=Counter()
+          for d in ['2024-06-10','2024-09-17','2025-06-03','2025-09-24']:
+              for f in get('files?product=classification&date='+d):
+                  c[f['site']['id']]+=1
+          for k in c:
+              s=sites[k]
+              print('SITE',k,c[k],s['latitude'],s['longitude'],s['altitude'])
+          PY
