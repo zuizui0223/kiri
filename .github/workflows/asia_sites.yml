@@ -1,0 +1,19 @@
+name: V132 overseas station and lidar coverage
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/asia_sites.py','.github/workflows/asia_sites.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+
+      - run: python -u scripts/asia_sites.py
+      - uses: actions/upload-artifact@v4
+        with: {name: asia_sites, path: out, if-no-files-found: error}
