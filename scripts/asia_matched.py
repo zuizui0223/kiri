@@ -24,7 +24,7 @@ m=m[m.gap==m.groupby(['station','slot']).gap.transform('min')]
 m=m.groupby(['station','slot']).truth.mean().reset_index()
 m['year']=m.slot.dt.year;m['month']=m.slot.dt.month;m['hour']=m.slot.dt.hour
 summ=[];sites=[];boxes=[]
-for label,yrs,strict in [('full6',range(2021,2027),True),('four',range(2021,2025),True),('available',range(2021,2027),False),('early',range(2021,2024),True),('sat',range(2024,2026),True),('late',[2026],True)]:
+for label,yrs,strict in [('full6',range(2021,2027),True),('five',range(2021,2026),True),('four',range(2021,2025),True),('available',range(2021,2027),False),('early',range(2021,2024),True),('sat',range(2024,2026),True),('late',[2026],True)]:
     z=m[m.year.isin(yrs)]
     cover=z.groupby(['station','year','month']).size().groupby(level=0).size()
     if strict:z=z[z.station.isin(cover[cover==6*len(yrs)].index)]
@@ -51,7 +51,18 @@ for label,yrs,strict in [('full6',range(2021,2027),True),('four',range(2021,2025
         boxes.append(box.reset_index().assign(period=label,panel=tag))
         v1=box.delta.to_numpy()
         lo,hi=np.quantile(np.random.default_rng(132).choice(v1,(20000,len(v1))).mean(1),[.025,.975]) if len(v1)>1 else (np.nan,np.nan)
-        summ.append(dict(period=label,panel=tag,sites=len(a),reports=a.reports.sum(),boxes=len(box),multi=(box.n>1).sum(),wins=(box.delta<0).sum(),base=box.base_ae.mean(),uniform=box.uniform_ae.mean(),full=box.full_ae.mean(),delta=v1.mean(),lo=lo,hi=hi))
+        summ.append(dict(period=label,panel=tag,sites=len(a),reports=a.reports.sum(),boxes=len(box),multi=(box.n>1).sum(),ties=(box.delta.abs()<1e-10).sum(),wins=(box.delta< -1e-10).sum(),base=box.base_ae.mean(),uniform=box.uniform_ae.mean(),full=box.full_ae.mean(),delta=v1.mean(),lo=lo,hi=hi))
 r=pd.DataFrame(summ)
 print(r[r.period.isin(['four','full6'])].round(4).to_string(index=False))
 for name,x in [('summary',r),('sites',pd.concat(sites)),('boxes',pd.concat(boxes))]:x.to_csv(out/(name+'.csv'),index=False)
+
+from itertools import combinations
+pairs=[]
+for (period,box),v in pd.concat(sites).groupby(['period','box']):
+    for a,b in combinations(v.itertuples(),2):
+        la,lb,dl=np.deg2rad([a.lat,b.lat,b.lon-a.lon])
+        dist=12742*np.arcsin(np.sqrt(np.sin((la-lb)/2)**2+np.cos(la)*np.cos(lb)*np.sin(dl/2)**2))
+        order=np.sign(a.base-b.base)
+        assert order==np.sign(a.uniform-b.uniform)==np.sign(a.full-b.full)
+        pairs.append(dict(period=period,box=box,a=a.station,b=b.station,km=dist,min_elev=min(a.elev,b.elev),min_relief=min(a.relief20,b.relief20),order=order,observed=np.sign(a.truth-b.truth)))
+pd.DataFrame(pairs).to_csv(out/'pairs.csv',index=False)

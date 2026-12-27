@@ -16,7 +16,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for id in 52105016102 52105016130 52105145697; do
+          for id in 52105016102 52105016130 52106326002; do
             while true; do
               state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq '.conclusion // "pending"')
               case "$state" in success) break;; pending) sleep 25;; *) exit 1;; esac
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: 'china_score', path: china, github-token: '${{ github.token }}', run-id: 52105016130}
       - uses: actions/download-artifact@v4
-        with: {merge-multiple: true, pattern: 'asia_recent-*', path: recent, github-token: '${{ github.token }}', run-id: 52105145697}
+        with: {merge-multiple: true, pattern: 'asia_recent-*', path: recent, github-token: '${{ github.token }}', run-id: 52106326002}
       - uses: actions/download-artifact@v4
         with: {name: 'korea_grid', path: korea, github-token: '${{ github.token }}', run-id: 52104230726}
       - uses: actions/download-artifact@v4
