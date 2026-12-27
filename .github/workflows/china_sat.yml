@@ -5,7 +5,18 @@ on:
     paths: ['scripts/china_sat.py','.github/workflows/china_sat.yml']
 permissions: {contents: read, actions: read}
 jobs:
+  grid:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until gh api repos/$GITHUB_REPOSITORY/actions/runs/52104803745/artifacts --jq '.artifacts[].name' | grep -Fxq china_grid; do
+            if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52104803745 --jq .conclusion)" = failure ]; then exit 1; fi
+            sleep 15
+          done
   test:
+    needs: grid
     strategy: {fail-fast: false, max-parallel: 20, matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]}}
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -15,7 +26,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas requests rasterio scipy pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray zarr gcsfs satpy pyresample shapely
       - uses: actions/download-artifact@v4
-        with: {name: 'china_grid', path: p, github-token: '${{ github.token }}', run-id: 52104676760}
+        with: {name: 'china_grid', path: p, github-token: '${{ github.token }}', run-id: 52104803745}
       - uses: actions/download-artifact@v4
         with: {name: 'geo-offsets', path: geo, github-token: '${{ github.token }}', run-id: 51806351919}
       - run: python -u scripts/china_sat.py ${{ matrix.k }}
