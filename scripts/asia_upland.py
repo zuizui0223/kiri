@@ -93,3 +93,23 @@ for (period,box),v in pd.concat(sites).groupby(['period','box']):
         assert order==np.sign(a.uniform-b.uniform)==np.sign(a.full-b.full)
         pairs.append(dict(period=period,box=box,a=a.station,b=b.station,km=dist,min_elev=min(a.elev,b.elev),min_relief=min(a.relief20,b.relief20),order=order,observed=np.sign(a.truth-b.truth)))
 pd.DataFrame(pairs).to_csv(out/'pairs.csv',index=False)
+
+# Sensitivity on jointly reported times in the only upland pair (ISD).
+import pandas as pd,glob
+u=pd.concat([pd.read_csv(f,dtype={'id':str}) for f in glob.glob("korea/obs*.gz")])
+u=u[u.id.isin(['47122399999','47109499999'])].copy()
+u.slot=pd.to_datetime(u.slot,utc=True)
+u=u[u.slot.dt.year<=2024]
+u=u[u.gap==u.groupby(['id','slot']).gap.transform('min')]
+w=u.groupby(['slot','id']).truth.mean().unstack().dropna()
+print(len(w),w.groupby(w.index.year).size())
+n=w.groupby([w.index.month,w.index.hour]).size()
+assert len(n)==30 and n.min()>=5
+v=w.groupby([w.index.month,w.index.hour]).mean().groupby(level=1).mean()
+obs=((v.loc[8]+(v.loc[10]+v.loc[11])/2+v.loc[12]+v.loc[15])/4)
+a=pd.read_csv('out/sites.csv',dtype={'id':str}).query("period=='available'").set_index("id").loc[obs.index,['station','base','uniform','full']]
+a['common']=obs
+for k in ['base','uniform','full']:
+ a[k+'_ae']=100*(a[k]-obs).abs()
+print(a.to_string(),a.filter(like='_ae').mean())
+a.to_csv('out/common.csv')
