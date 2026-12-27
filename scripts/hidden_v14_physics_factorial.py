@@ -27,7 +27,7 @@ def predict(tr,te,sub,target):
     model.fit(tr[features],tr[target])
     return model.predict_proba(te[features])[:,1]
 def sites(g,pred,mask,target,panel):
-    ge=g[['station','area','elev',target,'baseline']].copy()
+    ge=g[list(dict.fromkeys(['station','area','elev',target,'baseline']))].copy()
     ge['truth']=g[target];ge['visible']=g.baseline.where(~mask)
     for k,p in pred.items():ge['raw_'+k]=np.where(mask,p,g.baseline)
     cc=['truth','visible','elev']+['raw_'+k for k in pred]
@@ -153,6 +153,15 @@ def main():
         q=pd.DataFrame(data);q.to_csv(OUT/(label+'.csv'),index=False)
         if label=='metrics':print(q.to_string(index=False),flush=True)
     q=pd.DataFrame(sh);print('FACTOR CONTRIBUTIONS',q.groupby(['panel','year','factor'])[['delta_mae','delta_rho']].mean().to_string(),flush=True)
+    ci=[];rng=np.random.default_rng(1227)
+    for (panel,year,factor),g in q.groupby(['panel','year','factor']):
+        for metric in ['delta_mae','delta_rho']:
+            a=g[metric].dropna().to_numpy()
+            if len(a)<3:continue
+            b=a[rng.integers(0,len(a),(2000,len(a)))].mean(1)
+            ci.append(dict(panel=panel,year=year,factor=factor,metric=metric,n=len(a),mean=a.mean(),lo=np.quantile(b,.025),hi=np.quantile(b,.975)))
+    pd.DataFrame(ci).to_csv(OUT/'factor_bootstrap.csv',index=False)
+    print(pd.DataFrame(ci).to_string(index=False),flush=True)
     # Paired area bootstrap, year-specific. Both outcomes must improve (CI excludes zero).
     rng=np.random.default_rng(1227);p=pd.DataFrame(pairs);rows=[]
     for (panel,year,model,baseline),g in p.groupby(['test','year','model','baseline']):
