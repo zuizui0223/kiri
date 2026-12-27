@@ -1,0 +1,18 @@
+name: Match mean policy and resample whole regions
+on:
+  push:
+    branches: [analysis/v14-matched-20261227]
+    paths: ['.github/workflows/v14-matched.yml','scripts/v14_matched.py']
+permissions: {contents: read, actions: read}
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52062119001, name: physics-factorial-validation, path: fact}
+      - run: pip install -q numpy pandas scipy
+      - run: python scripts/v14_matched.py
+      - uses: actions/upload-artifact@v4
+        with: {name: paired-validation, path: paired_results, if-no-files-found: error}
