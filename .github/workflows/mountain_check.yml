@@ -1,0 +1,30 @@
+name: V132 high elevation cloud base check
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/mountain_check.py','.github/workflows/mountain_check.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio beautifulsoup4 netCDF4
+      - uses: actions/download-artifact@v4
+        with: {name: fixed-comparison, path: prior, github-token: '${{ github.token }}', run-id: 52089736198}
+      - uses: actions/download-artifact@v4
+        with: {name: mountain_net, path: inv, github-token: '${{ github.token }}', run-id: 52098548747}
+      - uses: actions/download-artifact@v4
+        with: {name: middle-test, path: last, github-token: '${{ github.token }}', run-id: 52091602058}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'mountain-isd-*', path: reports, github-token: '${{ github.token }}', run-id: 52098691737}
+      - run: |
+          curl -fLsS --retry 3 https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.2/slope-cloud-v1.3.2.zip -o r.zip
+          echo 'f00d69a51a71158d85571d167494bee8cc85a1f04a6d8ce79f68071a9848eedf  r.zip' | sha256sum -c -
+          unzip -q r.zip -d release
+      - run: python -u scripts/mountain_check.py
+      - uses: actions/upload-artifact@v4
+        with: {name: mountain_check, path: out, if-no-files-found: error}
