@@ -1,0 +1,22 @@
+name: Hourly cloud station check
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/diurnal-check.yml', 'scripts/diurnal_check.py']
+permissions: {contents: read, actions: read}
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests xarray rasterio shapely pyproj beautifulsoup4 h5py fsspec aiohttp gcsfs matplotlib pillow satpy "zarr>=3"
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52042079704, name: diurnal-layers, path: lay}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51889928722, name: am-obs, path: am}
+      - run: python -u -W ignore scripts/diurnal_check.py
