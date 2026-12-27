@@ -1,4 +1,4 @@
-"""Terra MODIS 250 m daily red images (NASA GIBS) as a finer observation for the 100 m map (docs/MODIS250_PLAN.md). probe | fetch YEAR | score"""
+"""Terra MODIS 250 m daily red images (NASA GIBS) as a finer observation for the 100 m map (docs/MODIS250_PLAN.md). probe | fetch YEAR | extra KEY | score"""
 import sys, glob, io, json, time
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -95,4 +95,4 @@ def freq(key):
 
 
 if __name__ == "__main__":
-    c = sys.argv[1]; probe() if c == "probe" else fetch(sys.argv[2]) if c == "fetch" else __import__("modis250_score").score()
+    c = sys.argv[1]; probe() if c == "probe" else fetch(sys.argv[2]) if c == "fetch" else (f.RG.update(AR), f.extra(sys.argv[2])) if c == "extra" else __import__("modis250_score").score()
