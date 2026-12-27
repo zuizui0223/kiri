@@ -1,0 +1,44 @@
+name: V132 independent hidden cloud comparison
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/v132_compare.py','.github/workflows/v132-compare.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: {OMP_NUM_THREADS: '2'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - name: Require complete inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in 52083645483 52083599348 52083371380; do
+            while true; do
+              state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion // "pending"')
+              echo "$run $state"
+              case "$state" in success) break;; pending) sleep 30;; *) exit 1;; esac
+            done
+          done
+      - uses: actions/download-artifact@v4
+        with: {name: 'extra-metar', path: extra, github-token: '${{ github.token }}', run-id: 52083645483}
+      - uses: actions/download-artifact@v4
+        with: {name: 'hidden-obs', path: old, github-token: '${{ github.token }}', run-id: 51952491081}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'pair-*', path: data, github-token: '${{ github.token }}', run-id: 51999766225}
+      - uses: actions/download-artifact@v4
+        with: {name: 'ec-pairs', path: data, github-token: '${{ github.token }}', run-id: 52000299944}
+      - uses: actions/download-artifact@v4
+        with: {name: 'v132-grid', path: ., github-token: '${{ github.token }}', run-id: 52083599348}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'v132-part-*', path: data, github-token: '${{ github.token }}', run-id: 52083599348}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'forest-*', path: forest, github-token: '${{ github.token }}', run-id: 52083371380}
+      - run: python -u scripts/v132_compare.py
+      - uses: actions/upload-artifact@v4
+        with: {name: v132-comparison, path: results, if-no-files-found: error}
