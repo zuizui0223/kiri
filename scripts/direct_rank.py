@@ -153,7 +153,7 @@ def pooled_fit(t,cols):
 met=load_data('vertical_*.csv.gz',12)
 inv=pd.concat([pd.read_csv(p,parse_dates=['utc']) for p in Path('met').glob('inv_*.csv.gz')])
 n=len(ap)
-ap=ap.merge(met,on=['station','utc'],validate='1:1').merge(inv,on=['station','utc'],validate='1:1')
+ap=ap.merge(met,on=['station','utc'],validate='1:1').merge(inv.rename(columns={'above':'above_inv'}),on=['station','utc'],validate='1:1')
 assert len(ap)==n
 ap['completed']=np.where(ap.hidden,pooled_fit(train,features).predict_proba(ap[features])[:,1],ap.baseline)
 x=summarize(ap)
@@ -172,7 +172,7 @@ x['mu']=x.groupby('area').completed.transform('mean')+offset
 x['truth']=(x.ten+x.eleven)/2
 ap['cross']=np.where(ap.no_base,0,np.tanh(ap.cb/400))
 ap['shelter']=ap.barrier.clip(lower=0)
-variables=['rise','shelter','cross','contact','no_base','near_inv','above','below','strength','inv']
+variables=['rise','shelter','cross','contact','no_base','near_inv','above_inv','below','strength','inv']
 x=x.join(ap.groupby('station')[variables].mean(),on='station')
 from scipy.stats import spearmanr
 from sklearn.linear_model import LogisticRegression
