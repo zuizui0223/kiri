@@ -1,5 +1,5 @@
 name: Slope cloud V1.5 files
-# first build, 2026-12-27
+# overpass times corrected, 2026-12-27
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
