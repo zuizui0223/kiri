@@ -1,0 +1,81 @@
+name: GK2A hourly maps
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/gk2a-hourly.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: gk2a-hourly, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib'
+jobs:
+  classify:
+    strategy: {fail-fast: false, matrix: {k: ['0 1 2', '3 4 5', '6 7', '8 9']}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039573142, pattern: 'gh-20*', path: g}
+      - run: |
+          [ $(ls g | wc -l) = 21 ]; find g -name 'hh_*' -delete
+          for k in 0 1 2 3 4 5 6 7 8 9; do case " ${{ matrix.k }} " in *" $k "*) ;; *) find g -name "c${k}_*" -delete;; esac; done
+          python -u -W ignore scripts/gk2a_hourly.py classify ${{ matrix.k }}
+          echo "g=$(echo '${{ matrix.k }}' | tr -d ' ')" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: {name: 'gyh-${{ env.g }}', path: gy, retention-days: 90, if-no-files-found: error}
+  count:
+    needs: classify
+    strategy: {fail-fast: false, matrix: {y: [2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039573142, pattern: 'gh-${{ matrix.y }}-*', path: g}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'gyh-*', path: gy}
+      - run: find g -name 'c?_*' -delete; find gy -name 'y*.npz' ! -name '*_${{ matrix.y }}-*' -delete; ls gy
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51966786031, name: gk-class, path: gp}
+      - run: mkdir -p gy/pos && cp gp/position.csv gy/pos/ && rm -rf gp && python -u -W ignore scripts/gk2a_hourly.py count ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'hr-${{ matrix.y }}', path: ct, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: count
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'hr-*', path: ct}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, pattern: 'v13-st-*', path: st3}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51889928722, name: am-obs, path: am}
+      - run: python -u -W ignore scripts/gk2a_hourly.py score
+      - uses: actions/upload-artifact@v4
+        with: {name: diurnal-layers, path: lay, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: diurnal-score, path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Hourly low cloud from GK2A"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/diurnal
