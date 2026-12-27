@@ -74,4 +74,44 @@ def count(year):
     Path("ct").mkdir(exist_ok=True); np.savez_compressed(f"ct/hr_{year}.npz", K=K, Q=Q, H=Hd, pl=pl, pb=pb); print("OUT", year, "low by hour", np.round(K.sum((0, 2)).astype(float).sum(1) / np.maximum(Q.sum((0, 2)).astype(float).sum(1), 1), 3))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"fetch": lambda: fetch(a[0]), "classify": lambda: classify([int(x) for x in a]), "count": lambda: count(a[0])}[c]()
+def light(q, hours):
+    """Mean cosine of the sun on the slope over the sun height, May-October, averaged over JST hours."""
+    import slope_geocheck2 as g2
+    from datetime import datetime, timezone
+    z = np.zeros((sj.NR, sj.NC), np.float32); z[q["i"], q["j"]] = q["z"]; la = sj.latc(np.arange(sj.NR))[:, None]; dn, de = np.gradient(z, 555.0, axis=0), np.gradient(z, axis=1) / (555.0 * np.cos(np.radians(la))); n = np.stack([-de, dn, np.ones_like(z)]); n /= np.sqrt((n ** 2).sum(0)); o = np.zeros_like(z); A = np.arange(24.5, 46, 1)
+    for hj in hours:
+        for m in WARM: u = HU[HJ.index(hj)]; v = np.stack([g2.sun(datetime(2025, m, 14 if u == 23 else 15, u, 0, tzinfo=timezone.utc), a, 137.) for a in A], 1); w = np.stack([np.interp(la[:, 0], A, x) for x in v]); o += np.clip(np.einsum("kr,krc->rc", w.astype(np.float32), n), 0, None) / np.maximum(w[2], .15)[:, None] / len(WARM) / len(hours)
+    return o
+
+
+def score():
+    import two_sat as ts
+    rng = np.random.default_rng(0); bt = ts.boot(rng); q = np.load("p/px.npz"); G = v12.geo(); z = np.zeros((sj.NR, sj.NC), np.float32); z[q["i"], q["j"]] = q["z"]; hill = z >= 200; hl = q["z"] >= 200; fs = sorted(glob.glob("ct/**/hr_*.npz", recursive=True)); print("OUT years", [Path(f).stem for f in fs]); tot = lambda k: sum(np.load(f)[k].astype(np.float32) for f in fs)  # noqa: E731
+    K, Q, H = tot("K"), tot("Q"), tot("H"); pl, pb = tot("pl"), tot("pb"); full = lambda x: (lambda o: (o.__setitem__((q["i"], q["j"]), x), o)[1])(np.full((sj.NR, sj.NC), np.nan, np.float32))  # noqa: E731
+    def fr(k, n, need): ok = (n >= need).all(0); return np.where(ok, (k / np.maximum(n, 1)).mean(0), np.nan)
+    F = np.stack([fr(K[:, h].sum(1), Q[:, h].sum(1), 15) for h in range(8)]); V = np.stack([fr(K[:, h].sum(1), (Q - H)[:, h].sum(1), 8) for h in range(8)]); half = [np.stack([fr(K[:, h, s], Q[:, h, s], 8) for h in range(8)]) for s in (0, 1)]; am, pm = [0, 1, 2], [5, 6, 7]; idx = lambda f: f[pm].mean(0) - f[am].mean(0); D = idx(F); DV = idx(V); N = Q.sum((0, 2)); print("OUT median n by hour", dict(zip(HJ, np.median(N[:, hl], 1))), "coverage %.3f" % np.isfinite(D[hl]).mean())  # noqa: E731
+    L = v12.layers("st3", q, ("warm_0800", "warm_1500")); him = L["warm_1500"] - L["warm_0800"]; I = {"am": light(q, (8, 9, 10)), "pm": light(q, (13, 14, 15)), "8": light(q, (8,)), "15": light(q, (15,))}; X = {"A": full(idx(half[0])), "B": full(idx(half[1])), "G": full(F[7] - F[0]), "H": him, "D": full(D)}; R = []; adj = np.full((sj.NR, sj.NC), np.nan, np.float32); eq = np.full((sj.NR, sj.NC), np.nan, np.float32)  # noqa: E741
+    for a in range(0, sj.NR, 200):
+        for o in range(0, sj.NC, 200):
+            s = np.s_[a:a + 200, o:o + 200]; m = hill[s] & np.logical_and.reduce([np.isfinite(x[s]) for x in X.values()])
+            if m.sum() < 400: continue
+            r = {k: hm.resid(x[s], z[s], m)[0] for k, x in X.items()}; li = {k: hm.resid(x[s], z[s], m)[0] for k, x in I.items()}; k = np.logical_and.reduce([np.isfinite(x) for x in (*r.values(), *li.values())])
+            def ad(n, u): Z = np.stack([np.ones(k.sum()), *(li[v][k] for v in u)], 1); return r[n][k] - Z @ np.linalg.lstsq(Z, r[n][k], rcond=None)[0]
+            t = np.full(k.shape, np.nan, np.float32); t[k] = ad("D", ("am", "pm")); adj[s] = t; eq[s] = r["D"]; R.append(dict(lat=int(sj.N - 1 - a / 200), lon=int(sj.W + o / 200), n=int(k.sum()), rep=ts.cc(r["A"][k], r["B"][k]), rep_a=ts.cc(ad("A", ("am", "pm")), ad("B", ("am", "pm"))), him=ts.cc(r["G"][k], r["H"][k]), him_a=ts.cc(ad("G", ("8", "15")), ad("H", ("8", "15"))), sun=ts.cc(r["D"][k], (li["pm"] - li["am"])[k]), sd=float(r["D"][k].std()), **{f"h{hj}": float(np.nanmean(F[i][hl & (q["i"] // 200 == a // 200) & (q["j"] // 200 == o // 200)])) for i, hj in enumerate(HJ)}))
+    C = pd.DataFrame(R); gr = (C.lat // 2 * 1000 + C.lon // 2).to_numpy(); fm = lambda x: f"{x[0]:+.3f}（{x[1]:+.3f}〜{x[2]:+.3f}）、正 {x[3]}/{x[4]}"; b1, b1a, b2, b2a = (bt(C[k].to_numpy(), gr) for k in ("rep", "rep_a", "him", "him_a")); ok1 = C.rep.median() >= .5 and b1[3] >= .8 * b1[4]; ok2 = b2a[1] > 0 and b2a[3] >= .8 * b2a[4]  # noqa: E731
+    U = pd.read_csv(glob.glob("am/**/stations.csv", recursive=True)[0]); near = json.load(open(glob.glob("am/**/near.json", recursive=True)[0])); keep = U.id.isin(near).to_numpy(); mon = []
+    for f in sorted(glob.glob("am/**/am_2*.npz", recursive=True)): x = np.load(f)["x"]; t, rh = x[..., 0], x[..., 2]; v = .6108 * np.exp(17.27 * t / (t + 237.3)) * (1 - rh / 100); d = v[:, :, 6:9].mean(2) - v[:, :, 1:4].mean(2); n = np.isfinite(d).sum(1); mon.append((int(Path(f).stem[-2:]), np.where(n >= 10, np.nanmean(d, 1), np.nan), np.where(n >= 10, np.nanmean(v[:, :, 1:9], (1, 2)), np.nan)))
+    by = {m: np.nanmean([a for k, a, _ in mon if k == m], 0) for m in WARM}; B = np.stack(list(by.values())); dv = np.where(np.isfinite(B).sum(0) >= 4, np.nanmean(B, 0), np.nan); T = U[keep].copy(); T["dv"] = dv[keep]; i, j = np.round((sj.N - T.lat) / sj.D - .5).astype(int).to_numpy(), np.round((T.lon - sj.W) / sj.D - .5).astype(int).to_numpy(); zz = np.where(z > 0, z, np.nan); bx = lambda M, w: np.array([np.nanmean(M[a - w:a + w + 1, b - w:b + w + 1]) for a, b in zip(i, j)]); T["rel"] = [e - np.nanmin(zz[a - 10:a + 11, b - 11:b + 12]) for e, a, b in zip(T.z, i, j)]; T["d"], T["da"] = 100 * bx(eq, 1), 100 * bx(adj, 1); T = T.dropna().reset_index(drop=True); Y = T.dv.to_numpy(); S = lambda c: (T[c] - T[c].mean()) / T[c].std(); Z0 = np.stack([np.ones(len(T)), S("z"), S("z") ** 2, S("lat"), S("lon"), S("rel")], 1); g3 = (T.lat // 2 * 1000 + T.lon // 2).to_numpy(); out = {}  # noqa: E731
+    fit = lambda A, y: np.linalg.lstsq(A, y, rcond=None)[0]  # noqa: E731
+    def loo(A): h = np.einsum("ij,ji->i", A, np.linalg.pinv(A)); return float(np.sqrt(np.mean(((Y - A @ fit(A, Y)) / (1 - h)) ** 2)))
+    for c in ("d", "da"):
+        A = np.column_stack([Z0, T[c]]); be = fit(A, Y)[-1]; us = np.unique(g3); bs = []
+        for _ in range(5000): w = np.concatenate([np.flatnonzero(g3 == u) for u in rng.choice(us, len(us))]); bs.append(fit(A[w], Y[w])[-1])
+        out[c] = (be * 10, *np.quantile(bs, [.025, .975]) * 10, loo(A))
+    l0 = loo(Z0); ok3 = all(o[0] < 0 and o[2] < 0 and o[3] < l0 for o in out.values()); st = lambda o: f"{o[0]:+.3f} kPa（{o[1]:+.3f}〜{o[2]:+.3f}）、抜き取り誤差 {l0:.4f}→{o[3]:.4f}"  # noqa: E731
+    pk = np.where(np.isfinite(F).all(0), np.array(HJ)[np.nan_to_num(F).argmax(0)], 0); per = np.where(pb.sum(0) >= 60, pl.sum(0) / np.maximum(pb.sum(0), 1), np.nan); Path("lay").mkdir(exist_ok=True); np.savez_compressed("lay/diurnal.npz", F=F.astype(np.float32), V=V.astype(np.float32), D=D.astype(np.float32), peak=pk.astype(np.uint8), persist=per.astype(np.float32), n=N.astype(np.uint16)); gz = [v13.grid_ratio(F[h], G, q, hl) for h in range(8)]
+    md = ["# 何時に雲が来るか：GK2Aの1時間ごとの低い雲（5〜10月、2023年8月〜2026年10月）", "", "手順：docs/DIURNAL_PLAN.md", "", "|時刻|" + "|".join(f"{h}時" for h in HJ) + "|", "|---|" + "---:|" * 8, "|観測回数（中央値）|" + "|".join(f"{np.median(n[hl]):.0f}" for n in N) + "|", "|低い雲の頻度（山地の平均）|" + "|".join(f"{100 * np.nanmean(f[hl]):.1f}%" for f in F) + "|", "|隠れた時刻を除いた頻度|" + "|".join(f"{100 * np.nanmean(f[hl]):.1f}%" for f in V) + "|", "|縞（南北、東西）|" + "|".join("{:.2f}、{:.2f}".format(*x) for x in gz) + "|", "", f"「昼すぎ−朝」：山地の平均 {100 * np.nanmean(D[hl]):+.1f}ポイント、同じ標高での差の標準偏差（区画平均）{100 * C.sd.mean():.1f}ポイント。最も多い時刻が12時以後の山地の割合 {100 * np.mean(pk[hl & (pk > 0)] >= 12):.0f}%。低い雲が1時間後も続く割合（中央値）{100 * np.nanmedian(per[hl]):.0f}%", "", "## 検証", "", "|検証|結果|", "|---|---|", f"|1 再現性（日付の2分割）|中央値 {C.rep.median():.3f}、平均 {fm(b1)}|", f"|　同、日当たりも除く|{fm(b1a)}|", f"|2 ひまわりV1.3の「15時−8時」、日当たりも除く（主）|{fm(b2a)}|", f"|　同、標高だけ|{fm(b2)}|", f"|3 山の飽差の「昼すぎ−朝」（{len(T)}地点、雲の差10ポイントあたり）|{st(out['d'])}|", f"|　同、日当たりも除く|{st(out['da'])}|", "", f"日当たり（昼すぎ−朝）との相関：{C.sun.mean():+.3f}", "", "## 判定", "", f"- 1 再現性：{'満たす' if ok1 else '満たさない'}", f"- 2 別の衛星：{'満たす' if ok2 else '満たさない'}", f"- 3 乾きの時刻：{'対応する' if ok3 else '確かめられない'}", "", f"→ **{'追加の層の候補にする' if ok1 and ok2 else '層にしない'}**"]
+    Path("res").mkdir(exist_ok=True); C.round(4).to_csv("res/cells.csv", index=False); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md)); json.dump(dict(layer=bool(ok1 and ok2), vpd=bool(ok3)), open("res/adopt.json", "w"))
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"fetch": lambda: fetch(a[0]), "classify": lambda: classify([int(x) for x in a]), "count": lambda: count(a[0]), "score": score}[c]()
