@@ -1,0 +1,17 @@
+name: Mountain lidar and ceilometer coverage
+on:
+  push:
+    branches: [analysis/cloud-base-20261227]
+    paths: ['.github/workflows/cloud-observations.yml','scripts/cloud_observations.py']
+permissions: {contents: read}
+jobs:
+  observations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q requests numpy netCDF4 beautifulsoup4
+      - run: python -u scripts/cloud_observations.py
+      - uses: actions/upload-artifact@v4
+        with: {name: lidar-audit, path: audit}
