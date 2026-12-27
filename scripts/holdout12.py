@@ -20,7 +20,7 @@ def maps():
     from scipy.ndimage import gaussian_filter as gf
     def rd(d, n, *b):
         with rio.open(f"{d}/{n}") as r: x = np.stack([np.where((v := r.read(r.descriptions.index(k) + 1)) == r.nodata, np.nan, v * r.scales[0]) for k in b]).astype(np.float32); return x.mean(0)
-    P = {v: rd(d, "kiri_slope_cloud_500m.tif", "warm_1030") for v, d in (("V1.2", "z12"), ("V1.3", "z13"), ("V1.3.1", "z131"))}; P["GK2A"] = rd("z131", "kiri_slope_cloud_hourly_500m.tif", "low_1000", "low_1100"); d = P["GK2A"] - P["V1.3.1"]; m = np.isfinite(d); w = gf(m.astype(np.float32), 20); P["合成"] = P["V1.3.1"] + .5 * (d - gf(np.where(m, d, 0), 20) / np.maximum(w, 1e-6)); return P
+    P = {v: rd(d, "kiri_slope_cloud_500m.tif", "warm_1030") for v, d in (("V1.2", "z12"), ("V1.3", "z13"), ("V1.3.1", "z131"))}; P["GK2A"] = rd("z131", "kiri_slope_cloud_hourly_500m.tif", "low_1000", "low_1100") if not glob.glob("ct/**/hr_*.npz", recursive=True) else __import__("composite").gk(np.load("p/px.npz"))["1030"]; d = P["GK2A"] - P["V1.3.1"]; m = np.isfinite(d); w = gf(m.astype(np.float32), 20); P["合成"] = P["V1.3.1"] + .5 * np.where(m, d - gf(np.where(m, d, 0), 20) / np.maximum(w, 1e-6), 0); return P
 
 
 def score():

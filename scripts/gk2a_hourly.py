@@ -55,6 +55,22 @@ def fetch(month, hours=HU):
     np.savez_compressed(f"g/hh_{month}.npz", h=np.stack([f["h"] for f in F])); print("OUT finite share by hour", {int(h): round(float((A[hu == h] < 255).mean()), 3) for h in hours if (hu == h).any()}); np.savez_compressed(f"g/m_{month}.npz", t=np.array([str(f["t"]) for f in F]), s=np.array([int(f["s"]) for f in F]), u=hu); print("OUT", month, "scenes", len(ok), "of", len(T), {int(h): int((hu == h).sum()) for h in hours}, "Himawari-8", int(sum(int(f["s"]) == 8 for f in F)))
 
 
+def seen(Y, x, hid):
+    """Class of the cloud above each ground pixel: the moved position, the pixel itself where that is sea or unknown (as in V1.3), then the high-cloud flag."""
+    y = np.where(x >= 0, Y[np.maximum(x, 0)], Y); y = np.where(y == 255, Y, y); return np.where(hid & (Y < 255), 2, y).astype(np.uint8)
+
+
+def snow():
+    """Pixels and months (May-October) where Himawari V1.3.1 saw snow in more than 5% of the looks at the ground or low cloud."""
+    P = len(np.load("p/px.npz")["z"]); S = np.zeros((len(WARM), P), bool); ix = np.array_split(np.arange(P), sv.NCH)
+    for a, m in enumerate(WARM):
+        for k in range(sv.NCH):
+            n = b = 0
+            for f in sorted(glob.glob(f"y/**/c{k}_*-{m:02d}.npz", recursive=True)): y = np.load(f)["y"]; n = n + (y == 3).sum(0); b = b + ((y <= 1) | (y == 3)).sum(0)
+            S[a, ix[k]] = n > .05 * np.maximum(b, 1)
+    z = np.load("p/px.npz")["z"]; Path("sn").mkdir(exist_ok=True); np.savez_compressed("sn/snow.npz", S=S); print("OUT snow pixels by month", dict(zip(WARM, S.sum(1).tolist())), "any month", int(S.any(0).sum()), "median elevation %.0f" % np.median(z[S.any(0)]) if S.any() else "")
+
+
 def classify(ks):
     F = sorted(glob.glob("g/**/m_*.npz", recursive=True)); mo = [Path(f).stem[2:] for f in F]; M = [np.load(f) for f in F]; t = pd.to_datetime(np.concatenate([m["t"] for m in M]), format="ISO8601"); hod = np.concatenate([m["u"] for m in M]); mon = np.asarray((t + pd.Timedelta(hours=9)).month); e = np.cumsum([0] + [len(m["t"]) for m in M]); Path("gy").mkdir(exist_ok=True)
     for k in ks:
@@ -62,13 +78,13 @@ def classify(ks):
 
 
 def count(year):
-    q = np.load("p/px.npz"); G = v12.geo(); Mv = v13.Mover(G, q); L = g.Look(q); P = len(q["z"]); O = v12.offsets(); of = g.offs(); r0, _, c0, _ = v13.window(G); lim = np.maximum(4000, G["z"] + 2000); near = lambda h: min((23, 1, 3, 6), key=lambda x: abs((x + 9) % 24 - (h + 9) % 24)); K, Q, Hd = (np.zeros((len(WARM), len(HU), 2, P), np.uint8) for _ in range(3)); pl, pb = np.zeros((7, P), np.uint16), np.zeros((7, P), np.uint16)  # noqa: E731
+    q = np.load("p/px.npz"); G = v12.geo(); Mv = v13.Mover(G, q); L = g.Look(q); P = len(q["z"]); O = v12.offsets(); of = g.offs(); r0, _, c0, _ = v13.window(G); lim = np.maximum(4000, G["z"] + 2000); near = lambda h: min((23, 1, 3, 6), key=lambda x: abs((x + 9) % 24 - (h + 9) % 24)); K, Q, Hd = (np.zeros((len(WARM), len(HU), 2, P), np.uint8) for _ in range(3)); pl, pb = np.zeros((7, P), np.uint16), np.zeros((7, P), np.uint16); SN = np.load(glob.glob("sn/**/snow.npz", recursive=True)[0])["S"]  # noqa: E731
     for f in sorted(glob.glob(f"g/**/m_{year}-*.npz", recursive=True)):
         m = Path(f).stem[2:]; M = np.load(f); T = [pd.Timestamp(str(x)) for x in M["t"]]; HH = np.load(str(Path(f).parent / f"hh_{m}.npz"))["h"]; Y = np.concatenate([np.load(glob.glob(f"gy/**/y{k}_{m}.npz", recursive=True)[0])["y"] for k in range(sj.NCH)], 1); off = {h: of(m, h) for h in g.HRS}; last = (None, None, None)
         for i, t in enumerate(T):
             j = t + pd.Timedelta(hours=9); u = int(M["u"][i]); h = HU.index(u)
             if j.month not in WARM: last = (None,) * 3; continue
-            a, b = O.get((f"{t:%Y-%m}", int(M["s"][i]), near(u)), O.get((f"{t:%Y-%m}", 9, near(u)), (0., 0.))); hid = v131.flag(HH[i], G["R"] + a - r0, G["C"] + b - c0, lim); _, H = Mv.index(Mv.field(HH[i]), (a, b), 0); x = L.index(H, off[23 if u == 23 else 1]); y = np.where(x >= 0, Y[i][x], 255); y = np.where(hid & (Y[i] < 255), 2, y).astype(np.uint8); c = WARM.index(j.month), h, int((j.tz_convert(None).normalize() - pd.Timestamp("2020-08-01")).days // 10 % 2); K[c] += y == 1; Q[c] += y < 255; Hd[c] += y == 2; d = f"{j:%Y%m%d}"
+            a, b = O.get((f"{t:%Y-%m}", int(M["s"][i]), near(u)), O.get((f"{t:%Y-%m}", 9, near(u)), (0., 0.))); hid = v131.flag(HH[i], G["R"] + a - r0, G["C"] + b - c0, lim); _, H = Mv.index(Mv.field(HH[i]), (a, b), 0); x = L.index(H, off[23 if u == 23 else 1]); y = np.where(SN[WARM.index(j.month)], 255, seen(Y[i], x, hid)).astype(np.uint8); c = WARM.index(j.month), h, int((j.tz_convert(None).normalize() - pd.Timestamp("2020-08-01")).days // 10 % 2); K[c] += y == 1; Q[c] += y < 255; Hd[c] += y == 2; d = f"{j:%Y%m%d}"
             if last[0] == d and last[1] == h - 1: v = (last[2] == 1) & (y <= 1); pb[h - 1] += v; pl[h - 1] += v & (y == 1)
             last = (d, h, y)
         print("OUT", m, len(T), flush=True)
@@ -115,4 +131,4 @@ def score():
     Path("res").mkdir(exist_ok=True); C.round(4).to_csv("res/cells.csv", index=False); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md)); json.dump(dict(layer=bool(ok1 and ok2), vpd=bool(ok3)), open("res/adopt.json", "w"))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"fetch": lambda: fetch(a[0], tuple(int(x) for x in a[1].split(",")) if len(a) > 1 else HU), "classify": lambda: classify([int(x) for x in a]), "count": lambda: count(a[0]), "score": score}[c]()
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"fetch": lambda: fetch(a[0], tuple(int(x) for x in a[1].split(",")) if len(a) > 1 else HU), "classify": lambda: classify([int(x) for x in a]), "count": lambda: count(a[0]), "score": score, "snow": snow}[c]()

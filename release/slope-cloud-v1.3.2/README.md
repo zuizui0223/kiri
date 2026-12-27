@@ -34,13 +34,10 @@
 
 **V1.3.1からの変更：10:30の地図の精度を上げました**
 - 10:30の層（`warm_1030`）と100 m版を、ひまわりとGK2Aの2つの衛星から作り直しました。GK2Aは別の方向・別の画素で同じ雲を見るので、装置ごとの癖が減ります。広い範囲の水準はひまわりのままで、約10 kmより細かい違いだけを半分ずつ混ぜています。
-- 製品づくりに一度も使っていない12の山域の森林で、Landsatとの差の相関は、約5 kmの範囲で0.40から0.45、約2.5 kmで0.31から0.35に上がりました（どちらも12山域すべて）。
+- それまで一度も使っていなかった12の山域の森林で、Landsatとの差の相関は、約5 kmの範囲で0.40から0.45、約2.5 kmで0.31から0.35に上がりました（どちらも12山域すべて）。
 - 100 m版は、学習に使っていない16山域すべてで少し上がりました（平均0.458→0.467）。
 - **変えていないもの：** ほかの層、「同じ標高での差」、品質、1時間ごとの層は、V1.3.1と同じです。12:00と15:00でも同じ方法を試しましたが、VIIRSとの比較で改善しなかったので、変えていません。
 - 8:00の合成は試していません。V1.3.1までの変更（位置の修正、縞の修正）は、各版の公開ページを見てください。
-
-**1時間ごとの層を加えました。**
-- 期間、時刻、雲のしきい値、既存のファイルの形はV1.3と同じです。頻度の変化は平均0.2ポイントで、「同じ標高での差」のV1.3との相関は0.99です。
 
 **1時間ごとの層（何時に雲が来るか）**
 - 韓国の静止気象衛星GK2Aの0.5 km画像（2023年8月〜2026年10月の5〜10月、8〜15時の毎正時）から作りました。5〜7月は3年分、8〜10月は4年分です。上のひまわりの層とは衛星も期間も違うので、値を混ぜて引き算しないでください。
@@ -64,7 +61,7 @@
 
 - Landsatの12山域は、2つの衛星を合わせるかどうかの判断に使いました。17山域は、V1.3とV1.3.1の採否に使いました。まったく触れていない山での値は、少し低くなる可能性があります。
 - GK2AとVIIRSの比較は、ひまわりと同じ太陽・同じ日の雲を見ています。雲の場所は確かめられますが、共通の誤判定は見つけられません。0.92や0.78は「正確さ92%、78%」ではありません。
-- 日照計の地点はほとんどが平地です（標高400 m以上は10地点）。「低い雲」と判定した時刻の3〜4割では、前後1時間の半分以上で日が差していました。
+- 日照計の地点はほとんどが平地です（標高400 m以上は10地点）。「低い雲」と判定した時刻の2〜4割（時刻によって24〜38%）では、前後1時間の半分以上で日が差していました。
 - 湿度計の関係は、雲が乾きを止める効果の大きさではありません。数十km離れた地点どうしの違いでは、気候データCHELSAに足す情報は確かめられませんでした。
 - 区画の合否の基準は、日付を2組に分けた相関が0.5以上で、Sentinel-2との相関の95%区間が0より上であることです。
 - 早朝（6・7時）と夕方（16・17時）の層も試しましたが、決めておいた基準に届かなかったので、入れていません。
@@ -92,7 +89,7 @@ Share of daytime observations with visible low cloud, from Himawari-8 (August 20
 - **Accuracy, 10:30:** correlation with Landsat for local differences, 500 m: 0.45 (~5 km) and 0.35 (~2.5 km) in 12 new mountain areas; 0.58 and 0.45 in the 17 areas used before. 100 m: 0.47 within ~2.5 km in 16 areas not used for training (elevation alone 0.36; 0.88 after correcting for Landsat noise). The 12 areas decided whether to combine the satellites and the 17 areas decided on V1.3 and V1.3.1, so values in untouched mountains may be somewhat lower.
 - **Accuracy, 12:00 and 15:00:** mean correlation 0.78 with VIIRS at about 13:30 (May–October 2020–2026, 1,615 scenes) for differences at equal elevation, positive in all 74 cells; only 0.19 for the 08:00 map, so the hours do differ as they should.
 - **Accuracy, 08:00 (checked with V1.3):** mean correlation 0.92 with same-day GK2A images, 74 of 74 cells.
-- **Hourly layers against sunshine recorders** at 149 weather stations (May–August, mostly lowland): sunshine was 91–93% of the clear-sky value when the satellite said clear and 29–38% when it said low cloud. In 30–40% of the low-cloud cases the sun still shone for more than half of the surrounding two hours.
+- **Hourly layers against sunshine recorders** at 149 weather stations (May–August, mostly lowland): sunshine was 91–93% of the clear-sky value when the satellite said clear and 29–38% when it said low cloud. In 24–38% of the low-cloud cases, depending on the hour, the sun still shone for more than half of the surrounding two hours.
 - **Humidity (checked with V1.3):** at 99 JMA stations at or above 400 m, places with 10 percentage points more low cloud had a 0.35 kPa lower rain-free daytime vapour pressure deficit at equal elevation. This is an association, not the drying prevented by cloud. For differences between stations tens of kilometres apart, no information beyond the CHELSA climate data could be confirmed.
 - **Pass or fail:** 73 of 74 one-degree mountain cells passed (split-half correlation ≥ 0.5 and a positive 95% interval for the correlation with Sentinel-2).
 - GK2A, VIIRS and Himawari see the same sun and largely the same days, so shared errors would not show. Correlations are not percentages of correct pixels. Early-morning (06–07 h) and evening (16–17 h) layers were tried but missed the preset criteria and are not included.
