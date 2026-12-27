@@ -1,0 +1,102 @@
+name: Early-afternoon 250 m trial
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/pm250.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: pm250, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/modis250.py probe2
+  fetch:
+    needs: probe
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {s: aqua, y: 2003}
+          - {s: aqua, y: 2004}
+          - {s: aqua, y: 2005}
+          - {s: aqua, y: 2006}
+          - {s: aqua, y: 2007}
+          - {s: aqua, y: 2008}
+          - {s: aqua, y: 2009}
+          - {s: aqua, y: 2010}
+          - {s: aqua, y: 2011}
+          - {s: aqua, y: 2012}
+          - {s: aqua, y: 2013}
+          - {s: aqua, y: 2014}
+          - {s: aqua, y: 2015}
+          - {s: aqua, y: 2016}
+          - {s: aqua, y: 2017}
+          - {s: aqua, y: 2018}
+          - {s: aqua, y: 2019}
+          - {s: aqua, y: 2020}
+          - {s: aqua, y: 2021}
+          - {s: npp, y: 2022}
+          - {s: npp, y: 2023}
+          - {s: npp, y: 2024}
+          - {s: npp, y: 2025}
+          - {s: npp, y: 2026}
+          - {s: j01, y: 2022}
+          - {s: j01, y: 2023}
+          - {s: j01, y: 2024}
+          - {s: j01, y: 2025}
+          - {s: j01, y: 2026}
+          - {s: j02, y: 2024}
+          - {s: j02, y: 2025}
+          - {s: j02, y: 2026}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/modis250.py fetch ${{ matrix.y }} ${{ matrix.s }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pm-${{ matrix.s }}-${{ matrix.y }}', path: m, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'pm-*', path: m}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52082910722, pattern: 'mo-*', path: m}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52082910722, pattern: 'mg-*', path: g}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51749713276, pattern: 'finex-*', path: g}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52062861878, pattern: 'h12-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-rel, path: rel}
+      - run: ls m g f; [ $(ls m | wc -l) = 51 ]; python -u -W ignore scripts/modis250.py pm
+      - uses: actions/upload-artifact@v4
+        with: {name: pm250-score, path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Early-afternoon fine map, trial"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/pm250
