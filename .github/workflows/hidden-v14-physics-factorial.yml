@@ -1,0 +1,42 @@
+name: V1.4 factorial physical attribution and joint skill
+on:
+  push:
+    branches: [analysis/v14-physics-factorial-20261227]
+    paths: ['.github/workflows/hidden-v14-physics-factorial.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Wait for all twelve upstream artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 90); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52041922712/artifacts?per_page=100" --jq '[.artifacts[] | select(.expired == false and (.name|startswith("upwind-"))) | .name] | unique | length') || n=0
+            echo "upstream artifacts: $n / 12"
+            if [ "$n" -eq 12 ]; then exit 0; fi
+            sleep 30
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52041922712, pattern: 'upwind-*', path: upwind, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: era}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958952232, pattern: 'inv-*', path: inv}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51988835706, pattern: 'rh-*', path: rh}
+      - run: |
+          pip install -q numpy pandas scipy scikit-learn rasterio
+          python -u scripts/hidden_v14_physics_factorial.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: physics-factorial-validation, path: results, retention-days: 90}
