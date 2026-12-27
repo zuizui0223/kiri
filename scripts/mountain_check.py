@@ -16,6 +16,23 @@ x['full']=x.base+x['shift']
 for key in ['uniform','full']:
     assert x.groupby('area')[key].rank().equals(x.groupby('area').base.rank())
 x.to_csv(out/'predictions.csv',index=False)
+from concurrent.futures import ThreadPoolExecutor
+import requests,io
+def fetch_year(y):
+    k='47643599999'
+    for url in [f'https://noaa-global-hourly-pds.s3.amazonaws.com/{y}/{k}.csv',f'https://www.ncei.noaa.gov/data/global-hourly/access/{y}/{k}.csv']:
+        try:
+            r=requests.get(url,timeout=35);r.raise_for_status()
+            a=pd.read_csv(io.BytesIO(r.content),dtype=str)
+            a=a[pd.to_datetime(a.DATE).dt.month.between(5,10)]
+            a.to_csv(f'reports/{y}-{k}.csv.gz',index=False);return
+        except Exception as e:print(str(e)[:110])
+with ThreadPoolExecutor(3) as pool:list(pool.map(fetch_year,[2009,2011,2012,2013,2014,2015,2016,2018,2019,2020,2026]))
+for url in ['https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-station-list.txt','https://www.ncei.noaa.gov/pub/data/ghcn/hourly/doc/ghcnh-station-list.txt','https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/2026/']:
+    try:
+        r=requests.get(url,timeout=40);r.raise_for_status()
+        print(url,len(r.content),[l[:140] for l in r.text.splitlines() if 'SOMAGAHARA' in l.upper() or '476435' in l or 'RJTS' in l][:4])
+    except Exception as e: print(str(e)[:110])
 audit=[];events=[]
 for path in sorted(Path('reports').glob('*.csv.gz')):
     yr,k=path.name.split('.')[0].split('-')
@@ -38,7 +55,7 @@ for path in sorted(Path('reports').glob('*.csv.gz')):
 pd.DataFrame(audit).to_csv(out/'coverage.csv',index=False)
 e=pd.concat(events,ignore_index=True)
 r=[]
-for period,years in [('recent',range(2021,2026)),('historical',[2000,2010,2017])]+[(str(y),[y]) for y in range(2021,2026)]:
+for period,years in [('recent',range(2021,2026)),('historical',range(2009,2021)),('complete',range(2021,2025)),('all_complete',range(2009,2025))]+[(str(y),[y]) for y in range(2009,2027)]:
     for kind in ['matched','routine']:
         b=e[e.year.isin(years)]
         if kind=='routine':b=b[b.REPORT_TYPE=='FM-15']
