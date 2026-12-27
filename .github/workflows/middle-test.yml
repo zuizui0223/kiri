@@ -1,0 +1,29 @@
+name: V132 frozen 500-2000 m temporal replication
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/middle_test.py','.github/workflows/middle-test.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52091488858" --jq '.conclusion // "pending"')
+            case "$state" in success) break;; pending) sleep 15;; *) exit 1;; esac
+          done
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'recent-metar-*', path: obs, github-token: '${{ github.token }}', run-id: 52091488858}
+      - uses: actions/download-artifact@v4
+        with: {name: 'fixed-comparison', path: prior, github-token: '${{ github.token }}', run-id: 52089736198}
+      - run: python -u scripts/middle_test.py
+      - uses: actions/upload-artifact@v4
+        with: {name: middle-test, path: results, if-no-files-found: error}
