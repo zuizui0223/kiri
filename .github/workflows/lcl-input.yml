@@ -1,0 +1,46 @@
+name: New regional LCL inputs
+on:
+  push:
+    branches: [analysis/v14-external-lcl-20261227]
+    paths: ['scripts/lcl_input.py','.github/workflows/lcl-input.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  dem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q pandas numpy requests pillow
+      - run: python -u scripts/lcl_input.py dem
+      - uses: actions/upload-artifact@v4
+        with: {name: external-dem, path: result, if-no-files-found: error}
+  ground:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [metar, lidar, satellite]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q pandas numpy requests netCDF4 pillow
+      - run: python -u scripts/lcl_input.py ${{ matrix.task }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'external-${{ matrix.task }}', path: result, if-no-files-found: error}
+  era:
+    needs: dem
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: external-dem, path: dem}
+      - run: pip install -q numpy pandas requests xarray gcsfs zarr pillow
+      - run: python -u scripts/lcl_input.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'external-era-${{ matrix.part }}', path: result, if-no-files-found: error}
