@@ -2,7 +2,7 @@ name: V1.4 missingness-aware cloud context validation
 on:
   push:
     branches: [analysis/v14-context-cloud-20261227]
-    paths: ['.github/workflows/hidden-v14-context.yml']
+    paths: ['.github/workflows/hidden-v14-context.yml', 'scripts/hidden_v14_context.py']
   workflow_dispatch:
 permissions: {contents: read, actions: read}
 jobs:
