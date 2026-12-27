@@ -1,5 +1,7 @@
 # kiri slope cloud V1.3.1 · Deposit metadata
 
+> **登録はV1.3.2を待ってください。** V1.3.1の1時間ごとの層には誤りがあります（README.mdの訂正）。Wait for V1.3.2 before depositing: the hourly file of V1.3.1 contains an error.
+
 Use the [original dataset ZIP](https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.1/slope-cloud-v1.3.1.zip) for the data record. The source-code archives and the separate sensitivity analysis have different contents. Check for an existing record before creating a new one.
 
 | Field | Value |

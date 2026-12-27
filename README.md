@@ -4,6 +4,10 @@
 
 [**V1.3.1 データ一式をダウンロード（ZIP・184 MB）**](https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.1/slope-cloud-v1.3.1.zip) · [公開ページ](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v1.3.1) · [全レイヤーと検証結果 / Full guide](https://github.com/zuizui0223/kiri/blob/slope-cloud-v1.3.1/release/slope-cloud-v1.3.1/README.md)
 
+> **訂正（2026-12-27）**：V1.3.1の1時間ごとの層（`kiri_slope_cloud_hourly_500m.tif`）は、北〜東向きの海岸から約2 km以内で低すぎ、残雪のある高山で高すぎます（どちらも10ポイント以上。約1.5万画素と約900画素）。そこでは使わないでください。V1.3.2で直します。ほかのファイルには影響ありません。[詳しい説明](https://github.com/zuizui0223/kiri/blob/analysis/v1.3-cloud-position-20261226/docs/GK2A_FIX.md)
+>
+> **Correction:** the hourly file of V1.3.1 is too low within about 2 km of coasts facing north to east and too high on high mountains with late snow. Do not use it there; V1.3.2 will replace it. The other files are not affected.
+
 **Daytime low-cloud frequency on mountain slopes in Japan.** These maps show low clouds seen from space. They cannot establish whether clouds touched the ground. V1.3.1 removes the ~2 km stripes of V1.3 and adds hourly layers. [English guide](https://github.com/zuizui0223/kiri/blob/slope-cloud-v1.3.1/release/slope-cloud-v1.3.1/README.md#english) · [Python](https://github.com/zuizui0223/kiri/blob/slope-cloud-v1.3.1/release/slope-cloud-v1.3.1/example.py) · [R](https://github.com/zuizui0223/kiri/blob/slope-cloud-v1.3.1/release/slope-cloud-v1.3.1/example.R)
 
 ![5〜10月の全国図。左は上層雲で隠れた観測を含む頻度、右は除外した頻度。共通の色尺度で表示。](docs/v13/comparison.jpg)
@@ -16,7 +20,7 @@
 |---|---|---|
 | 生物の分布と暖候期の低層雲の関係 | 500 m版の `warm` | `warm_corrected` に替えて結論が変わるか |
 | 同じ標高でも雲のかかりやすい場所 | 500 m版の `equal_elevation_difference` | 正の値は周辺の同標高地点より高頻度。地形や気候の影響は残ります |
-| 雲が朝に多いか、昼すぎに多いか | 1時間ごとの層 `kiri_slope_cloud_hourly_500m.tif`（8〜15時） | 韓国の衛星GK2Aから作成。合格は74区画中60。雲の量と一緒に使います |
+| 雲が朝に多いか、昼すぎに多いか | 1時間ごとの層 `kiri_slope_cloud_hourly_500m.tif`（8〜15時） | 上の訂正を確認。韓国の衛星GK2Aから作成。合格は74区画中60。雲の量と一緒に使います |
 | 森林内の細かな空間差 | 100 m版の `warm_1030` | 地形とSentinel-2を用いた推定値。5〜10月の10時30分に限ります |
 | 地表霧の発生や霧水の供給量 | 地上の視程・霧・霧水観測を別途使用 | 本製品だけでは推定できません |
 
