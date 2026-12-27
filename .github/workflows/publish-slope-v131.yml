@@ -1,0 +1,45 @@
+name: Publish slope cloud V1.3.1
+on:
+  push:
+    branches: [release/publish-slope-v131-20261227]
+    paths: ['.github/workflows/publish-slope-v131.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: publish-slope-v131
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: zuizui0223/kiri
+      TARGET: 93711e3d4e351b1a0c0bc7c07a09b8587e0c069e
+      TAG: slope-cloud-v1.3.1
+      DIGEST: 28369ef40344e239b3617beefdce8fadcbf294f8a678a6b908f8525b2046fd32
+    steps:
+      - name: Verify immutable build and release notes
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          test "$(gh api "$api/actions/runs/52047245544" --jq '.head_sha + ":" + .conclusion')" = "$TARGET:success"
+          gh api "$api/contents/release/RELEASE_NOTES_V1.3.1.md?ref=$TARGET" --jq .content | base64 -d > notes.md
+          sed '1,/^---$/d' notes.md > body.md
+          grep -q 'CC BY 4.0' body.md
+          gh api "$api/actions/artifacts/17951585322/zip" > "$TAG.zip"
+          echo "$DIGEST  $TAG.zip" | sha256sum -c -
+          unzip -q "$TAG.zip" -d pkg
+          cd pkg
+          sha256sum -c SHA256SUMS.txt
+          test "$(find . -name '*.tif' | wc -l)" = 8
+          grep -q '1.3.1' CITATION.cff
+      - name: Stage archive then publish verified release
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          test "$(gh api "$api/releases/latest" --jq .tag_name)" = slope-cloud-v1.3
+          gh release create "$TAG" "$TAG.zip" --target "$TARGET" --draft --title "$(sed -n 's/^Title: //p' notes.md)" --notes-file body.md
+          rid=$(gh release view "$TAG" --json databaseId --jq .databaseId)
+          gh api "$api/releases/$rid" | jq -e --arg sha "$TARGET" --arg digest "sha256:$DIGEST" '.draft and .target_commitish==$sha and (.assets|length)==1 and .assets[0].state=="uploaded" and .assets[0].digest==$digest'
+          gh release edit "$TAG" --draft=false --latest
+          gh api "$api/releases/latest" --jq '.html_url'
