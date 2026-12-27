@@ -1,0 +1,143 @@
+name: V1.3.1 stripe fix
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/slope-v131.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: slope-v131, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib'
+jobs:
+  hid:
+    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'hh-${{ matrix.y }}', path: hh}
+      - run: python -u -W ignore scripts/slope_v131.py hid ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'hs-${{ matrix.y }}', path: hs, retention-days: 90, if-no-files-found: error}
+  classify:
+    needs: hid
+    strategy: {fail-fast: false, matrix: {k: ['0 1 2', '3 4 5', '6 7', '8 9']}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'hs-*', path: hs}
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          for y in 2020 2021 2022 2023 2024 2025 2026; do
+            python -u scripts/get_artifacts.py o 51806351919 "pp0-$y-.."
+            for k in 0 1 2 3 4 5 6 7 8 9; do case " ${{ matrix.k }} " in *" $k "*) ;; *) find o -name "c${k}_*" -delete;; esac; done
+          done; df -h / | tail -1
+          for k in ${{ matrix.k }}; do python -u -W ignore scripts/slope_v131.py classify $k || exit 1; find o -name "c${k}_*" -delete; done
+          echo "g=$(echo '${{ matrix.k }}' | tr -d ' ')" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cn-2020-${{ env.g }}', path: cn/2020, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cn-2021-${{ env.g }}', path: cn/2021, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cn-2022-${{ env.g }}', path: cn/2022, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cn-2023-${{ env.g }}', path: cn/2023, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cn-2024-${{ env.g }}', path: cn/2024, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cn-2025-${{ env.g }}', path: cn/2025, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cn-2026-${{ env.g }}', path: cn/2026, retention-days: 90, if-no-files-found: error}
+  move:
+    needs: classify
+    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'hh-${{ matrix.y }}', path: hh}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'cl-old-${{ matrix.y }}', path: cl/a}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'cl-p2-rest-${{ matrix.y }}', path: cl/b}
+      - run: find cl -name '*.npz' ! -name 'p2_*' -delete
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'cn-${{ matrix.y }}-*', path: cn}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: 'v13-y-${{ matrix.y }}', path: old}
+      - run: |
+          mkdir -p o; find old -name 'm_*.npz' -exec cp {} o/ \; ; rm -rf old; ls o | wc -l
+          ls o | sed 's/m_//; s/.npz//' | xargs -P 3 -I M python -u -W ignore scripts/slope_v131.py full M
+          [ $(ls y/m_*.npz | wc -l) = $(ls o | wc -l) ]
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v131-y-${{ matrix.y }}', path: y, retention-days: 90, if-no-files-found: error}
+  stats:
+    needs: move
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7,8,9]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'v131-y-*', path: y}
+      - run: |
+          find y -name 'c*.npz' ! -name 'c${{ matrix.k }}_*' -delete
+          python -u -W ignore scripts/slope_v13.py stats ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v131-st-${{ matrix.k }}', path: st, retention-days: 90, if-no-files-found: error}
+  compare:
+    needs: stats
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, pattern: 'sj-s2-*', path: s2o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, pattern: 'v13-st-*', path: st3}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'v131-st-*', path: st4}
+      - run: python -u -W ignore scripts/slope_v131.py compare
+      - uses: actions/upload-artifact@v4
+        with: {name: v131-compare, path: res, retention-days: 90, if-no-files-found: error}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "V1.3.1 against V1.3"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/slope-v131
