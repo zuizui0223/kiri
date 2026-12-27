@@ -9,33 +9,34 @@ def get(url,**params):
     r=requests.get(url,params=params,timeout=35)
     r.raise_for_status()
     return r
-url='https://www-lidar.nies.go.jp/AD-Net/'
-try:
-    html=BeautifulSoup(get(url).content,'html.parser')
-    for e in html.select('frame, a')[:20]:
-        u=urljoin(url,e.get('src') or e.get('href'))
-        print(u)
-        if e.name=='frame':
-            h=BeautifulSoup(get(u).content,'html.parser')
-            print([a.get('href') for a in h.select('a')][:35])
-except Exception as e: print(e)
-sites=get(api+'sites').json()
-print(sites[0])
-high=[s for s in sites if (s.get('altitude') or 0)>=500]
-print([s['id'] for s in high])
-(out/'high.json').write_text(json.dumps(high))
+import csv,concurrent.futures
+sites=['granada','laquila','maido','munich','potenza','schneefernerhaus','troll']
+def inventory(site):
+    fs=get(api+'files',site=site,product='classification',dateFrom='2024-05-01',dateTo='2025-10-31').json()
+    return [(site,f) for f in fs if 5<=int(f['measurementDate'][5:7])<=10]
+def fetch(pair):
+    site,f=pair
+    try: return site,f,get(f['downloadUrl']).content
+    except Exception as e:print(site,str(e)[:130]);return site,f,None
 records=[]
-for s in high:
-    try:
-        files=get(api+'files',site=s['id'],product='classification',dateFrom='2024-05-01',dateTo='2025-10-31').json()
-        files=[f for f in files if 5<=int(f['measurementDate'][5:7])<=10]
-        print(s['id'],len(files))
-        if not files: continue
-        f=files[len(files)//2]
-        with nc.Dataset('file',memory=get(f['downloadUrl']).content) as d:
-            print(list(d.variables))
-            if 'cloud_base_height_agl' in d.variables: print(d['cloud_base_height_agl'])
-            print(str(getattr(d,'source',''))[:200])
-            records.append(dict(site=s['id'],days=len(files),url=f['downloadUrl'],source=getattr(d,'source','')))
-    except Exception as e:print(s['id'],str(e)[:160])
-(out/'coverage.json').write_text(json.dumps(records))
+with concurrent.futures.ThreadPoolExecutor(4) as pool:
+    files=sum(pool.map(inventory,sites),[])
+    manifest=sorted((s,f['measurementDate'],f['downloadUrl']) for s,f in files)
+    with open(out/'manifest.csv','w') as h:
+        w=csv.writer(h);w.writerow(['site','date','url']);w.writerows(manifest)
+    selected={}
+    for s,f in sorted(files,key=lambda p:(abs(int(p[1]['measurementDate'][-2:])-15),p[1]['measurementDate'])):
+        selected.setdefault((s,f['measurementDate'][:7]),(s,f))
+    for s,f,b in pool.map(fetch,list(selected.values())):
+        if b is None: continue
+        with nc.Dataset('profile',memory=b) as d:
+            if 'cloud_base_height_agl' not in d.variables: continue
+            v=d['cloud_base_height_agl']
+            assert v.units=='m'
+            a=v[:].compressed()
+            a=a[np.isfinite(a)&(a>=0)]
+            records.append([s,f['measurementDate'],float(d['altitude'][...]),len(v),len(a),int((a<=2000).sum()),str(d.source).replace('\n',' | '),f['downloadUrl']])
+with open(out/'profiles.csv','w') as h:
+    w=csv.writer(h);w.writerow('site date elevation profiles valid_base low_base source url'.split());w.writerows(records)
+print(len(files),len(selected),len(records))
+assert len(records)>0
