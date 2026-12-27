@@ -9,9 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 8
       matrix:
-        task: [metar, lidar, dem, satellite, 0, 1, 2, 3, 4, 5]
+        task: [dem, satellite, 0, 1, 2, 3, 4, 5]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4

@@ -6,26 +6,26 @@ out=Path('result');out.mkdir(exist_ok=True)
 task=sys.argv[1]
 # Fixed site inventory. Check coordinates against the observation metadata.
 s=pd.read_csv(io.StringIO("""station,area,lat,lon,elev
-schneefernerhaus,Alps,47.417,10.98,2653
-munich,Alps,48.15,11.57,538
-LOWI,Alps,47.26,11.344,581
-EDDM,Alps,48.354,11.786,448
-EDMO,Alps,48.081,11.283,593
-EDNY,Alps,47.671,9.511,417
-granada,Betic,37.164,-3.605,680
-LEGR,Betic,37.189,-3.777,567
-LEMG,Betic,36.675,-4.499,16
-LEAM,Betic,36.844,-2.37,21
-laquila,Central,42.37,13.35,683
-LIBP,Central,42.432,14.181,15
-LIRA,Central,41.799,12.595,130
-LIRF,Central,41.8,12.24,4
-LIRH,Central,41.65,13.30,193
-potenza,South,40.60,15.72,760
-LIBD,South,41.14,16.76,54
-LIBG,South,40.52,17.40,66
-LIRN,South,40.89,14.29,90
-LIBA,South,41.54,15.72,60
+schneefernerhaus,Alps,47.41699981689453,10.97700023651123,2653
+munich,Alps,48.14799880981445,11.572999954223633,538
+LOWI,Alps,47.2602,11.344,581
+EDDM,Alps,48.3583,11.8092,448
+EDMO,Alps,48.0814,11.2831,593
+EDNY,Alps,47.6713,9.5115,417
+granada,Betic,37.16400146484375,-3.6050000190734863,680
+LEGR,Betic,37.1897,-3.7894,567
+LEMG,Betic,36.6769,-4.4906,16
+LEAM,Betic,36.8439,-2.3701,21
+laquila,Central,42.38316345214844,13.31490707397461,683
+LIBP,Central,42.4372,14.1872,15
+LIRA,Central,41.8078,12.5846,130
+LIRF,Central,41.8003,12.2389,4
+LIRH,Central,41.645,13.2994,193
+potenza,South,40.60100173950195,15.723999977111816,760
+LIBD,South,41.1381,16.765,54
+LIBG,South,40.5172,17.3997,66
+LIRN,South,40.8848,14.2917,90
+LIBA,South,41.5381,15.7139,60
 """))
 times=[pd.Timestamp(y,m,d,10) for y in [2024,2025] for m in range(5,11) for d in [3,10,17,24]]
 def get(url,**params):
