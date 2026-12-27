@@ -114,11 +114,14 @@ def summarize(t):
     t['raw']=np.where(t.hidden,t.p,t.baseline)
     cols=['visible','raw']+[c for c in ['completed','ten','eleven'] if c in t]
     q=t.groupby(['area','station','month'])[cols].mean()
-    assert q.notna().all().all() and q.groupby(level=[0,1]).size().eq(6).all()
+    q=q.dropna()
+    q=q[q.groupby(level=[0,1]).raw.transform('size').eq(6)]
+    if 'completed' in cols: assert q.shape[0]==6*t.station.nunique()
     q=q.groupby(level=[0,1]).mean().reset_index()
     q['fixed']=q.raw+(q.visible-q.raw).groupby(q.area).transform('mean')
     return q
 q=summarize(pd.concat(pred)).merge(ref[['station','truth']],on='station')
+assert len(q)==len(ref)==321
 target=pd.Series({k:best(t) for k,t in q.groupby('area')})
 cols=['base','relief','wind','cover']
 z=pd.read_csv('prior/features.csv').query("panel=='landsat'").set_index('area').loc[target.index,cols]
@@ -141,7 +144,7 @@ train["loncell"]=(train.lon*4).round()
 train["wt"]=1/train.groupby(["orbit","hour","latcell","loncell"]).station.transform("size")
 assert train.orbit.nunique()==6 and not (train.lat.between(23,47)&train.lon.between(122,149)).any()
 features=["low_"+x for x in ["lwc","rh","omega"]]
-def fit(t,cols):
+def pooled_fit(t,cols):
     w=t.wt/t.wt.mean()
     return HistGradientBoostingClassifier(max_iter=65,max_leaf_nodes=7,max_depth=3,learning_rate=.06,l2_regularization=5,min_samples_leaf=80,early_stopping=False,random_state=1227).fit(t[cols],t.low.astype(int),sample_weight=w)
 
@@ -151,7 +154,7 @@ inv=pd.concat([pd.read_csv(p,parse_dates=['utc']) for p in Path('met').glob('inv
 n=len(ap)
 ap=ap.merge(met,on=['station','utc'],validate='1:1').merge(inv,on=['station','utc'],validate='1:1')
 assert len(ap)==n
-ap['completed']=np.where(ap.hidden,fit(train,features).predict_proba(ap[features])[:,1],ap.baseline)
+ap['completed']=np.where(ap.hidden,pooled_fit(train,features).predict_proba(ap[features])[:,1],ap.baseline)
 x=summarize(ap)
 x=x.merge(g[['station','distance','split','elev']],on='station')
 x['days']=x.station.map(ap.groupby('station').size())
