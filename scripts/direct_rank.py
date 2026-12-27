@@ -69,7 +69,7 @@ def best(t):
 
 
 # Geographic split set before using any METAR outcomes
-ref=pd.read_csv('ref/sites.csv').query("test=='landsat'")
+ref=pd.read_csv('ref/sites.csv').query("test=='landsat'").dropna(subset=["truth"])
 known=set(ref.area)
 offset=(ref.truth-ref.vertical).groupby(ref.area).mean().median()
 centres=loc.query("panel=='slope'").groupby('area')[['lat','lon']].mean()
