@@ -1,0 +1,23 @@
+name: Korea V132 dual satellite warm season
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/korea_sat.py','.github/workflows/korea_sat.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio scipy pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray zarr gcsfs satpy pyresample shapely
+      - uses: actions/download-artifact@v4
+        with: {name: 'korea_grid', path: p, github-token: '${{ github.token }}', run-id: 52104230726}
+      - uses: actions/download-artifact@v4
+        with: {name: 'geo-offsets', path: geo, github-token: '${{ github.token }}', run-id: 51806351919}
+      - run: python -u scripts/korea_sat.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'korea_sat-${{ matrix.k }}', path: out, if-no-files-found: error}
