@@ -36,8 +36,8 @@
 ★ ひまわりとGK2Aの2機を合わせた値。ほかの層はひまわりだけです。
 
 **V1.3.2からの変更**
-- **100 m版（朝10:30）の細かさを上げました。** NASAの衛星Terraの250 m画像（MODIS、2001〜2019年、1か所あたり約860日）を入力に足しました。学習にも採否にも使っていない@NAM山域の森林で、Landsatとの相関は、約2.5 kmの範囲で@A1から@A2、500 m画素の中で@A3から@A4に上がりました。
-- **昼すぎの細かい地図（250 m）を追加しました。** 衛星Aqua（13時すぎに通過、2003〜2021年）の250 m画像から作りました。同じ@NPM山域で、別の衛星VIIRS（2022〜2026年）との相関は約2.5 kmの範囲で@P1です（500 m版の12時・15時の平均は@P2、朝の100 m版は@P3）。昼すぎの雲は、朝とは違う細かい模様を持っています。
+- **100 m版（朝10:30）の細かさを上げました。** NASAの衛星Terraの250 m画像（MODIS、2001〜2019年、1か所あたり約860日）を入力に足しました。学習にも採否にも使っていない14山域の森林で、Landsatとの相関は、約2.5 kmの範囲で0.409から0.426、500 m画素の中で0.271から0.280に上がりました。
+- **昼すぎの細かい地図（250 m）を追加しました。** 衛星Aqua（13時すぎに通過、2003〜2021年）の250 m画像から作りました。同じ14山域で、別の衛星VIIRS（2022〜2026年）との相関は約2.5 kmの範囲で0.586です（500 m版の12時・15時の平均は0.459、朝の100 m版は0.526）。昼すぎの雲は、朝とは違う細かい模様を持っています。
 - 500 m版と1時間ごとの層は、V1.3.2と同じファイルです。V1.4は実験の名前で、公開版はありません。
 
 **細かい地図（100 mと250 m）の読み方**
@@ -60,8 +60,8 @@
 |---|---|---|
 | 10:30（500 m） | Landsat、製品づくりに使っていない12山域の森林 | 差の相関 約5 km 0.45、約2.5 km 0.36（V1.3.1は0.41と0.32、V1.2は0.31と0.26） |
 | 10:30（500 m） | Landsat、以前から使っている17山域 | 約5 km 0.57、約2.5 km 0.44 |
-| 10:30（100 m） | Landsat、一度も使っていない@NAM山域 | 約2.5 km @A2（標高だけなら@A5）、500 m画素の中 @A4。Landsatの雑音を補正すると@A6 |
-| 昼すぎ（250 m） | VIIRS（別の衛星・別の年）、一度も使っていない@NPM山域 | 約2.5 km @P1（標高だけなら@P4）、500 m画素の中 @P5。VIIRSの雑音を補正すると@P6 |
+| 10:30（100 m） | Landsat、一度も使っていない14山域 | 約2.5 km 0.426（標高だけなら0.311）、500 m画素の中 0.280。Landsatの雑音を補正すると0.87 |
+| 昼すぎ（250 m） | VIIRS（別の衛星・別の年）、一度も使っていない14山域 | 約2.5 km 0.586（標高だけなら0.395）、500 m画素の中 0.551。VIIRSの雑音を補正すると0.87 |
 | 12:00・15:00 | VIIRS（13:30ごろ、2020〜2026年の5〜10月、1,615場面） | 「同じ標高での差」の相関の平均0.79、72区画すべてで同じ向き。V1.3.1の8:00の地図とは0.17しか合わず、時刻の違いも表している |
 | 8:00（ひまわりだけ） | GK2A（同じ日どうし、V1.3で確認） | 相関の平均0.92、74区画すべてで一致 |
 | 1時間ごとの層 | 気象台など149地点の日照計（5〜8月） | 「晴れ」の時の日照は晴天の91〜93%、「低い雲」の時は29〜37% |
@@ -90,8 +90,8 @@
 ## English
 Share of daytime observations with visible low cloud, from Himawari-8 (August 2020 – November 2022) and Himawari-9 (August 2023 – November 2026) images four times a day (08:00, 10:30, 12:00, 15:00 JST); the May–October layers also use the Korean satellite GK2A. The "equal-elevation difference" layers subtract the mean of the surrounding land at the same elevation, so cloud and elevation can be separated in ecological analyses.
 
-- **Changes from V1.3.2: a sharper 100 m map.** Daily 250 m images of the Terra satellite (MODIS, 2001–2019, about 860 days per place) are now an input to the 10:30 map. In the forests of @NAM mountain areas used neither for training nor for any decision, the correlation with Landsat rises from @A1 to @A2 for differences within ~2.5 km and from @A3 to @A4 within 500 m pixels.
-- **New: an early-afternoon map at 250 m** (`kiri_slope_cloud_250m_early_afternoon.tif`), from 250 m images of the Aqua satellite (MODIS, 2003–2021, passing at about 12:50–13:30 JST). In @NPM such areas its correlation with images of other satellites in other years (VIIRS, 2022–2026) is @P1 within ~2.5 km, against @P2 for the 500 m product (mean of 12:00 and 15:00) and @P3 for the 10:30 map. Early-afternoon cloud has a fine pattern of its own.
+- **Changes from V1.3.2: a sharper 100 m map.** Daily 250 m images of the Terra satellite (MODIS, 2001–2019, about 860 days per place) are now an input to the 10:30 map. In the forests of 14 mountain areas used neither for training nor for any decision, the correlation with Landsat rises from 0.409 to 0.426 for differences within ~2.5 km and from 0.271 to 0.280 within 500 m pixels.
+- **New: an early-afternoon map at 250 m** (`kiri_slope_cloud_250m_early_afternoon.tif`), from 250 m images of the Aqua satellite (MODIS, 2003–2021, passing at about 12:50–13:30 JST). In 14 such areas its correlation with images of other satellites in other years (VIIRS, 2022–2026) is 0.586 within ~2.5 km, against 0.459 for the 500 m product (mean of 12:00 and 15:00) and 0.526 for the 10:30 map. Early-afternoon cloud has a fine pattern of its own.
 - The 500 m and hourly files are the same as in V1.3.2. V1.4 was the name of an experiment and was never released.
 - **Reading the fine maps (100 m and 250 m):** they are estimates, not direct observations. The level comes from the 500 m product (2020–2026, low cloud only); differences finer than about 2.5 km are estimated by machine learning from terrain, Sentinel-2 and MODIS. MODIS images include high cloud and cover other years, so only differences between nearby pixels are used. Only forest was checked. Other land (quality 2) rests on terrain and the 500 m product alone. The VIIRS pixels used for checking are 375 m, so finer detail in the 250 m map is unchecked. Do not read meaning into small differences between the two fine maps; use the hourly layers to compare hours.
 - **Two satellites in the May–October 500 m layers.** `warm`, `warm_corrected`, `warm_0800`, `warm_1030`, `warm_1200`, `warm_1500` and the equal-elevation difference combine Himawari with the Korean satellite GK2A: the broad level is that of Himawari, and differences finer than about 10 km are mixed half and half. In 4.5% of the mountain pixels, mostly high mountains with late snow, the values are from Himawari alone. The annual, seasonal and wind-direction layers and `warm_high` are Himawari only; do not subtract them from the combined layers.
@@ -99,8 +99,8 @@ Share of daytime observations with visible low cloud, from Himawari-8 (August 20
 - **Values:** multiply by 0.0001 to get a fraction (terra in R does this by itself). Nodata: 65535 (frequency), −32768 (difference and hourly layers). EPSG:4326, Cloud Optimized GeoTIFF.
 - **Main layer:** `warm` (May–October). Winter and spring layers are for reference only because of snow.
 - **Quality:** use areas with check = 1 (500 m, hourly) or 1 = forest (100 m and 250 m).
-- **Accuracy, 10:30:** correlation with Landsat for local differences, 500 m: 0.45 (~5 km) and 0.36 (~2.5 km) in 12 new mountain areas; 0.57 and 0.44 in the 17 areas used before. 100 m: @A2 within ~2.5 km in @NAM areas never used before (elevation alone @A5; @A6 after correcting for Landsat noise). Both sets of areas of the 500 m test and the VIIRS data were used to decide whether to combine the satellites, so values in untouched mountains may be somewhat lower. The 12:00 and 15:00 mix failed its test before the GK2A errors were corrected and passed the same test with the same criteria afterwards.
-- **Accuracy, early afternoon (250 m):** correlation with VIIRS @P1 within ~2.5 km and @P5 within 500 m pixels in @NPM areas never used before (elevation alone @P4 within ~2.5 km; @P6 after correcting for VIIRS noise).
+- **Accuracy, 10:30:** correlation with Landsat for local differences, 500 m: 0.45 (~5 km) and 0.36 (~2.5 km) in 12 new mountain areas; 0.57 and 0.44 in the 17 areas used before. 100 m: 0.426 within ~2.5 km in 14 areas never used before (elevation alone 0.311; 0.87 after correcting for Landsat noise). Both sets of areas of the 500 m test and the VIIRS data were used to decide whether to combine the satellites, so values in untouched mountains may be somewhat lower. The 12:00 and 15:00 mix failed its test before the GK2A errors were corrected and passed the same test with the same criteria afterwards.
+- **Accuracy, early afternoon (250 m):** correlation with VIIRS 0.586 within ~2.5 km and 0.551 within 500 m pixels in 14 areas never used before (elevation alone 0.395 within ~2.5 km; 0.87 after correcting for VIIRS noise).
 - **Accuracy, 12:00 and 15:00:** mean correlation 0.79 with VIIRS at about 13:30 (May–October 2020–2026, 1,615 scenes) for differences at equal elevation, positive in all 72 cells; only 0.17 for the V1.3.1 08:00 map, so the hours do differ as they should.
 - **Accuracy, 08:00 (Himawari alone, checked with V1.3):** mean correlation 0.92 with same-day GK2A images, 74 of 74 cells.
 - **Hourly layers against sunshine recorders** at 149 weather stations (May–August, mostly lowland): sunshine was 91–93% of the clear-sky value when the satellite said clear and 29–37% when it said low cloud. In 24–35% of the low-cloud cases, depending on the hour, the sun still shone for more than half of the surrounding two hours.

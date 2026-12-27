@@ -5,7 +5,7 @@ on:
     branches: ['analysis/v1.3-cloud-position-20261226']
     paths: ['.github/workflows/slope-v15-files.yml']
 permissions: {contents: write, actions: read}
-env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', RUN: '52098907766'}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', MAPS: '52107474944', CHECK: '52108818432'}
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -13,11 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: '${{ env.RUN }}', name: v15-am, path: am}
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.MAPS }}', name: v15-am, path: am}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: '${{ env.RUN }}', name: v15-pm, path: pm}
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.MAPS }}', name: v15-pm, path: pm}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: '${{ env.RUN }}', name: v15-check, path: chk15}
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.CHECK }}', name: v15-check, path: chk15}
       - run: |
           pip install -q rasterio numpy pandas matplotlib; sudo apt-get update -qq; sudo apt-get install -y -qq r-cran-terra gdal-bin fonts-noto-cjk > /dev/null
           mkdir -p pkg z132 fr; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.2/slope-cloud-v1.3.2.zip; echo "f00d69a51a71158d85571d167494bee8cc85a1f04a6d8ce79f68071a9848eedf  z.zip" | sha256sum -c; unzip -q -j z.zip -d z132; rm z.zip
