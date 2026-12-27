@@ -1,0 +1,50 @@
+name: V1.4 upstream moist parcel and forced ascent
+on:
+  push:
+    branches: [analysis/v14-upwind-parcel-20261227]
+    paths: ['.github/workflows/hidden-v14-upwind-parcel.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        month: ['2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10']
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred}
+      - run: |
+          pip install -q numpy pandas xarray zarr gcsfs
+          python -u scripts/hidden_v14_parcel_extract.py ${{ matrix.month }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'upwind-${{ matrix.month }}', path: upwind, retention-days: 90}
+  validate:
+    needs: extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51953618048, name: hidden-fit, path: pred}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'upwind-*', path: upwind, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: era}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958952232, pattern: 'inv-*', path: inv}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51988835706, pattern: 'rh-*', path: rh}
+      - run: |
+          pip install -q numpy pandas scipy scikit-learn rasterio
+          python -u scripts/hidden_v14_parcel_validate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: upstream-parcel-validation, path: results, retention-days: 90}
