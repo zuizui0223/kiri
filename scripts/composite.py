@@ -33,14 +33,27 @@ def build():
     hl = np.zeros((sj.NR, sj.NC), bool); hl[q["i"], q["j"]] = q["z"] >= 200; print("OUT change, sd in points on mountain land", {k: round(float(100 * np.nanstd((N[k] - L[k])[hl])), 2) for k in N}, "mean", {k: round(float(100 * np.nanmean((N[k] - L[k])[hl])), 3) for k in N}, "GK2A coverage %.4f" % np.isfinite(G["1030"][hl]).mean())
 
 
+def viirs_low(q):
+    """VIIRS cloud (about 13:30) counted only on days when Himawari saw low cloud or clear sky at both 12:00 and 15:00, so high cloud is left out."""
+    P = len(q["z"]); a, b = np.zeros(P, np.float32), np.zeros(P, np.float32); VI, days = {}, set()
+    for f in glob.glob("vi/**/vi_*.npz", recursive=True):
+        g = np.load(f)
+        for d, o in zip(g["d"], g["o"]): VI.setdefault(str(d), []).append(o)
+    for m in ("2026-09", "2026-10", "2026-11"):
+        t = pd.to_datetime(np.load(glob.glob(f"y6/**/m_{m}.npz", recursive=True)[0])["t"], format="ISO8601"); Y = np.concatenate([np.load(glob.glob(f"y6/**/c{k}_{m}.npz", recursive=True)[0])["y"] for k in range(sv.NCH)], 1); ix = {(f"{x + pd.Timedelta(hours=9):%Y%m%d}", x.hour): i for i, x in enumerate(t)}
+        for d in sorted({k[0] for k in ix} & set(VI)):
+            i, j = ix.get((d, 3)), ix.get((d, 6))
+            if i is None or j is None: continue
+            ok = (Y[i] <= 1) & (Y[j] <= 1); days.add(d)
+            for o in VI[d]: w = ok & (o < 255); b += w; a += w & (o == 1)
+    return a, b, days
+
+
 def check():
     import two_sat as ts
     rng = np.random.default_rng(0); bt = ts.boot(rng); q = np.load("p/px.npz"); G = v12.geo(); z = np.zeros((sj.NR, sj.NC), np.float32); z[q["i"], q["j"]] = q["z"]; hill = z >= 200; HH = tuple(HG); keys = ("t1030_son", "halfA", "halfB", "warm", "warm_corrected", *("warm_" + h for h in HH)); V = ("V1.3.1", "合成"); L = {v: v12.layers(d, q, keys) for v, d in zip(V, ("st0", "st"))}; S, N = np.zeros_like(z), np.zeros_like(z)
     for f in glob.glob("s2o/**/s2_*.npz", recursive=True): g = np.load(f); S += g["s"]; N += g["c"]
-    S = np.where((N > 0) & (z > 0), S / np.maximum(N, 1), np.nan); P = len(q["z"]); a_, b_ = np.zeros(P, np.float32), np.zeros(P, np.float32); days = set()
-    for f in glob.glob("vi/**/vi_*.npz", recursive=True):
-        g = np.load(f); days |= set(map(str, g["d"])); o = g["o"]; b_ += (o < 255).sum(0); a_ += (o == 1).sum(0)
-    VI = np.full_like(z, np.nan); VI[q["i"], q["j"]] = np.where(b_ >= 15, a_ / np.maximum(b_, 1), np.nan); print("OUT VIIRS days", len(days), "median looks", np.median(b_[q["z"] >= 200]), "low share %.3f" % np.nanmean(VI[hill])); R = []
+    S = np.where((N > 0) & (z > 0), S / np.maximum(N, 1), np.nan); a_, b_, days = viirs_low(q); VI = np.full_like(z, np.nan); VI[q["i"], q["j"]] = np.where(b_ >= 15, a_ / np.maximum(b_, 1), np.nan); print("OUT VIIRS days", len(days), "median looks", np.median(b_[q["z"] >= 200]), "low share %.3f" % np.nanmean(VI[hill])); R = []
     for a in range(0, sj.NR, 200):
         for o in range(0, sj.NC, 200):
             s = np.s_[a:a + 200, o:o + 200]; base = hill[s] & np.logical_and.reduce([np.isfinite(L[v][k][s]) for v in V for k in keys]); d = dict(lat=int(sj.N - 1 - a / 200), lon=int(sj.W + o / 200))

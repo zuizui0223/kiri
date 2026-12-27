@@ -1,4 +1,5 @@
 name: Composite V1.5 candidate
+# VIIRS check corrected to low cloud only, as planned
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
@@ -32,6 +33,8 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 52042079704, pattern: 'hr-*', path: ct}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51884349916, pattern: 'vi-*', path: vi}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039355329, name: 'v131-y-2026', path: y6}
       - run: python -u -W ignore scripts/composite.py build
       - id: c
         run: python -u -W ignore scripts/composite.py check && mkdir chk && mv res chk/
