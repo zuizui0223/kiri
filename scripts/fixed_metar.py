@@ -45,6 +45,8 @@ d['newbox']=~d.area.isin(d.loc[~d.new,'area'])
 d['offset']=d.groupby('area').inc.transform('mean')
 d['members']=d.groupby('area').station.transform('size')
 d['base']=d.warm
+d['uniform']=d.base+d.groupby('area').offset.first().mean()
+d['visible']=d.warm_corrected
 d['partial']=d.base+.6269322100094212*d.offset
 d['full']=d.base+d.offset
 for k in ['partial','full']:
@@ -73,7 +75,7 @@ for period,files in [('early',['early']),('recent',['extra','old'])]:
             if method=='day':y=(avg[8]+y+avg[12]+avg[15])/4
             q=d[d.station.isin(n.index)].copy()
             if method=='1030':
-                for k in ['partial','full']:q[k]=q[k]-q.base+q.warm_1030
+                for k in ['partial','full','uniform']:q[k]=q[k]-q.base+q.warm_1030
                 q['base']=q.warm_1030
             q['truth']=q.station.map(y)
             q['reports']=q.station.map(n['sum'])
@@ -82,14 +84,14 @@ for period,files in [('early',['early']),('recent',['extra','old'])]:
             rows.append(q.assign(period=period,window=method,label=label))
             for tag,x in [('new',q[q.new]),('newbox',q[q.newbox]),('high_new',q[q.new&(q.elev>=200)]),('high_all',q[q.elev>=200]),('all',q),('new_multi',q[q.new&(q.members>=2)])]:
                 if not len(x):continue
-                err=x[['base','partial','full']].sub(x.truth,axis=0)*100
+                err=x[['base','partial','full','uniform']+(['visible'] if method=='day' else [])].sub(x.truth,axis=0)*100
                 v=err.abs().groupby(x.area).mean()
                 ids=np.random.default_rng(627).integers(len(v),size=(20000,len(v)))
                 r=dict(period=period,window=method,label=label,panel=tag,sites=len(x),boxes=len(v),reports=x.reports.sum())
                 for k in v:
                     r[k]=v[k].mean()
                     r['bias_'+k]=err[k].groupby(x.area).mean().mean()
-                for k,ctrl in [('partial','base'),('full','base'),('full','partial')]:
+                for k,ctrl in [('partial','base'),('full','base'),('full','partial'),('full','uniform')]+([('full','visible')] if method=='day' else []):
                     diff=v[k]-v[ctrl];key=k+'_vs_'+ctrl
                     r[key]=diff.mean()
                     r[key+'_wins']=(diff<0).sum()
