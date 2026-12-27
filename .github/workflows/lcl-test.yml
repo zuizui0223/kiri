@@ -2,7 +2,7 @@ name: Frozen condensation external validation
 on:
   push:
     branches: [analysis/v14-external-lcl-20261227]
-    paths: ['.github/workflows/lcl-test.yml']
+    paths: ['.github/workflows/lcl-test.yml','scripts/lcl_test.py']
   workflow_dispatch:
 permissions: {contents: read, actions: read}
 jobs:
