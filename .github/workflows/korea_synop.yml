@@ -1,0 +1,19 @@
+name: Check nonairport Korean mountains for cloud layer records
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/korea_synop.py','.github/workflows/korea_synop.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+
+      - run: python -u scripts/korea_synop.py
+      - uses: actions/upload-artifact@v4
+        with: {name: korea_synop, path: out, if-no-files-found: error}
