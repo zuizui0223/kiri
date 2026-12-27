@@ -13,18 +13,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52068309817, name: v15-rel, path: a}
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-rel, path: a}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52068309817, name: v15-fj-out, path: b}
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-rel-res, path: r}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52068309817, name: v15-fine-res, path: fr}
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-fj-out, path: b}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52062861878, name: h12-score, path: h12}
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-fine-res, path: fr}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: h12-score-fix, path: h12}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: diurnal-layers, path: lay}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: diurnal-score, path: ds}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - run: |
           pip install -q rasterio numpy pandas scipy matplotlib requests pyproj pillow mgrs h5py beautifulsoup4 scikit-learn joblib; sudo apt-get update -qq; sudo apt-get install -y -qq r-cran-terra gdal-bin fonts-noto-cjk > /dev/null
           mkdir -p pkg z131; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.1/slope-cloud-v1.3.1.zip; unzip -q -j z.zip -d z131; rm z.zip
-          cp release/slope-cloud-v1.3.2/* pkg/; for f in kiri_slope_cloud_500m_equal_elevation_difference.tif kiri_slope_cloud_500m_quality.tif kiri_slope_cloud_hourly_500m.tif kiri_slope_cloud_hourly_500m_quality.tif validation_500m_cells.csv validation_hourly_cells.csv; do cp z131/$f pkg/; done
+          cp release/slope-cloud-v1.3.2/* pkg/; mv a/kiri_slope_cloud_v0_japan_500m.tif pkg/kiri_slope_cloud_500m.tif; mv a/kiri_slope_cloud_v0_equal_elevation_difference.tif pkg/kiri_slope_cloud_500m_equal_elevation_difference.tif; mv a/kiri_slope_cloud_v0_quality.tif pkg/kiri_slope_cloud_500m_quality.tif
+          python -c "import pandas as pd; d = pd.read_csv('r/cells.csv'); d[['lat','lon','n','r2','t1','s2','s2lo','h8h9','ok']].rename(columns=dict(s2='t2', s2lo='t2lo', h8h9='t_h8_h9')).to_csv('pkg/validation_500m_cells.csv', index=False); print('OUT cells', len(d), int(d.ok.sum()), d[['t1','s2','h8h9']].median().round(3).to_dict())"
+          python -W ignore scripts/v131_package.py hourly pkg
           python -W ignore scripts/v132_package.py pkg
+          python -W ignore scripts/v131_package.py numbers pkg
           mv b/kiri_slope_cloud_v1_quality_100m.tif pkg/kiri_slope_cloud_100m_quality.tif
           for p in 'japan_100m kiri_slope_cloud_100m' 'equal_elevation_difference_100m kiri_slope_cloud_100m_equal_elevation_difference'; do set -- $p; gdal_translate -q -b 1 -of COG -co COMPRESS=DEFLATE -co PREDICTOR=YES -co OVERVIEW_RESAMPLING=AVERAGE b/kiri_slope_cloud_v1_$1.tif pkg/$2.tif; done
           python release/tools/check.py a pkg

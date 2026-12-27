@@ -17,6 +17,6 @@ quality = read("kiri_slope_cloud_500m_quality.tif", "cell_check_1ok_2untested_3f
 warm = read("kiri_slope_cloud_500m.tif", "warm")                        # frequency, May-October daytime (0-1)
 diff = read("kiri_slope_cloud_500m_equal_elevation_difference.tif")     # minus the local mean at the same elevation
 fine = read("kiri_slope_cloud_100m.tif", "warm_1030")                   # 100 m, 10:30 local time
-timing = read("kiri_slope_cloud_hourly_500m.tif", "afternoon_minus_morning")   # GK2A: mean of 13-15 h minus mean of 8-10 h
+timing = read("kiri_slope_cloud_hourly_500m.tif", "afternoon_minus_morning")   # GK2A: mean of 13-15 h minus mean of 8-10 h (nan where snow remains in May)
 for p, q, w, d, f, t in zip(points, quality, warm, diff, fine, timing):
     print(p, f"check={q:.0f} warm={w:.3f} difference={d:+.3f} 100m_1030={f:.3f} afternoon-morning={t:+.3f}")

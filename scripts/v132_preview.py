@@ -12,3 +12,10 @@ for nm, b in {"okuchichibu": (138.55, 35.7, 139.1, 36.1), "echigo": (138.75, 36.
     for a, p, t in zip(ax.ravel(), P, ("V1.3.1 500 m", "V1.3.2 500 m", "V1.3.1 100 m", "V1.3.2 100 m")): im = a.imshow(p, cmap=SEQ, vmin=v[0], vmax=v[1], interpolation="nearest", aspect=1 / np.cos(np.radians(b[1]))); a.set_title(t, loc="left"); a.axis("off")
     fig.colorbar(im, ax=ax, shrink=.5, label="10:30の低い雲（%）"); fig.savefig(f"pv/{nm}.png", dpi=75); plt.close(fig)
 b = (128.6, 30, 146, 45.6); d = rd("pkg", "kiri_slope_cloud_500m.tif", "warm_1030", b) - rd("z131", "kiri_slope_cloud_500m.tif", "warm_1030", b); fig, ax = plt.subplots(figsize=(9, 10), layout="constrained"); im = ax.imshow(d[::2, ::2], cmap=DIV, vmin=-2.5, vmax=2.5, aspect=1.25, interpolation="nearest"); ax.axis("off"); ax.set_title("V1.3.2 − V1.3.1（10:30、ポイント）", loc="left"); fig.colorbar(im, ax=ax, shrink=.5); fig.savefig("pv/change_japan.png", dpi=80)
+H = "kiri_slope_cloud_hourly_500m.tif"  # noqa: E305
+def rh(d, n, b):  # noqa: E302
+    with rio.open(Path(d) / H) as s: a = s.read(s.descriptions.index(n) + 1, window=rio.windows.from_bounds(*b, s.transform).round_offsets().round_lengths()).astype(np.float32); return np.where(a == -32768, np.nan, a * .01)
+for nm, b in {"okhotsk_coast": (142.3, 44.4, 143.3, 45.2), "daisetsu": (142.4, 43.2, 143.3, 43.9)}.items():
+    P = [rd("z131", "kiri_slope_cloud_500m.tif", "warm_1030", b), rh("z131", "low_1000", b), rh("pkg", "low_1000", b)]; v = np.nanquantile(P[0], [.01, .99]); v = [max(0, v[0] - 12), v[1] + 6]; fig, ax = plt.subplots(1, 3, figsize=(15, 5.6), layout="constrained")
+    for a, p, t in zip(ax, P, ("ひまわり 10:30", "GK2A 10時 V1.3.1（誤りあり）", "GK2A 10時 V1.3.2（修正）")): a.set_facecolor("#d9d6cf"); im = a.imshow(p, cmap=SEQ, vmin=v[0], vmax=v[1], interpolation="nearest", aspect=1 / np.cos(np.radians(b[1]))); a.set_title(t, loc="left"); a.set_xticks([]); a.set_yticks([])
+    fig.colorbar(im, ax=ax, shrink=.7, label="低い雲（%）"); fig.savefig(f"pv/{nm}.png", dpi=75); plt.close(fig)
