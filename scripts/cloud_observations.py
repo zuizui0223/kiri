@@ -35,7 +35,7 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
             assert v.units=='m'
             a=v[:].compressed()
             a=a[np.isfinite(a)&(a>=0)]
-            records.append([s,f['measurementDate'],float(d['altitude'][...]),len(v),len(a),int((a<=2000).sum()),str(d.source).replace('\n',' | '),f['downloadUrl']])
+            records.append([s,f['measurementDate'],float(np.ma.median(d['altitude'][...])),len(v),len(a),int((a<=2000).sum()),str(getattr(d,'source','unknown')).replace('\n',' | '),f['downloadUrl']])
 with open(out/'profiles.csv','w') as h:
     w=csv.writer(h);w.writerow('site date elevation profiles valid_base low_base source url'.split());w.writerows(records)
 print(len(files),len(selected),len(records))
