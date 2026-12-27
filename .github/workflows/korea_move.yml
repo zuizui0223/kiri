@@ -1,0 +1,38 @@
+name: Korea parallax and dual-sensor classification
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/korea_move.py','.github/workflows/korea_move.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    strategy: {fail-fast: false, max-parallel: 12, matrix: {k: [0,1,2,3]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio scipy pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray zarr gcsfs satpy pyresample shapely
+      - uses: actions/download-artifact@v4
+        with: {name: 'korea_grid', path: p, github-token: '${{ github.token }}', run-id: 52104230726}
+      - uses: actions/download-artifact@v4
+        with: {name: 'geo-offsets', path: geo, github-token: '${{ github.token }}', run-id: 51806351919}
+      - uses: actions/download-artifact@v4
+        with: {name: 'gk-class', path: gp, github-token: '${{ github.token }}', run-id: 51966786031}
+      - run: |
+          mkdir gy
+          cp "$(find gp -name position.csv | head -1)" gy/position.csv
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(seq ${{ matrix.k }} 4 23); do
+            while ! gh api repos/$GITHUB_REPOSITORY/actions/runs/52104359253/artifacts --jq '.artifacts[].name' | grep -Fxq "korea_sat-$n"; do
+              if [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52104359253 --jq .status)" = completed ]; then exit 1; fi
+              sleep 30
+            done
+            gh run download 52104359253 -n "korea_sat-$n" -D sat
+          done
+      - run: python -u scripts/korea_move.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'korea_move-${{ matrix.k }}', path: out, if-no-files-found: error}
