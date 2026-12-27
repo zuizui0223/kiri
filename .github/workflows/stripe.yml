@@ -1,0 +1,45 @@
+name: Stripe source
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stripe.yml']
+permissions: {contents: write, actions: read}
+jobs:
+  count:
+    strategy: {matrix: {y: [2024, 2025]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests xarray rasterio shapely pyproj beautifulsoup4 h5py fsspec aiohttp gcsfs matplotlib pillow
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51883493812, name: 'cl-old-${{ matrix.y }}', path: cl/a}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51892222809, name: 'v13-y-${{ matrix.y }}', path: y}
+      - run: ls -R cl | head -5; python -u -W ignore scripts/stripe.py count ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sc-${{ matrix.y }}', path: sc, retention-days: 90, if-no-files-found: error}
+  show:
+    needs: count
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests xarray rasterio shapely pyproj beautifulsoup4 h5py fsspec aiohttp gcsfs matplotlib pillow
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'sc-*', path: sc}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51967749538, pattern: 'gk-count-*', path: ct}
+      - run: python -u -W ignore scripts/stripe.py show
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Source of the 2-km steps"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/stripe
