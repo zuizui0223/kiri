@@ -1,0 +1,37 @@
+name: Recalibrate on observed cloud bases with fresh test regions
+on:
+  push:
+    branches: [analysis/cloud-base-20261227]
+    paths: ['.github/workflows/cloud-base.yml','scripts/cloud_base.py']
+permissions: {contents: read, actions: read}
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'sat-*', path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952764676, pattern: 'era-*', path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952873462, pattern: 'sat-*', path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51952491081, pattern: 'hidden-obs', path: obs, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958952232, pattern: 'inv-*', path: met, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999006262, pattern: 'vert-*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999766225, pattern: 'pair-*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52000299944, pattern: 'ec-pairs', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958132931, pattern: 'nested', path: prior, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52038364902, pattern: 'rank-validation', path: ref, merge-multiple: true}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio
+      - run: python -u scripts/cloud_base.py
+      - uses: actions/upload-artifact@v4
+        with: {name: recal-results, path: out, if-no-files-found: error}
