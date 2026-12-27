@@ -1,0 +1,17 @@
+# Transfer of within-region ranks to METAR cloud reports
+
+Exploratory analysis only. None of the seven ranges outside the Landsat calibration panel had three reporting airports on the original mountain footprint. The nearest airport to any held slope grid point was still 2.52 km away. Regional comparisons below measure airport performance and cannot establish mountain-slope performance.
+
+Use the original geographic centres estimated as the centroid of each slope grid. Assign airports once to the nearest of 16 centroids within 125 km. Withhold Bandai, Daisen, Fuji, Hakkoda, Kirishima, Kuju and Zao. Also exclude airports within 125 km of any held centroid from rank training. Require at least 120 paired days per airport, at least three airports per region and 100 days common to the whole region. The original METAR archive has been used by other experiments. This split is independent for the present fits only.
+
+The endpoint is the equally weighted average of monthly frequencies of SCT, BKN or OVC layers at or below 2 km above the airport (IEM JP__ASOS reports, scripts/hidden_obs.py). Require both 10 and 11 JST on sampled days in May–October 2024 and 2025 for 10:30 JST predictions. Score the two reports separately as sensitivity checks. Neither an exact simultaneous observation nor a vertical liquid-water profile is available.
+
+Re-estimate the regional baseline using only the nine development ranges, with the original nested visible-cloud classifier, ridge strength rule and Landsat target. At the airport sites, replace obscured events with probabilities from the six-track pooled tree. Add the frozen nine-range median Landsat residual (−6.940 pp) to this regional mean. This is the airport-network implementation of the calibration rule. The prior nine numerical means cannot transfer to new regions. Keep 2/3 of the original spatial spread. Fit a pairwise logistic regression with equal total weight per training region and fixed C=1 on regional score, upwind terrain, cloud base and inversion contrasts. Permute the control frequencies in learned order, preserving the entire distribution. No target reports determine the ranking or calibration. Only availability determines matched dates.
+
+## Findings
+
+[Actions run](https://github.com/zuizui0223/kiri/actions/runs/52040719813). Training comprised 17 airports in four regions. Another 17 airports in four regions qualified for evaluation, with 176–178 common days each. Their elevation range was 5–242 m and distance from centroids 18.9–124.7 km. Bandai, Fuji and Kirishima had fewer than three qualifying stations.
+
+Site-weighted MAE (percentage points) was 22.961 for base, 21.687 for control and 21.687 for ranked. Equal-region MAE was 22.974, 22.268 and 22.268. Mean regional Spearman rho was 0.121, 0.121 and −0.157. No region improved both metrics. Rho declined in three regions and was unchanged in Daisen. The decline in mean rho also occurred when scoring either observation hour separately. Every control and ranked prediction fell below the corresponding observed frequency. With one-sided errors and preserved sums, rearranging sites cannot change MAE here. Do not transfer this Landsat offset to operational airport estimates or infer an improvement on mountain slopes.
+
+In metrics.csv, mean is the fixed target, including on baseline rows for reference. The baseline itself uses its own regional mean. See sites.csv for the individual values. Results were checked independently from the downloaded site predictions.
