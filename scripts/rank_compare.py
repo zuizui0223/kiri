@@ -37,7 +37,7 @@ groups={'aomori':'RJSA RJSH RJSM','hokuriku':'RJNK RJNT RJNW','kanto':'RJAA RJAH
 prior=pd.read_csv('prior/sites.csv')
 rows=[];sites=[]
 def score(x,panel):
-    ref=prior[prior['sample']==panel]
+    ref=prior[prior['sample']==panel.removesuffix('_5min')]
     assert len(ref) and not set(x.station)&set(prior.station)
     assert not set(x.area)&set(ref.area)
     # Equal weight for each development region. No new outcomes used for fitting.
@@ -72,28 +72,39 @@ score(f.assign(truth=f.proxy,base=f.warm_1030),'forest')
 for folder in ['extra','old']:
     m=pd.read_csv(folder+'/metar.csv.gz')
     t=pd.to_datetime(m.t,utc=True)+pd.Timedelta(hours=9)
-    m=m.assign(hour=t.dt.hour,day=t.dt.date,month=t.dt.month,year=t.dt.year)
-    m=m[t.dt.hour.isin([8,10,11,12,15])&t.dt.month.between(5,10)&(t.dt.minute==0)]
-    print(folder,m.groupby('year').size())
-    for label in ['low','ceiling']:
-        blocks=[]; mid=[]
-        for a,codes in groups.items():
-            q=d[d.station.isin(codes.split())].copy()
-            q['area']=a
-            if len(q)<3:continue
-            r=m[m.station.isin(q.station)].pivot_table(index=['month','day','hour'],columns='station',values=label).reindex(columns=q.station).dropna()
-            means=r.groupby(level=['month','hour']).mean()
-            am=r.loc[r.index.get_level_values('hour').isin([10,11])]
-            if am.groupby(level=['month','hour']).size().ge(5).sum()==12:
-                mid.append(q.assign(base=q.warm_1030,truth=q.station.map(am.groupby(level=['month','hour']).mean().mean()),common=len(am)))
-            if len(means)!=30 or r.groupby(level=['month','hour']).size().min()<5:
-                print('missing',folder,a,len(means));continue
-            y=means.groupby(level='hour').mean()
-            q['truth']=q.station.map((y.loc[8]+(y.loc[10]+y.loc[11])/2+y.loc[12]+y.loc[15])/4)
-            q['common']=len(r)
-            blocks.append(q.assign(base=q.warm))
-        if mid:score(pd.concat(mid),folder+'_'+label+'_1030')
-        if blocks:score(pd.concat(blocks),folder+'_'+label)
+    original=m
+    time=t
+    for tol in (0,5):
+        suffix='_5min' if tol else ''
+        t=time.dt.round('h')
+        gap=(t-time).abs().dt.total_seconds()
+        m=original.assign(gap=gap,rounded=t)
+        m=m[m.gap<=tol*60]
+        m=m[m.gap==m.groupby(['station','rounded']).gap.transform('min')]
+        t=t.loc[m.index]
+        m=m.assign(hour=t.dt.hour,day=t.dt.date,month=t.dt.month,year=t.dt.year)
+        m=m[t.dt.hour.isin([8,10,11,12,15])&t.dt.month.between(5,10)&(t.dt.minute==0)]
+        print(folder,m.groupby('year').size())
+        for label in ['low','ceiling']:
+            blocks=[]; mid=[]
+            for a,codes in groups.items():
+                q=d[d.station.isin(codes.split())].copy()
+                q['area']=a
+                if len(q)<3:continue
+                r=m[m.station.isin(q.station)].pivot_table(index=['month','day','hour'],columns='station',values=label).reindex(columns=q.station).dropna()
+                means=r.groupby(level=['month','hour']).mean()
+                am=r.loc[r.index.get_level_values('hour').isin([10,11])]
+                if am.groupby(level=['month','hour']).size().ge(5).sum()==12:
+                    mid.append(q.assign(base=q.warm_1030,truth=q.station.map(am.groupby(level=['month','hour']).mean().mean()),common=len(am)))
+                if len(means)!=30 or r.groupby(level=['month','hour']).size().min()<5:
+                    print('missing',folder,a,len(means));continue
+                y=means.groupby(level='hour').mean()
+                q['truth']=q.station.map((y.loc[8]+(y.loc[10]+y.loc[11])/2+y.loc[12]+y.loc[15])/4)
+                q['common']=len(r)
+                blocks.append(q.assign(base=q.warm))
+            if mid:score(pd.concat(mid),folder+'_'+label+'_1030'+suffix)
+            if blocks:score(pd.concat(blocks),folder+'_'+label+suffix)
+    
 r=pd.DataFrame(rows)
 assert np.isfinite(r.rho).all()
 assert r.query("sample=='forest'").area.nunique()==8
