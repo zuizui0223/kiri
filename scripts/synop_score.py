@@ -47,4 +47,37 @@ def main():
     o += ["", "## 判定", "", f"1. 3衛星の全量補正（地域差）は意味を持つか：**{'持つ' if v1 else '確かめられない'}**", *[f"2. {k}：**{'参考の層として足す' if x else '足さない'}**" for k, x in new.items()]]; Path("res").mkdir(exist_ok=True); json.dump(dict(regional=bool(v1), new={k: bool(x) for k, x in new.items()}, pi=[float(pa[0]), *map(float, pb)]), open("res/verdict.json", "w")); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
+def coded(pat):
+    D = pd.concat([pd.read_pickle(x) for x in sorted(glob.glob(pat, recursive=True))], ignore_index=True); low = D.cl.between(1, 9) & D.Nh.between(0, 8); D["L"] = np.select([D.N == 9, low, (D.cl == 0) | (D.N == 0)], [1., D.Nh / 8, 0.], np.nan); D["m"], D["h"] = D.t.dt.month, D.t.dt.hour; return D[D.L.notna()]
+
+
+def extra():
+    """Mountain stations with frozen values, the cause of the gap, and the effect on ranks (addendum of docs/SYNOP_LOW_PLAN.md)."""
+    PI = .57; o = ["# 追補：山の地点、ずれの原因、順位への影響", "", "手順：docs/SYNOP_LOW_PLAN.md の追補", ""]; A = coded("o/**/o_*.pkl")
+    def st(D, hs, need):
+        a = D[D.h.isin(hs)].groupby(["STATION", "m", "h"]).L.agg(["size", "mean"]).reset_index(); s = a.groupby("STATION").agg(c=("size", "size"), k=("size", "min"), n=("size", "sum"), T=("mean", "mean")); return s[(s.c == 6 * len(hs)) & (s.k >= need)]
+    x, y = st(A, (9, 12, 15), 60), st(A, (9, 15), 60); d = (x["T"] - y["T"].reindex(x.index)).dropna(); off = float(d.mean()); o.append(f"9時と15時だけの平均と、9・12・15時の平均の差（低地 {len(d)}地点）：{100 * off:+.2f}ポイント（地点間の標準偏差 {100 * d.std():.2f}）。山の値にこれを足す。")
+    H = coded("o/**/hill.pkl"); s = st(H, (9, 15), 40); m = H.groupby("STATION").agg(lat=("LATITUDE", lambda v: float(pd.to_numeric(v).median())), lon=("LONGITUDE", lambda v: float(pd.to_numeric(v).median())), z=("ELEVATION", lambda v: float(pd.to_numeric(v).median())), y0=("t", lambda v: v.min().year), y1=("t", lambda v: v.max().year), fog=("N", lambda v: float((v == 9).mean()))); s = sample(s.join(m).reset_index()); s["T"] += off
+    with rio.open("z132/kiri_slope_cloud_500m_quality.tif") as r: e = r.read(4).astype(float) * 20; s["zp"] = [float(np.nanmean(e[i - 1:i + 2, j - 1:j + 2])) for i, j in (r.index(b, a) for a, b in zip(s.lat, s.lon))]
+    s = s[s.warm.notna()].reset_index(drop=True); s["shift"] = s["shift"].fillna(UNI); P = {"公開版": s.warm, "一律": s.warm + UNI, "全量": s.warm + s["shift"], "warm_corrected": s.warm_corrected, "新a（0.57、固定）": s.warm + PI * s.warm_high}; E = {k: 100 * (v - s["T"]) for k, v in P.items()}; rng = np.random.default_rng(0); q = rng.integers(0, len(s), (10000, len(s))); hi = s.z >= 1000; o += ["", f"## 山の地点（標高400〜3,000 m）：{len(s)}地点、標高 {s.z.min():.0f}〜{s.z.max():.0f} m、うち1,000 m以上 {int(hi.sum())}地点", "", f"真値の平均 {100 * s['T'].mean():.1f}%（1,000 m以上 {100 * s['T'][hi].mean():.1f}%、それ未満 {100 * s['T'][~hi].mean():.1f}%）。霧などで空が見えない通報の割合 平均 {100 * s.fog.mean():.1f}%、最大 {100 * s.fog.max():.1f}%。地点と画素の標高差（中央値）{(s.z - s.zp).median():+.0f} m、最大 {(s.z - s.zp).max():+.0f} m", "", "|案|平均絶対誤差|ずれ（95%区間）|1,000 m未満|1,000 m以上|地点間の相関|", "|---|---:|---|---:|---:|---:|"]
+    for k, v in E.items(): b = v.to_numpy()[q].mean(1); o.append(f"|{k}|{v.abs().mean():.1f}|{v.mean():+.1f}（{np.quantile(b, .025):+.1f}〜{np.quantile(b, .975):+.1f}）|{v[~hi].mean():+.1f}|{v[hi].mean():+.1f}|{np.corrcoef(P[k], s['T'])[0, 1]:.2f}|")
+    new = E["新a（0.57、固定）"]; ok = abs(new.mean()) <= 7 and new.abs().mean() <= 8 and new.abs().mean() < min(E["一律"].abs().mean(), E["全量"].abs().mean()); pi = (s["T"] - s.warm) / s.warm_high; o += ["", f"逆算した π：平均 {pi.mean():.2f}、1,000 m以上 {pi[hi].mean():.2f}、1,000 m未満 {pi[~hi].mean():.2f}。標高との相関 {np.corrcoef(pi, s.z)[0, 1]:+.2f}", "", f"→ **{'条件を満たす。総量の推定の層を山にも使える' if ok else '条件を満たさない。総量の推定の層は製品に入れない'}**"]
+    B = A[A.STATION.isin(x.index)]; no = (B.N == 0) | ((B.cm == 0) & (B.ch == 0)); un = (B.cm.isna() | (B.cm > 9)) | (B.ch.isna() | (B.ch > 9)); up = B.cm.between(1, 9) | B.ch.between(1, 9); g = lambda k: B[k].groupby(["STATION", "m", "h"]).L.mean().groupby("STATION").mean().mean(); lo = sample(x.join(A.groupby("STATION").agg(lat=("LATITUDE", lambda v: float(pd.to_numeric(v).median())), lon=("LONGITUDE", lambda v: float(pd.to_numeric(v).median())))).reset_index()); o += ["", f"## ずれの原因（低地 {len(x)}地点）", "", f"- 目視：中層・上層の雲がないと分かる時（通報の{100 * no.mean():.0f}%）の下層雲量の平均 {100 * g(no):.1f}%。中層か上層の雲が見える時（{100 * up.mean():.0f}%）{100 * g(up):.1f}%。低い雲などで上が見えない時（{100 * (un & ~up & ~no).mean():.0f}%）{100 * g(un & ~up & ~no):.1f}%", f"- 上が見えない時も「上層雲なし」に含めると {100 * g(~up):.1f}%", f"- 衛星：見えている時刻の低い雲の割合（warm_corrected）{100 * lo.warm_corrected.mean():.1f}%、隠れた割合 {100 * lo.warm_high.mean():.1f}%"]
+    import slope_japan as sj
+    with rio.open("z132/kiri_slope_cloud_500m.tif") as r: b = {k: (lambda a: np.where(a == 65535, np.nan, a * 1e-4))(r.read(r.descriptions.index(k) + 1).astype(np.float32)) for k in ("warm", "warm_high")}
+    z = e.astype(np.float32); hill = z >= 200; t = b["warm"] + PI * b["warm_high"]; u, v, w = (sj.local_diff(k, z, hill) for k in (b["warm"], t, b["warm_high"])); k = hill & np.isfinite(u + v + w); o += ["", "## 順位への影響（標高200 m以上）", "", f"- 同じ標高での差：`warm` と総量の推定の相関 {np.corrcoef(u[k], v[k])[0, 1]:.3f}、`warm` と隠れた割合の相関 {np.corrcoef(u[k], w[k])[0, 1]:+.3f}。差の標準偏差 warm {100 * u[k].std():.2f}、隠れた割合 {100 * w[k].std():.2f} ポイント"]
+    import fine100 as f, modis250 as md; R = []; f.RG.update(md.AR)
+    from rasterio.warp import reproject, Resampling
+    for key in [*md.H14, *md.A16]:
+        x_ = glob.glob(f"f/**/f_{key}.npz", recursive=True)
+        if not x_: continue
+        c = np.load(x_[0]); H_, W_, tr = f.grid(key); X = []
+        for a in (b["warm"], t): y_ = np.full((H_, W_), np.nan, np.float32); reproject(a.astype(np.float32), y_, src_transform=rio.transform.from_origin(sj.W, sj.N, sj.D, sj.D), src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); X.append(y_)
+        mk = (c["tree"] >= .8) & (c["ls_clr"] < .08) & (c["s2_clr"] < .08) & np.isfinite(c["ls"] + X[0] + X[1]) & (c["t_z"] > 100)
+        if mk.sum() < 5000: continue
+        dv = [q_ - f.box(q_, mk) for q_ in (c["ls"], *X)]; g_ = mk & np.isfinite(sum(dv)); R.append([np.corrcoef(dv[i][g_], dv[0][g_])[0, 1] for i in (1, 2)] + [np.corrcoef(q_[mk], c["ls"][mk])[0, 1] for q_ in X])
+    R = np.array(R); o.append(f"- Landsatの雲（上層雲も含む）との相関、{len(R)}山域の平均：約2.5 kmの差で warm {R[:, 0].mean():.3f}、総量の推定 {R[:, 1].mean():.3f}（上がった山域 {int((R[:, 1] > R[:, 0]).sum())}）。山域の中の全体で {R[:, 2].mean():.3f} と {R[:, 3].mean():.3f}（{int((R[:, 3] > R[:, 2]).sum())}）")
+    Path("res").mkdir(exist_ok=True); json.dump(dict(mountain=bool(ok)), open("res/verdict_mountain.json", "w")); Path("res/README_mountain.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
 score = main
