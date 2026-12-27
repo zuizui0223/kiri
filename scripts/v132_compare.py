@@ -50,7 +50,7 @@ def score(x,panel):
         g['fixed']=(g.hidden+h).clip(0,1)
         assert abs(g.fixed.mean()-g.base.mean())<1e-10
         sites.append(g.assign(sample=panel))
-        for k in ['base','hidden','fixed']+(['warm_corrected'] if panel!='forest' else []):
+        for k in ['base','hidden','fixed']+(['warm_corrected'] if panel!='forest' and not panel.endswith('_1030') else []):
             rows.append(dict(sample=panel,area=a,model=k,n=len(g),truth=g.truth.mean(),estimate=g[k].mean(),mae=100*(g[k]-g.truth).abs().mean(),rho=spearmanr(g.truth,g[k]).statistic))
 forest=pd.concat([pd.read_csv(p) for p in Path('forest').glob('*.csv')])
 f=d[d.panel=='forest'].copy()
@@ -66,19 +66,23 @@ for folder in ['extra','old']:
     m=m[t.dt.hour.isin([8,10,11,12,15])&t.dt.month.between(5,10)&(t.dt.minute==0)]
     print(folder,m.groupby('year').size())
     for label in ['low','ceiling']:
-        blocks=[]
+        blocks=[]; mid=[]
         for a,codes in groups.items():
             q=d[d.station.isin(codes.split())].copy()
             q['area']=a
             if len(q)<3:continue
             r=m[m.station.isin(q.station)].pivot_table(index=['month','day','hour'],columns='station',values=label).reindex(columns=q.station).dropna()
             means=r.groupby(level=['month','hour']).mean()
+            am=r.loc[r.index.get_level_values('hour').isin([10,11])]
+            if am.groupby(level=['month','hour']).size().ge(5).sum()==12:
+                mid.append(q.assign(base=q.warm_1030,truth=q.station.map(am.groupby(level=['month','hour']).mean().mean()),common=len(am)))
             if len(means)!=30 or r.groupby(level=['month','hour']).size().min()<5:
                 print('missing',folder,a,len(means));continue
             y=means.groupby(level='hour').mean()
             q['truth']=q.station.map((y.loc[8]+(y.loc[10]+y.loc[11])/2+y.loc[12]+y.loc[15])/4)
             q['common']=len(r)
             blocks.append(q.assign(base=q.warm))
+        if mid:score(pd.concat(mid),folder+'_'+label+'_1030')
         if blocks:score(pd.concat(blocks),folder+'_'+label)
 r=pd.DataFrame(rows)
 assert np.isfinite(r.rho).all()
