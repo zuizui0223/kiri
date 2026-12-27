@@ -1,4 +1,4 @@
-"""Run in the extracted V1.3 directory: python /path/to/audit.py (numpy, scipy, rasterio, matplotlib). Writes sensitivity_by_cell.csv, kiri_v13_sensitivity.tif and comparison.jpg there."""
+"""Run in the extracted V1.3.1 directory: python /path/to/audit.py (numpy, scipy, rasterio, matplotlib). Writes sensitivity_by_cell.csv, kiri_v13_sensitivity.tif and comparison.jpg there."""
 import csv
 import numpy as np
 import rasterio
@@ -54,5 +54,5 @@ fig.subplots_adjust(left=.015, right=.985, top=.99, bottom=.13, wspace=.02)
 cb = fig.colorbar(im, cax=fig.add_axes([.23, .086, .54, .021]), orientation="horizontal", extend="max", ticks=range(0, 61, 10))
 cb.outline.set_visible(False)
 cb.ax.tick_params(labelsize=9, length=2)
-fig.text(.5, .012, "Daytime low-cloud frequency (%)    /    kiri slope cloud V1.3    ·    500 m grid", ha="center", fontsize=10, color="#142b43")
+fig.text(.5, .012, "Daytime low-cloud frequency (%)    /    kiri slope cloud V1.3.1    ·    500 m grid", ha="center", fontsize=10, color="#142b43")
 fig.savefig("comparison.jpg", dpi=135, pil_kwargs={"quality": 89, "optimize": True})
