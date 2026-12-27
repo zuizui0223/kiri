@@ -1,0 +1,42 @@
+name: Frozen V132 verification china
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/overseas_score.py','.github/workflows/china_score.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env: {OMP_NUM_THREADS: '2'}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 52104803745 52104676660 52104951426; do
+            while true; do
+              state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq '.conclusion // "pending"')
+              case "$state" in success) break;; pending) sleep 30;; *) exit 1;; esac
+            done
+          done
+      - uses: actions/download-artifact@v4
+        with: {name: 'china_grid', path: p, github-token: '${{ github.token }}', run-id: 52104803745}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'era-*', path: data, github-token: '${{ github.token }}', run-id: 52104803745}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'china_cloud-*', path: obs, github-token: '${{ github.token }}', run-id: 52104676660}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'china_move-*', path: map, github-token: '${{ github.token }}', run-id: 52104951426}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'pair-*', path: data, github-token: '${{ github.token }}', run-id: 51999766225}
+      - uses: actions/download-artifact@v4
+        with: {name: 'ec-pairs', path: data, github-token: '${{ github.token }}', run-id: 52000299944}
+      - uses: actions/download-artifact@v4
+        with: {name: 'fixed-comparison', path: jp, github-token: '${{ github.token }}', run-id: 52089736198}
+      - run: python -u scripts/overseas_score.py china
+      - uses: actions/upload-artifact@v4
+        with: {name: china_score, path: out, if-no-files-found: error}

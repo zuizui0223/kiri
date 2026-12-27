@@ -1,0 +1,42 @@
+name: Frozen V132 verification korea
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/overseas_score.py','.github/workflows/korea_score.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env: {OMP_NUM_THREADS: '2'}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 52104230726 52104133334 52104951341; do
+            while true; do
+              state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq '.conclusion // "pending"')
+              case "$state" in success) break;; pending) sleep 30;; *) exit 1;; esac
+            done
+          done
+      - uses: actions/download-artifact@v4
+        with: {name: 'korea_grid', path: p, github-token: '${{ github.token }}', run-id: 52104230726}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'era-*', path: data, github-token: '${{ github.token }}', run-id: 52104230726}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'korea_cloud-*', path: obs, github-token: '${{ github.token }}', run-id: 52104133334}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'korea_move-*', path: map, github-token: '${{ github.token }}', run-id: 52104951341}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'pair-*', path: data, github-token: '${{ github.token }}', run-id: 51999766225}
+      - uses: actions/download-artifact@v4
+        with: {name: 'ec-pairs', path: data, github-token: '${{ github.token }}', run-id: 52000299944}
+      - uses: actions/download-artifact@v4
+        with: {name: 'fixed-comparison', path: jp, github-token: '${{ github.token }}', run-id: 52089736198}
+      - run: python -u scripts/overseas_score.py korea
+      - uses: actions/upload-artifact@v4
+        with: {name: korea_score, path: out, if-no-files-found: error}
