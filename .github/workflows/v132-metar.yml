@@ -1,0 +1,17 @@
+name: V132 additional cloud bases
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/v132_metar.py','.github/workflows/v132-metar.yml']
+permissions: {contents: read}
+jobs:
+  metar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pandas numpy
+      - run: python -u scripts/v132_metar.py
+      - uses: actions/upload-artifact@v4
+        with: {name: extra-metar, path: obs}
