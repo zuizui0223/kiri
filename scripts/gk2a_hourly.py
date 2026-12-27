@@ -31,7 +31,7 @@ def fetch(month, hours=HU):
     def work(n):
         for t in (T[n], T[n] + pd.Timedelta(minutes=10)):
             u = f"{g.B}/AMI/L1B/FD/{t:%Y%m/%d/%H}/gk2a_ami_le1b_vi006_fd005ge_{t:%Y%m%d%H%M}.nc"; rh = requests.head(u, timeout=60)
-            if rh.status_code != 200 or int(rh.headers.get("Content-Length", 0)) < 2.5e8: continue
+            if rh.status_code != 200 or int(rh.headers.get("Content-Length", 0)) < (2.5e8 if t.hour in HU else 2e7): continue   # low-sun images compress to smaller files; a cut-off file fails on opening or meets the time limit
             H = himawari_height(t, win)
             if H is None: continue
             try:
@@ -52,7 +52,7 @@ def fetch(month, hours=HU):
         time.sleep(.1)
     ok = [n for n in range(len(T)) if Path(f"tmp/{n}.npz").exists()]; F = [np.load(f"tmp/{n}.npz") for n in ok]; Path("g").mkdir(exist_ok=True); A = np.stack([f["a"] for f in F]); hu = np.array([T[n].hour for n in ok])
     for c, k in enumerate(np.array_split(np.arange(len(z)), sj.NCH)): np.savez_compressed(f"g/c{c}_{month}.npz", a=A[:, k])
-    np.savez_compressed(f"g/hh_{month}.npz", h=np.stack([f["h"] for f in F])); np.savez_compressed(f"g/m_{month}.npz", t=np.array([str(f["t"]) for f in F]), s=np.array([int(f["s"]) for f in F]), u=hu); print("OUT", month, "scenes", len(ok), "of", len(T), {int(h): int((hu == h).sum()) for h in hours}, "Himawari-8", int(sum(int(f["s"]) == 8 for f in F)))
+    np.savez_compressed(f"g/hh_{month}.npz", h=np.stack([f["h"] for f in F])); print("OUT finite share by hour", {int(h): round(float((A[hu == h] < 255).mean()), 3) for h in hours if (hu == h).any()}); np.savez_compressed(f"g/m_{month}.npz", t=np.array([str(f["t"]) for f in F]), s=np.array([int(f["s"]) for f in F]), u=hu); print("OUT", month, "scenes", len(ok), "of", len(T), {int(h): int((hu == h).sum()) for h in hours}, "Himawari-8", int(sum(int(f["s"]) == 8 for f in F)))
 
 
 def classify(ks):

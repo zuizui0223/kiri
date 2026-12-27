@@ -1,4 +1,5 @@
 name: Dawn fetch
+# low-sun files are smaller; size rule changed
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
