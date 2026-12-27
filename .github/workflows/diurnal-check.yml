@@ -16,7 +16,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52042079704, name: diurnal-layers, path: lay}
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: diurnal-layers, path: lay}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51889928722, name: am-obs, path: am}
       - run: python -u -W ignore scripts/diurnal_check.py
