@@ -1,0 +1,41 @@
+name: Highland replication from archived layer files
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/asia_upland.py','.github/workflows/asia_upland.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 52105016102 52105016130 52106130021; do
+            while true; do
+              state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq '.conclusion // "pending"')
+              case "$state" in success) break;; pending) sleep 25;; *) exit 1;; esac
+            done
+          done
+      - uses: actions/download-artifact@v4
+        with: {name: 'korea_score', path: korea, github-token: '${{ github.token }}', run-id: 52105016102}
+      - uses: actions/download-artifact@v4
+        with: {name: 'china_score', path: china, github-token: '${{ github.token }}', run-id: 52105016130}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'asia_layers-*', path: layers, github-token: '${{ github.token }}', run-id: 52106130021}
+      - uses: actions/download-artifact@v4
+        with: {name: 'korea_grid', path: korea, github-token: '${{ github.token }}', run-id: 52104230726}
+      - uses: actions/download-artifact@v4
+        with: {name: 'china_grid', path: china, github-token: '${{ github.token }}', run-id: 52104803745}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'korea_cloud-*', path: korea, github-token: '${{ github.token }}', run-id: 52104133334}
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true, pattern: 'china_cloud-*', path: china, github-token: '${{ github.token }}', run-id: 52104676660}
+      - run: python -u scripts/asia_upland.py
+      - uses: actions/upload-artifact@v4
+        with: {name: asia_upland, path: out, if-no-files-found: error}
