@@ -1,0 +1,51 @@
+name: V1.5 maps and final check
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/v15-map.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: v15-map, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+      - run: sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52073522309, name: v132-rel, path: rel}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52098907766, pattern: 'tp-*', path: tp}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - run: python -u -W ignore scripts/modis250.py blend && rm -rf tp && python -u -W ignore scripts/fine_japan.py merge && rm -rf t *.dat && python -u -W ignore scripts/modis250.py pmout
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v15-am', path: out, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v15-pm', path: pm, retention-days: 90, if-no-files-found: error}
+      - run: mv f f0; mkdir f; mv f0 f/
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52062861878, pattern: 'h12-[a-z]*', path: f/h12}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52098907766, pattern: 'h14-*', path: f/h14}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52098907766, pattern: 'vh-*', path: m}
+      - run: |
+          mkdir z132; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.2/slope-cloud-v1.3.2.zip; unzip -q -j z.zip -d z132; rm z.zip
+          python -u -W ignore scripts/modis250.py jcheck; [ $(ls m | wc -l) = 13 ]; [ $(ls f/h14 | wc -l) = 14 ]; python -u -W ignore scripts/modis250.py final
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v15-check', path: fin, retention-days: 90, if-no-files-found: error}
+      - run: |
+          cp chk/README.md fin/README_16areas.md; cp chk/areas.csv fin/areas_16.csv; cp res/japan100.png fin/ || true; cd fin; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Final check on 14 areas never used before"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/holdout14

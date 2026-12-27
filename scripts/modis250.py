@@ -226,8 +226,8 @@ def blend():
     R, C = 22000, 25000; S, K = (np.memmap(x, np.float32, "w+", shape=(2, R, C)) for x in ("s.dat", "k.dat")); w1 = np.minimum(np.minimum(np.arange(530) + .5, 530 - np.arange(530) - .5) / 30, 1); w = np.outer(w1, w1).astype(np.float32); F = sorted(glob.glob("tp/**/p_*.npz", recursive=True)); Path("t").mkdir(exist_ok=True); Path("tq").mkdir(exist_ok=True); print("OUT tiles", len(F)); e = []
     pos = lambda q: (int(round((46 - float(q["a"]) - .5) / .001)), int(round((float(q["lo"]) - 122) / .001)))  # noqa: E731
     for x in F:
-        q = np.load(x); i, j = pos(q); s_ = np.s_[i - 15:i + 515, j - 15:j + 515]
-        for b in (0, 1): v = q["o"][2 * b]; k = np.isfinite(v); S[b][s_] += np.where(k, v, 0) * w; K[b][s_] += k * w
+        q = np.load(x); i, j = pos(q); i0, i1, j0, j1 = max(i - 15, 0), min(i + 515, R), max(j - 15, 0), min(j + 515, C); s_ = np.s_[i0:i1, j0:j1]; c = np.s_[i0 - i + 15:i1 - i + 15, j0 - j + 15:j1 - j + 15]                # tiles at the edge of the grid
+        for b in (0, 1): v = q["o"][2 * b][c]; k = np.isfinite(v); S[b][s_] += np.where(k, v, 0) * w[c]; K[b][s_] += k * w[c]
     for x in F:
         q = np.load(x); i, j = pos(q); s_ = np.s_[i:i + 500, j:j + 500]; c = np.s_[15:515, 15:515]; own = q["o"][:, 15:515, 15:515]; v = np.stack([np.where(np.isfinite(own[2 * b]), S[b][s_] / np.maximum(K[b][s_], 1e-6), np.nan) for b in (0, 1)]).astype(np.float32); e.append([float(np.nanmean(np.abs(v[b] - own[2 * b]))) if np.isfinite(own[2 * b]).any() else np.nan for b in (0, 1)])
         np.savez_compressed(f"t/t_{Path(x).stem[2:]}.npz", o=np.stack([v[0], v[1], np.where(np.isfinite(own[0]), 0, np.nan), own[1]]).astype(np.float32), z=q["z"][c], a=q["a"], lo=q["lo"]); np.savez_compressed(f"tq/q_{Path(x).stem[2:]}.npz", q=np.where(np.isfinite(v[1]), own[3], 0).astype(np.uint8), a=q["a"], lo=q["lo"])
