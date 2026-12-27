@@ -1,0 +1,22 @@
+name: V132 Somagahara original GHCNh reports
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/somagahara.py','.github/workflows/somagahara.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - uses: actions/download-artifact@v4
+        with: {name: fixed-comparison, path: prior, github-token: '${{ github.token }}', run-id: 52089736198}
+      - uses: actions/download-artifact@v4
+        with: {name: mountain_check, path: check, github-token: '${{ github.token }}', run-id: 52099014682}
+      - run: python -u scripts/somagahara.py
+      - uses: actions/upload-artifact@v4
+        with: {name: somagahara, path: out, if-no-files-found: error}
