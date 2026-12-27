@@ -1,0 +1,21 @@
+name: Korea cloud base 500-2000 m
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/korea_cloud.py','.github/workflows/korea_cloud.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    strategy: {fail-fast: false, max-parallel: 12, matrix: {k: [2021,2022,2023,2024,2025]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - uses: actions/download-artifact@v4
+        with: {name: asia_sites, path: inv, github-token: '${{ github.token }}', run-id: 52103995345}
+      - run: python -u scripts/korea_cloud.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'korea_cloud-${{ matrix.k }}', path: out, if-no-files-found: error}
