@@ -79,6 +79,11 @@ def predict(d,loc,panel):
         assert tr[target].nunique()==2 and masked[target].nunique()==2
         for name,cols in MODELS.items():
             train=tr if name=='ref' else masked
+            # Missing features are omitted on training support only (never test support).
+            dropped=[k for k in cols if train[k].notna().sum()==0]
+            cols=[k for k in cols if k not in dropped]
+            assert cols
+            if dropped:print('ALL_MISSING',panel,yr,fold,mo,name,dropped,flush=True)
             model=HistGradientBoostingClassifier(max_iter=100,max_leaf_nodes=15,min_samples_leaf=45,l2_regularization=4,early_stopping=False,random_state=1226).fit(train[cols],train[target])
             d.loc[te.index,'real_'+name]=model.predict_proba(real.loc[te.index,cols])[:,1]
             if fctx is not None:d.loc[te.index,'fake_'+name]=model.predict_proba(fctx.loc[te.index,cols])[:,1]
@@ -127,6 +132,8 @@ def main():
     s=anchored(s)
     ls=pd.read_csv('prior/station_metrics.csv');s['truth']=ls[ls.test=='landsat'].set_index('station').truth
     score(s,['visible']+raw+anch,'landsat_proxy',0,'anchor_ref')
+    for name,records in [('metrics',rows),('paired',pairs),('event',event)]:
+        pd.DataFrame(records).to_csv(OUT/('mountain_'+name+'.csv'),index=False)
     a=pd.read_csv('pred/airport.csv.gz',parse_dates=['utc'])
     n=len(a);a=a.merge(rh,on=['station','utc'],validate='m:1');assert len(a)==n
     a=predict(prep(a),loc,'airport')
