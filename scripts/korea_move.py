@@ -32,7 +32,7 @@ if slot==1:W=cls(E,np.zeros_like(H))
 print('classified',np.mean(Y<255),np.mean(V<255))
 for i,t in enumerate(times):
     hh,r,c=heights[i]
-    h8=np.roll(hh,(r-M.r0,c-M.c0),axis=(0,1))
+    h8=hh[np.ix_(np.clip(np.arange(M.r0,M.r1)-r,0,hh.shape[0]-1),np.clip(np.arange(M.c0,M.c1)-c,0,hh.shape[1]-1))]
     ix,z=M.index(M.field(h8),O[(f'{t:%Y-%m}',9,t.hour)],0)
     Y[i]=M.apply(Y[i],np.where(Y2[i]>=2,Y[i],Y2[i]),ix)
     xx=L.index(z,of(f'{t:%Y-%m}',23 if t.hour==23 else 1))
