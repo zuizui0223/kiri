@@ -1,0 +1,51 @@
+name: Publish verified slope cloud V1.5
+on:
+  push:
+    branches: ['release/publish-slope-cloud-v15']
+    paths: ['.github/workflows/publish-slope-v15.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: zuizui0223/kiri
+      TAG: slope-cloud-v1.5
+      TARGET: 28d7d88c738e3e86caee8602216a934df77a8e6c
+      DIGEST: eca37f141e5718134fb13a880cd022cad119cc78411acaf16498411775959cdd
+    steps:
+      - name: Verify original archive, stage release, compare and publish
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/17976497458/zip" > "$TAG.zip"
+          echo "$DIGEST  $TAG.zip" | sha256sum -c -
+          unzip -q "$TAG.zip" -d pkg
+          (cd pkg && sha256sum -c SHA256SUMS.txt)
+          cat > notes.md <<'END'
+          日本の山の斜面で昼間に低い雲が見える頻度を収録しました。**地表に接する霧の頻度は判定できません。**
+
+          **ダウンロード**　下の Assets から `slope-cloud-v1.5.zip` を選んでください。GeoTIFF 11点、検証表、日英の説明書、R・Pythonの使用例を含みます。
+
+          ## V1.3.2からの変更
+
+          - **朝10時半の100 m版**にTerra MODISを追加。開発に使わなかった国内14山域の森林で、周囲約2.5 kmとの差についてLandsatとの平均相関が0.409から0.426に向上しました（13山域で改善）。
+          - **昼すぎの250 m版**を新設。Aqua MODISを使い、13時ごろの局所差を推定しました。VIIRSとの平均相関は0.586で、従来の500 m版の12時・15時平均（0.459）を14山域すべてで上回りました。
+          - 500 m版と毎時の地図はV1.3.2と共通です。細かい地図は5〜10月の推定値で、一部の低地は対象外です。上層雲に隠れた低層雲を3衛星から推定する試験補正は含みません。
+
+          ## English
+
+          Download **slope-cloud-v1.5.zip** under Assets. This dataset describes daytime low-cloud frequency on mountain slopes in Japan. It does not measure ground fog. V1.5 refines the 100 m morning map and adds a 250 m early afternoon map for May–October. The 500 m and hourly files are unchanged. Validation of fine spatial patterns used forests in 14 held-out mountain areas. See the [README](https://github.com/zuizui0223/kiri/blob/slope-cloud-v1.5/release/slope-cloud-v1.5/README.md) for coverage and limitations.
+
+          CC BY 4.0 · zuizui0223 · Keep the notices in ATTRIBUTION.md.
+          END
+          printf '\nSHA-256 (ZIP) `%s`\n' "$DIGEST" >> notes.md
+          gh release create "$TAG" "$TAG.zip" --draft --target "$TARGET" --title 'kiri slope cloud V1.5: daytime low-cloud frequency on the mountain slopes of Japan' --notes-file notes.md
+          gh release download "$TAG" -p "$TAG.zip" -D staged
+          cmp "$TAG.zip" "staged/$TAG.zip"
+          gh release edit "$TAG" --draft=false --latest
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$TAG/$TAG.zip" -o public.zip
+          cmp "$TAG.zip" public.zip
+          sha256sum public.zip
