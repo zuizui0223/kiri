@@ -1,0 +1,54 @@
+name: Dawn fetch
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/dawn-fetch.yml']
+permissions: {contents: read, actions: read}
+env:
+  PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib'
+jobs:
+  sunshine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/sunshine.py
+      - uses: actions/upload-artifact@v4
+        with: {name: sunshine, path: sun, retention-days: 90, if-no-files-found: error}
+  fetch:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {m: '2023-05', h: '21,22,23,0,1,2,3,4,5,6,7,8'}
+          - {m: '2023-06', h: '21,22,23,0,1,2,3,4,5,6,7,8'}
+          - {m: '2023-07', h: '21,22,23,0,1,2,3,4,5,6,7,8'}
+          - {m: '2023-08', h: '21,22,7,8'}
+          - {m: '2024-05', h: '21,22,7,8'}
+          - {m: '2024-06', h: '21,22,7,8'}
+          - {m: '2024-07', h: '21,22,7,8'}
+          - {m: '2024-08', h: '21,22,7,8'}
+          - {m: '2025-05', h: '21,22,7,8'}
+          - {m: '2025-06', h: '21,22,7,8'}
+          - {m: '2025-07', h: '21,22,7,8'}
+          - {m: '2025-08', h: '21,22,7,8'}
+          - {m: '2026-05', h: '21,22,7,8'}
+          - {m: '2026-06', h: '21,22,7,8'}
+          - {m: '2026-07', h: '21,22,7,8'}
+          - {m: '2026-08', h: '21,22,7,8'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/gk2a_hourly.py fetch ${{ matrix.m }} ${{ matrix.h }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'gd-${{ matrix.m }}', path: g, retention-days: 90, if-no-files-found: error}
