@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [metar, lidar, satellite]
+        task: [satellite]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 12
       matrix:
         part: [0,1,2,3,4,5,6,7,8,9,10,11]
     steps:
