@@ -1,0 +1,29 @@
+name: Preserve regional rank and separate mean and spread effects
+on:
+  push:
+    branches: [analysis/vertical-rank-20261227]
+    paths: ['.github/workflows/vertical-rank.yml','scripts/vertical_rank.py']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    env: {OMP_NUM_THREADS: '2', OPENBLAS_NUM_THREADS: '1'}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52000299944, name: pooled, path: pool, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999766225, pattern: 'pair-*', path: data, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51996282260, name: tracking, path: tracking, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51958132931, name: nested, path: input, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51959399078, name: local-results, path: prior, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52000299944, name: ec-pairs, path: data}
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python scripts/vertical_rank.py
+      - uses: actions/upload-artifact@v4
+        with: {name: rank-validation, path: rank_results, if-no-files-found: error}
