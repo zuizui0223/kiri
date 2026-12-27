@@ -26,7 +26,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52038364902, pattern: 'rank-validation', path: ref, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52046083973, pattern: 'eu-*', path: eu, merge-multiple: true}
+        with: {github-token: '${{ github.token }}', run-id: 52046083973, name: eu-lidar, path: eu}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52046083973, name: eu-metar, path: eu, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52046366516, pattern: 'eu-*', path: eu, merge-multiple: true}
       - run: pip install -q numpy pandas scipy scikit-learn rasterio
       - run: python -u scripts/eu_score.py
       - uses: actions/upload-artifact@v4

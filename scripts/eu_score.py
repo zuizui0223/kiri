@@ -93,7 +93,7 @@ ap['era_low']=ap[['near','lower','middle']].max(axis=1)
 ap=ap.merge(obs,on=['station','utc'],validate='1:1')
 ap['km']=np.hypot((ap.olat-ap.lat)*111,(ap.olon-ap.lon)*111*np.cos(np.deg2rad(ap.lat)))
 print(ap.groupby('station').km.mean())
-assert ap.km.max()<5
+assert ap.km.max()<0.5
 sl=slope[slope.area.isin(known)].copy()
 pred=[]
 for fold in sorted(sl.fold.unique()):
@@ -209,12 +209,13 @@ def run(ap,tag):
             t=t.copy()
             centered=t.base-t.base.mean()
             mu=t.mu.iloc[0]
+            t['mean_only']=mu+min(1.,mu/max(1e-10,-centered.min()),(1-mu)/max(1e-10,centered.max()))*centered
             scale=min(2/3,mu/max(1e-10,-centered.min()),(1-mu)/max(1e-10,centered.max()))
             t['control']=mu+scale*centered
             t.loc[t.sort_values('score').index,'ranked']=np.sort(t.control)
             assert abs(t.ranked.mean()-mu)<1e-10
             predictions.append(t)
-            for col in ['base','simple','control','ranked']:
+            for col in ['base','simple','mean_only','control','ranked']:
                 rows.append([tag,block,name,col,len(t),int(t.lidar.sum()),t.days.min(),off,100*abs(t.truth-t[col]).mean(),spearmanr(t.truth,t[col]).statistic])
 rows=[];predictions=[]
 ap['baseline']=ap.era_low
@@ -244,3 +245,23 @@ res=pd.DataFrame(rows,columns='tag block area model n lidar days offset mae rho'
 res.to_csv(out/'scores.csv',index=False)
 print(res.to_string(index=False))
 print(res.groupby(['tag','model'])[['mae','rho']].mean())
+
+# Perturb only the observed reference dates, holding the fitted fields fixed.
+rng=np.random.default_rng(241227)
+summary=[]
+for name,t in pd.concat(predictions).query("tag=='terra'").groupby('area'):
+    obs=a[a.area==name].pivot(index='utc',columns='station',values='truth')[t.station].dropna().to_numpy()
+    assert len(obs)==t.days.iloc[0] and np.allclose(obs.mean(0),t.truth)
+    Y=obs[rng.integers(len(obs),size=(5000,len(obs)))].mean(axis=1)
+    r=rankdata(Y,axis=1)
+    r-=r.mean(1,keepdims=True)
+    def compare(col):
+        v=t[col].to_numpy()
+        p=rankdata(v)
+        p-=p.mean()
+        return 100*np.abs(Y-v).mean(1),r@p/(np.linalg.norm(p)*np.linalg.norm(r,axis=1))
+    err0,r0=compare('base')
+    err,r1=compare('ranked')
+    ok=np.isfinite(r0)&np.isfinite(r1)
+    summary.append([name,len(obs),ok.sum(),np.mean((err[ok]<err0[ok]-1e-9)&(r1[ok]>r0[ok]+1e-9)),*np.nanquantile(err-err0,[.025,.975]),*np.nanquantile(r1-r0,[.025,.975])])
+pd.DataFrame(summary,columns='area days valid joint_fraction mae_lo mae_hi rho_lo rho_hi'.split()).to_csv(out/'date_sensitivity.csv',index=False)
