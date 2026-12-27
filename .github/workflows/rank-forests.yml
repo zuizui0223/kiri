@@ -1,0 +1,20 @@
+name: V132 rank holdout forest panels
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['.github/workflows/rank-forests.yml','scripts/rank_forests.py']
+permissions: {contents: read, actions: read}
+env: {PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'}
+jobs:
+  extract:
+    strategy: {fail-fast: false, max-parallel: 8, matrix: {k: [kariba, moriyoshi, nasu, tsukuba, ibuki, sanbe, tara, osumi]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/rank_forests.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'forest-${{ matrix.k }}', path: obs, retention-days: 90, if-no-files-found: error}

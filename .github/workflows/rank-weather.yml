@@ -1,0 +1,39 @@
+name: V132 rank holdout predictors
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['.github/workflows/rank-weather.yml','scripts/rank_weather.py']
+permissions: {contents: read, actions: read}
+jobs:
+  grid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy scipy rasterio pandas
+      - uses: actions/download-artifact@v4
+        with: {name: 'sj-px', path: p, github-token: '${{ github.token }}', run-id: 51727407577}
+      - uses: actions/download-artifact@v4
+        with: {name: 'hidden-obs', path: obs, github-token: '${{ github.token }}', run-id: 51952491081}
+      - run: |
+          curl -fLsS --retry 3 https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.3.2/slope-cloud-v1.3.2.zip -o r.zip
+          echo 'f00d69a51a71158d85571d167494bee8cc85a1f04a6d8ce79f68071a9848eedf  r.zip' | sha256sum -c -
+          unzip -q r.zip -d release
+          python scripts/rank_weather.py grid
+      - uses: actions/upload-artifact@v4
+        with: {name: v132-grid, path: grid.csv}
+  weather:
+    needs: grid
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11]}}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with: {name: v132-grid}
+      - run: pip install -q numpy scipy pandas xarray gcsfs zarr
+      - run: python -u scripts/rank_weather.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v132-part-${{ matrix.k }}', path: 'part_*.csv.gz'}
