@@ -1,4 +1,4 @@
-name: V1.5 research: simultaneous Asian cloud-base reports
+name: V1.5 simultaneous Asian cloud-base reports
 on:
   push:
     branches: ['analysis/v15-asia-pair-check']
