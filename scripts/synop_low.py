@@ -37,4 +37,4 @@ def fetch(k, n):
     d = pd.concat(D, ignore_index=True); Path("o").mkdir(exist_ok=True); d.to_pickle(f"o/o_{k}.pkl"); print("OUT", k, "files", len(D), "reports", len(d), "low genus codes", d.cl.value_counts(dropna=False).head(12).to_dict(), "amounts", d.Nh.value_counts(dropna=False).head(12).to_dict())
 
 
-if __name__ == "__main__": {"fetch": lambda: fetch(*sys.argv[2:4]), "hill": hill, "score": lambda: __import__("synop_score").score(), "extra": lambda: __import__("synop_score").extra(), "final": lambda: __import__("synop_score").final()}[sys.argv[1]]()
+if __name__ == "__main__": {"fetch": lambda: fetch(*sys.argv[2:4]), "hill": hill, "score": lambda: __import__("synop_score").score(), "extra": lambda: __import__("synop_score").extra(), "final": lambda: __import__("synop_score").final(), "unused": lambda: __import__("synop_score").unused()}[sys.argv[1]]()

@@ -98,4 +98,13 @@ def final():
     Path("res").mkdir(exist_ok=True); json.dump(dict(elevation=bool(ok), a=float(B[0]), b=float(B[1]), const=float(C[0]), loo_mae=float(abs(keep).mean()), loo_sd=float(keep.std())), open("res/formula.json", "w")); Path("res/README_formula.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
+def unused():
+    """The frozen formula on stations that took no part in choosing it (last section of docs/SYNOP_LOW_PLAN.md)."""
+    A, H = coded("o/**/o_*.pkl"), coded("o/**/hill.pkl"); g = lambda D, hs: D[D.h.isin(hs)].groupby(["STATION", "m", "h"]).L.agg(["size", "mean"]).reset_index()  # noqa: E731
+    def st(D, hs, need): a = g(D, hs); s = a.groupby("STATION").agg(c=("size", "size"), k=("size", "min"), n=("size", "sum"), T=("mean", "mean")); return s[(s.c == 6 * len(hs)) & (s.k >= need)]
+    used = set(st(A, (9, 12, 15), 60).index) | set(st(H, (9, 15), 40).index); s = st(A, (9, 15), 40); s = s[~s.index.isin(used)]; s["T"] += .0008; s = s.join(A.groupby("STATION").agg(lat=("LATITUDE", lambda v: float(pd.to_numeric(v).median())), lon=("LONGITUDE", lambda v: float(pd.to_numeric(v).median())), z=("ELEVATION", lambda v: float(pd.to_numeric(v).median())), y0=("t", lambda v: v.min().year), y1=("t", lambda v: v.max().year))); s = sample(s.reset_index()); n0 = len(s); s = s[s.warm.notna()].reset_index(drop=True); pi = .570 + .107 * np.clip(s.z / 1000, 0, 2); P = {"公開版": s.warm, "一律": s.warm + UNI, "全量（区画の値がある所。ない所は一律）": s.warm + s["shift"].fillna(UNI), "warm_corrected": s.warm_corrected, "新しい式（固定）": s.warm + s.warm_high * pi}; rng = np.random.default_rng(0); ua = s.area.unique(); bx = [np.flatnonzero(s.area == a) for a in ua]; dr = [np.concatenate([bx[i] for i in rng.integers(0, len(ua), len(ua))]) for _ in range(5000)]; o = ["# 最終確認：式に使っていない地点", "", "手順：docs/SYNOP_LOW_PLAN.md の最終確認", "", f"条件を満たす地点 {n0}、うち地図にある {len(s)}（2度区画 {len(ua)}）。標高 {s.z.min():.0f}〜{s.z.max():.0f} m（200 m以上 {int((s.z >= 200).sum())}）。通報の終わりの年の中央値 {s.y1.median():.0f}。真値の平均 {100 * s['T'].mean():.1f}%", "", "|案|平均絶対誤差|ずれ（95%区間）|地点間の相関|", "|---|---:|---|---:|"]; M = {}
+    for k, v in P.items(): e = 100 * (v - s["T"]).to_numpy(); q = [e[d].mean() for d in dr]; M[k] = (abs(e).mean(), e.mean()); o.append(f"|{k}|{abs(e).mean():.2f}|{e.mean():+.2f}（{np.quantile(q, .025):+.2f}〜{np.quantile(q, .975):+.2f}）|{np.corrcoef(v, s['T'])[0, 1]:.2f}|")
+    a = M["新しい式（固定）"]; ok = a[0] <= 5 and abs(a[1]) <= 3 and a[0] < M["一律"][0]; o += ["", f"→ **{'条件を満たす。総量の推定の層を次の版に入れる' if ok else '条件を満たさない。層を入れない'}**"]; Path("res").mkdir(exist_ok=True); json.dump(dict(ok=bool(ok), n=len(s), mae=float(a[0]), bias=float(a[1])), open("res/verdict_unused.json", "w")); Path("res/README_unused.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
 score = main
