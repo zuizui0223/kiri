@@ -82,6 +82,8 @@ def generate(tag):
             ("base_cal",mu+t.visible_offset.iloc[0],x.std()),
             ("spread_cal",mu+t.visible_offset.iloc[0],sd),
             ("mean_cal",sat+t.offset.iloc[0],x.std()),
+            ("uniform_two_thirds",sat+t.offset.iloc[0],x.std()*2/3),
+            ("uniform_half",sat+t.offset.iloc[0],x.std()/2),
             ("half_spread",mu,(sd+x.std())/2)]:
             assert 0<target<1
             scale=min(spread,(1-target)/unit.max(),target/(-unit.min()))
@@ -92,7 +94,7 @@ def generate(tag):
             controls.append([tag,area,name,len(t),target,y.mean(),spread,scale])
     sites.append(a.reset_index())
     b=a.loc[ref.index]
-    models=["base","mean","spread","both","calibrated","base_cal","spread_cal","mean_cal","half_spread"]
+    models=["base","mean","spread","both","calibrated","base_cal","spread_cal","mean_cal","uniform_two_thirds","uniform_half","half_spread"]
     for area,t in b.groupby("area"):
         for name in models:
             error=t[name]-t.truth
@@ -105,7 +107,7 @@ def generate(tag):
     ix=np.random.default_rng(1227).integers(len(n),size=(10000,len(n)))
     for name in models:
         t=results[results.model==name]
-        for comparator in ["base","base_cal","mean_cal","spread_cal"]:
+        for comparator in ["base","base_cal","mean_cal","spread_cal","uniform_half","uniform_two_thirds"]:
             change=(diff[name]-diff[comparator]).to_numpy()
             draws=np.average(change[ix],axis=1,weights=n[ix])
             metrics.append([tag,name,comparator,len(b),len(n),np.average(diff[name],weights=n),100*(b[name]-b.truth).mean(),t.rho.mean(),np.average(change,weights=n),*np.quantile(draws,[.025,.975]),sum(change< -1e-10)])
