@@ -1,0 +1,22 @@
+name: European cloud inputs
+on:
+  push:
+    branches: [analysis/overseas-cloud-20261227]
+    paths: ['.github/workflows/eu-input.yml','scripts/eu_input.py']
+permissions: {contents: read}
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        task: [metar, lidar, dem, satellite, 0, 1, 2, 3, 4, 5]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q numpy pandas scipy pillow requests xarray gcsfs zarr netCDF4
+      - run: python -u scripts/eu_input.py ${{ matrix.task }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'eu-${{ matrix.task }}', path: result, if-no-files-found: error}
