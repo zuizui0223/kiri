@@ -6,5 +6,7 @@ diff <- rast("kiri_slope_cloud_500m_equal_elevation_difference.tif")
 qual <- rast("kiri_slope_cloud_500m_quality.tif")[[1]]
 print(names(freq))
 print(data.frame(check = extract(qual, pts)[, 2], warm = extract(freq[["warm"]], pts)[, 2], difference = extract(diff, pts)[, 2]))
+hourly <- rast("kiri_slope_cloud_hourly_500m.tif")                      # GK2A, 08:00 to 15:00
+print(extract(hourly, pts))
 # Use only the areas that passed the check, for example as a predictor in a distribution model
 predictor <- mask(diff, qual, maskvalues = c(0, 2, 3))

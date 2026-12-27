@@ -1,5 +1,5 @@
 name: Slope cloud V1.3.1 files
-# numbers for the text, 2026-12-27
+# final text, 2026-12-27
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
@@ -47,5 +47,8 @@ jobs:
           for f in *.tif; do echo "OUT $f $(gdalinfo "$f" | grep -c 'LAYOUT=COG') COG"; done
           sha256sum * > /tmp/S && mv /tmp/S SHA256SUMS.txt; sha256sum -c SHA256SUMS.txt | grep -vc OK | sed 's/^/OUT checksum problems: /' || true
           ls -l | awk '{print "OUT", $5, $9}'
+      - run: |
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null; python -W ignore scripts/v131_preview.py
+          cd pv; git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add -A; git commit -qm "V1.3.1 preview pictures"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/slope-v131-preview
       - uses: actions/upload-artifact@v4
         with: {name: slope-cloud-v1.3.1, path: pkg, retention-days: 90, compression-level: 0}

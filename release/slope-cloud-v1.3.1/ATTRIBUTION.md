@@ -4,6 +4,7 @@ This dataset is a modified, derived product. It is not original data of any prov
 本データは加工して作成したものです。下記の各機関の元データそのものではなく、各機関が推奨・保証するものではありません。
 
 - **Himawari-8/9** (500 m and 100 m products): produced by the Japan Meteorological Agency (JMA), accessed from NOAA Open Data (https://registry.opendata.aws/noaa-himawari). Cloud-top height: NOAA Level-2 product.
+- **GK2A (GEO-KOMPSAT-2A)** (hourly layers, validation): Korea Meteorological Administration (KMA) GK-2A Satellite Data, accessed from NOAA Open Data (https://registry.opendata.aws/noaa-gk2a-pds).
 - **Sentinel-2** (100 m product, validation): Contains modified Copernicus Sentinel data 2018–2025.
 - **Landsat 8/9** (training of the 100 m product, validation): Landsat Collection 2 Level-2 data courtesy of the U.S. Geological Survey.
 - **Copernicus DEM GLO-30** (100 m product) and **GLO-90** (500 m product): produced using Copernicus WorldDEM-30 and WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30 and WorldDEM-90. These conditions apply to further distribution as well.
