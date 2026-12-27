@@ -1,0 +1,17 @@
+name: Observers low-cloud amounts
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/synop.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  fetch:
+    strategy: {fail-fast: false, matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pandas requests
+      - run: python -u -W ignore scripts/synop_low.py fetch ${{ matrix.k }} 8
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sy-${{ matrix.k }}', path: o, retention-days: 90, if-no-files-found: error}
