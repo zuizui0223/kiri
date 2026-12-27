@@ -1,0 +1,23 @@
+name: Audit 2026 highland layer availability
+on:
+  push:
+    branches: ['analysis/v132-hidden-test-20261227']
+    paths: ['scripts/asia_layers.py','.github/workflows/asia_layers.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    strategy: {fail-fast: false, max-parallel: 4, matrix: {k: [0,1,2,3]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - uses: actions/download-artifact@v4
+        with: {name: 'korea_grid', path: korea, github-token: '${{ github.token }}', run-id: 52104230726}
+      - uses: actions/download-artifact@v4
+        with: {name: 'china_grid', path: china, github-token: '${{ github.token }}', run-id: 52104803745}
+      - run: python -u scripts/asia_layers.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'asia_layers-${{ matrix.k }}', path: out, if-no-files-found: error}
