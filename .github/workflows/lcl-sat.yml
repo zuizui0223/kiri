@@ -1,0 +1,16 @@
+name: Recover Terra display tiles
+on:
+  push:
+    branches: [analysis/v14-external-lcl-20261227]
+    paths: ['scripts/lcl_sat.py','.github/workflows/lcl-sat.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q pandas numpy requests pillow
+      - run: python -u scripts/lcl_sat.py satellite
+      - uses: actions/upload-artifact@v4
+        with: {name: tiles, path: result, if-no-files-found: error}
