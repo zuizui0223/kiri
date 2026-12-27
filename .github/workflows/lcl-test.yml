@@ -30,17 +30,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in {1..75}; do
-            count=$(gh api repos/zuizui0223/kiri/actions/runs/52072591753/artifacts --jq '[.artifacts[]|select(.name|startswith("external-"))]|length')
+            count=$(gh api repos/zuizui0223/kiri/actions/runs/52073087030/artifacts --jq '[.artifacts[]|select(.name|startswith("external-"))]|length')
             tiles=$(gh api repos/zuizui0223/kiri/actions/runs/52072713209/artifacts --jq '.total_count')
             echo "$count and $tiles"
-            if [[ "$count" == 15 && "$tiles" == 1 ]]; then exit 0; fi
+            if [[ "$count" == 14 && "$tiles" == 1 ]]; then exit 0; fi
             sleep 10
           done
           exit 1
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52072591753, pattern: 'external-*', path: new, merge-multiple: true}
+        with: {github-token: '${{ github.token }}', run-id: 52073087030, pattern: 'external-*', path: new, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52072713209, name: tiles, path: new}
+        with: {github-token: '${{ github.token }}', run-id: 52072591753, name: external-lidar, path: new}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52072591753, name: external-metar, path: new}
       - run: pip install -q numpy pandas scipy scikit-learn rasterio
       - run: python -u scripts/lcl_test.py
       - uses: actions/upload-artifact@v4

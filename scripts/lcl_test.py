@@ -52,6 +52,7 @@ def forecasts(d):
             diff=abs(raw.loc[old.index]-old['raw_'+label])
             check.append([yr,label,len(old),diff.mean(),diff.max()])
     print('Japan replay',check)
+    assert max(r[-1] for r in check)<1e-9
     pd.DataFrame(check,columns='year model sites mean_abs max_abs'.split()).to_csv(out/'replay.csv',index=False)
     a.to_csv(out/'frozen.csv',index=False)
     return a
@@ -97,6 +98,10 @@ for cutoff in [.25,.50]:
     i=alt.instrument=='Cloudnet'
     alt.loc[i,'truth']=(alt.loc[i,'fraction']>=cutoff).astype(float)
     run(alt,'lidar_'+str(cutoff))
+main=rows[0]
+with_lidar=main[main.area.isin(main[main.instrument=='Cloudnet'].area.unique())].copy()
+with_lidar['tag']='mixed_only'
+rows.append(with_lidar)
 d=pd.concat(rows,ignore_index=True)
 d.to_csv(out/'sites.csv',index=False)
 scores=[]
