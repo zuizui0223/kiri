@@ -56,6 +56,7 @@ variants={"tree":allcols,**{"omit_"+k:[f for f in allcols if f not in v] for k,v
 def fit(train,cols,target):
     return HistGradientBoostingClassifier(max_iter=100,max_leaf_nodes=15,min_samples_leaf=45,l2_regularization=4,early_stopping=False,random_state=1226).fit(train[cols],train[target])
 
+from scipy.stats import rankdata
 def corr(y,p):
     a=rankdata(y); a-=a.mean()
     b=rankdata(p,axis=1); b-=b.mean(1,keepdims=True)
