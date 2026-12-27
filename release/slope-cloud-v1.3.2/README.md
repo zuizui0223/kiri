@@ -1,0 +1,116 @@
+# kiri slope cloud V1.3.2
+**Daytime low-cloud frequency on the mountain slopes of Japan (500 m and 100 m)**
+日本の山の斜面に、昼に低い雲がかかる頻度（500 m・100 m）
+
+> **This is not a fog dataset.** It does not tell whether a cloud touches the ground.
+> **霧のデータではありません。** 雲が地面に触れているかは区別していません。
+
+## 日本語
+ひまわり8号（2020年8月〜2022年11月）と9号（2023年8月〜2026年11月）の画像（毎日4回、日本時間 8:00、10:30、12:00、15:00）から、低い雲が見えた割合を求めました。標高の影響を除いた「同じ標高での差」も付けたので、生物の分布と雲の関係を、標高と分けて調べられます。
+
+| ファイル | 格子 | 中身 |
+|---|---|---|
+| `kiri_slope_cloud_500m.tif` | 0.005° | 頻度17層（下の表） |
+| `kiri_slope_cloud_500m_equal_elevation_difference.tif` | 0.005° | 5〜10月の頻度 − まわりの同じ標高の平均（標高200 m以上） |
+| `kiri_slope_cloud_500m_quality.tif` | 0.005° | 1 検証（1 合格、2 未検証、3 不合格、0 標高200 m未満）、2 雪または欠測の月数、3 5〜10月の観測数÷20、4 標高÷20 |
+| `kiri_slope_cloud_hourly_500m.tif` | 0.005° | 8〜15時の1時間ごとの頻度8層（5〜10月）、昼すぎ−朝の差、その「同じ標高での差」（下の説明） |
+| `kiri_slope_cloud_hourly_500m_quality.tif` | 0.005° | 1 検証（1 合格、2 未検証、3 不合格、0 標高200 m未満）、2 最も少ない時刻の観測数÷5 |
+| `kiri_slope_cloud_100m.tif` | 0.001° | 朝10:30の頻度（5〜10月） |
+| `kiri_slope_cloud_100m_equal_elevation_difference.tif` | 0.001° | 上の頻度 − まわりの同じ標高の平均（標高200 m以上） |
+| `kiri_slope_cloud_100m_quality.tif` | 0.001° | 1 森林（検証した方法）、2 ほかの土地（未検証）、0 値なし |
+
+頻度と差は整数です。**0.0001を掛けると割合（0〜1）** になります（Rのterraは自動で掛けます）。座標はEPSG:4326です。
+
+| 500 m版の層 | 意味 |
+|---|---|
+| warm | 5〜10月（**主な層**） |
+| annual、MAM、JJA、SON、DJF | 年、季節（冬と春は雪のため参考値。annualとDJFは山の26%で欠測） |
+| warm_0800、1200、1500 | 5〜10月の時刻別 |
+| warm_1030 | 5〜10月の10:30。**ひまわりと韓国の衛星GK2Aを合わせた値**（V1.3.2から） |
+| wind_N、E、S、W | 5〜10月の風向き別（風が吹いてくる向き、850 hPa、3 m/s以上） |
+| warm_high | 上空の雲で隠れた割合 |
+| warm_corrected | 5〜10月。上空の雲で隠れた時刻を除いて数えた頻度 |
+| warm_1030_himawari | 10:30のひまわりだけの値（V1.3.1の `warm_1030` と同じ）。**ほかの時刻の層と比べる時はこちら**を使ってください |
+
+**V1.3.1からの変更：10:30の地図の精度を上げました**
+- 10:30の層（`warm_1030`）と100 m版を、ひまわりとGK2Aの2つの衛星から作り直しました。GK2Aは別の方向・別の画素で同じ雲を見るので、装置ごとの癖が減ります。広い範囲の水準はひまわりのままで、約10 kmより細かい違いだけを半分ずつ混ぜています。
+- 製品づくりに一度も使っていない12の山域の森林で、Landsatとの差の相関は、約5 kmの範囲で0.40から0.45、約2.5 kmで0.31から0.35に上がりました（どちらも12山域すべて）。
+- 100 m版は、学習に使っていない16山域すべてで少し上がりました（平均0.458→0.467）。
+- **変えていないもの：** ほかの層、「同じ標高での差」、品質、1時間ごとの層は、V1.3.1と同じです。12:00と15:00でも同じ方法を試しましたが、VIIRSとの比較で改善しなかったので、変えていません。
+- 8:00の合成は試していません。V1.3.1までの変更（位置の修正、縞の修正）は、各版の公開ページを見てください。
+
+**1時間ごとの層を加えました。**
+- 期間、時刻、雲のしきい値、既存のファイルの形はV1.3と同じです。頻度の変化は平均0.2ポイントで、「同じ標高での差」のV1.3との相関は0.99です。
+
+**1時間ごとの層（何時に雲が来るか）**
+- 韓国の静止気象衛星GK2Aの0.5 km画像（2023年8月〜2026年10月の5〜10月、8〜15時の毎正時）から作りました。5〜7月は3年分、8〜10月は4年分です。上のひまわりの層とは衛星も期間も違うので、値を混ぜて引き算しないでください。
+- `low_0800`〜`low_1500` は各時刻の頻度、`afternoon_minus_morning` は13・14・15時の平均から8・9・10時の平均を引いた差です。正なら昼すぎに多く、負なら朝に多い所です。最後の層は、その差から、まわりの同じ標高の平均を引いたものです。
+- 再現性：日付を2組に分けた「昼すぎ−朝」（同じ標高での差）の相関は中央値0.69でした。別の衛星（ひまわり、V1.3）の「15時−8時」とは、日当たりの影響を除いても平均0.84で合い、74区画すべてで同じ向きでした。
+- 合格は74区画中60区画です（日付の2組の相関が0.5以上で、ひまわりと同じ向き）。不合格は、北海道の北部・東部と南西諸島に多くあります。
+- 地上の観測：標高400〜3,000 mの湿度計103地点では、標高などをそろえると、昼すぎの雲が朝より10ポイント多い地点ほど、飽差の「昼すぎ−朝」が0.34 kPa（95%区間 0.20〜0.44）小さい関係がありました。ただし、雲の量そのものも考えに入れると0.15 kPa（0.01〜0.26）に下がり、予測の改善はわずかです。時刻の情報は、雲の量と一緒に使ってください。
+
+**精度**
+
+| 対象 | 確かめた相手 | 結果 |
+|---|---|---|
+| 10:30（500 m） | Landsat、製品づくりに使っていない12山域の森林 | 差の相関 約5 km 0.45、約2.5 km 0.35（V1.3.1は0.40と0.31、V1.2は0.31と0.25） |
+| 10:30（500 m） | Landsat、以前から使っている17山域 | 約5 km 0.58、約2.5 km 0.45 |
+| 10:30（100 m） | Landsat、学習に使っていない16山域 | 約2.5 km 0.47（標高だけなら0.36）。Landsatの雑音を補正すると0.88 |
+| 12:00・15:00 | VIIRS（13:30ごろ、2020〜2026年の5〜10月、1,615場面） | 「同じ標高での差」の相関の平均0.78、74区画すべてで一致。8:00の地図とは0.19しか合わず、時刻の違いも表している |
+| 8:00 | GK2A（同じ日どうし、V1.3で確認） | 相関の平均0.92、74区画すべてで一致 |
+| 1時間ごとの層 | 気象台など149地点の日照計（5〜8月） | 「晴れ」の時の日照は晴天の91〜93%、「低い雲」の時は29〜38% |
+| `warm` | 気象庁の山の湿度計99地点（V1.3で確認） | 標高をそろえても、低い雲が10ポイント多い地点ほど、雨のない昼の飽差（空気の乾き）が0.35 kPa小さい |
+| 500 m版の区画の合否 | 日付の2分割とSentinel-2 | 山のある緯度経度1°の74区画中73区画が合格 |
+
+- Landsatの12山域は、2つの衛星を合わせるかどうかの判断に使いました。17山域は、V1.3とV1.3.1の採否に使いました。まったく触れていない山での値は、少し低くなる可能性があります。
+- GK2AとVIIRSの比較は、ひまわりと同じ太陽・同じ日の雲を見ています。雲の場所は確かめられますが、共通の誤判定は見つけられません。0.92や0.78は「正確さ92%、78%」ではありません。
+- 日照計の地点はほとんどが平地です（標高400 m以上は10地点）。「低い雲」と判定した時刻の3〜4割では、前後1時間の半分以上で日が差していました。
+- 湿度計の関係は、雲が乾きを止める効果の大きさではありません。数十km離れた地点どうしの違いでは、気候データCHELSAに足す情報は確かめられませんでした。
+- 区画の合否の基準は、日付を2組に分けた相関が0.5以上で、Sentinel-2との相関の95%区間が0より上であることです。
+- 早朝（6・7時）と夕方（16・17時）の層も試しましたが、決めておいた基準に届かなかったので、入れていません。
+- 表は `validation_*.csv` にあります。
+
+**使うときの注意**
+- まず、品質ファイルの第1層が1（合格）の所に絞ってください。
+- 5〜10月は観測の約50%が上空の雲で隠れ、`warm` では「低い雲なし」と数えています。`warm_corrected` に替えても結論が変わらないか確かめてください。2つの層の順位の相関は0.96ですが、`warm` の上位25%に入る画素のうち、`warm_corrected` でも上位25%に入るのは約4分の3です。1時間ごとの層も、隠れた時刻を「低い雲なし」と数えています。
+- **「隠れた」時刻を晴れと同じに扱わないでください。** 日照計では、隠れた時刻の日照（晴天の28〜36%）は、低い雲の時刻と同じくらい少なくなっていました。
+- 1画素の値ではなく、まわりの数画素の平均を使うと安全です。500 m版で確かめられた細かさは、九州の山で約2.5 kmです。
+- 昼だけです。5〜7月は5年分、8〜10月は7年分で、平年値ではありません。2022年12月〜2023年7月は含みません。
+- 時刻どうしの差をとる時は、`warm_1030` ではなく `warm_1030_himawari` か、1時間ごとの層を使ってください。
+- 100 m版は直接の観測ではなく、衛星2機の約2.5 km平均に、地形とSentinel-2から推定した細かい差を足したものです。朝10:30だけに使ってください。
+- 湖の上の値も含みます（500 m版）。
+- 斜面が雲の中に入る時刻を、この雲の判定とふもとの気温・湿度から当てる試みは、基準に届きませんでした。霧の頻度や霧水の量には換算できません。
+
+## English
+Share of daytime observations with visible low cloud, from Himawari-8 (August 2020 – November 2022) and Himawari-9 (August 2023 – November 2026) images four times a day (08:00, 10:30, 12:00, 15:00 JST). The "equal-elevation difference" layers subtract the mean of the surrounding land at the same elevation, so cloud and elevation can be separated in ecological analyses.
+
+- **Changes from V1.3.1: the 10:30 map is more accurate.** `warm_1030` and the 100 m product now combine Himawari with the Korean satellite GK2A, which sees the same clouds from another direction and on another pixel grid. The broad level stays that of Himawari; only differences finer than about 10 km are mixed half and half. In forests of 12 mountain areas never used in development, the correlation with Landsat for local differences rises from 0.40 to 0.45 (within ~5 km) and from 0.31 to 0.35 (within ~2.5 km), in all 12 areas. At 100 m it rises slightly in all 16 areas not used for training (mean 0.458 to 0.467). All other layers, the equal-elevation difference, the quality files and the hourly layers are the same as in V1.3.1: the same mix did not improve 12:00 and 15:00 against VIIRS. `warm_1030_himawari` (new, last band) keeps the Himawari-only 10:30 layer; use it when comparing hours.
+- **Hourly layers (`kiri_slope_cloud_hourly_500m.tif`):** low-cloud frequency at each full hour from 08:00 to 15:00 JST, from the Korean satellite GK2A (May–October, August 2023 – October 2026: three years for May–July, four for August–October); `afternoon_minus_morning` is the mean of 13–15 h minus the mean of 8–10 h, followed by its equal-elevation difference. Satellite and period differ from the Himawari layers, so do not subtract one from the other. Split-half correlation of the afternoon-minus-morning pattern has a median of 0.69; it agrees with Himawari (15:00 minus 08:00, V1.3) in all 74 cells (mean 0.84 after removing elevation and sun angle). 60 of 74 cells pass; failures are mostly in northern and eastern Hokkaido and the Nansei Islands. At 103 humidity stations between 400 and 3,000 m, 10 points more cloud in the afternoon than in the morning went with a 0.34 kPa (95% interval 0.20–0.44) smaller afternoon-minus-morning vapour pressure deficit; with mean cloud amount also in the model this falls to 0.15 kPa (0.01–0.26) and prediction hardly improves. Use timing together with cloud amount.
+- **Values:** multiply by 0.0001 to get a fraction (terra in R does this by itself). Nodata: 65535 (frequency), −32768 (difference and hourly layers). EPSG:4326, Cloud Optimized GeoTIFF.
+- **Main layer:** `warm` (May–October). Winter and spring layers are for reference only because of snow.
+- **Quality:** use areas with check = 1 (500 m, hourly) or 1 = forest (100 m).
+- **Accuracy, 10:30:** correlation with Landsat for local differences, 500 m: 0.45 (~5 km) and 0.35 (~2.5 km) in 12 new mountain areas; 0.58 and 0.45 in the 17 areas used before. 100 m: 0.47 within ~2.5 km in 16 areas not used for training (elevation alone 0.36; 0.88 after correcting for Landsat noise). The 12 areas decided whether to combine the satellites and the 17 areas decided on V1.3 and V1.3.1, so values in untouched mountains may be somewhat lower.
+- **Accuracy, 12:00 and 15:00:** mean correlation 0.78 with VIIRS at about 13:30 (May–October 2020–2026, 1,615 scenes) for differences at equal elevation, positive in all 74 cells; only 0.19 for the 08:00 map, so the hours do differ as they should.
+- **Accuracy, 08:00 (checked with V1.3):** mean correlation 0.92 with same-day GK2A images, 74 of 74 cells.
+- **Hourly layers against sunshine recorders** at 149 weather stations (May–August, mostly lowland): sunshine was 91–93% of the clear-sky value when the satellite said clear and 29–38% when it said low cloud. In 30–40% of the low-cloud cases the sun still shone for more than half of the surrounding two hours.
+- **Humidity (checked with V1.3):** at 99 JMA stations at or above 400 m, places with 10 percentage points more low cloud had a 0.35 kPa lower rain-free daytime vapour pressure deficit at equal elevation. This is an association, not the drying prevented by cloud. For differences between stations tens of kilometres apart, no information beyond the CHELSA climate data could be confirmed.
+- **Pass or fail:** 73 of 74 one-degree mountain cells passed (split-half correlation ≥ 0.5 and a positive 95% interval for the correlation with Sentinel-2).
+- GK2A, VIIRS and Himawari see the same sun and largely the same days, so shared errors would not show. Correlations are not percentages of correct pixels. Early-morning (06–07 h) and evening (16–17 h) layers were tried but missed the preset criteria and are not included.
+- **Times hidden by high cloud are not sunny times:** sunshine then (28–36% of clear sky) was as low as under low cloud.
+- **Limits:** daytime only; five years for May–July and seven for August–October, not a climatological normal. Low cloud hidden under high cloud (about 50% of May–October observations) is counted as absent in all layers except `warm_corrected`, which leaves those times out. Repeat analyses with `warm_corrected`: the rank correlation of the two layers is 0.96, but only about three quarters of the pixels in the top quarter of `warm` stay there. Averages over a few pixels are safer than single-pixel values. The effective detail of the 500 m product is about 2.5 km (tested in Kyushu). The 100 m product is an estimate that adds terrain- and Sentinel-2-based detail to the mean of the two satellites; use it for 10:30 only. Lakes are included in the 500 m product. An attempt to tell when slopes are inside cloud, from this cloud test and lowland temperature and humidity, did not meet its preset criteria. The values cannot be converted to fog frequency or fog water.
+
+## Use / 使い方
+`example.R` (terra), `example.py` (rasterio)
+
+## License and citation / ライセンスと引用
+CC BY 4.0. Keep the notices in `ATTRIBUTION.md`. 出典表記（`ATTRIBUTION.md`）を必ず残してください。
+
+> zuizui0223 (2026) kiri slope cloud V1.3.2: daytime low-cloud frequency on the mountain slopes of Japan (500 m and 100 m). https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v1.3.2
+
+Methods and full results / 手法と全結果: https://github.com/zuizui0223/kiri/tree/slope-cloud-v1.3.2/docs (`HOLDOUT12_*`, `COMPOSITE_PLAN`, `AFTERNOON_*`, `DAWN_*`, `STRIPE_*`, `DIURNAL_*`, `SLOPE_GK2A_*`, `SLOPE_V13_*`, `SLOPE_V12_FULL_*`, `SLOPE_VIIRS_*`, `PLANT_FOG_*`, `SLOPE_JAPAN_*`, `SLOPE_V1_*`, `FINE100_*`, `FINE_JAPAN_*`)
+
+`validation_500m_cells.csv`: lat, lon = south-west corner of the 1° cell; n = pixels ≥ 200 m; r2 = share of variance explained by elevation; t1 = split-half correlation; t2, t2lo = correlation with Sentinel-2 and its lower 95% limit; t_h8_h9 = correlation between the Himawari-8 and Himawari-9 periods; ok = passed.
+
+`validation_hourly_cells.csv`: t_halves = split-half correlation of the afternoon-minus-morning difference at equal elevation; t_himawari = correlation with Himawari V1.3, 15:00 minus 08:00; `_sun_removed` = after also removing the sun angle on the slope; r_sun = correlation with the sun angle; sd_equal_elevation = standard deviation (fraction); ok = passed.
+
+`validation_100m_test_mountains.csv`: correlation with Landsat for differences within ~2.5 km in 16 areas not used for training. `validation_500m_1030_new_mountains.csv`: correlation of each version with Landsat in the 12 new areas, by scale.
