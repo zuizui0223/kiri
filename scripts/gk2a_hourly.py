@@ -22,11 +22,12 @@ def himawari_height(t, win):
     return None
 
 
-def fetch(month):
+def fetch(month, hours=HU):
+    """hours: UTC hours; 21 and 22 are 06 and 07 JST of the next day."""
     import requests, h5py, fsspec, multiprocessing as mp
     from scipy.ndimage import map_coordinates as mc
     q = np.load("p/px.npz"); la, lo, z = sj.latc(q["i"]), sj.lonc(q["j"]), q["z"].astype(np.float32); R, C = g.nav(la, lo, z); w = [int(R.min()) // CH * CH, (int(R.max()) // CH + 1) * CH, int(C.min()) // CH * CH, (int(C.max()) // CH + 1) * CH]; ys, xs = np.unique(R // CH).astype(int), np.unique(C // CH).astype(int); used = {(int(a), int(b)) for a, b in zip(R // CH, C // CH)}; win = v13.window(v12.geo())
-    p = pd.Period(month, "M"); T = [pd.Timestamp(p.year, p.month, d, h, tz="UTC") for d in range(1, p.days_in_month + 1) for h in HU]; Path("tmp").mkdir(exist_ok=True)
+    p = pd.Period(month, "M"); T = [pd.Timestamp(p.year, p.month, d, h, tz="UTC") for d in range(1, p.days_in_month + 1) for h in hours]; Path("tmp").mkdir(exist_ok=True)
     def work(n):
         for t in (T[n], T[n] + pd.Timedelta(minutes=10)):
             u = f"{g.B}/AMI/L1B/FD/{t:%Y%m/%d/%H}/gk2a_ami_le1b_vi006_fd005ge_{t:%Y%m%d%H%M}.nc"; rh = requests.head(u, timeout=60)
@@ -51,7 +52,7 @@ def fetch(month):
         time.sleep(.1)
     ok = [n for n in range(len(T)) if Path(f"tmp/{n}.npz").exists()]; F = [np.load(f"tmp/{n}.npz") for n in ok]; Path("g").mkdir(exist_ok=True); A = np.stack([f["a"] for f in F]); hu = np.array([T[n].hour for n in ok])
     for c, k in enumerate(np.array_split(np.arange(len(z)), sj.NCH)): np.savez_compressed(f"g/c{c}_{month}.npz", a=A[:, k])
-    np.savez_compressed(f"g/hh_{month}.npz", h=np.stack([f["h"] for f in F])); np.savez_compressed(f"g/m_{month}.npz", t=np.array([str(f["t"]) for f in F]), s=np.array([int(f["s"]) for f in F]), u=hu); print("OUT", month, "scenes", len(ok), "of", len(T), {int(h): int((hu == h).sum()) for h in HU}, "Himawari-8", int(sum(int(f["s"]) == 8 for f in F)))
+    np.savez_compressed(f"g/hh_{month}.npz", h=np.stack([f["h"] for f in F])); np.savez_compressed(f"g/m_{month}.npz", t=np.array([str(f["t"]) for f in F]), s=np.array([int(f["s"]) for f in F]), u=hu); print("OUT", month, "scenes", len(ok), "of", len(T), {int(h): int((hu == h).sum()) for h in hours}, "Himawari-8", int(sum(int(f["s"]) == 8 for f in F)))
 
 
 def classify(ks):
@@ -114,4 +115,4 @@ def score():
     Path("res").mkdir(exist_ok=True); C.round(4).to_csv("res/cells.csv", index=False); Path("res/README.md").write_text("\n".join(md) + "\n"); print("\n".join(md)); json.dump(dict(layer=bool(ok1 and ok2), vpd=bool(ok3)), open("res/adopt.json", "w"))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"fetch": lambda: fetch(a[0]), "classify": lambda: classify([int(x) for x in a]), "count": lambda: count(a[0]), "score": score}[c]()
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"fetch": lambda: fetch(a[0], tuple(int(x) for x in a[1].split(",")) if len(a) > 1 else HU), "classify": lambda: classify([int(x) for x in a]), "count": lambda: count(a[0]), "score": score}[c]()
