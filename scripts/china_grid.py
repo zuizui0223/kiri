@@ -3,14 +3,14 @@ import sys,os,numpy as np,pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 def area():
     import slope_japan as sj
-    sj.W,sj.N,sj.NR,sj.NC=101.,39.,3000,2400
+    sj.W,sj.N,sj.NR,sj.NC=101.,39.,3000,2600
     return sj
 if __name__=='__main__' and sys.argv[1]=='grid':
     sj=area()
     os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_MAX_RETRY='3')
     a=pd.read_csv('inv/inventory.csv',dtype={'id':str})
     a=a[(a.CTRY.isin(['CH','CN']))&a.lon.between(101,113)&a.lat.between(24,39)&(a.elev>=200)].copy()
-    z=np.zeros((3000,2400),np.float32)
+    z=np.zeros((3000,2600),np.float32)
     with ThreadPoolExecutor(5) as pool:
         for (n,w),v in pool.map(sj.demtile,sorted(set((int(r.lat+dy),int(r.lon+dx)) for r in a.itertuples() for dy in [-.45,0,.45] for dx in [-.45,0,.45]))):
             if v is not None:z[(38-n)*200:(39-n)*200,(w-101)*200:(w-100)*200]=v
