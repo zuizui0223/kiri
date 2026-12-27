@@ -1,4 +1,4 @@
-"""Run in the extracted V1.3.1 directory: python /path/to/audit.py (numpy, scipy, rasterio, matplotlib). Writes sensitivity_by_cell.csv, kiri_v13_sensitivity.tif and comparison.jpg there."""
+"""Run in the extracted V1.3.2 directory: python /path/to/audit.py (numpy, scipy, rasterio, matplotlib). Writes sensitivity_by_cell.csv, kiri_v13_sensitivity.tif and comparison.jpg there."""
 import csv
 import numpy as np
 import rasterio
@@ -48,11 +48,11 @@ for ax, data, title, sub in zip(axes, (a, b), ("All valid observations", "Upper 
     ax.set_facecolor("#f6f8f8")
     im = ax.imshow(data, extent=(gt.c, gt.c + gt.a * data.shape[1], gt.f + gt.e * data.shape[0], gt.f), aspect=1.19, cmap=cmap, vmin=0, vmax=60, interpolation="nearest")
     ax.set_axis_off()
-    for t, py, size, c, k in ((title, .98, 15, "#142b43", "bold"), (sub, .91, 9, "#34516b", "normal"), ("Himawari-8/9   ·   May–October", .845, 9, "#34516b", "normal")):
+    for t, py, size, c, k in ((title, .98, 15, "#142b43", "bold"), (sub, .91, 9, "#34516b", "normal"), ("Himawari-8/9 and GK2A   ·   May–October", .845, 9, "#34516b", "normal")):
         ax.text(.01, py, t, fontsize=size, color=c, weight=k, transform=ax.transAxes, va="top")
 fig.subplots_adjust(left=.015, right=.985, top=.99, bottom=.13, wspace=.02)
 cb = fig.colorbar(im, cax=fig.add_axes([.23, .086, .54, .021]), orientation="horizontal", extend="max", ticks=range(0, 61, 10))
 cb.outline.set_visible(False)
 cb.ax.tick_params(labelsize=9, length=2)
-fig.text(.5, .012, "Daytime low-cloud frequency (%)    /    kiri slope cloud V1.3.1    ·    500 m grid", ha="center", fontsize=10, color="#142b43")
+fig.text(.5, .012, "Daytime low-cloud frequency (%)    /    kiri slope cloud V1.3.2    ·    500 m grid", ha="center", fontsize=10, color="#142b43")
 fig.savefig("comparison.jpg", dpi=135, pil_kwargs={"quality": 89, "optimize": True})
