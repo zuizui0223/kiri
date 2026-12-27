@@ -19,15 +19,7 @@ def one(r):
             for j,line in enumerate(res.iter_lines(chunk_size=1024*512)):
                 if not j or (line[0:11]==str(r.key).encode() and re.search(rb'\|202[56]-',line[:140])):lines.append(line)
         if len(lines)<=1:return
-        a=pd.read_csv(io.BytesIO(b'\n'.join(lines)),sep='|',dtype=str,usecols=lambda x:x in ['DATE','REM','temperature_Report_Type','sky_condition','ceiling'] or re.match(r'sky_cover_layer_(baseht_)?[1-4]        t=pd.to_datetime(a.DATE,utc=True)+pd.Timedelta(hours=9 if r.country=='korea' else 8)
-        print(r.station,len(a),t.max(),a.columns.tolist(),a.tail(1).to_string(index=False)[-370:])
-        a=a[t.dt.month.between(5,10)&t.dt.hour.isin([8,10,11,12,15])].copy()
-        a.to_csv(out/f'{r.station}.csv.gz',index=False)
-    except Exception as e:print(r.station,str(e)[:150])
-k=int(sys.argv[1])
-with ThreadPoolExecutor(2) as ex:
-    tables=[v for v in ex.map(one,d[d.elev>=200].dropna(subset=['key']).iloc[k::4].itertuples()) if v is not None]
-d.to_csv(out/f'lookup{k}.csv',index=False),x) is not None)
+        a=pd.read_csv(io.BytesIO(b'\n'.join(lines)),sep='|',dtype=str,usecols=lambda x:x in ['DATE','REM','temperature_Report_Type','sky_condition','ceiling'] or re.match(r'sky_cover_layer_(baseht_)?[1-4]$',x) is not None)
         t=pd.to_datetime(a.DATE,utc=True)+pd.Timedelta(hours=9 if r.country=='korea' else 8)
         print(r.station,len(a),t.max(),a.columns.tolist(),a.tail(1).to_string(index=False)[-370:])
         a=a[t.dt.month.between(5,10)&t.dt.hour.isin([8,10,11,12,15])].copy()
