@@ -27,7 +27,8 @@ m['year']=m.slot.dt.year;m['month']=m.slot.dt.month;m['hour']=m.slot.dt.hour
 from itertools import combinations
 d=d.dropna(subset=['base']).set_index('station')
 d['pi57']=d.base+.57*d.warm_high
-models=['base','uniform','full','pi57']
+d['area57']=d.base+.57*d.groupby('box').warm_high.transform('mean')
+models=['base','uniform','full','pi57','area57']
 assert d[models].apply(lambda x:x.between(0,1)).all().all()
 results=[]
 for period,years in [('available',range(2021,2027)),('six',range(2021,2027)),('late',[2026]),('early',range(2021,2024))]:
@@ -45,7 +46,7 @@ for period,years in [('available',range(2021,2027)),('six',range(2021,2027)),('l
             for k in models:
                 row[k]=100*(p[k]-truth).abs().mean()
                 row[k+'_rank']=np.sign(p.loc[a,k]-p.loc[b,k])
-            assert row['base_rank']==row['uniform_rank']==row['full_rank']
+            assert row['base_rank']==row['uniform_rank']==row['full_rank']==row['area57_rank']
             results.append(row)
 r=pd.DataFrame(results)
 r.to_csv(out/'pairs.csv',index=False)
@@ -54,7 +55,7 @@ for period,g in r.groupby('period'):
     for label,z in [('all',g),('high',g[g.min_elev>=500])]:
         if z.empty:continue
         a=z.groupby('box')[models].mean()
-        rows.append(dict(period=period,panel=label,boxes=len(a),pairs=len(z),sites=len(set(z.a)|set(z.b)),**a.mean().to_dict(),wins=((a.full-a.uniform)<-1e-10).sum(),pi57_changed=(z.pi57_rank!=z.base_rank).sum(),base_correct=(z.base_rank==z.observed).sum(),pi57_correct=(z.pi57_rank==z.observed).sum()))
+        rows.append(dict(period=period,panel=label,boxes=len(a),pairs=len(z),sites=len(set(z.a)|set(z.b)),**a.mean().to_dict(),wins=((a.full-a.uniform)<-1e-10).sum(),area57_wins=((a.area57-a.uniform)<-1e-10).sum(),pi57_changed=(z.pi57_rank!=z.base_rank).sum(),base_correct=(z.base_rank==z.observed).sum(),pi57_correct=(z.pi57_rank==z.observed).sum()))
 t=pd.DataFrame(rows)
 print(t.to_string(index=False))
 t.to_csv(out/'summary.csv',index=False)
