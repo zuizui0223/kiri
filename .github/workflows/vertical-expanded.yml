@@ -1,0 +1,38 @@
+name: Expanded independent vertical cloud orbit validation
+on:
+  push:
+    branches: [analysis/vertical-expanded-20261227]
+    paths: ['.github/workflows/vertical-expanded.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        index: [4,12,19,28,35,42,54,61,68,77,84,91]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q requests h5py numpy fsspec pandas xarray zarr gcsfs scikit-learn
+      - run: python -u scripts/vertical_ccm.py ${{ matrix.index }}
+      - run: python -u scripts/vertical_expanded.py ${{ matrix.index }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'new-pair-${{ matrix.index }}', path: pairs, if-no-files-found: error, retention-days: 90}
+  score:
+    needs: acquire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'new-pair-*', path: new, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51999766225, pattern: 'pair-*', path: old, merge-multiple: true}
+      - run: pip install -q numpy pandas h5py xarray scikit-learn
+      - run: python -u scripts/vertical_expanded.py score
+      - uses: actions/upload-artifact@v4
+        with: {name: vertical-expanded-scores, path: results, if-no-files-found: error, retention-days: 90}
