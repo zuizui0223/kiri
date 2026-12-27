@@ -1,0 +1,81 @@
+name: Dawn maps
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/dawn.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: dawn, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample rasterio shapely beautifulsoup4 matplotlib pyproj pillow mgrs scikit-learn==1.7.2 joblib'
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52063083205, pattern: 'gd-20*', path: g}
+      - run: ls g | wc -l; [ $(ls g | wc -l) = 13 ]; python -u -W ignore scripts/gk2a_hourly.py classify 0 1 2 3 4 5 6 7 8 9
+      - uses: actions/upload-artifact@v4
+        with: {name: gyd, path: gy, retention-days: 90, if-no-files-found: error}
+  count:
+    needs: classify
+    strategy: {fail-fast: false, matrix: {y: [2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52063083205, pattern: 'gd-${{ matrix.y }}-*', path: g}
+      - run: find g -name 'c?_*' -delete
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039573142, pattern: 'gh-${{ matrix.y }}-0[5-8]', path: g}
+      - run: find g -name 'c?_*' -delete; ls g
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52063083205, name: sunshine, path: sun}
+      - uses: actions/download-artifact@v4
+        with: {name: gyd, path: gyd/a}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52042079704, pattern: 'gyh-*', path: gyh}
+      - run: find gyd gyh -name 'y*.npz' ! -name '*_${{ matrix.y }}-*' -delete
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51966786031, name: gk-class, path: gp}
+      - run: mkdir -p gy/pos && cp gp/position.csv gy/pos/ && rm -rf gp && python -u -W ignore scripts/dawn.py count ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'dw-${{ matrix.y }}', path: ct, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: count
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'dw-*', path: ct}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52063083205, name: sunshine, path: sun}
+      - run: python -u -W ignore scripts/dawn.py score
+      - uses: actions/upload-artifact@v4
+        with: {name: dawn-layers, path: lay, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: dawn-score, path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Early-morning and evening low cloud"; git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/dawn
