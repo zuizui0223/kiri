@@ -17,12 +17,12 @@ def one(r):
         with requests.get(u,timeout=120,stream=True) as res:
             res.raise_for_status()
             for j,line in enumerate(res.iter_lines(chunk_size=1024*512)):
-                if not j or (line[0:11]==str(r.key).encode() and re.search(rb'\|202[56]-',line[:140]) and (b'METAR' in line or b'SPECI' in line)):lines.append(line)
+                if not j or (line[0:11]==str(r.key).encode() and re.search(rb'\|202[56]-',line[:140])):lines.append(line)
         if len(lines)<=1:return
-        a=pd.read_csv(io.BytesIO(b'\n'.join(lines)),sep='|',dtype=str,usecols=['DATE','REM'])
+        a=pd.read_csv(io.BytesIO(b'\n'.join(lines)),sep='|',dtype=str,usecols=['DATE','REM','temperature_Report_Type'])
         t=pd.to_datetime(a.DATE,utc=True)+pd.Timedelta(hours=9 if r.country=='korea' else 8)
         rem=a.REM.fillna('').str.split(r'\b(?:RMK|BECMG|TEMPO|FCST|NOSIG)\b',regex=True).str[0]
-        valid=rem.str.contains(r'\b(?:SKC|CLR|CAVOK|NSC|NCD|(?:FEW|SCT|BKN|OVC)\d{3})')&rem.str.contains(r.station)
+        valid=a.temperature_Report_Type.isin(['FM15','FM16','FM-15','FM-16'])&rem.str.contains(r'\b(?:SKC|CLR|CAVOK|NSC|NCD|(?:FEW|SCT|BKN|OVC)\d{3})')&rem.str.contains(r.station)
         low=rem.str.extractall(r'\b(?:SCT|BKN|OVC)(\d{3})')[0].astype(float).mul(30.48).between(500,2000).groupby(level=0).any()
         slot=t.dt.round('h')
         b=pd.DataFrame(dict(station=r.station,slot=slot,truth=a.index.isin(low[low].index).astype(int),gap=(t-slot).abs().dt.total_seconds()))
