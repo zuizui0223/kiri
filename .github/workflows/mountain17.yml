@@ -1,0 +1,28 @@
+name: Mountain transfer of V1.7 regional corrections
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/mountain17.py','.github/workflows/mountain17.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52213581546, name: slope-cloud-v1.7, path: z17}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52112372802, pattern: 'sy-*', path: o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52113738309, name: sy-hill, path: o/hill}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52089736198, name: fixed-comparison, path: fx}
+      - run: |
+          ln -s z17 z132
+          python -u scripts/mountain17.py
+      - uses: actions/upload-artifact@v4
+        with: {name: elevation-transfer, path: out, if-no-files-found: error}
