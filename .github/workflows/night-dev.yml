@@ -23,6 +23,6 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 52257402369, pattern: 'nx-2023-*', path: nx}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52257402369, name: night-metar, path: mt}
-      - run: python -u -W ignore scripts/night_dev.py
-      - uses: actions/upload-artifact@v4
-        with: {name: night-dev-2023, path: dev.pkl, retention-days: 30}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52257997598, pattern: 'nb-2023-*', path: nb}
+      - run: python -u -W ignore scripts/night_dev2.py
