@@ -26,16 +26,27 @@ def fetch():
             v = [y.strip().strip("'") for y in x.split(",")]
             if len(v) >= 13 and re.fullmatch(r'\d+', v[4]): S.append(dict(prec=p, typ=v[0], no=v[1], name=v[2], lat=float(v[4]) + float(v[5]) / 60, lon=float(v[6]) + float(v[7]) / 60, z=float(v[8]), sun=v[12], end=v[-6:]))
     S = pd.DataFrame(S); print("OUT stations listed", len(S), "with sunshine flag", int((S.sun == "1").sum()), "example fields", S.columns.tolist())
-    S = S[(S.sun == "1") & S.lat.between(30, 34) & S.lon.between(129, 132.2)].drop_duplicates("no"); print("OUT in Kyushu", len(S), "400 m or higher", int((S.z >= 400).sum())); R = []
-    for i, x in S.iterrows():
-        h = get(f"view/nml_{'sfc' if x.typ == 's' else 'amd'}_ym.php?prec_no={x.prec}&block_no={x.no}&year=&month=&day=&view=")
-        try:
-            t = [y for y in pd.read_html(io.StringIO(h)) if y.shape[0] >= 12 and any("日照" in str(c) for c in y.columns.to_flat_index())]
-            if not t: R.append([np.nan] * 12); continue
-            t = t[0]; c = [k for k, n in enumerate(t.columns.to_flat_index()) if "日照" in str(n) and "率" not in str(n)][0]; m = t.iloc[:, 0].astype(str).str.extract(r"^(\d+)月")[0]; v = pd.to_numeric(t.iloc[:, c].astype(str).str.replace(r"[^0-9.]", "", regex=True), errors="coerce"); R.append([float(v[m == str(k)].iloc[0]) if (m == str(k)).any() else np.nan for k in range(1, 13)])
-        except (ValueError, IndexError) as e: print("OUT parse", str(e)[:80]); R.append([np.nan] * 12)
+    S = S[(S.sun == "1") & S.lat.between(30, 34) & S.lon.between(129, 132.2)].drop_duplicates("no"); print("OUT in Kyushu", len(S), "400 m or higher", int((S.z >= 400).sum())); Path("sun/h").mkdir(parents=True, exist_ok=True); S.drop(columns="end").to_csv("sun/list.csv", index=False)
+    for i, x in S.iterrows(): Path(f"sun/h/{x.no}.html").write_text(get(f"view/nml_{'sfc' if x.typ == 's' else 'amd'}_ym.php?prec_no={x.prec}&block_no={x.no}&year=&month=&day=&view="))
+    print("OUT pages", len(list(Path("sun/h").glob("*.html"))), "empty", sum(f.stat().st_size < 3000 for f in Path("sun/h").glob("*.html")))
+
+
+def parse():
+    """Monthly sunshine normals from the saved pages."""
+    S = pd.read_csv("sun/list.csv", dtype=dict(no=str)); R = []; first = True
+    for no in S.no:
+        h = Path(f"sun/h/{no}.html").read_text(); v = [np.nan] * 12
+        try: T = pd.read_html(io.StringIO(h), flavor="lxml")
+        except ValueError: T = []
+        for t in T:
+            c = [k for k, n in enumerate(t.columns.to_flat_index()) if "日照時間" in str(n)]; r = t.iloc[:, 0].astype(str).str.extract(r"^(\d+)月")[0] if len(t) else None
+            if c and r is not None and r.notna().sum() >= 12:
+                if first: print("OUT columns", [str(n)[:60] for n in t.columns.to_flat_index()]); first = False
+                w = pd.to_numeric(t.iloc[:, c[0]].astype(str).str.replace(r"[^0-9.]", "", regex=True), errors="coerce"); v = [float(w[r == str(k)].iloc[0]) for k in range(1, 13)]; break
+        R.append(v)
+    if first and len(S): T = pd.read_html(io.StringIO(Path(f"sun/h/{S.no.iloc[0]}.html").read_text()), flavor="lxml"); print("OUT no table recognised;", [(t.shape, [str(n)[:50] for n in t.columns.to_flat_index()][:12]) for t in T][:6])
     for k in range(12): S[f"s{k + 1}"] = [r[k] for r in R]
-    Path("sun").mkdir(exist_ok=True); S.drop(columns="end").to_csv("sun/sun.csv", index=False); print("OUT with all twelve months", int(S[[f"s{k}" for k in range(1, 13)]].notna().all(axis=1).sum()), "mean May-October hours a month %.0f" % np.nanmean(S[[f"s{k}" for k in range(5, 11)]]))
+    S.to_csv("sun/sun.csv", index=False); print("OUT stations", len(S), "with all twelve months", int(S[[f"s{k}" for k in range(1, 13)]].notna().all(axis=1).sum()), "400 m or higher with values", int(((S.z >= 400) & S.s7.notna()).sum()), "mean May-October hours a month %.0f" % np.nanmean(S[[f"s{k}" for k in range(5, 11)]]))
 
 
 def daylength(lat, m):
@@ -43,6 +54,7 @@ def daylength(lat, m):
 
 
 def score():
+    parse()
     import rasterio as rio, slope_japan as sj, kyushu_month as km, earthenv_direct as ed
     rng = np.random.default_rng(0); S = pd.read_csv("sun/sun.csv"); MS = range(5, 11); S = S[S[[f"s{m}" for m in MS]].notna().all(axis=1)].reset_index(drop=True); P = S[["lat", "lon"]].to_numpy(); F = np.stack([S[f"s{m}"] / daylength(S.lat.to_numpy(), m) for m in MS], 1); q = np.load("p/px.npz"); zz = km.full(q["z"], q); zz0 = np.nan_to_num(zz)
     def rd(f, n):

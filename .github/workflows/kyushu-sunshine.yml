@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: eval pip install -q $PK lxml
+      - run: eval pip install -q $PK lxml html5lib
       - run: python -u -W ignore scripts/sunshine_kyushu.py fetch
       - uses: actions/upload-artifact@v4
         with: {name: sun-kyushu, path: sun, retention-days: 90, if-no-files-found: error}
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: eval pip install -q $PK lxml
+      - run: eval pip install -q $PK lxml html5lib
       - uses: actions/download-artifact@v4
         with: {name: sun-kyushu, path: sun}
       - uses: actions/download-artifact@v4
