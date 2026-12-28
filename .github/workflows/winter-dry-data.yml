@@ -1,0 +1,22 @@
+name: Winter humidity at JMA stations
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/winter-dry-data.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: winter-dry-data, cancel-in-progress: false}
+env:
+  PK: 'numpy pandas scipy requests'
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/winter_dry.py fetch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: winter-dry-jma, path: wd, retention-days: 90, if-no-files-found: error}
