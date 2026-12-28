@@ -80,4 +80,53 @@ def hours():
         np.savez_compressed(f"hr/hr_{k}.npz", c=C, e=E); n = C[:, :, 1].astype(float); print("OUT chunk", k, "looks per month (median)", np.median(n, 2).astype(int).tolist(), "low % by time", np.round(100 * C[:, :, 0].sum((1, 2)) / n.sum((1, 2)), 1).tolist(), flush=True)
 
 
+def pub(f_, n, key, k=5):
+    """A band of a published 500 m file on the 100 m grid of an area."""
+    import rasterio as rio
+    _, w, s, e, n_ = AR[key]
+    with rio.open(glob.glob(f"z20/**/{f_}.tif", recursive=True)[0]) as r: wi = rio.windows.from_bounds(w, s, e, n_, r.transform).round_offsets().round_lengths(); a = r.read(r.descriptions.index(n) + 1, window=wi).astype(np.float32); a = np.where(a == r.nodata, np.nan, a * (r.scales[0] or 1))
+    return np.repeat(np.repeat(a, k, 0), k, 1)
+
+
+def only1030(key):
+    """Winter frequency at 10:30 alone, on the 100 m grid of an area."""
+    import slope_japan as sj
+    if not hasattr(only1030, "m"):
+        F = [np.load(glob.glob(f"hr/**/hr_{k}.npz", recursive=True)[0])["c"][0].astype(np.float32) for k in range(sj.NCH)]; C = np.concatenate(F, -1); n = C[:, 1]; v = np.where((n >= 30).all(0), (C[:, 0] / np.maximum(n, 1)).mean(0), np.nan); q = np.load("p/px.npz"); only1030.m = np.full((sj.NR, sj.NC), np.nan, np.float32); only1030.m[q["i"], q["j"]] = v
+    _, w, s, e, n_ = AR[key]; i, j = int(round((46 - n_) / .005)), int(round((w - 122) / .005)); return np.repeat(np.repeat(only1030.m[i:i + int(round((n_ - s) / .005)), j:j + int(round((e - w) / .005))], 5, 0), 5, 1)
+
+
+BD = (("10 km以内", lambda x, m: x - f.box(x, m, (101, 101))), ("500 m〜2.5 km", lambda x, m: f.box(x, m, (5, 5)) - f.box(x, m)), ("2.5〜10 km", lambda x, m: f.box(x, m) - f.box(x, m, (101, 101))))
+
+
+def ee_winter():
+    from affine import Affine
+    X = {m: np.load(glob.glob(f"ee/**/ee_{m:02d}.npz", recursive=True)[0]) for m in MS}; return np.mean([X[m]["a"] for m in MS], 0), Affine(*X[11]["t"])
+
+
+def score():
+    import holdout12 as h, earthenv_direct as ed
+    f.RG.update(AR); rng = np.random.default_rng(0); E, t = ee_winter(); R, info = [], []
+    for key in AR:
+        F = glob.glob(f"w/**/w_{key}.npz", recursive=True)
+        if not F: print("OUT no", key); continue
+        g = dict(np.load(F[0])); H, W, tr = f.grid(key); lo, la = np.meshgrid(tr.c + (np.arange(W) + .5) * tr.a, tr.f + (np.arange(H) + .5) * tr.e); z = g["t_z"].astype(np.float32); M = {"EarthEnvの冬": ed.at(E, t, lo, la).astype(np.float32), "kiriの夏": pub("kiri_slope_cloud_500m", "warm", key), "kiriの冬": pub("kiri_slope_cloud_500m_nov_apr_day", "day_low_nov_apr", key), "kiriの冬 10:30だけ": only1030(key)}; wood = (g["tree"] >= .8) & (g["ls_clr"] < .08) & (z > 100); info.append(dict(key=key, wood=int((wood & np.isfinite(M["kiriの冬"])).sum()), ls=float(np.nanmean(g["ls"][wood])), lq=float(np.nanmean(g["lq"][wood])), s2=float(np.nanmean(g["s2"][wood])), kiri=float(np.nanmean(M["kiriの冬 10:30だけ"][wood])), n=float(np.nanmedian(g["ls_n"][wood])), ns2=float(np.nanmedian(g["s2_n"][wood])), snow=float(g["ls_snow"][wood].mean())))
+        for ref, k_ in (("Landsat（kiriの規則）", "ls"), ("Landsat（CFMask）", "lq"), ("Sentinel-2（kiriの規則、参考）", "s2")):
+            L, a, b = (g[k_ + x] for x in ("", "_a", "_b")); m = wood & np.isfinite(L + a + b + sum(M.values()))
+            if m.sum() < 5000: continue
+            for band, dv in BD:
+                D = {k: dv(np.where(m, v, 0), m) for k, v in {**M, "標高": z, "L": L, "a": a, "b": b}.items()}; k = m & np.isfinite(sum(D.values())); D = {n: v[k] - v[k].mean() for n, v in D.items()}; c = lambda u, v: float((u * v).mean() / np.sqrt((u * u).mean() * (v * v).mean())); r = c(D["a"], D["b"]); rs = lambda u: u - D["標高"] * (u * D["標高"]).mean() / (D["標高"] ** 2).mean(); R.append(dict(region=key, kyushu=key in KY, ref=ref, band=band, n=int(k.sum()), rel=max(2 * r / (1 + r), 1e-3), sdL=float(D["L"].std()), **{n: c(D[n], D["L"]) for n in ("標高", *M)}, **{"p " + n: c(rs(D[n]), rs(D["L"])) for n in M}, **{"b " + n: float((D[n] * D["L"]).mean() / (D[n] ** 2).mean()) for n in M}))  # noqa: E731
+        print("OUT", key, len(R), flush=True)
+    R = pd.DataFrame(R); I = pd.DataFrame(info); NM = lambda k: AR[k][0]; F_ = lambda x: f"{x[0]:+.3f}（{x[1]:+.3f}〜{x[2]:+.3f}）、{x[3]}/{x[4]}"; pool = lambda d, n: np.average(d[n] / np.sqrt(d.rel), weights=d.rel); C = ("標高", "EarthEnvの冬", "kiriの夏", "kiriの冬", "kiriの冬 10:30だけ"); o = ["# 冬の細かい模様：LandsatとSentinel-2での確かめ", "", "手順：docs/WINTERFINE_PLAN.md のA（計算前に固定）。森林、標高100 m以上、冬の地図に値のある画素。", ""]  # noqa: E731
+    for t, w in (("九州", R.kyushu), ("九州以外（雪の少ない所）", ~R.kyushu)):
+        o += [f"## {t}（{R[w].region.nunique()}山域）", "", "|正解|細かさ|標高だけ|EarthEnvの冬|kiriの夏|**kiriの冬**|冬の10:30だけ|冬−夏（95%区間、上の山域）|冬−EarthEnv|標高を引いた相関：夏|冬|", "|---|---|---:|---:|---:|---:|---:|---|---|---:|---:|"]
+        for (ref, band), d in R[w].groupby(["ref", "band"], sort=False): o.append(f"|{ref}|{band}|" + "|".join(f"{pool(d, n):.2f}" for n in C) + f"|{F_(h.boot((d['kiriの冬'] - d['kiriの夏']).to_numpy(), rng))}|{F_(h.boot((d['kiriの冬'] - d['EarthEnvの冬']).to_numpy(), rng))}|{pool(d, 'p kiriの夏'):.2f}|{pool(d, 'p kiriの冬'):.2f}|")
+        o.append("")
+    o += ["相関は、正解の奇数年と偶数年の冬の一致から雑音を補正した値。差は補正前の相関の、山域ごとの差の平均。", "", "## 山域ごと（Landsat、kiriの規則。補正前の相関、500 m〜2.5 km／2.5〜10 km）", "", "|山域|画素（100 m）|正解の信頼度|kiriの夏|kiriの冬|冬の傾き（正解÷地図）|頻度：Landsat（規則／CFMask）|Sentinel-2|kiri 10:30|日数 Landsat／S2|", "|---|---:|---|---|---|---|---|---:|---:|---|"]; X = R[R.ref == "Landsat（kiriの規則）"].set_index(["region", "band"])
+    for k in AR:
+        if (k, "500 m〜2.5 km") not in X.index: o.append(f"|{NM(k)}|—|値のある森林が足りない|||||||"); continue
+        a, b, i = X.loc[(k, "500 m〜2.5 km")], X.loc[(k, "2.5〜10 km")], I.set_index("key").loc[k]; o.append(f"|{NM(k)}{'（取り置き）' if k in HOLD else ''}|{int(a.n):,}|{a.rel:.2f}／{b.rel:.2f}|{a['kiriの夏']:.2f}／{b['kiriの夏']:.2f}|**{a['kiriの冬']:.2f}／{b['kiriの冬']:.2f}**|{a['b kiriの冬']:.2f}／{b['b kiriの冬']:.2f}|{100 * i.ls:.0f}%／{100 * i.lq:.0f}%|{100 * i.s2:.0f}%|{100 * i.kiri:.0f}%|{i.n:.0f}／{i.ns2:.0f}|")
+    Path("res").mkdir(exist_ok=True); R.round(4).to_csv("res/pattern.csv", index=False); I.round(4).to_csv("res/areas.csv", index=False); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
