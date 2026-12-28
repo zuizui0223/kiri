@@ -117,7 +117,60 @@ def score():
     def boot(d): s_, n = np.array([d[box == b].sum() for b in ub]), np.array([(box == b).sum() for b in ub]); k_ = rng.integers(0, len(ub), (10000, len(ub))); x = s_[k_].sum(1) / n[k_].sum(1); return float(d.mean()), *np.quantile(x, [.025, .975])
     o += [f"## 湿度計での確かめ（九州の{len(S)}地点、うち標高400 m以上 {int((S.z >= 400).sum())}。雨のない日の昼9〜15時、7〜9月、2024〜2026年。地図の側は2020〜2023年）", "", "|足す変数|飽差の誤差（kPa）|相関（標高・位置・海からの距離を引いた後）|飽差1.5 kPa超の時間の割合の誤差（%）|", "|---|---:|---:|---:|"]; er = {}
     for n, k_ in VV.items(): A = C if k_ is None else np.column_stack([C, S[k_]]); er[n] = abs(loo(A, S.vpd.to_numpy()) - S.vpd.to_numpy()); hh = abs(loo(A, S.hot.to_numpy()) - S.hot.to_numpy()); rs = lambda x: x - C @ np.linalg.lstsq(C, x, rcond=None)[0]; o.append(f"|{n}|{er[n].mean():.4f}|{'—' if k_ is None else format(np.corrcoef(rs(S.vpd.to_numpy()), rs(S[k_].to_numpy()))[0, 1], '+.2f')}|{100 * hh.mean():.2f}|")  # noqa: E731
-    K = list(VV); F = lambda x: f"{x[0]:+.4f}（{x[1]:+.4f}〜{x[2]:+.4f}）"; main = boot(er[K[6]] - er[K[4]]); go = main[2] < 0; o += ["", f"平均の飽差 {S.vpd.mean():.2f} kPa（地点間のSD {S.vpd.std():.2f}）", "", "誤差の差（kPa、95%区間）：", f"- **(b) − 全部の日の晴れ：{F(main)}**", f"- (b) − 雲なし：{F(boot(er[K[6]] - er[K[0]]))}", f"- (b) − EarthEnv：{F(boot(er[K[6]] - er[K[1]]))}", f"- V1.7の総量 − 雲なし：{F(boot(er[K[2]] - er[K[0]]))}", "", f"層どうしの相関（地点間）：(b) と全部の日の晴れ {S.dry_clear.corr(S.all_clear):.2f}、(b) とV1.7の総量 {S.dry_clear.corr(S.total):.2f}", "", f"→ **{'雨のない日に分ける価値がある。九州の地図を作る' if go else '全部の日の地図と同じ情報。地図は増やさない'}**"]; Path("res").mkdir(exist_ok=True); json.dump(dict(ok=bool(go)), open("res/verdict.json", "w")); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+    K = list(VV); F = lambda x: f"{x[0]:+.4f}（{x[1]:+.4f}〜{x[2]:+.4f}）"; main = boot(er[K[6]] - er[K[4]]); go = main[2] < 0; o += ["", f"平均の飽差 {S.vpd.mean():.2f} kPa（地点間のSD {S.vpd.std():.2f}）", "", "誤差の差（kPa、95%区間）：", f"- **(b) − 全部の日の晴れ：{F(main)}**", f"- (b) − 雲なし：{F(boot(er[K[6]] - er[K[0]]))}", f"- (b) − EarthEnv：{F(boot(er[K[6]] - er[K[1]]))}", f"- V1.7の総量 − 雲なし：{F(boot(er[K[2]] - er[K[0]]))}", f"- 事後：全部の日の低い雲 − 雲なし：{F(boot(er[K[3]] - er[K[0]]))}", f"- 事後：(c) − 雲なし：{F(boot(er[K[7]] - er[K[0]]))}", f"- 事後：(c) − 全部の日の低い雲：{F(boot(er[K[7]] - er[K[3]]))}", "", f"層どうしの相関（地点間）：(b) と全部の日の晴れ {S.dry_clear.corr(S.all_clear):.2f}、(b) とV1.7の総量 {S.dry_clear.corr(S.total):.2f}", "", f"→ **{'雨のない日に分ける価値がある。九州の地図を作る' if go else '全部の日の地図と同じ情報。地図は増やさない'}**"]; Path("res").mkdir(exist_ok=True); json.dump(dict(ok=bool(go)), open("res/verdict.json", "w")); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
-if __name__ == "__main__": codes(int(sys.argv[2])) if sys.argv[1] == "codes" else dict(fetch=fetch, score=score)[sys.argv[1]]()
+def hill():
+    U = pd.read_csv("am/stations.csv"); near = json.load(open("am/near.json")); return U, U.id.isin(near).to_numpy()
+
+
+def mcodes(year):
+    """Classes of every look on the 3 x 3 pixels around each mountain humidity station."""
+    import slope_japan as sj, slope_v1 as sv
+    q = np.load("p/px.npz"); fl = np.full((sj.NR, sj.NC), -1, np.int64); fl[q["i"], q["j"]] = np.arange(len(q["z"])); U, h = hill(); H = U[h]; a, b = ((sj.N - H.lat.to_numpy()) / sj.D).astype(int), ((H.lon.to_numpy() - sj.W) / sj.D).astype(int); P = np.stack([fl[a + i, b + j] for i in (-1, 0, 1) for j in (-1, 0, 1)], 1); ch = np.array_split(np.arange(len(q["z"])), sv.NCH); O, T = [], []
+    for f in sorted(glob.glob(f"y/**/m_{year}-*.npz", recursive=True)):
+        m = f[-11:-4]
+        if not 5 <= int(m[-2:]) <= 11: continue
+        t = pd.to_datetime(np.load(f)["t"], format="ISO8601") + pd.Timedelta(hours=9); C = np.full((len(t),) + P.shape, 255, np.uint8)
+        for k in range(sv.NCH):
+            w = (P >= ch[k][0]) & (P <= ch[k][-1])
+            if w.any(): C[:, w] = np.load(glob.glob(f"y/**/c{k}_{m}.npz", recursive=True)[0])["y"][:, P[w] - ch[k][0]]
+        O.append(C); T += [x.strftime("%Y%m%d%H") for x in t]
+    O, T = np.concatenate(O), np.array(T); k = np.array([5 <= int(x[4:6]) <= 10 for x in T]); Path("mc").mkdir(exist_ok=True); np.savez_compressed(f"mc/m_{year}.npz", y=O[k], t=T[k], id=H.id.to_numpy().astype(str)); print("OUT", year, O[k].shape, "stations with pixels", int((P >= 0).any(1).sum()))
+
+
+def mountain():
+    import slope_japan as sj, kyushu_month as km
+    from scipy.ndimage import distance_transform_edt as edt
+    rng = np.random.default_rng(0); U, h = hill(); H = U[h].reset_index(drop=True); YY = (2024, 2025, 2026); V, F = {}, {}; Q = {y: np.load(glob.glob(f"mc/**/m_{y}.npz", recursive=True)[0]) for y in YY}
+    for y in YY:
+        for m in range(5, 11):
+            X = np.load(glob.glob(f"am/**/am_{y}-{m:02d}.npz", recursive=True)[0])["x"][h]; t, p, r = X[..., 0], X[..., 1], X[..., 2]; ok = np.isfinite(p).sum(2) >= 8; F[y, m] = np.where(ok, np.nansum(p, 2) == 0, False); e = (.6108 * np.exp(17.27 * t / (t + 237.3)) * (1 - r / 100))[:, :, 2:]; e = np.where(np.isfinite(e).sum(2) >= 6, np.nanmean(e, 2), np.nan); e = np.where(F[y, m], e, np.nan); V[y, m] = np.where(np.isfinite(e).sum(1) >= 5, np.nanmean(e, 1), np.nan)
+    def cloud(y, MM):
+        """Sums over days by month for one year: low, clear, looks on all days and on rain-free days, drying days."""
+        q, D = Q[y], {}; yy, t = q["y"], q["t"]
+        for m in MM:
+            S = np.zeros((7, len(H)))
+            for d in range(1, pd.Period(f"{y}-{m:02d}").days_in_month + 1):
+                o = yy[np.char.startswith(t, f"{y}{m:02d}{d:02d}")]
+                if not len(o): continue
+                lo, cl, va = ((o == 1).mean(2).sum(0), (o == 0).mean(2).sum(0), (o < 255).mean(2).sum(0)); f = F[y, m][:, d - 1]; S += np.stack([lo, cl, va, lo * f, cl * f, va * f, (f & (cl >= 2.75)) * 1.])
+            D[m] = S
+        return D
+    zz = np.load("p/px.npz"); sea = edt(np.nan_to_num(km.full(zz["z"], zz)) > 0) * .5; P = H[["lat", "lon"]].to_numpy(); DD = np.stack([dist(a, b, P[:, 0], P[:, 1]) for a, b in P]); C = np.stack([np.ones(len(H)), H.z / 1000, H.lat - 36, (H.lat - 36) ** 2 / 10, H.lon - 137, np.log1p([sea[int((sj.N - a) / sj.D), int((b - sj.W) / sj.D)] for a, b in P])], 1); box = np.array([f"{int(a)}_{int(b)}" for a, b in P]); o = ["", "# 追加H2：全国の標高400 m以上の湿度計", "", "手順：docs/DRYDAY_PLAN.md のH2。雲は、飽差の年を除いた2年から。", ""]; N = ["雲なし", "全部の日：低い雲が見える割合", "全部の日：晴れている割合", "(a) 雨のない日：低い雲が見える割合", "**(b) 雨のない日：晴れている割合**", "(c) 乾く日の日数"]; ok2 = False
+    for MM, name in (((7, 8, 9), "7〜9月（主）"), ((5, 6, 7, 8, 9, 10), "5〜10月（参考）")):
+        K = {y: cloud(y, MM) for y in YY}; er = {n: np.full((3, len(H)), np.nan) for n in N}; pc = {n: [] for n in N}; lv = []
+        for k, y in enumerate(YY):
+            v = np.mean([V[y, m] for m in MM], 0); S = {m: sum(K[a][m] for a in YY if a != y) for m in MM}; sh = lambda a, b: np.mean([S[m][a] / np.where(S[m][b] >= 16, S[m][b], np.nan) for m in MM], 0); X = [None, sh(0, 2), sh(1, 2), sh(3, 5), sh(4, 5), sum(S[m][6] for m in MM) / 2]; g = np.isfinite(v + sum(X[1:])); lv.append((int(g.sum()), v[g].mean(), v[g].std(), np.corrcoef(X[2][g], X[4][g])[0, 1]))  # noqa: E731
+            for n, x in zip(N, X):
+                A = C if x is None else np.column_stack([C, x])
+                for i in np.flatnonzero(g): w = g & (DD[i] >= 40); er[n][k, i] = abs(A[i] @ np.linalg.lstsq(A[w], v[w], rcond=None)[0] - v[i])
+                if x is not None: rs = lambda u: u - C[g] @ np.linalg.lstsq(C[g], u, rcond=None)[0]; pc[n].append(np.corrcoef(rs(v[g]), rs(x[g]))[0, 1])  # noqa: E731
+        E = {n: np.nanmean(e, 0) for n, e in er.items()}; g = np.isfinite(E[N[0]]); ub = np.unique(box[g])
+        def boot(d): s_, n = np.array([d[g & (box == b)].sum() for b in ub]), np.array([(g & (box == b)).sum() for b in ub]); k_ = rng.integers(0, len(ub), (10000, len(ub))); x = s_[k_].sum(1) / n[k_].sum(1); return float(d[g].mean()), *np.quantile(x, [.025, .975])
+        G = lambda x: f"{x[0]:+.4f}（{x[1]:+.4f}〜{x[2]:+.4f}）"; o += [f"## {name}：{int(g.sum())}地点（年ごとに {'、'.join(str(x[0]) for x in lv)}）、飽差の平均 {np.mean([x[1] for x in lv]):.2f} kPa（地点間のSD {np.mean([x[2] for x in lv]):.2f}）、(b) と全部の日の晴れの相関 {np.mean([x[3] for x in lv]):.2f}", "", "|足す変数|飽差の誤差（kPa）|相関（標高などを引いた後、3年の平均）|雲なしとの差（95%区間）|", "|---|---:|---:|---:|"] + [f"|{n}|{E[n][g].mean():.4f}|{np.mean(pc[n]):+.2f}|{G(boot(E[n] - E[N[0]]))}|" if n != N[0] else f"|{n}|{E[n][g].mean():.4f}|—|—|" for n in N]; mn = boot(E[N[4]] - E[N[2]]); o += ["", f"- **(b) − 全部の日の晴れ：{G(mn)}**", f"- (a) − 全部の日の低い雲：{G(boot(E[N[3]] - E[N[1]]))}", ""]  # noqa: E731
+        if len(MM) == 3: ok2 = mn[2] < 0
+    o += [f"→ **{'九州の「雨のない日」の地図を作る' if ok2 else '山でも、雨のない日に分ける価値は確かめられない。地図は作らない'}**"]; open("res/README.md", "a").write("\n".join(o) + "\n"); json.dump(dict(ok=bool(ok2)), open("res/verdict_h2.json", "w")); print("\n".join(o))
+
+
+if __name__ == "__main__": dict(codes=codes, mcodes=mcodes)[sys.argv[1]](int(sys.argv[2])) if "codes" in sys.argv[1] else dict(fetch=fetch, score=score, mountain=mountain)[sys.argv[1]]()

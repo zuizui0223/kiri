@@ -15,7 +15,7 @@ jobs:
       - run: |
           pip install -q rasterio numpy pandas matplotlib scipy; sudo apt-get update -qq; sudo apt-get install -y -qq r-cran-terra gdal-bin fonts-noto-cjk > /dev/null
           mkdir -p pkg z18; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.8/slope-cloud-v1.8.zip; echo "b51caa15ca815d506f431a0a1d769a0d38f3053065e71f62905c6c00e1819c32  z.zip" | sha256sum -c; unzip -q -j z.zip -d z18; rm z.zip
-          cp z18/*.tif z18/validation_*.csv pkg/; cp new/* pkg/; cp release/slope-cloud-v1.8.1/* pkg/
+          cp z18/*.tif z18/validation_*.csv pkg/; cp new/* pkg/; cp release/slope-cloud-v1.8.1/* pkg/; sed -i '1s/v1_8_/v1_8_1_/g' pkg/validation_total_morning_afternoon.csv
           mkdir -p b; gdal_translate -q pkg/kiri_slope_cloud_100m.tif b/kiri_slope_cloud_v1_japan_100m.tif; python release/tools/check.py x pkg | grep -E "total|100 m band"
           python - <<'P'
           import numpy as np, rasterio as rio
