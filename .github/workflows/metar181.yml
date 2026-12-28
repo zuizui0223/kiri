@@ -1,0 +1,18 @@
+name: Auxiliary airport fog labels for 2023 to 2025
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/metar181.py','.github/workflows/metar181.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - run: python -u scripts/metar181.py
+      - uses: actions/upload-artifact@v4
+        with: {name: metar181, path: obs, if-no-files-found: error}
