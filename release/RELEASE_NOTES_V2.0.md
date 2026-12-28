@@ -1,4 +1,5 @@
 # Release page for slope-cloud-v2.0 (text to paste)
+Files: artifact `slope-cloud-v2.0` of run 52306757993 (sha256 ed92646c7042804ff6ff9c7559210ec004005121c401597062f5ee43531f3e39). Do not use runs 52304396535 and 52305800883 (snow band and a caution not final).
 Tag: `slope-cloud-v2.0`
 Title: kiri slope cloud V2.0: low-cloud frequency on the mountain slopes of Japan, by day through the year and at night from May to October (500 m, 250 m and 100 m)
 
