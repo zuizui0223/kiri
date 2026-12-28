@@ -98,7 +98,7 @@ for tax,(a,b) in targets.items():
     ids=np.flatnonzero(folds==f)
     _,u=np.unique(blocks[ids],return_inverse=True)
     nb=u.max()+1
-    w=rng.multinomial(nb,np.ones(nb)/nb,size=2400)
+    w=rng.multinomial(nb,np.ones(nb)/nb,size=5000)
     valid=(w[:,np.unique(u[y[ids]])].sum(1)>0)&(w[:,np.unique(u[~y[ids]])].sum(1)>0)
     w=w[valid][:2000]
     assert len(w)==2000
