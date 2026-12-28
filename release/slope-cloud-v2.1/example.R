@@ -11,6 +11,7 @@ print(extract(rast("kiri_slope_cloud_500m_total_by_month.tif"), pts))    # the s
 print(extract(rast("kiri_slope_cloud_500m_nov_apr_day.tif"), pts))       # November to April by day: visible low cloud, hidden share, total estimate (NA where snow lies)
 print(extract(rast("kiri_slope_cloud_500m_nov_apr_day_by_month.tif"), pts))   # the same total, one layer per month (November to April)
 print(extract(rast("kiri_slope_cloud_100m_kyushu_nov_apr.tif"), pts))    # the same at 100 m, Kyushu only: visible at 10:30, visible by day, total by day
+print(extract(rast("kiri_slope_cloud_100m_kyushu_may_oct.tif"), pts))    # May to October by day at 100 m, Kyushu only: visible, total
 print(extract(rast("kiri_slope_cloud_500m_night.tif"), pts))             # about 01:30: visible low cloud, hidden share, total estimate
 hourly <- rast("kiri_slope_cloud_hourly_500m.tif")                      # GK2A, 08:00 to 15:00
 print(extract(hourly, pts))

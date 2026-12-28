@@ -21,6 +21,7 @@ F = [("kiri_slope_cloud_500m.tif", ["warm", "warm_corrected", "warm_high", "warm
      ("kiri_slope_cloud_500m_nov_apr_equal_elevation_difference.tif", None, "equal_elevation_difference_nov_apr_day", 1),
      ("kiri_slope_cloud_hourly_500m.tif", ["afternoon_minus_morning"], "visible_", 1),
      ("kiri_slope_cloud_100m.tif", None, "visible_100m_1030", 0), ("kiri_slope_cloud_100m_equal_elevation_difference.tif", None, "equal_elevation_difference_100m_1030", 0),
+     ("kiri_slope_cloud_100m_kyushu_may_oct.tif", ["day_low_may_oct", "day_total_may_oct"], "_100m", 0), ("kiri_slope_cloud_100m_kyushu_may_oct_equal_elevation_difference.tif", None, "equal_elevation_difference_100m_may_oct_day", 0),
      ("kiri_slope_cloud_100m_kyushu_nov_apr.tif", ["day_low_1030_nov_apr", "day_low_nov_apr", "day_total_nov_apr"], "_100m", 0), ("kiri_slope_cloud_100m_kyushu_nov_apr_equal_elevation_difference.tif", None, "equal_elevation_difference_100m_nov_apr_day", 0),
      ("kiri_slope_cloud_250m_early_afternoon.tif", None, "visible_250m_1300", 0), ("kiri_slope_cloud_250m_early_afternoon_equal_elevation_difference.tif", None, "equal_elevation_difference_250m_1300", 0)]
 

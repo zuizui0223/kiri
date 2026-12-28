@@ -21,7 +21,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52320092838, name: ko, path: ko}
+        with: {github-token: '${{ github.token }}', run-id: 52325508930, name: ko, path: ko}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52325508930, name: ks, path: ks}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52325508930, name: ks-check, path: ks-check}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52324036353, name: w100-viirs, path: w100-viirs}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52319591389, name: w100-final, path: w100-final}
       - run: |
@@ -34,11 +40,13 @@ jobs:
           a, an, nod, sc, bo, rs = rd("kiri_slope_cloud_100m_kyushu_nov_apr"); d, dn, *_ = rd("kiri_slope_cloud_100m_kyushu_nov_apr_equal_elevation_difference"); k, kn, *_ = rd("kiri_slope_cloud_100m_kyushu_nov_apr_quality"); v = a < 65535
           print("OUT", an, sc, bo, rs, dn, kn); print("OUT pixels", int(v[0].sum()), "same gaps in the bands", bool((v.all(0) == v.any(0)).all()), "same as quality > 0", bool((v[0] == (k[0] > 0)).all()), "quality", np.bincount(k[0].astype(int).ravel()).tolist(), "total below visible", int((a[2] < a[1])[v[0]].sum()), "difference pixels", int((d[0] > -32768).sum()))
           for t, x in zip(an, a): x = x[v[0]] / 100; print("OUT", t, "min %.1f, 1%% %.1f, median %.1f, 99%% %.1f, max %.1f" % (x.min(), *np.quantile(x, [.01, .5, .99]), x.max()))
+          u, un, *_ = rd("kiri_slope_cloud_100m_kyushu_may_oct"); g, gn, *_ = rd("kiri_slope_cloud_100m_kyushu_may_oct_quality"); w = u < 65535; print("OUT", un, gn, "pixels", int(w[0].sum()), "same gaps", bool((w.all(0) == w.any(0)).all()), bool((w[0] == (g[0] > 0)).all()), "quality", np.bincount(g[0].astype(int).ravel(), minlength=5).tolist(), "total below visible", int((u[1] < u[0])[w[0]].sum()))
+          for t, x in zip(un, u): x = x[w[0]] / 100; print("OUT", t, "min %.1f, 1%% %.1f, median %.1f, 99%% %.1f, max %.1f" % (x.min(), *np.quantile(x, [.01, .5, .99]), x.max()))
           x = d[0][d[0] > -32768] / 100; print("OUT difference: mean %.2f sd %.2f min %.1f max %.1f points" % (x.mean(), x.std(), x.min(), x.max()))
           P
           cat > /tmp/cmp.py <<'P'
           import pandas as pd
-          a, b = pd.read_csv("/tmp/a.csv"), pd.read_csv("/tmp/b.csv"); assert list(a.columns) == list(b.columns), (a.columns, b.columns); num = a.select_dtypes("number").columns; d = (a[num] - b[num]).abs().max(); print("columns", len(a.columns), "largest difference between Python and R %.5f" % d.max(), "same gaps", bool((a.isna() == b.isna()).all().all()), "same notes", bool((a.note.fillna("") == b.note.fillna("")).all()), bool((a.land_100m_nov_apr.fillna("") == b.land_100m_nov_apr.fillna("")).all())); print(a.filter(regex="^id$|day_total_nov_apr|_100m|note").T.to_string())
+          a, b = pd.read_csv("/tmp/a.csv"), pd.read_csv("/tmp/b.csv"); assert list(a.columns) == list(b.columns), (a.columns, b.columns); num = a.select_dtypes("number").columns; d = (a[num] - b[num]).abs().max(); print("columns", len(a.columns), "largest difference between Python and R %.5f" % d.max(), "same gaps", bool((a.isna() == b.isna()).all().all()), "same notes", bool((a.note.fillna("") == b.note.fillna("")).all()), bool((a.land_100m_nov_apr.fillna("") == b.land_100m_nov_apr.fillna("")).all())); print(a.filter(regex="^id$|day_total_nov_apr|total_may_oct|_100m|note").T.to_string())
           P
           cd pkg; echo "OUT python"; python example.py | sed 's/^/OUT /'; echo "OUT R"; Rscript example.R 2>&1 | grep -v "^ *$" | tail -44 | sed 's/^/OUT /'
           printf 'id,lon,lat,uncertainty_m\nA,130.505,30.336,30\nB,131.10,32.88,200\nC,130.86,31.93,2000\nsefuri,130.37,33.435,\nfuji,138.727,35.361,\nsea,130.0,31.0,10\nE,129.32,28.30,\n' > /tmp/p.csv; python kiri_points.py /tmp/p.csv /tmp/a.csv .; Rscript kiri_points.R /tmp/p.csv /tmp/b.csv .; python /tmp/cmp.py | sed 's/^/OUT /'

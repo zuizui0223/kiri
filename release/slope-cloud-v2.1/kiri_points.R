@@ -27,6 +27,8 @@ layers <- list(
   list("kiri_slope_cloud_hourly_500m.tif", "afternoon_minus_morning", "visible_", mean3),
   list("kiri_slope_cloud_100m.tif", NULL, "visible_100m_1030", pixel),
   list("kiri_slope_cloud_100m_equal_elevation_difference.tif", NULL, "equal_elevation_difference_100m_1030", pixel),
+  list("kiri_slope_cloud_100m_kyushu_may_oct.tif", c("day_low_may_oct", "day_total_may_oct"), "_100m", pixel),
+  list("kiri_slope_cloud_100m_kyushu_may_oct_equal_elevation_difference.tif", NULL, "equal_elevation_difference_100m_may_oct_day", pixel),
   list("kiri_slope_cloud_100m_kyushu_nov_apr.tif", c("day_low_1030_nov_apr", "day_low_nov_apr", "day_total_nov_apr"), "_100m", pixel),
   list("kiri_slope_cloud_100m_kyushu_nov_apr_equal_elevation_difference.tif", NULL, "equal_elevation_difference_100m_nov_apr_day", pixel),
   list("kiri_slope_cloud_250m_early_afternoon.tif", NULL, "visible_250m_1300", pixel),
