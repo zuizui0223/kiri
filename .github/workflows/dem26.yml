@@ -1,0 +1,23 @@
+name: Directional Copernicus GLO-90 terrain for fixed mean cloud test
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/dem26.py','.github/workflows/dem26.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52224771030, name: airport26, path: airport}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52225080201, name: external17, path: ext}
+      - run: |
+          python -u scripts/dem26.py
+      - uses: actions/upload-artifact@v4
+        with: {name: dem26, path: out, if-no-files-found: error}
