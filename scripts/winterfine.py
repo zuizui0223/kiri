@@ -129,4 +129,32 @@ def score():
     Path("res").mkdir(exist_ok=True); R.round(4).to_csv("res/pattern.csv", index=False); I.round(4).to_csv("res/areas.csv", index=False); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
+def shift():
+    """Are the winter clouds in the right place? Correlation with the references when a 500 m map is moved by whole pixels (positive = the map is moved north / east)."""
+    f.RG.update(AR); P = range(-3, 4); T = {}; U = {}
+    def moved(key, get, dy, dx): return get(key, dy, dx)
+    import rasterio as rio
+    def pubs(fn, n):
+        with rio.open(glob.glob(f"z20/**/{fn}.tif", recursive=True)[0]) as r: a = r.read(r.descriptions.index(n) + 1).astype(np.float32); return np.where(a == r.nodata, np.nan, a * (r.scales[0] or 1))
+    only1030("yakushima"); F = {"冬": pubs("kiri_slope_cloud_500m_nov_apr_day", "day_low_nov_apr"), "冬 10:30だけ": only1030.m, "夏": pubs("kiri_slope_cloud_500m", "warm")}
+    for key in AR:
+        G = glob.glob(f"w/**/w_{key}.npz", recursive=True)
+        if not G: continue
+        g = dict(np.load(G[0])); _, w, s, e, n_ = AR[key]; i, j, h_, w_ = int(round((46 - n_) / .005)), int(round((w - 122) / .005)), int(round((n_ - s) / .005)), int(round((e - w) / .005)); wood = (g["tree"] >= .8) & (g["ls_clr"] < .08) & (g["t_z"] > 100)
+        for name, A in F.items():
+            cut = {(dy, dx): np.repeat(np.repeat(A[i + dy:i + dy + h_, j - dx:j - dx + w_], 5, 0), 5, 1) for dy in P for dx in P}; al = np.logical_and.reduce([np.isfinite(v) for v in cut.values()])
+            for ref, k_ in (("規則", "ls"), ("CFMask", "lq"), ("S2", "s2")):
+                L = g[k_]; m = wood & np.isfinite(L) & al
+                if m.sum() < 5000: continue
+                for band, dv in BD[1:]:
+                    l = dv(np.where(m, L, 0), m); q = np.full((7, 7), np.nan)
+                    for a, dy in enumerate(P):
+                        for b, dx in enumerate(P): x = dv(np.where(m, cut[dy, dx], 0), m); k = m & np.isfinite(x + l); q[a, b] = np.corrcoef(x[k], l[k])[0, 1]
+                    T.setdefault((name, ref, band), {})[key] = q
+        print("OUT", key, flush=True)
+    for (name, ref, band), v in T.items():
+        for t, ks in (("Kyushu", [k for k in v if k in KY]), ("other", [k for k in v if k not in KY])):
+            M = np.mean([v[k] for k in ks], 0); a, b = np.unravel_index(M.argmax(), M.shape); best = [np.unravel_index(v[k].argmax(), (7, 7)) for k in ks]; print("OUT %s | %s | %s | %s (%d areas): best at north %+d east %+d pixels r %.3f, unmoved %.3f; median best of the areas north %+.1f east %+.1f" % (name, ref, band, t, len(ks), P[a], P[b], M[a, b], M[3, 3], np.median([P[x[0]] for x in best]), np.median([P[x[1]] for x in best])), "| north -3..3 at east 0:", np.round(M[:, 3], 3).tolist(), "| east -3..3 at north 0:", np.round(M[3], 3).tolist())
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
