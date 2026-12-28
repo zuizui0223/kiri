@@ -1,5 +1,5 @@
 # Release page for slope-cloud-v2.1 (text to paste)
-Files: artifact `slope-cloud-v2.1` of run RUN (sha256 SHA). Do not use run 52323853238 (without the May–October layers).
+Files: artifact `slope-cloud-v2.1` of run 52335208188 (sha256 e06cd3082c7116de26e59e3f955d1509e7c02746fd8524f944b63ae83ab7464b). Do not use runs 52323853238 and 52327221742 (earlier versions).
 Tag: `slope-cloud-v2.1`
 Title: kiri slope cloud V2.1: low-cloud frequency in Japan, with 100 m daytime maps of Kyushu for summer and winter
 
