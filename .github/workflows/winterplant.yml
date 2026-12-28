@@ -29,7 +29,7 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 52217231053, pattern: 'ee-*', path: ee}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52291391751, pattern: 'eew-*', path: ee}
-      - run: python -u -W ignore scripts/winterplant.py
+      - run: python -u -W ignore scripts/winterplant.py && python -u -W ignore scripts/winterplant.py post
       - uses: actions/upload-artifact@v4
         with: {name: winterplant, path: res, retention-days: 90, if-no-files-found: error}
       - run: |

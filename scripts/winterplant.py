@@ -11,13 +11,18 @@ C = ["tas_jja", "tas_djf", "pr_jja", "pr_djf", "z"]; M = {"C": [], "C+Ks": ["Ks"
 PAIRS = [("C+Ks+Kw", "C+Ks"), ("C+Kw", "C"), ("C+Ks", "C"), ("C+Kn", "C"), ("C+Ks+Kn", "C+Ks"), ("C+Ks+Kw+Kn", "C+Ks+Kw"), ("C+Es+Ew", "C+Es"), ("C+Ks+Kw", "C+Es+Ew"), ("C+Ks", "C+Es"), ("C+Es+Ew+Ks+Kw", "C+Es+Ew")]; NAME = {"fern": "コケシノブ科", "pseudocamellia": "ナツツバキ", "monadelpha": "ヒメシャラ"}
 
 
+POST = len(sys.argv) > 1 and sys.argv[1] == "post"                                                        # after seeing the results: low cloud only, or all cloud (low + high)?
+if POST: M = {"C": [], "C+Ks+Kw": ["Ks", "Kw"], "C+As": ["As"], "C+As+Aw": ["As", "Aw"], "C+Ls+Hs": ["Ls", "Hs"], "C+Ls+Hs+Lw+Hw": ["Ls", "Hs", "Lw", "Hw"], "C+Es": ["Es"], "C+Es+Ew": ["Es", "Ew"], "C+As+Aw+Es+Ew": ["As", "Aw", "Es", "Ew"]}; PAIRS = [("C+Ks+Kw", "C"), ("C+As", "C"), ("C+As+Aw", "C"), ("C+Ls+Hs+Lw+Hw", "C"), ("C+Es+Ew", "C"), ("C+As+Aw", "C+Ks+Kw"), ("C+As+Aw", "C+Es+Ew"), ("C+Ls+Hs+Lw+Hw", "C+Es+Ew"), ("C+As", "C+Es"), ("C+As+Aw+Es+Ew", "C+Es+Ew")]
+
+
 def table():
     import winter_dry as wd, earthenv_direct as ed, winterfine as wf
     q = np.load(glob.glob("lay16/**/layers.npz", recursive=True)[0]); i, j = q["i"].astype(int), q["j"].astype(int); D = pd.DataFrame({k: q[k] for k in C}); D["lat"], D["lon"] = 46 - (i + .5) * .005, 122 + (j + .5) * .005
     for k, fn, b in (("Ks", "kiri_slope_cloud_500m_total_estimate", "total_low_cloud_estimate"), ("Kw", "kiri_slope_cloud_500m_nov_apr_day", "day_total_nov_apr"), ("Kn", *NIGHT)): D[k] = wd.v20(fn, b)[i, j]
     X = {m: np.load(glob.glob(f"ee/**/ee_{m:02d}.npz", recursive=True)[0]) for m in range(1, 13)}
     from affine import Affine
-    t = Affine(*X[7]["t"]); D["Es"] = np.mean([ed.at(X[m]["a"], Affine(*X[m]["t"]), D.lon, D.lat) for m in range(5, 11)], 0); D["Ew"] = np.mean([ed.at(X[m]["a"], Affine(*X[m]["t"]), D.lon, D.lat) for m in wf.MS], 0); D["pixel"] = i * 5000 + j; D["cell"] = ((2 * i + 1) * 3 // 10) * 10000 + ((2 * j + 1) * 3 // 10); n0 = len(D); D = D.dropna().set_index("pixel"); print("OUT pixels", n0, "with every layer", len(D), "correlation Ks-Kw %.2f Kw-z %.2f Kw-pr_djf %.2f Kw-Ew %.2f" % (D.Ks.corr(D.Kw), D.Kw.corr(D.z), D.Kw.corr(D.pr_djf), D.Kw.corr(D.Ew)), flush=True); return D
+    if POST: S, W = "kiri_slope_cloud_500m", "kiri_slope_cloud_500m_nov_apr_day"; D["Ls"], D["Hs"], D["Lw"], D["Hw"] = (wd.v20(a, b)[i, j] for a, b in ((S, "warm"), (S, "warm_high"), (W, "day_low_nov_apr"), (W, "day_high_nov_apr"))); D["As"], D["Aw"] = D.Ls + D.Hs, D.Lw + D.Hw; print("OUT correlation As-Es %.2f Ks-Es %.2f Aw-Ew %.2f Kw-Ew: see below" % (D.As.corr(pd.Series(np.mean([ed.at(X[m]["a"], Affine(*X[m]["t"]), D.lon, D.lat) for m in range(5, 11)], 0))), D.Ks.corr(pd.Series(np.mean([ed.at(X[m]["a"], Affine(*X[m]["t"]), D.lon, D.lat) for m in range(5, 11)], 0))), D.Aw.corr(pd.Series(np.mean([ed.at(X[m]["a"], Affine(*X[m]["t"]), D.lon, D.lat) for m in wf.MS], 0)))))
+    D["Es"] = np.mean([ed.at(X[m]["a"], Affine(*X[m]["t"]), D.lon, D.lat) for m in range(5, 11)], 0); D["Ew"] = np.mean([ed.at(X[m]["a"], Affine(*X[m]["t"]), D.lon, D.lat) for m in wf.MS], 0); D["pixel"] = i * 5000 + j; D["cell"] = ((2 * i + 1) * 3 // 10) * 10000 + ((2 * j + 1) * 3 // 10); n0 = len(D); D = D.dropna().set_index("pixel"); print("OUT pixels", n0, "with every layer", len(D), "correlation Ks-Kw %.2f Kw-z %.2f Kw-pr_djf %.2f Kw-Ew %.2f" % (D.Ks.corr(D.Kw), D.Kw.corr(D.z), D.Kw.corr(D.pr_djf), D.Kw.corr(D.Ew)), flush=True); return D
 
 
 def spots(d, D):
@@ -51,6 +56,7 @@ def main():
     for (t_, a_, s_), g in A.groupby(["taxon", "area", "setting"], sort=False): x = g.set_index("model").auc; o.append(f"|{NAME[t_]}|{a_}|{'無作為' if s_ == 'main' else '採集地'}|{g.n.iloc[0]:,}|" + "|".join(f"{x[m]:.4f}" for m in M) + "|")
     F_ = lambda r: f"{r.d:+.4f}（{r.lo:+.4f}〜{r.hi:+.4f}）"; o += ["", "## AUCの差（95%区間は区画の抜き取り）", "", "|群|範囲|背景|" + "|".join(f"{a} − {b}" for a, b in PAIRS) + "|", "|---|---|---|" + "---|" * len(PAIRS)]  # noqa: E731
     for (t_, a_, s_), g in R.groupby(["taxon", "area", "setting"], sort=False): g = g.set_index(["a", "b"]); o.append(f"|{NAME[t_]}|{a_}|{'無作為' if s_ == 'main' else '採集地'}|" + "|".join(F_(g.loc[p_]) for p_ in PAIRS) + "|")
+    if POST: Path("res").mkdir(exist_ok=True); o[0] = "# 事後の確認：低い雲だけか、全部の雲か"; o[2] = "結果を見た後の確認。Ls・Hs 夏の低い雲と上空の雲、Lw・Hw 冬、As・Aw その和（全部の雲）、Es・Ew EarthEnv。"; Path("res/README_all_cloud.md").write_text("\n".join(o) + "\n"); R.round(5).to_csv("res/differences_all_cloud.csv", index=False); print("\n".join(o)); return
     k = R[(R.taxon == "fern") & (R.area == "雪の少ない日本") & (R.a == "C+Ks+Kw") & (R.b == "C+Ks")].set_index("setting"); go = [bool(k.loc[s_, "lo"] > 0) for s_ in ("main", "target")]; o += ["", "## 判定", "", f"コケシノブ科で、冬の総量を足した時のAUCの差：無作為の背景 {F_(k.loc['main'])}、採集地の背景 {F_(k.loc['target'])} → **{'冬の雲は、常緑の着生シダの分布に情報を足す' if all(go) else '採集の偏りと区別できない（片方だけ）' if any(go) else '情報を足すとは言えない'}**"]; Path("res").mkdir(exist_ok=True); A.round(5).to_csv("res/auc.csv", index=False); R.round(5).to_csv("res/differences.csv", index=False); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
