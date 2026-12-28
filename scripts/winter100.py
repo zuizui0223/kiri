@@ -171,4 +171,52 @@ def hourly():
             z = np.zeros(m.shape, bool); z[np.ix_((la > s) & (la < n), (lo > w_) & (lo < e))] = True; w = z & m & np.isfinite(sum(d.values())); rel = [cc(d[t, "A"], d[t, "B"], w) for t in range(3)]; print("OUT", b, nm, "pixels", int(w.sum()), "| agreement of the two halves of months", {T[t]: round(rel[t], 3) for t in range(3)}, "| between times after taking out the noise", {f"{T[a]}-{T[c]}": round((cc(d[a, "A"], d[c, "B"], w) + cc(d[a, "B"], d[c, "A"], w)) / 2 / np.sqrt(rel[a] * rel[c]), 3) for a, c in ((0, 1), (0, 2), (1, 2))}, "| sd in points", {T[t]: round(100 * float(np.std((d[t, "A"][w] + d[t, "B"][w]) / 2)), 2) for t in range(3)})
 
 
+RW, RS, RE, RN = 128.5, 27., 132.5, 35.                                                                 # production region: Kyushu and the islands around it, 0.5-degree tiles
+KH, KW = 8000, 4000
+
+
+def ktiles(): return [(float(a), float(o)) for a, o in md.subtiles() if RS <= a < RN and RW <= o < RE]
+
+
+def kterr(k, n):
+    """Terrain, trees, water and winter Sentinel-2 of the production tiles (inside of each tile only)."""
+    os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="3"); L = ktiles(); print("OUT tiles", len(L), L, flush=True); cache = {}; Path("kt").mkdir(exist_ok=True)
+    for a, o in L[int(k)::int(n)]:
+        f.RG["x"] = ("x", o, a, round(o + .5, 3), round(a + .5, 3)); z, m = f.glo30("x"); X = {"g_" + c: v for c, v in f.terrain(z, m, a).items()}; del z; fj.water.tree = None; w = fj.water("x"); t = fj.water.tree if fj.water.tree is not None else np.zeros_like(w); X["s2w"], X["s2snow"] = s2cog("x", cache); np.savez_compressed(f"kt/t_{a:.1f}_{o:.1f}.npz", water=w, tree=t, **X); print("OUT", a, o, "land %.2f" % ((X["g_z"] > 0) & (w < .5)).mean(), "tree %.2f" % (t >= .8).mean(), "S2 %.2f" % np.isfinite(X["s2w"]).mean(), flush=True)
+
+
+def kmodis(year):
+    """Terra 250 m images of the production tiles, November-April days of one calendar year, chosen by the distance of the tile centre as in the trial; sea set to unknown."""
+    import slope_japan as sj
+    from scipy.ndimage import binary_dilation
+    md.CUR[0] = "terra"; S = md.session(); L = ktiles(); G = md.G; q = np.load("p/px.npz"); land = np.zeros((sj.NR, sj.NC), bool); land[q["i"], q["j"]] = True; land = binary_dilation(land, iterations=2); O, T, SEA, nreq, fail, gap = [[] for _ in L], [[] for _ in L], [], 0, 0, 0
+    for a, o in L: c, r, w, k = md.twin(a, o); la, lo = 90 - (r + np.arange(k) + .5) * G, -180 + (c + np.arange(w) + .5) * G; SEA.append(~land[np.clip(((sj.N - la) / sj.D).astype(int), 0, sj.NR - 1)][:, np.clip(((lo - sj.W) / sj.D).astype(int), 0, sj.NC - 1)])
+    for d in [d for d in pd.date_range(f"{year}-01-01", f"{year}-12-31") if d.month in MS]:
+        t, _ = md.track(S, d); C = {}
+        if not t: continue
+        for n, (a, o) in enumerate(L):
+            if md.near(t, a + .25, o + .25) > md.MAXD: continue
+            c, r, w, k = md.twin(a, o); z = np.full((k, w), 255, np.uint8)
+            for ty in range(r // 512, (r + k - 1) // 512 + 1):
+                for tx in range(c // 512, (c + w - 1) // 512 + 1):
+                    if (tx, ty) not in C: v = md.tile(S, d, tx, ty); nreq += 1; fail += v is None; gap += isinstance(v, str); C[tx, ty] = None if isinstance(v, str) else v
+                    if C[tx, ty] is None: continue
+                    y0, y1, x0, x1 = max(r, ty * 512), min(r + k, ty * 512 + 512), max(c, tx * 512), min(c + w, tx * 512 + 512); z[y0 - r:y1 - r, x0 - c:x1 - c] = C[tx, ty][y0 - ty * 512:y1 - ty * 512, x0 - tx * 512:x1 - tx * 512]
+            if (z == 255).mean() > .5: continue
+            z[SEA[n]] = 255; O[n].append(z); T[n].append(f"{d:%Y%m%d}")
+        if d.day == 1: print("OUT", f"{d:%Y-%m-%d}", "tiles read", nreq, flush=True)
+    Path("mk").mkdir(exist_ok=True); np.savez_compressed(f"mk/k_{year}.npz", **{f"a_{a:.1f}_{o:.1f}": np.array(O[n], np.uint8) for n, (a, o) in enumerate(L) if O[n]}, **{f"d_{a:.1f}_{o:.1f}": np.array(T[n]) for n, (a, o) in enumerate(L) if O[n]}); print("OUT done", year, "read", nreq, "failed", fail, "no image", gap, "days per tile", np.quantile([len(x) for x in T], [0, .25, .5, .75, 1]).tolist()); assert fail < .01 * nreq and gap < .15 * nreq
+
+
+def kfreq():
+    """Winter MODIS cloud frequency on the 100 m grid of the region; neighbouring tiles are blended over their margins."""
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+    F = [np.load(x) for x in sorted(glob.glob("mk/**/k_*.npz", recursive=True))]; print("OUT years", len(F)); assert len(F) == 19; S, K = np.zeros((KH, KW), np.float32), np.zeros((KH, KW), np.float32); P = 30; w1 = np.minimum(np.minimum(np.arange(560) + .5, 560 - np.arange(560) - .5) / 60, 1); w = np.outer(w1, w1).astype(np.float32)
+    for a, o in ktiles():
+        k = f"{a:.1f}_{o:.1f}"; A = np.concatenate([x["a_" + k] for x in F if "a_" + k in x.files]); T = pd.to_datetime(np.concatenate([x["d_" + k] for x in F if "d_" + k in x.files]).astype(str)); v = (A < 255).any(0); y = np.full(v.shape, np.nan, np.float32); y[v] = wf.freq(A[:, v], T, np.ones(len(T), bool))[0]; c, r, _, _ = md.twin(a, o); z = np.full((560, 560), np.nan, np.float32)
+        reproject(y, z, src_transform=from_origin(-180 + c * md.G, 90 - r * md.G, md.G, md.G), src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=from_origin(o - P * .001, a + .5 + P * .001, .001, .001), dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); i, j = int(round((RN - a - .5) / .001)) - P, int(round((o - RW) / .001)) - P; i0, i1, j0, j1 = max(i, 0), min(i + 560, KH), max(j, 0), min(j + 560, KW); q = z[i0 - i:i1 - i, j0 - j:j1 - j]; g = np.isfinite(q); u = w[i0 - i:i1 - i, j0 - j:j1 - j]; S[i0:i1, j0:j1] += np.where(g, q, 0) * u; K[i0:i1, j0:j1] += g * u; print("OUT", k, "days", len(T), "frequency %.3f" % np.nanmean(z) if g.any() else "", flush=True)
+    Path("kf").mkdir(exist_ok=True); np.savez_compressed("kf/modis.npz", k=np.where(K > 0, S / np.maximum(K, 1e-6), np.nan).astype(np.float32))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
