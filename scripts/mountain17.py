@@ -21,7 +21,7 @@ pi=s.pi.values
 X=np.c_[np.ones(len(z)),np.clip(z/1000,0,2)]
 assert np.isfinite(pi).all()
 B=np.floor(P).astype(int)@[1000,1]
-A=s.area.values
+A=s.area.to_numpy(dtype=str)
 sets=dict(Japan=z==z,Kyushu=s.ky.values,hill=z>=400,high=z>=1000,low=z<400,Nansei=s.isl.values,other=(~s.ky&~s.isl).values)
 rows=[]
 for test in ['40km','75km','100km','box']:
