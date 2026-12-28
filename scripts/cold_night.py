@@ -45,4 +45,12 @@ def score():
     Path("res").mkdir(exist_ok=True); R2.round(3).to_csv("res/cells_dates.csv", index=False); X.round(3).to_csv("res/cells_moon.csv", index=False); json.dump(ver, open("res/verdict_night.json", "w"), ensure_ascii=False, default=float); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o[k0:]))
 
 
+def months():
+    """The monthly test of V1.9 (years against years, observers at 03:00) for November-April."""
+    import re, kyushu_month as km, synop_score as ss
+    s, _ = cd.stations((3,)); s["ky"] = s.lat.between(30, 34) & s.lon.between(129, 132.2); s["isl"] = s.lat < 30; km.setup = lambda: (None, s); old = ss.coded
+    def coded(pat): d = old("oc/**/oc_*.pkl"); d["m"] = nm.pm(d.m.to_numpy()); return d
+    ss.coded = coded; ns.months(); f = Path("pv/README_months.md"); t = f.read_text().replace("# 夜の月ごとの地図", "# 冬半年（11〜4月）の夜の月ごとの地図").replace("5〜10月", "11〜4月").replace("docs/NIGHT_PLAN.md の「月ごとの夜の地図」", "docs/COLDSEASON_PLAN.md（V1.9の夜の月ごとの地図と同じ手順）"); t = re.sub(r"\|(\d+)月\|", lambda m: f"|{(int(m[1]) + 5) % 12 + 1}月|", t); Path("res").mkdir(exist_ok=True); Path("res/README_months.md").write_text(t); print(t)
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
