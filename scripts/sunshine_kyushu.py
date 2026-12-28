@@ -24,9 +24,9 @@ def fetch():
         h = get(f"select/prefecture.php?prec_no={p}")
         for x in set(re.findall(r"viewPoint\(([^)]*)\)", h)):
             v = [y.strip().strip("'") for y in x.split(",")]
-            if len(v) >= 13 and re.fullmatch(r'\d+', v[4]): S.append(dict(prec=p, typ=v[0], no=v[1], name=v[2], lat=float(v[4]) + float(v[5]) / 60, lon=float(v[6]) + float(v[7]) / 60, z=float(v[8]), sun=v[12], end=v[-6:]))
+            if len(v) >= 13 and re.fullmatch(r'\d+', v[4]): S.append(dict(prec=p, typ=v[0], no=v[1], name=v[2], lat=float(v[4]) + float(v[5]) / 60, lon=float(v[6]) + float(v[7]) / 60, z=float(v[8]), sun=v[12], tem=v[11], end=v[-6:]))
     S = pd.DataFrame(S); print("OUT stations listed", len(S), "with sunshine flag", int((S.sun == "1").sum()), "example fields", S.columns.tolist())
-    S = S[(S.sun == "1") & S.lat.between(30, 34) & S.lon.between(129, 132.2)].drop_duplicates("no"); print("OUT in Kyushu", len(S), "400 m or higher", int((S.z >= 400).sum())); Path("sun/h").mkdir(parents=True, exist_ok=True); S.drop(columns="end").to_csv("sun/list.csv", index=False)
+    S = S[((S.sun == "1") | (S.tem == "1")) & S.lat.between(30, 34) & S.lon.between(129, 132.2)].drop_duplicates("no"); print("OUT flags", S.groupby(["typ", "sun", "tem"]).size().to_dict()); print("OUT in Kyushu", len(S), "400 m or higher", int((S.z >= 400).sum())); Path("sun/h").mkdir(parents=True, exist_ok=True); S.drop(columns="end").to_csv("sun/list.csv", index=False)
     for i, x in S.iterrows(): Path(f"sun/h/{x.no}.html").write_text(get(f"view/nml_{'sfc' if x.typ == 's' else 'amd'}_ym.php?prec_no={x.prec}&block_no={x.no}&year=&month=&day=&view="))
     print("OUT pages", len(list(Path("sun/h").glob("*.html"))), "empty", sum(f.stat().st_size < 3000 for f in Path("sun/h").glob("*.html")))
 
