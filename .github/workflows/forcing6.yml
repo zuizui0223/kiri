@@ -1,0 +1,24 @@
+name: Six seasonal ERA5 inputs for frozen blend
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/forcing6.py','.github/workflows/forcing6.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2020,2021,2022,2023,2024,2025]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52229228579, name: budget26, path: wx}
+      - run: python -u scripts/forcing6.py ${{ matrix.year }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'era-${{ matrix.year }}', path: out, if-no-files-found: error}
