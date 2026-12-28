@@ -47,4 +47,128 @@ def modis(year):
     Path("m").mkdir(exist_ok=True); np.savez_compressed(f"m/w_{year}.npz", **{f"a_{k}": np.array(v, np.uint8) for k, v in O.items() if v}, **{f"d_{k}": np.array(v) for k, v in T.items() if v}); print("OUT done", year, "days with a track", nt, "of", len(D), "requests", N, "scenes per area", {k: len(v) for k, v in T.items()})
 
 
+def full1030():
+    """Winter low-cloud share at 10:30 on the full 500 m grid (V1.3.1 classes, mean of the six months)."""
+    wf.only1030("yakushima"); return wf.only1030.m
+
+
+def bil(a, key):
+    """A full 500 m grid (NaN = none) on the 100 m grid of an area, bilinear."""
+    import slope_japan as sj
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+    H, W, tr = f.grid(key); o = np.full((H, W), np.nan, np.float32); reproject(np.asarray(a, np.float32), o, src_transform=from_origin(sj.W, sj.N, sj.D, sj.D), src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); return o
+
+
+def summer100(key):
+    """The published 100 m map (May-October, 10:30) on the grid of an area."""
+    import rasterio as rio
+    _, w, s, e, n = f.RG[key]
+    with rio.open(glob.glob("z20/**/kiri_slope_cloud_100m.tif", recursive=True)[0]) as r: a = r.read(1, window=rio.windows.from_bounds(w, s, e, n, r.transform).round_offsets().round_lengths(), boundless=True, fill_value=r.nodata).astype(np.float32); return np.where(a == r.nodata, np.nan, a * (r.scales[0] or 1))
+
+
+def mfreq(key):
+    """Winter cloud frequency of Terra MODIS on the 100 m grid (equal month weights) and the number of days."""
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+    md.AR = wf.AR; A, T = [], []
+    for x in sorted(glob.glob("m/**/w_*.npz", recursive=True)):
+        q = np.load(x)
+        if f"a_{key}" in q.files: A.append(q[f"a_{key}"]); T += q[f"d_{key}"].astype(str).tolist()
+    A = np.concatenate(A); T = pd.to_datetime(T); k, _, n, _ = wf.freq(A, T, np.ones(len(T), bool)); c, r, _, _ = md.win(key); H, W, tr = f.grid(key); z = np.full((H, W), np.nan, np.float32); reproject(k, z, src_transform=from_origin(-180 + c * md.G, 90 - r * md.G, md.G, md.G), src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); return z, float(np.nanmedian(n))
+
+
+V = {"W0": ("地形だけ", ""), "W1": ("＋冬500 m（10:30）", "h"), "W2": ("＋冬500 m（3時刻の平均）", "h3"), "W3": ("＋Sentinel-2の冬", "h3s"), "W4": ("＋夏の100 m版", "h3su"), "W5": ("＋MODISの冬", "h3sum"), "W6": ("W3＋MODIS（夏の版なし）", "h3sm")}; GRP = {"h": ["hm"], "3": ["hm3"], "s": ["sc", "sc3", "sc7"], "u": ["sm"], "m": ["mc", "mc3", "mc7"]}
+
+
+def load(key, modis_=True):
+    """Everything about one area on its 100 m grid: references, inputs, and the mask of checked forest."""
+    q, g = np.load(glob.glob(f"w/**/w_{key}.npz", recursive=True)[0]), np.load(glob.glob(f"g/**/g_{key}.npz", recursive=True)[0]); X = {k: g[k] for k in g.files if k.startswith("g_")}; v3 = wf.pub; M, nd = mfreq(key) if modis_ else (np.zeros(q["ls"].shape, np.float32), 0)
+    if not hasattr(load, "p"): import winter_dry as wd; load.p = (full1030(), wd.v20("kiri_slope_cloud_500m_nov_apr_day", "day_low_nov_apr"), wd.v20("kiri_slope_cloud_500m", "warm"))
+    Y = dict(p10=bil(load.p[0], key), p3=bil(load.p[1], key), warm=bil(load.p[2], key), s2=g["s2w"], s100=summer100(key), modis=M); m = (q["tree"] >= .8) & (q["ls_clr"] < .08) & (g["g_z"] > 100) & np.isfinite(sum(Y.values())); return q, X, Y, m, nd
+
+
+def feats(X, Y, m):
+    d = dict(X); b = lambda x: f.box(x, m); d["gz"] = X["g_z"] - b(X["g_z"]); d["hm"], d["hm3"], d["sm"] = (Y[k] - b(Y[k]) for k in ("p10", "p3", "s100"))  # noqa: E731
+    for n, k in (("sc", "s2"), ("mc", "modis")): B = b(Y[k]); d[n], d[n + "3"], d[n + "7"] = Y[k] - B, f.box(Y[k], m, (3, 3)) - B, f.box(Y[k], m, (7, 7)) - B
+    return d
+
+
+def cols(v, d): return [c for c in d if c.startswith("g_")] + ["gz"] + [c for k in V[v][1] for c in GRP[k]]
+
+
+def model():
+    from sklearn.ensemble import HistGradientBoostingRegressor as GB
+    return GB(max_iter=300, learning_rate=.05, max_leaf_nodes=31, min_samples_leaf=200, l2_regularization=1., random_state=0)
+
+
+def rows(keys, cap, rng):
+    """Training rows of the areas: inputs, and the Landsat (kiri's rule) difference from the ~2.5 km mean."""
+    R = []
+    for key in keys:
+        q, X, Y, m, nd = load(key); m = m & np.isfinite(q["ls"]); d = feats(X, Y, m); y = q["ls"] - f.box(q["ls"], m); i, j = np.nonzero(m & np.isfinite(y + d["hm"] + d["mc7"])); k = rng.permutation(len(i))[:cap]; t = pd.DataFrame({a: np.asarray(b)[i[k], j[k]] for a, b in d.items()}); t["y"], t["key"] = y[i[k], j[k]], key; R.append(t); print("OUT rows", key, len(t), "of", len(i), "MODIS days %.0f" % nd, flush=True)
+    return pd.concat(R, ignore_index=True)
+
+
+def predict(mod, c, X, Y, m):
+    """The 100 m map: ~2.5 km mean of the winter 10:30 map plus the estimated fine difference."""
+    d = feats(X, Y, m); ok = m & np.isfinite(d["hm"] + d["mc7"]); y = np.full(m.shape, np.nan, np.float32); y[ok] = f.box(Y["p10"], m)[ok] + mod.predict(np.stack([d[x][ok] for x in c], 1).astype(np.float32)); return y
+
+
+def judge(key, P, q, X, Y, m):
+    """Correlation of maps with the two Landsat references: differences from the ~2.5 km mean (a) and inside the 500 m pixels (b)."""
+    cc = lambda a, b: float(np.corrcoef(a, b)[0, 1]); R = []; P = {**P, "標高": X["g_z"].astype(np.float32), "冬500 m": Y["p3"], "夏500 m": Y["warm"], "夏100 m": Y["s100"]}  # noqa: E731
+    for ref, k in (("規則", "ls"), ("CFMask", "lq")):
+        L, A, B = (q[k + x] for x in ("", "_a", "_b")); o = m & np.isfinite(L + A + B + sum(P.values())); r = dict(region=key, ref=ref, n=int(o.sum()))
+        for t, dv in (("a", lambda x: x - f.box(x, o)), ("b", lambda x: x - f.cell(x, o))):
+            l, a, b = dv(L), dv(A), dv(B); Z = {n: dv(x) for n, x in P.items()}; w = o & np.isfinite(l + a + b + sum(Z.values())); c = max(cc(a[w], b[w]), 1e-3); r.update({f"{t}_rel": 2 * c / (1 + c), f"{t}_sd": float(l[w].std()), **{f"{t}_{n}": cc(z[w], l[w]) for n, z in Z.items()}})
+        R.append(r)
+    return R
+
+
+def dev(v):
+    """Leave one of the 17 development areas out with the inputs of variant v."""
+    rng = np.random.default_rng(0); T = rows(DEV, 60_000, rng); c = cols(v, T); R = []; print("OUT", v, len(c), "inputs", flush=True)
+    for k in DEV: w = (T.key != k).to_numpy(); n = T.key[w].map(T.key[w].value_counts()).to_numpy(); mod = model().fit(T[c].to_numpy(np.float32)[w], T.y.to_numpy()[w], (1 / n) / (1 / n).mean()); q, X, Y, m, _ = load(k); R += judge(k, {v: predict(mod, c, X, Y, m)}, q, X, Y, m); print("OUT", v, {a: round(b, 3) if isinstance(b, float) else b for a, b in R[-2].items()}, flush=True)
+    Path("dev").mkdir(exist_ok=True); pd.DataFrame(R).to_csv(f"dev/dev_{v}.csv", index=False)
+
+
+def pick():
+    """Choose the inputs: within 0.005 of the best mean correlation (kiri's rule, ~2.5 km), fewest kinds of input."""
+    D = {v: pd.read_csv(glob.glob(f"dev/**/dev_{v}.csv", recursive=True)[0]) for v in V}; B = ["標高", "冬500 m", "夏500 m", "夏100 m"]; o = ["# 冬の100 m版：入力の選択（17山域、1つずつ抜いて学習）", "", "手順：docs/WINTER100_PLAN.md（計算前に固定）。", ""]; s = {}
+    for ref in ("規則", "CFMask"):
+        x0 = D["W0"].query("ref == @ref").set_index("region"); X = {n: {t: x0[f"{t}_{n}"] for t in "ab"} for n in B}; X.update({v: {t: D[v].query("ref == @ref").set_index("region")[f"{t}_{v}"] for t in "ab"} for v in V}); rel = {t: x0[f"{t}_rel"] for t in "ab"}; ky = x0.index.isin(wf.KY); pool = lambda u, t, w: float(np.average((u / np.sqrt(rel[t]))[w], weights=rel[t][w]))  # noqa: E731
+        o += [f"## 正解：Landsat（{'kiriの規則' if ref == '規則' else 'CFMask'}）", "", "|版|相関の平均（周囲約2.5 kmとの差）|九州11|ほか6|雑音を補正（九州11／ほか6）|500 mの画素の中の差|同 雑音を補正|", "|---|---:|---:|---:|---|---:|---:|"]
+        for n, u in X.items(): o.append(f"|{n + ' ' + V[n][0] if n in V else n}|{u['a'].mean():.4f}|{u['a'][ky].mean():.3f}|{u['a'][~ky].mean():.3f}|{pool(u['a'], 'a', ky):.2f}／{pool(u['a'], 'a', ~ky):.2f}|{u['b'].mean():.3f}|{pool(u['b'], 'b', ky | ~ky):.2f}|")
+        o.append(""); s.update({v: X[v]["a"].mean() for v in V} if ref == "規則" else {})
+    top = max(s.values()); v = min((x for x in V if s[x] >= top - .005), key=lambda x: (len(V[x][1]), -s[x])); o += [f"→ **{v}（{V[v][0]}）を使う**（最も高い {top:.4f}、選んだ版 {s[v]:.4f}）"]; Path("res").mkdir(exist_ok=True); json.dump(dict(v=v), open("res/pick.json", "w")); pd.concat([d.assign(v=v_) for v_, d in D.items()]).round(4).to_csv("res/dev.csv", index=False); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
+def final():
+    """One test on the six areas kept aside."""
+    import holdout12 as h, joblib
+    v = json.load(open(glob.glob("pick/**/pick.json", recursive=True)[0]))["v"]; rng = np.random.default_rng(0); T = rows(DEV, 90_000, rng); c = cols(v, T); n = T.key.map(T.key.value_counts()).to_numpy(); mod = model().fit(T[c].to_numpy(np.float32), T.y.to_numpy(), (1 / n) / (1 / n).mean()); Path("model").mkdir(exist_ok=True); joblib.dump(dict(v=v, c=c, m=mod), "model/w100.joblib"); R = []
+    for k in wf.HOLD: q, X, Y, m, _ = load(k); R += judge(k, {"新": predict(mod, c, X, Y, m)}, q, X, Y, m); print("OUT", {a: round(b, 3) if isinstance(b, float) else b for a, b in R[-2].items()}, flush=True)
+    R = pd.DataFrame(R); B = ["標高", "冬500 m", "夏500 m", "夏100 m"]; F = lambda x: f"{x[0]:+.3f}（{x[1]:+.3f}〜{x[2]:+.3f}）、{x[3]}/{x[4]}"; o = ["# 冬の100 m版：取り置きの6山域での最終試験", "", f"手順：docs/WINTER100_PLAN.md（計算前に固定）。入力 {v}（{V[v][0]}）、学習は17山域。", ""]; ok = {}  # noqa: E731
+    for ref in ("規則", "CFMask"):
+        d = R[R.ref == ref].reset_index(drop=True)
+        for t, nm in (("a", "周囲約2.5 kmとの差"), ("b", "500 mの画素の中の差")):
+            pool = lambda n: float(np.average(d[f"{t}_{n}"] / np.sqrt(d[f"{t}_rel"]), weights=d[f"{t}_rel"])); o += [f"## {'kiriの規則' if ref == '規則' else 'CFMask'}：{nm}", "", "|山域|画素|" + "|".join(B) + "|**新しい100 m版**|正解の信頼度|実際の差のSD（ポイント）|", "|---|" + "---:|" * 8] + [f"|{wf.AR[r.region][0]}|{r.n:,}|" + "|".join(f"{r[f'{t}_{b}']:.3f}" for b in (*B, "新")) + f"|{r[t + '_rel']:.2f}|{100 * r[t + '_sd'] * np.sqrt(r[t + '_rel']):.1f}|" for _, r in d.iterrows()] + ["|**平均**||" + "|".join(f"{d[f'{t}_{b}'].mean():.3f}" for b in (*B, "新")) + "|||", "|雑音を補正||" + "|".join(f"{pool(b):.2f}" for b in (*B, "新")) + "|||", ""]  # noqa: E731
+            for b in B: x = h.boot((d[f"{t}_新"] - d[f"{t}_{b}"]).to_numpy(), rng); ok[ref, t, b] = x; o.append(f"- 新 − {b}：{F(x)}")
+            o.append("")
+    g = [all(ok["規則", "a", b][1] > 0 for b in B), all(ok["CFMask", "a", b][0] > 0 for b in B), all(ok[r_, "b", "標高"][0] > 0 for r_ in ("規則", "CFMask"))]; o += ["## 判定", "", *(f"{i + 1}. {t}：{'満たす' if x else '満たさない'}" for i, (t, x) in enumerate(zip(("規則のLandsatで、4つの相手すべてを上回る（区間の下限が0より上）", "CFMaskでも4つすべてより平均が高い", "500 mの画素の中で標高だけより高い（両方の正解）"), g))), "", f"→ **{'九州の100 m版を作る' if g[0] and g[1] else '作らない'}**"]; Path("res").mkdir(exist_ok=True); R.round(4).to_csv("res/final.csv", index=False); json.dump(dict(ok=bool(g[0] and g[1]), fine=bool(g[2])), open("res/verdict.json", "w")); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
+def hourly():
+    """Do the fine patterns (500 m to 2.5 km) of the three times of day agree once sampling noise is taken out? Halves = months 11, 1, 3 and 12, 2, 4."""
+    import slope_japan as sj
+    C = np.concatenate([np.load(glob.glob(f"hr/**/hr_{k}.npz", recursive=True)[0])["c"].astype(np.float32) for k in range(sj.NCH)], -1); q = np.load("p/px.npz"); H = {}; la, lo = sj.N - (np.arange(sj.NR) + .5) * sj.D, sj.W + (np.arange(sj.NC) + .5) * sj.D
+    for t in range(3):
+        for a, ms in (("A", (0, 2, 4)), ("B", (1, 3, 5))): n = C[t][list(ms), 1]; v = np.where((n >= 30).all(0), (C[t][list(ms), 0] / np.maximum(n, 1)).mean(0), np.nan); x = np.full((sj.NR, sj.NC), np.nan, np.float32); x[q["i"], q["j"]] = np.where(q["z"] >= 200, v, np.nan); H[t, a] = x
+    m = np.isfinite(sum(H.values())); D = {b: {k: (f.box(x, m, (5, 5)) - 0 if b == "500 m〜2.5 km" else f.box(x, m, (5, 5))) for k, x in H.items()} for b in ("500 m〜2.5 km", "2.5〜10 km")}; D["500 m〜2.5 km"] = {k: H[k] - D["500 m〜2.5 km"][k] for k in H}; D["2.5〜10 km"] = {k: D["2.5〜10 km"][k] - f.box(H[k], m, (21, 21)) for k in H}; cc = lambda a, b, w: float(np.corrcoef(a[w], b[w])[0, 1]); T = ("10:30", "12:00", "15:00")  # noqa: E731
+    for b, d in D.items():
+        for nm, (s, n, w_, e) in (("Kyushu", (30, 34, 129, 132.2)), ("all", (24, 46, 122, 147))):
+            z = np.zeros(m.shape, bool); z[np.ix_((la > s) & (la < n), (lo > w_) & (lo < e))] = True; w = z & m & np.isfinite(sum(d.values())); rel = [cc(d[t, "A"], d[t, "B"], w) for t in range(3)]; print("OUT", b, nm, "pixels", int(w.sum()), "| agreement of the two halves of months", {T[t]: round(rel[t], 3) for t in range(3)}, "| between times after taking out the noise", {f"{T[a]}-{T[c]}": round((cc(d[a, "A"], d[c, "B"], w) + cc(d[a, "B"], d[c, "A"], w)) / 2 / np.sqrt(rel[a] * rel[c]), 3) for a, c in ((0, 1), (0, 2), (1, 2))}, "| sd in points", {T[t]: round(100 * float(np.std((d[t, "A"][w] + d[t, "B"][w]) / 2)), 2) for t in range(3)})
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
