@@ -1,11 +1,14 @@
 """Night-time low cloud on all land pixels with the rule fixed on 2023 (docs/NIGHT_PLAN.md). classes K | score | build OUT"""
-import glob, json, sys
+import glob, json, os, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slope_japan as sj, night as nt, night_dev as nd, night_dev2 as d2
 QD, QT = (-0.3548, 0.0258, 0.0576), (-3.9406, -0.0403, -0.0532); LOW, COLD, CIR = -1.0, -6., 2.
 MONTHS = [f"{y}-{m:02d}" for y in (2023, 2024, 2025, 2026) for m in range(5, 11)]; SATS = ("j01", "j02", "npp"); MS = range(5, 11)
+COLD = os.environ.get("SEASON") == "cold"          # November to April, counted as months 5 to 10 so that all windows of one month before and after stay the same (docs/COLDSEASON_PLAN.md)
+if COLD: MONTHS = [f"{y}-{m:02d}" for y in (2023, 2024, 2025, 2026) for m in (1, 2, 3, 4, 11, 12) if "2023-10" < f"{y}-{m:02d}" < "2026-12"]
+pm = (lambda m: 5 + (m - 11) % 12) if COLD else (lambda m: m)
 cur = lambda q, s: q[0] + q[1] * s + q[2] * s * s / 100  # noqa: E731
 
 
@@ -45,7 +48,7 @@ def classes(k):
                     o = np.array([orb.get((d, n), (-1, ""))[0] % 250 for n in range(4)]); r = np.where(gO[gd[d]] == o[np.clip(K[i], 0, 3)], gR[gd[d]], 255).astype(np.uint8)
                 R.append(r); PH.append(float(pc.get(d, 999))); meta.append((d, s, min((orb[d, n][1] for n in range(4) if (d, n) in orb), default="")))
         print("OUT", m, "looks", len(A), flush=True)
-    A, C, F, R = (np.array(x) for x in (A, C, F, R)); meta = pd.DataFrame(meta, columns=["d", "s", "t"]); mon = meta.d.str[4:6].astype(int).to_numpy(); yr = meta.d.str[:4].astype(int).to_numpy(); val = F < 255
+    A, C, F, R = (np.array(x) for x in (A, C, F, R)); meta = pd.DataFrame(meta, columns=["d", "s", "t"]); mon = pm(meta.d.str[4:6].astype(int).to_numpy()); yr = meta.d.str[:4].astype(int).to_numpy(); val = F < 255
     use = val & (F == 0) & (abs(A.astype(np.int16)) < 50) & (C > -16); a0, c0 = reference(A, C, use, mon); Y = np.full(A.shape, 255, np.uint8)
     for n, m in enumerate(MS):
         for i in np.flatnonzero(mon == m): a, c = (A[i] - a0[n]) / 20, (C[i] - c0[n]) / 2; Y[i] = np.where(~val[i], 255, np.where(F[i] == 1, 2, np.where(np.isnan(a), 255, ((a < LOW) | ((c < COLD) & (a < CIR))))))
