@@ -1,0 +1,41 @@
+name: Land without trees
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/openland.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: openland, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52198931483, pattern: 'ls57-*', path: l}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52062861878, pattern: 'h12-[a-z]*', path: f}
+      - run: |
+          for k in teshio shiretoko yurappu goyo abukuma myoko nogo koya daisen nishichugoku karst fuji kuju amami; do gh run download 52098907766 -n h14-$k -D f/h14-$k; done
+          [ $(find f -name 'f_*.npz' | wc -l) = 43 ]; [ $(find l -name 'l_*.npz' | wc -l) = 43 ]
+          curl -fsSL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.5/slope-cloud-v1.5.zip; unzip -q -j z.zip -d z15; rm z.zip
+          python -u -W ignore scripts/openland.py wc && python -u -W ignore scripts/openland.py score
+      - uses: actions/upload-artifact@v4
+        with: {name: openland-wc, path: w, retention-days: 90}
+      - uses: actions/upload-artifact@v4
+        with: {name: openland-score, path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Land without trees"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/openland
