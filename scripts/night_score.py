@@ -153,3 +153,21 @@ def diagnose():
     for k in range(6):
         for r_, (x, v, cm) in enumerate(((a0[k], (-1, 1), "RdBu_r"), (c0[k], (-5, 5), "RdBu_r"))): im = ax[r_, k].imshow(km.full(x.astype(np.float32), q)[2380:3200, 1440:2040], cmap=cm, vmin=v[0], vmax=v[1], aspect=1.18, interpolation="nearest"); ax[r_, k].set_title(f"{'a0' if r_ == 0 else 'c0'} month {k + 5}"); ax[r_, k].axis("off"); (fig.colorbar(im, ax=ax[r_, :], shrink=.5) if k == 5 else None)
     fig.savefig("pv/night_reference.png", dpi=50)
+
+
+def valleys():
+    """Are the night clouds of valleys and basins real, or clear ground cooled strongly? Same looks, thermal rule against moonlight, by topographic position; wide basins against their surroundings."""
+    from scipy.ndimage import uniform_filter
+    import kyushu_month as km
+    q = np.load("p/px.npz"); L = load(); full = lambda v: km.full(v.astype(np.float32), q); z = np.nan_to_num(full(q["z"])); land = z > 0; w = uniform_filter(land.astype(np.float64), 21); rel = np.where(land, z - uniform_filter(z.astype(np.float64), 21) / np.maximum(w, 1e-6), np.nan)[q["i"], q["j"]]; la, lo = sj.latc(q["i"]), sj.lonc(q["j"]); M = L["moon"].astype(np.float64) + L["moon2023"]; cell = (np.floor(la) * 1000 + np.floor(lo)).astype(int); zz = q["z"]; ky = (la > 30) & (la < 34) & (lo > 129) & (lo < 132.2); al = L["all"].astype(np.float64); vis = al[:, 1].sum(0) - al[:, 2].sum(0); low = al[:, 0].sum(0); o = ["# 谷・盆地の夜の雲は本物か（同じ晩の月明かりとの比較）", "", "谷・尾根：まわり約10 km四方の平均標高との差。同じ1度区画の中で、尾根（+100 mより高い）との差をとり、区画で平均した。標高100 m以上。", "", "|範囲|位置|画素|赤外：低い雲の割合|月明かり：明るい割合|低い雲とした時に明るい割合|暗い時に低い雲とした割合|尾根との差：赤外|尾根との差：月明かり|全期間の赤外：尾根との差|", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]; B = ((-9999, -200, "深い谷（−200 m以下）"), (-200, -100, "谷（−200〜−100 m）"), (-100, 0, "谷ぎわ（−100〜0 m）"), (0, 100, "斜面（0〜+100 m）"), (100, 9999, "尾根（+100 m以上）")); rng = np.random.default_rng(0)
+    for nm_, m0 in (("九州", ky & (zz >= 100)), ("全国", zz >= 100)):
+        f = {}
+        for a, b, n in B:
+            m = m0 & (rel >= a) & (rel < b) & (M[0] > 0); d = pd.DataFrame(dict(c=cell[m], n=M[0][m], l=M[1][m], b=M[2][m], k=M[3][m], low=low[m], vis=vis[m])).groupby("c").sum(); f[n] = d[d.n >= 5000]
+        r = f[B[-1][2]]
+        for a, b, n in B:
+            d = f[n]; j = d.join(r, rsuffix="_r", how="inner"); sl, sb, sa = ((j[x] / j[y] - j[x + "_r"] / j[y + "_r"]) for x, y in (("l", "n"), ("b", "n"), ("low", "vis"))); c = lambda v: (lambda bs: f"{100 * v.mean():+.1f}（{100 * np.quantile(bs, .025):+.1f}〜{100 * np.quantile(bs, .975):+.1f}）")(v.to_numpy()[rng.integers(0, len(v), (5000, len(v)))].mean(1)); s = d.sum(); o.append(f"|{nm_}|{n}|{int((m0 & (rel >= a) & (rel < b)).sum())}|{s.l / s.n:.3f}|{s.b / s.n:.3f}|{s.k / s.l:.3f}|{(s.l - s.k) / (s.n - s.b):.3f}|" + ("—|—|—|" if n == B[-1][2] else f"{c(sl)}|{c(sb)}|{c(sa)}|"))  # noqa: E731
+    G = (("人吉盆地", 32.21, 130.75), ("都城盆地", 31.73, 131.07), ("日田盆地", 33.32, 130.94), ("阿蘇谷", 32.955, 131.10), ("大口盆地", 32.05, 130.61), ("三次盆地", 34.80, 132.85), ("津山盆地", 35.06, 134.00), ("亀岡盆地", 35.02, 135.56), ("豊岡盆地", 35.54, 134.82), ("高山盆地", 36.14, 137.25), ("遠野盆地", 39.33, 141.53), ("富良野盆地", 43.34, 142.39), ("名寄盆地", 44.36, 142.46)); R = []
+    for n, a, b in G:
+        d = 111.2 * np.hypot(la - a, (lo - b) * np.cos(np.radians(a))); i, k = d < 3, (d > 10) & (d < 30); s = lambda m, x, y: 100 * M[x][m].sum() / M[y][m].sum(); R.append((n, s(i, 1, 0), s(k, 1, 0), s(i, 2, 0), s(k, 2, 0), s(i, 3, 1), 100 * low[i].sum() / vis[i].sum(), 100 * low[k].sum() / vis[k].sum()))  # noqa: E731
+    R = pd.DataFrame(R, columns=["盆地", "赤外：盆地", "赤外：まわり", "月明かり：盆地", "月明かり：まわり", "低い雲とした時に明るい割合", "全期間：盆地", "全期間：まわり"]).round(0); o += ["", "広い盆地（中心から3 km以内）と、まわり（10〜30 km）。見えた時刻に対する割合（%）", "", "|" + "|".join(R.columns) + "|", "|---|" + "---:|" * 7, *("|" + "|".join(str(int(v)) if k else str(v) for k, v in enumerate(x)) + "|" for x in R.values.tolist())]; d1, d2_ = R["赤外：盆地"] - R["赤外：まわり"], R["月明かり：盆地"] - R["月明かり：まわり"]; o += ["", f"盆地−まわりの平均：赤外 {d1.mean():+.1f}、月明かり {d2_.mean():+.1f}ポイント（{int((d2_ > 0).sum())}/{len(R)}の盆地で月明かりも多い）"]; Path("res").mkdir(exist_ok=True); Path("res/README_valleys.md").write_text("\n".join(o) + "\n"); Path("pv").mkdir(exist_ok=True); Path("pv/README_valleys.md").write_text("\n".join(o) + "\n"); print("\n".join("OUT " + x for x in o))
