@@ -265,4 +265,40 @@ def kcheck():
     for ref, d in R.groupby("ref"): print("OUT", ref, {t: {b: round(float(np.average(d[f"{t}_{b}"] / np.sqrt(d[f"{t}_rel"]), weights=d[f"{t}_rel"])), 3) for b in ("標高", "冬500 m", "夏500 m", "夏100 m", "新")} for t in "ab"})
 
 
+def diff100(v, z, f5, z5):
+    """v minus the local mean at the same elevation; the mean comes from the 500 m map with the nodes and weights of slope_japan.local_diff, read at the elevation of each 100 m pixel."""
+    import slope_japan as sj
+    o, w = np.zeros(v.shape, np.float32), np.zeros(v.shape, np.float32); g5 = np.isfinite(f5) & (z5 >= 200); S, Hh = 100, 150; b5 = np.floor(z5 / 100).astype(int); top, left = int(round((sj.N - RN) / sj.D)), int(round((RW - sj.W) / sj.D)); ok = np.isfinite(v) & (z >= 200)
+    for ci in range(0, sj.NR + 1, S):
+        for cj in range(0, sj.NC + 1, S):
+            a0, a1, c0, c1 = max((ci - S - top) * 5, 0), min((ci + S - top) * 5, KH), max((cj - S - left) * 5, 0), min((cj + S - left) * 5, KW)
+            if a1 <= a0 or c1 <= c0: continue
+            i0, i1, j0, j1 = max(ci - Hh, 0), min(ci + Hh, sj.NR), max(cj - Hh, 0), min(cj + Hh, sj.NC); vv = g5[i0:i1, j0:j1]
+            if vv.sum() < 150: continue
+            I, J = np.nonzero(vv); wg = (1 - abs(I + i0 + .5 - ci) / Hh) * (1 - abs(J + j0 + .5 - cj) / Hh); zz, ff, bb = z5[i0:i1, j0:j1][vv], f5[i0:i1, j0:j1][vv], b5[i0:i1, j0:j1][vv]; c = np.bincount(bb); sw = np.maximum(np.bincount(bb, wg), 1e-9); ks = np.flatnonzero(c >= 15)
+            if len(ks) < 2: continue
+            I, J = np.nonzero(ok[a0:a1, c0:c1]); h = np.maximum(1 - abs((I + a0 + .5) / 5 + top - ci) / S, 0) * np.maximum(1 - abs((J + c0 + .5) / 5 + left - cj) / S, 0); y = np.interp(z[a0:a1, c0:c1][I, J], (np.bincount(bb, wg * zz) / sw)[ks], (np.bincount(bb, wg * ff) / sw)[ks]); o[I + a0, J + c0] += h * y; w[I + a0, J + c0] += h
+    return np.where(ok & (w > 0), v - o / np.maximum(w, 1e-9), np.nan).astype(np.float32)
+
+
+def kbuild(out):
+    """GeoTIFF files of the winter 100 m map of Kyushu."""
+    import kyushu_month as km, winter_dry as wd, rasterio as rio, rasterio.shutil  # noqa: F401
+    from rasterio.transform import from_origin
+    q = np.load(glob.glob("ko/**/k100.npz", recursive=True)[0]); px = np.load("p/px.npz"); z5 = np.nan_to_num(km.full(px["z"], px)); o = Path(out); o.mkdir(exist_ok=True); z = q["z"].astype(np.float32); f5 = wd.v20("kiri_slope_cloud_500m_nov_apr_day", "day_low_nov_apr"); d = diff100(np.where(q["p3"] < 65535, q["p3"] * 1e-4, np.nan).astype(np.float32), z, f5, z5); e5 = wd.v20("kiri_slope_cloud_500m_nov_apr_equal_elevation_difference", "day_low_nov_apr_minus_local_mean_at_same_elevation"); i, j = int(round((46 - RN) / .005)), int(round((RW - 122) / .005)); e = e5[i:i + KH // 5, j:j + KW // 5]; n = np.isfinite(d).reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)); m = np.where(n >= 20, np.nan_to_num(d).reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)) / np.maximum(n, 1), np.nan); g = np.isfinite(m + e); print("OUT equal-elevation difference: 500 m means against V2.0 r %.4f, mean gap %+.3f, sd of the gap %.2f points; pixels %d" % (np.corrcoef(m[g], e[g])[0, 1], 100 * (m - e)[g].mean(), 100 * (m - e)[g].std(), np.isfinite(d).sum()))
+    def cog(name, B, dt, nod, desc, scale=None):
+        with rio.open("t.tif", "w", driver="GTiff", width=KW, height=KH, count=len(B), dtype=dt, crs="EPSG:4326", transform=from_origin(RW, RN, .001, .001), nodata=nod, compress="deflate", tiled=True) as s:
+            for k, (b, t) in enumerate(zip(B, desc)): s.write(b.astype(dt), k + 1); s.set_band_description(k + 1, t)
+            if scale: s.scales = [scale] * len(B)
+        rio.shutil.copy("t.tif", o / f"{name}.tif", driver="COG", compress="DEFLATE", predictor="YES", overview_resampling="average" if scale else "nearest"); print("OUT wrote", name, list(desc))
+    cog("kiri_slope_cloud_100m_kyushu_nov_apr", [q["p10"], q["p3"], q["tot"]], "uint16", 65535, ["day_low_1030_nov_apr", "day_low_nov_apr", "day_total_nov_apr"], 1e-4); cog("kiri_slope_cloud_100m_kyushu_nov_apr_equal_elevation_difference", [np.where(np.isfinite(d), np.round(np.nan_to_num(d) * 1e4), -32768)], "int16", -32768, ["day_low_nov_apr_minus_local_mean_at_same_elevation"], 1e-4); cog("kiri_slope_cloud_100m_kyushu_nov_apr_quality", [q["kind"]], "uint8", 0, ["1_forest_checked_method_2_other_land_unchecked_3_forest_from_terrain_and_500m_only"])
+    from scipy.ndimage import label
+    t5 = wd.v20("kiri_slope_cloud_500m_nov_apr_day", "day_total_nov_apr")[i:i + KH // 5, j:j + KW // 5]; x = np.where(q["tot"] < 65535, q["tot"] * 1e-4, np.nan).reshape(KH // 5, 5, KW // 5, 5); nn = np.isfinite(x).sum((1, 3)); g5 = np.where(nn >= 13, np.nansum(x, (1, 3)) / np.maximum(nn, 1), np.nan) - t5; bad = np.nan_to_num(abs(g5)) > .02; lb, c = label(bad, np.ones((3, 3))); print("OUT 500 m pixels where the mean of the 100 m map is more than 2 points from the 500 m map:", int(bad.sum()), "of", int(np.isfinite(g5).sum()), "in", c, "groups; largest groups (size, lat, lon, elevation, gap in points):", [(int((lb == k).sum()), round(RN - (np.nonzero(lb == k)[0].mean() + .5) * .005, 2), round(RW + (np.nonzero(lb == k)[1].mean() + .5) * .005, 2), int(z5[i:i + KH // 5, j:j + KW // 5][lb == k].mean()), round(float(100 * g5[lb == k].mean()), 1)) for k in np.argsort(-np.bincount(lb.ravel())[1:])[:8] + 1] if c else [])
+    R = pd.read_csv(glob.glob("w100-final/**/final.csv", recursive=True)[0]); N = {"標高": "elevation_only", "冬500 m": "winter_500m", "夏500 m": "summer_500m", "夏100 m": "summer_100m", "新": "winter_100m"}; EN = {"sefuri": "Sefuri", "unzen": "Unzen-Tara", "osuzu": "Osuzu", "osumi": "Osumi", "koya": "Koya-Gomadan", "karst": "Shikoku Karst"}; T = R[["region", "ref", "n"]].copy(); T["region"] = T.region.map(EN); T["ref"] = T.ref.map({"規則": "Landsat_kiri_rule", "CFMask": "Landsat_CFMask"}); T = T.rename(columns={"ref": "reference", "n": "pixels"})
+    for t, u in (("a", "within_2.5km"), ("b", "within_500m_pixel")):
+        T[f"{u}_reference_reliability"] = R[f"{t}_rel"].round(3)
+        for k, x in N.items(): T[f"{u}_{x}"] = R[f"{t}_{k}"].round(3)
+    T.to_csv(o / "validation_100m_nov_apr_new_mountains.csv", index=False); print(T.to_string())
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])

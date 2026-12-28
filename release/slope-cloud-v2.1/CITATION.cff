@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it."
+type: dataset
+title: "kiri slope cloud: low-cloud frequency on the mountain slopes of Japan by day through the year and at night from May to October (500 m, 250 m and 100 m)"
+version: "2.1"
+license: CC-BY-4.0
+authors:
+  - name: "zuizui0223"
+repository-code: "https://github.com/zuizui0223/kiri"
+keywords: [cloud, night, winter, mountain, Japan, Himawari, species distribution model, elevation]
