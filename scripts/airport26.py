@@ -25,10 +25,14 @@ def iem_panel():
     days=pd.date_range('2026-05-01','2026-10-01',freq='MS')
     def one(day):
         end=day+pd.offsets.MonthBegin(1)
-        params=[("network","JP__ASOS"),*[("data",f) for f in ["metar","skyc1","skyc2","skyc3","skyc4","skyl1","skyl2","skyl3","skyl4","vsby","wxcodes"]],("year1",day.year),("month1",day.month),("day1",day.day),("year2",end.year),("month2",end.month),("day2",end.day),("tz","Etc/UTC"),("format","onlycomma"),("latlon","yes"),("elev","yes"),("missing","M"),("trace","T"),("direct","no"),("report_type",3),("report_type",4)]
+        params=[("network","JP__ASOS"),*[("data",f) for f in ["metar","skyc1","skyc2","skyc3","skyc4","skyl1","skyl2","skyl3","skyl4","vsby","wxcodes"]],("year1",day.year),("month1",day.month),("day1",day.day),("year2",end.year),("month2",end.month),("day2",end.day),("tz","Etc/UTC"),("format","onlycomma"),("latlon","yes"),("elev","yes"),("missing","M"),("trace","T"),("direct","no"),("report_type",3)]
         for host in (base,alt):
             try:
-                rr=requests.get(host+"/cgi-bin/request/asos.py",                a=a[a.t.dt.hour.isin([0,6]) & (a.t.dt.minute==0)].copy()
+                rr=requests.get(host+"/cgi-bin/request/asos.py",params=params,timeout=100);rr.raise_for_status()
+                a=pd.read_csv(io.StringIO(rr.text),comment="#",dtype=str)
+                if not {"station","valid","vsby","skyc1","skyl1","wxcodes"}.issubset(a.columns):raise ValueError(str(list(a.columns)[:12]))
+                a=a[a.station.isin(S.station)].copy();a["t"]=pd.to_datetime(a.valid,utc=True,errors="coerce");
+                a=a[a.t.dt.hour.isin([0,6]) & (a.t.dt.minute==0)].copy()
                 if a.empty:raise ValueError("empty")
                 print(day,len(a),flush=True)
                 return a
