@@ -41,4 +41,25 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 52310958566, pattern: 'wf-*', path: w}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wg-*', path: g}
-      - run: python -u -W ignore scripts/winter100.py kcheck
+      - run: python -u -W ignore scripts/winter100.py kcheck && python -u -W ignore scripts/winter100.py ksummer
+      - uses: actions/upload-artifact@v4
+        with: {name: ks, path: ks, retention-days: 90, if-no-files-found: error}
+  summer:
+    needs: map
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: ks, path: ks}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52306757993, name: slope-cloud-v2.0, path: z20}
+      - run: |
+          for s in npp j01 j02; do for y in 2022 2023 2024 2025 2026; do gh run download 52091687122 -n pm-$s-$y -D m/a/$s-$y 2>/dev/null || echo "none $s $y"; gh run download 52098907766 -n vh-$s-$y -D m/b/$s-$y 2>/dev/null || echo "none h14 $s $y"; done; done
+          for k in yakushima kyushu; do gh run download 51744514999 -n fine-$k -D f/$k; done; for k in sobo kirishima; do gh run download 52062861878 -n h12-$k -D f/$k; done; gh run download 51752320064 -n fj-new-hikosan -D f/hikosan; for k in kuju amami; do gh run download 52098907766 -n h14-$k -D f/$k; done; find f m -name "*.npz" | wc -l; find f -name "*.npz"
+      - run: python -u -W ignore scripts/winter100.py vsummer
+      - uses: actions/upload-artifact@v4
+        with: {name: ks-check, path: res, retention-days: 90, if-no-files-found: error}
