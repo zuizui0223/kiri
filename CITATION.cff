@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this dataset, please cite it."
 type: dataset
-title: "kiri slope cloud: daytime low-cloud frequency on the mountain slopes of Japan (500 m, 250 m and 100 m)"
-version: "1.6"
+title: "kiri slope cloud: low-cloud frequency on the mountain slopes of Japan by day through the year and at night from May to October (500 m, 250 m and 100 m)"
+version: "2.0"
 license: CC-BY-4.0
 authors:
   - name: "zuizui0223"
 repository-code: "https://github.com/zuizui0223/kiri"
-keywords: [cloud, mountain, Japan, Himawari, species distribution model, elevation]
+keywords: [cloud, night, winter, mountain, Japan, Himawari, species distribution model, elevation]
 date-released: 2026-12-28
-url: "https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v1.6"
+url: "https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v2.0"
