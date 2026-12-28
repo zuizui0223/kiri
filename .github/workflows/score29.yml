@@ -1,0 +1,28 @@
+name: Mountain cloud intersection and advection validation
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/score29.py','.github/workflows/score29.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests scipy scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-stations', merge-multiple: true, path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-f-*', merge-multiple: true, path: in}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-truth-*', merge-multiple: true, path: truth}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52253446478, pattern: 'layers29-*', merge-multiple: true, path: aux}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52253403888, pattern: 'motion29-*', merge-multiple: true, path: aux}
+      - run: python -u scripts/score29.py
+      - uses: actions/upload-artifact@v4
+        with: {name: score29, path: results, if-no-files-found: error}
