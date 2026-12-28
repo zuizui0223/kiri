@@ -1,0 +1,26 @@
+name: Clear-sky references in fog basins
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/reference-check.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: reference-check, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs rasterio beautifulsoup4 matplotlib pyproj'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52269704004, pattern: 'nst-*', path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52287762473, name: predawn-classes, path: pc}
+      - run: python -u -W ignore scripts/reference_check.py
