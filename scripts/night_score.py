@@ -183,3 +183,55 @@ def valleys():
     for n, a, b in G:
         d = 111.2 * np.hypot(la - a, (lo - b) * np.cos(np.radians(a))); i, k = (d < 5) & dark & (rel < 0), (d > 10) & (d < 30) & dark; s = lambda m, x, y: 100 * M[x][m].sum() / M[y][m].sum(); (R.append((n, s(i, 1, 0), s(k, 1, 0), s(i, 2, 0), s(k, 2, 0), s(i, 3, 1), int(i.sum()), 100 * low[i].sum() / vis[i].sum(), 100 * low[k].sum() / vis[k].sum())) if M[0][i].sum() > 500 else print("OUT", n, "too few unlit pixels", int(i.sum())))  # noqa: E731
     R = pd.DataFrame(R, columns=["盆地", "赤外：盆地", "赤外：まわり", "月明かり：盆地", "月明かり：まわり", "低い雲とした時に明るい割合", "画素", "全期間：盆地", "全期間：まわり"]).round(0); o += ["", "広い盆地（中心から5 km以内の低い所）と、まわり（10〜30 km）。見えた時刻に対する割合（%）", "", "|" + "|".join(R.columns) + "|", "|---|" + "---:|" * 8, *("|" + "|".join(str(int(v)) if k else str(v) for k, v in enumerate(x)) + "|" for x in R.values.tolist())]; d1, d2_ = R["赤外：盆地"] - R["赤外：まわり"], R["月明かり：盆地"] - R["月明かり：まわり"]; o += ["", f"盆地−まわりの平均：赤外 {d1.mean():+.1f}、月明かり {d2_.mean():+.1f}ポイント（{int((d2_ > 0).sum())}/{len(R)}の盆地で月明かりも多い）"]; Path("res").mkdir(exist_ok=True); Path("res/README_valleys.md").write_text("\n".join(o) + "\n"); Path("pv").mkdir(exist_ok=True); Path("pv/README_valleys.md").write_text("\n".join(o) + "\n"); print("\n".join("OUT " + x for x in o))
+
+
+MN = ("may", "jun", "jul", "aug", "sep", "oct"); SGS = (0, 1, 2, 4, 8, 16, 32)
+
+
+def deviations(L, sets, i, need):
+    """Share of low (i = 0) or hidden (i = 2) looks by month from the pooled years of `sets`, and its difference from the mean of the months (land pixels)."""
+    t = sum(L[f"y{y}"].astype(np.float32) for y in sets); f = np.where(t[:, 1] >= need, t[:, i] / np.maximum(t[:, 1], 1), np.nan).astype(np.float32); return f, f - f.mean(0)
+
+
+def months():
+    """Do the months have their own patterns at night? Prediction of other years, and of the observers' monthly amounts (docs/NIGHT_PLAN.md)."""
+    import kyushu_month as km, synop_score as ss
+    rng = np.random.default_rng(0); q = np.load("p/px.npz"); L = load(); full = lambda v: km.full(v.astype(np.float32), q); la, lo = sj.latc(q["i"]), sj.lonc(q["j"]); z = q["z"]; ky = (la > 30) & (la < 34) & (lo > 129) & (lo < 132.2); bx = (np.floor(la) * 1000 + np.floor(lo)).astype(int); land = lambda x: x[q["i"], q["j"]]; o = ["# 夜の月ごとの地図", "", "手順：docs/NIGHT_PLAN.md の「月ごとの夜の地図」", ""]; pick = {}; ok1 = True  # noqa: E731
+    for i, nm_ in ((0, "見えた低い雲"), (2, "隠れた")):
+        D = {k: deviations(L, ys, i, 40)[1] for k, ys in (("odd", (2023, 2025)), ("even", (2024, 2026)))}; T = {}; best = None; n0 = {k: np.nanmean(D[k], 1) for k in D}
+        for sg in SGS:
+            X, Y, W = [], [], []
+            for u, v in (("odd", "even"), ("even", "odd")):
+                for m in range(6): x = land(km.smooth(full(D[u][m]), sg)); X.append(x); Y.append(D[v][m]); W.append(np.full(len(x), n0[u][m]))
+            X, Y, W = (np.stack(a) for a in (X, Y, W)); g = np.isfinite(X + Y); xs, ys_ = X - W, Y - W; c = float((xs[g] * ys_[g]).sum() / (xs[g] ** 2).sum()); e2 = np.where(g, (ys_ - c * xs) ** 2, np.nan); b2 = np.where(g, ys_ ** 2, np.nan); r = lambda m: (100 * np.sqrt(np.nanmean(e2[:, m])), 100 * np.sqrt(np.nanmean(b2[:, m])))  # noqa: E731
+            d = pd.DataFrame(dict(b=bx, d=1e4 * np.nanmean(e2 - b2, 0), k=ky)).dropna(); T[sg] = (c, *r(np.ones(len(z), bool)), *r(ky), *r(ky & (z >= 300)), boot(d.d.to_numpy(), d.b.to_numpy(), rng, 4000), boot(d.d[d.k].to_numpy(), d.b[d.k].to_numpy(), rng, 4000))
+        sg = min(T, key=lambda s: T[s][1]); pick[i] = (sg, T[sg][0]); u = T[sg]; w = u[7][2] < 0 and u[8][2] < 0; ok1 &= bool(w); o += [f"## {nm_}割合：別の年の予測", "", "|なめらかにする幅（画素）|係数|誤差：全国|九州|九州の300 m以上|", "|---|---:|---:|---:|---:|", f"|全国共通の月の差だけ|—|{u[2]:.2f}|{u[4]:.2f}|{u[6]:.2f}|", *(f"|{'**' if s == sg else ''}{s}{'**' if s == sg else ''}|{t[0]:.2f}|{t[1]:.2f}|{t[3]:.2f}|{t[5]:.2f}|" for s, t in T.items()), "", f"選んだ幅 {sg}画素（{sg * .5:.1f} km）、係数 {T[sg][0]:.2f}。二乗誤差の差（ポイント²、95%区間）：全国 {u[7][0]:+.2f}（{u[7][1]:+.2f}〜{u[7][2]:+.2f}）、九州 {u[8][0]:+.2f}（{u[8][1]:+.2f}〜{u[8][2]:+.2f}）→ {'満たす' if w else '満たさない'}", ""]
+        # equal-elevation pattern of the deviations, year halves
+        zf = np.nan_to_num(full(z)); hill = zf >= 200; R = []
+        for m in range(6):
+            for s in sorted({2, sg}): C = cells(km.smooth(full(D["odd"][m]), s), km.smooth(full(D["even"][m]), s), zf, hill); k = C.lat.between(30, 33) & C.lon.between(129, 131); R.append((m + 5, s, C.r.median(), (C.r > 0).mean(), C[k].r.median()))
+        o += ["「同じ標高での差」の、月の偏りの模様の再現性（奇数年と偶数年、1度区画の相関の中央値）", "", "|月|" + "|".join(f"幅{s}画素：全国|正の区画|九州" for s in sorted({2, sg})) + "|", "|---|" + "---:|" * (3 * len({2, sg})), *(f"|{m}月|" + "|".join(f"{a:.2f}|{100 * b:.0f}%|{c_:.2f}" for mm, s, a, b, c_ in R if mm == m) + "|" for m in range(5, 11)), ""]; print("\n".join(o), flush=True)
+    # observers by month
+    s, P, Lm, Hm, t, X, box, one = station_months(q, L, pick, full); far = 111.2 * np.stack([np.hypot(P[:, 0] - x[0], (P[:, 1] - x[1]) * np.cos(np.radians(x[0]))) for x in P]) >= 40; E = monthly_fit(P, Lm, Hm, t, X, far, one); G = {"全国": one > 0, "九州": s.ky.to_numpy(), "標高400 m以上": s.z.to_numpy() >= 400, "南西諸島": s.isl.to_numpy()}; o += [f"## 気象台の目視（3時、月ごと、{len(s)}地点×6か月）", "", "|方法|" + "|".join(f"{n}（{int(m.sum())}）" for n, m in G.items()) + "|", "|---|" + "---:|" * len(G), *(f"|{n}|" + "|".join(f"{100 * abs(e - t)[m].mean():.2f}（{100 * (e - t)[m].mean():+.1f}）" for m in G.values()) + "|" for n, e in E.items())]; K = list(E); d = [boot(100 * (abs(E[K[2]] - t) - abs(E[K[j]] - t)).mean(1), box, rng) for j in (0, 1)]; F = lambda x: f"{x[0]:+.2f}（{x[1]:+.2f}〜{x[2]:+.2f}）"; ok2 = d[0][2] < 0; o += ["", f"- 月ごとの地図 − 5〜10月の地図＋全国共通の月の差：**{F(d[0])}** → {'満たす' if ok2 else '満たさない'}", f"- 月ごとの地図 − まわりの地点の月の差の補間（衛星の月の情報なし）：{F(d[1])}", "", f"→ **{'採用' if ok1 and ok2 else '採用しない'}**"]; Path("res").mkdir(exist_ok=True); json.dump(dict(ok=bool(ok1 and ok2), pick={str(k): v for k, v in pick.items()}), open("res/verdict_months.json", "w")); Path("pv").mkdir(exist_ok=True); Path("pv/README_months.md").write_text("\n".join(o) + "\n"); print("\n".join(o))  # noqa: E731
+
+
+def layers_by_month(L, pick, full):
+    """Monthly shares on the full grid: May-October mean plus the smoothed deviation of the month times its coefficient (the national part of the month is kept whole)."""
+    import kyushu_month as km
+    out = []
+    for i in (0, 2):
+        f, d = deviations(L, (2023, 2024, 2025, 2026), i, 40); sg, c = pick[i]; mu = full(f.mean(0)); X = []
+        for m in range(6): n = float(np.nanmean(d[m])); X.append(np.clip(mu + n + c * (km.smooth(full(d[m]), sg) - n), 0, 1))
+        out.append(X)
+    return out
+
+
+def station_months(q, L, pick, full):
+    import kyushu_month as km, synop_score as ss
+    Lm, Hm = layers_by_month(L, pick, full); s = km.setup()[1].copy(); A = ss.coded("on/**/on_*.pkl"); a = A[A.h == 3].groupby(["STATION", "m"]).L.agg(["size", "mean"]).reset_index(); a = a[a["size"] >= 30].pivot(index="STATION", columns="m", values="mean").reindex(columns=range(5, 11)); t = a.reindex(s.STATION).to_numpy(); P = s[["lat", "lon"]].to_numpy(); l, h = (np.stack([km.sample(x, P) for x in X], 1) for X in (Lm, Hm)); k = np.isfinite(t + l + h).all(1); s = s[k].reset_index(drop=True); P = P[k]; return s, P, l[k], h[k], t[k], np.column_stack([np.ones(len(s)), np.clip(s.z / 1000, 0, 2)]), np.array([f"{int(x)}_{int(y)}" for x, y in P]), np.ones(len(s))
+
+
+def monthly_fit(P, l, h, t, X, far, one):
+    """Predictions for each station and month without the stations within 40 km."""
+    import kyushu_month as km
+    T, lm, hm = t.mean(1), l.mean(1), h.mean(1); pi = (T - lm) / hm; ab = np.stack([np.linalg.lstsq(X[far[i]], pi[far[i]], rcond=None)[0] for i in range(len(T))]); fit = (X * ab).sum(1); full = np.linalg.lstsq(X, pi, rcond=None)[0]; g = km.field(P, pi - X @ full, one, 75, 1); sea = np.clip(lm + hm * (fit + g), 0, 1)[:, None]; an = t - t.mean(1, keepdims=True); nat = np.stack([an[far[i]].mean(0) for i in range(len(T))]); g2 = np.stack([km.field(P, (an - an.mean(0))[:, m], one, 75, 1) for m in range(6)], 1); base = l + h * (fit + g)[:, None]; r = (t - base) / h; dl = np.stack([np.median(r[far[i]], 0) for i in range(len(T))]); rm = r - np.median(r, 0); g1 = np.stack([km.field(P, rm[:, m], one, 75, 1) for m in range(6)], 1); E = base + h * (dl + g1); E = np.clip(E + sea - E.mean(1, keepdims=True), 0, 1); return {"5〜10月の夜の地図＋全国共通の月の差": np.clip(sea + nat, 0, 1), "同じ＋まわりの地点の月の差の補間（衛星の月の情報なし）": np.clip(sea + nat + g2, 0, 1), "**月ごとの夜の地図**": E, "5〜10月の夜の地図をそのまま": sea + 0 * t}
