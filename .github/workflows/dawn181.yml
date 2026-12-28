@@ -1,0 +1,26 @@
+name: ERA5 unselected 06 JST profiles for Kiri V1.8.1 fog test
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/dawn181.py','.github/workflows/dawn181.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: {i: [0,1,2,3,4,5,6,7,8,9]}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas xarray zarr gcsfs requests rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, name: sc-stations, path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52229228579, name: budget26, path: wx}
+      - run: python -u scripts/dawn181.py ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'dawn181-${{ matrix.i }}', path: out, if-no-files-found: error}
