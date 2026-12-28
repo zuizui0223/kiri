@@ -1,36 +1,43 @@
-"""Upper bounds on external Japanese GLOBE paired days (even allowing all cloud reports)."""
-import requests, pandas as pd, json
+"""Audit NASA GLOBE annual observations, Zenodo 18763550."""
+import requests, pandas as pd, io, zipfile, re, pathlib
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
-def year(y):
- url='https://api.globe.gov/search/v1/measurement/protocol/measureddate/'
- params=dict(protocols='sky_conditions',startdate=f'{y}-05-01',enddate=f'{y}-10-31',geojson='TRUE',sample='FALSE')
- for attempt in range(2):
-  try:
-   r=requests.get(url,params=params,timeout=100)
-   r.raise_for_status()
-   a=r.json()['features']
-   assert len(a)>0
-   print(y,len(a),list(a[0]['properties'])[:15],flush=True)
-   rows=[]
-   for f in a:
-    lon,lat=f['geometry']['coordinates'][:2]
-    if 122<=lon<=147 and 24<=lat<=46:
-     p=f['properties']
-     ts=next((v for k,v in p.items() if 'measuredat' in k.lower() or 'measurementdate' in k.lower()),None)
-     rows.append([lat,lon,ts])
-   return rows
-  except Exception as e:print(y,str(e)[:140],flush=True)
- return None
-with ThreadPoolExecutor(2) as pool: data=list(pool.map(year,range(2017,2027)))
-d=pd.DataFrame([r for a in data if a for r in a],columns=['lat','lon','ts'])
+url='https://zenodo.org/api/records/18763550'
+r=requests.get(url,timeout=60);r.raise_for_status()
+files=r.json()['files']
+print([(f['key'],f['size']) for f in files])
+data=[]
+def parse(f):
+ a=pd.read_csv(f,nrows=2,encoding='latin1')
+ print(list(a)[:22])
+ def col(*options):
+  return next(c for c in a if re.sub('[^a-z0-9]','',c.lower()) in options)
+ lat=col('latitude','lat','globelatitude','observerlatitude','latitudedegrees')
+ lon=col('longitude','lon','globelongitude','observerlongitude','longitudedegrees')
+ dt=col('date','datetime','observationdate','observationdatetime','dateutc','measurementdate','datetimeutc')
+ tm=next((c for c in a if re.sub('[^a-z0-9]','',c.lower()) in ('time','timeutc','observationtime','measurementtime')),None)
+ f.seek(0)
+ a=pd.read_csv(f,encoding='latin1',usecols=[lat,lon,dt]+([tm] if tm else []),dtype=str)
+ a=a[pd.to_numeric(a[lat],errors='coerce').between(24,46)&pd.to_numeric(a[lon],errors='coerce').between(122,147)]
+ print('box',len(a),a[dt].head(1).tolist(),a[tm].head(1).tolist() if tm else '')
+ data.append(pd.DataFrame(dict(lat=a[lat].astype(float),lon=a[lon].astype(float),ts=a[dt]+(' '+a[tm] if tm else ''))))
+for x in files:
+ if not x['key'].lower().endswith(('.csv','.zip')):continue
+ r=requests.get(x['links']['self'],timeout=180);r.raise_for_status()
+ f=io.BytesIO(r.content)
+ if zipfile.is_zipfile(f):
+  with zipfile.ZipFile(f) as z:
+   print(z.namelist()[:10])
+   for k in z.namelist():
+    if k.lower().endswith('.csv') and '__MACOSX' not in k:parse(io.BytesIO(z.read(k)))
+ else:parse(f)
+d=pd.concat(data,ignore_index=True)
 print(len(d),d.ts.notna().sum())
 d['t']=pd.to_datetime(d.ts,utc=True,errors='coerce',format='mixed')+pd.Timedelta(hours=9)
 assert d.t.notna().any()
 d['m']=d.t.dt.month
 d['h']=d.t.dt.round('h').dt.hour
 d['date']=d.t.dt.date
-d=d[d.h.isin([9,15])]
+d=d[d.h.isin([9,15])&d.m.between(5,10)]
 rows=[]
 for deg in [2,1,0]:
  p=d.groupby([d.lat.round(deg),d.lon.round(deg),'m','date']).h.nunique()

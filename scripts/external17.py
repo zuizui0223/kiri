@@ -63,7 +63,9 @@ X=np.vstack([X,np.c_[np.ones(len(t)),np.clip(t.elev.values/1000,0,2)]])
 D=km(P,P[:n])
 G=np.exp(-.5*(D/75)**2)*(D>=40)
 ky=sets['Kyushu']
-pred=[];offset=[]
+pred=[];offset=[];matched=[]
+with rio.open("z17/kiri_slope_cloud_500m.tif") as ds:
+ sw,sh=[sample(ds.read(ds.descriptions.index(b)+1,masked=True).astype(float).filled(np.nan)*1e-4) for b in ("warm","warm_high")]
 for i in range(n,len(P)):
  m=D[i]>=40
  f=X@np.linalg.lstsq(X[:n][m],pi[m],rcond=None)[0]
@@ -74,7 +76,9 @@ for i in range(n,len(P)):
  adj=np.median((obs[tr]-base[:n][tr])/hh[:n][tr],axis=0)
  r=(obs[m]-base[:n][m])/hh[:n][m]-adj
  pred.append(np.clip(base[i]+hh[i]*(adj+g[i]@r),0,1))
+ matched.append(np.clip(sw[i]+sh[i]*share[i],0,1))
  offset.append((obs[tr]-truth[tr,None]).mean(0))
+t[['matcham','matchpm']]=np.clip(np.array(matched)[:,None]+np.array(offset),0,1)
 t[['am','pm']]=np.array(pred)
 t[['refam','refpm']]=np.clip(t.v17.values[:,None]+np.array(offset),0,1)
 t=t.dropna(subset=['am','pm','v17']).set_index('station')
@@ -105,11 +109,11 @@ for label,cap,codes in [('primary',2000,[1.5,3.5,6,8]),('1500m',1500,[1.5,3.5,6,
  assert len(u)>0
  if label=='primary':
   print('paired',len(u),u.massif.value_counts())
-  u[['massif','near','radius','elev',9,15,'am','pm','v17','refam','refpm']].to_csv(out/'sites.csv')
+  u[['massif','near','radius','elev',9,15,'am','pm','v17','refam','refpm','matcham','matchpm']].to_csv(out/'sites.csv')
  for group,w in [('all',u),('far40',u[u.near>=40]),('hill',u[u.elev>=400]),('near75',u[u.radius<=75]),('ranked',u[(u.massif!='outside')&(u.groupby('massif').massif.transform('size')>=3)])]:
   if w.empty:continue
   y=w[[9,15]].to_numpy()
-  for model,cols in [('V17',['v17','v17']),('offset',['refam','refpm']),('fixed',['am','pm'])]:
+  for model,cols in [('V17',['v17','v17']),('offset',['refam','refpm']),('fixed',['am','pm']),('matched40',['matcham','matchpm'])]:
    p=w[cols].to_numpy()
    e=(p-y)*100
    R=[]
