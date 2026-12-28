@@ -21,15 +21,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52325508930, name: ko, path: ko}
+        with: {github-token: '${{ github.token }}', run-id: 52328368585, name: ko, path: ko}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52325508930, name: ks, path: ks}
+        with: {github-token: '${{ github.token }}', run-id: 52328368585, name: ks, path: ks}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52325508930, name: ks-check, path: ks-check}
+        with: {github-token: '${{ github.token }}', run-id: 52328368585, name: ks-check, path: ks-check}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52324036353, name: w100-viirs, path: w100-viirs}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52319591389, name: w100-final, path: w100-final}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, name: winter-hours, path: hr}
       - run: |
           (cd z20 && sha256sum -c SHA256SUMS.txt | grep -vc OK | sed 's/^/OUT V2.0 checksum problems: /' || true)
           python -u -W ignore scripts/winter100.py kbuild new; mkdir pkg; cp z20/*.tif z20/validation_*.csv pkg/; cp new/* pkg/; cp release/slope-cloud-v2.1/* pkg/
