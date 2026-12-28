@@ -28,3 +28,9 @@
 [全条件](summary.csv) ・ [地域別](ranges.csv) ・ [地域単位の再抽出](paired.csv) ・ [検証コード](../../../scripts/external17.py)
 
 Actionsの出力ディレクトリで paired.py を実行すると追加診断を再現できる。再抽出はローカルで実行した。入力成果物の期限切れ後には再生成が必要。
+
+## GLOBEの独立観測網
+
+[Actions](https://github.com/zuizui0223/kiri/actions/runs/52225394071) ・ [NASA GLOBE Clouds with Satellite Collocation v3.4](https://doi.org/10.5281/zenodo.18763550) ・ [集計](globe.csv)
+
+2017〜2025年の9年をプール。日本を含む北緯24〜46度、東経122〜147度の範囲で、5〜10月の日本時間を最寄りの正時に丸め、9時または15時の報告が534件。低層雲量記入の有無を問わず、同じSite IDで両時刻がそろったのは2地点で延べ5日。毎月15日以上の条件を満たす地点はゼロ。位置を0.01度、0.1度、1度に丸めても適格区画なし。衛星照合アーカイブの収録分に限る。独立網でのモデル評価は成立しない。
