@@ -1,0 +1,82 @@
+name: Winter 100 m map, choice of inputs and final test
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/winter100-dev.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: winter100-dev, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  dev:
+    strategy: {fail-fast: false, matrix: {v: [W0, W1, W2, W3, W4, W5, W6]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, pattern: 'wf-*', path: w}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, name: winter-hours, path: hr}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52306757993, name: slope-cloud-v2.0, path: z20}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wg-*', path: g}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wm-*', path: m}
+      - run: '[ $(find m -name "w_*.npz" | wc -l) = 19 ] && [ $(find g -name "g_*.npz" | wc -l) = 23 ] && python -u -W ignore scripts/winter100.py dev ${{ matrix.v }}'
+      - uses: actions/upload-artifact@v4
+        with: {name: 'w100-dev-${{ matrix.v }}', path: dev, retention-days: 90, if-no-files-found: error}
+  pick:
+    needs: dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'w100-dev-*', path: dev}
+      - run: python -u -W ignore scripts/winter100.py pick
+      - uses: actions/upload-artifact@v4
+        with: {name: w100-pick, path: res, retention-days: 90, if-no-files-found: error}
+  final:
+    needs: pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, pattern: 'wf-*', path: w}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, name: winter-hours, path: hr}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52306757993, name: slope-cloud-v2.0, path: z20}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wg-*', path: g}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wm-*', path: m}
+      - uses: actions/download-artifact@v4
+        with: {name: w100-pick, path: pick}
+      - run: python -u -W ignore scripts/winter100.py final
+      - uses: actions/upload-artifact@v4
+        with: {name: w100-model, path: model, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: w100-final, path: res, retention-days: 90, if-no-files-found: error}
+      - run: |
+          cp pick/README.md res/README_inputs.md; cp pick/dev.csv res/; cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Winter 100 m map: choice of inputs and final test"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/winter100

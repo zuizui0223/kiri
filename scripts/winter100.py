@@ -172,7 +172,7 @@ def hourly():
 
 
 RW, RS, RE, RN = 128.5, 27., 132.5, 35.                                                                 # production region: Kyushu and the islands around it, 0.5-degree tiles
-KH, KW = 8000, 4000
+KH, KW = 8000, 4000; DAY = .91                                                                        # size of the daytime-mean pattern relative to 10:30 (hourly())
 
 
 def ktiles(): return [(float(a), float(o)) for a, o in md.subtiles() if RS <= a < RN and RW <= o < RE]
@@ -252,7 +252,7 @@ def kmap():
     base = land & np.isfinite(sum(B.values())); forest = base & (A["tree"] >= .8); full = forest & (A["g_z"] > 100) & np.isfinite(Y["s2"] + Y["s100"] + Y["modis"]); O = {k: np.full((KH, KW), np.nan, np.float32) for k in B}; kind = np.zeros((KH, KW), np.uint8); print("OUT land with a winter value", int(base.sum()), "forest %.3f" % (forest.sum() / base.sum()), "of the forest with every input %.3f" % (full.sum() / forest.sum()), "variant", M["v"], flush=True)
     for mk, use, q, c, mod in ((base, base & ~forest, 2, M["c2"], M["m2"]), (forest, forest, 3, M["c2"], M["m2"]), (full, full, 1, M["c"], M["m"])):
         z = {**Y, **({} if q == 1 else dict(s2=Y["p3"], s100=Y["p3"], modis=Y["p3"]))}; d = feats({"g_z": A["g_z"]}, z, mk); ok = use & np.isfinite(d["hm"] + d["hm3"] + (d["mc7"] + d["sc7"] + d["sm"] if q == 1 else 0)); w = ok[land]; T = np.stack([X[k][w] if k.startswith("g_") else d[k][ok] for k in c], 1).astype(np.float32); v = np.concatenate([mod.predict(T[a:a + 1_000_000]) for a in range(0, len(T), 1_000_000)]).astype(np.float32); kind[ok] = q; print("OUT kind", q, "pixels", int(ok.sum()), "sd of the fine difference %.2f points" % (100 * v.std()), flush=True)
-        for k in O: O[k][ok] = np.clip(f.box(B[k], mk)[ok] + v, 0, 1)
+        for k in O: O[k][ok] = np.clip(f.box(B[k], mk)[ok] + v * (1 if k == "p10" else DAY), 0, 1)
     Path("ko").mkdir(exist_ok=True); np.savez_compressed("ko/k100.npz", kind=kind, z=np.clip(np.nan_to_num(A["g_z"]), 0, 9999).astype(np.uint16), **{k: np.where(np.isfinite(v), np.round(np.nan_to_num(v) * 1e4), 65535).astype(np.uint16) for k, v in O.items()}); m5 = lambda a, w: np.where(w.reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)) >= 20, np.where(w, np.nan_to_num(a), 0).reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)) / np.maximum(w.reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)), 1), np.nan)  # noqa: E731
     for k in O: a, b = m5(O[k], kind > 0), m5(B[k], kind > 0); g = np.isfinite(a + b); print("OUT", k, "500 m means of the new map against the 500 m map: mean difference %+.3f points, sd %.2f, largest %.1f; r %.4f" % (100 * (a - b)[g].mean(), 100 * (a - b)[g].std(), 100 * abs(a - b)[g].max(), np.corrcoef(a[g], b[g])[0, 1]))
 
