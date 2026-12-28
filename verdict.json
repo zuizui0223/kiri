@@ -1,0 +1,30 @@
+{
+ "2100": {
+  "airport": true,
+  "observers": false,
+  "strict": false,
+  "dates": false,
+  "airport_ratio": 1.0,
+  "dates_r": 0.399,
+  "adopt": false
+ },
+ "0140": {
+  "airport": true,
+  "airport_ratio": 1.189
+ },
+ "0300": {
+  "airport": true,
+  "airport_ratio": 1.135,
+  "dates": false,
+  "dates_r": 0.144
+ },
+ "pre": {
+  "airport": true,
+  "observers": false,
+  "strict": false,
+  "dates": false,
+  "airport_ratio": 1.162,
+  "dates_r": 0.195,
+  "adopt": false
+ }
+}
