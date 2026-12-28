@@ -103,6 +103,13 @@ for col in ['sat','lift','energy','physics']:
  p=a.groupby(['station','month','hour'])[col].mean().groupby(['station','hour']).mean().unstack().reindex(s.index).values
  models[col]=anchor(p)
 
+# Exploratory ablation. Use only the scale of the satellite contrast.
+sd=np.diff(models['satellite'],axis=1).ravel()
+pdiff=np.diff(models['physics'],axis=1).ravel()
+scale=np.sqrt(np.mean(sd**2)/np.mean(pdiff**2))
+print('scale',scale)
+for name,delta in [('scaled',pdiff*scale),('direction',abs(sd)*np.sign(pdiff)),('blend',.5*(sd+pdiff*scale))]:
+ models[name]=anchor(np.c_[-delta/2,delta/2])
 def rho(x,b):
  return pd.Series(x).rank().corr(pd.Series(b).rank())
 rows=[];detail=[]
