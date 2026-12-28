@@ -42,3 +42,4 @@ jobs:
           git add -A; git commit -qm "V2.0 pictures"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/slope-v20-preview
       - uses: actions/upload-artifact@v4
         with: {name: slope-cloud-v2.0, path: pkg, retention-days: 90, compression-level: 0}
+# with the note on months above 400 m
