@@ -81,4 +81,43 @@ def score():
     o += ["", f"5〜10月の低地の式：日照率 ＝ {G[-1][0]:.2f} {G[-1][1]:+.2f}×総量 {G[-1][2]:+.2f}×隠れた割合 {G[-1][3]:+.4f}×地平線（度）"]; Path("res").mkdir(exist_ok=True); Path("res/README_sunshine.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
-if __name__ == "__main__": fetch() if sys.argv[1] == "fetch" else score()
+
+def horizon(S, zz0):
+    """Mean horizon angle to the east and to the west (degrees), sectors +-30 degrees, 1-15 km, 500 m elevations."""
+    import slope_japan as sj
+    hz = []
+    for a, o, z in zip(S.lat, S.lon, S.z):
+        i, j = (sj.N - a) / sj.D - .5, (o - sj.W) / sj.D - .5; g = []
+        for s in (1, -1):
+            for th in np.radians(np.arange(-30, 31, 10)): r = np.arange(1, 15.1, .5); ii, jj = np.round(i - r * np.sin(th) / 111.2 / sj.D).astype(int), np.round(j + s * r * np.cos(th) / (111.2 * np.cos(np.radians(a))) / sj.D).astype(int); g.append(max(0, np.degrees(np.arctan((zz0[ii, jj] - z) / (r * 1000))).max()))
+        hz.append(np.mean(g))
+    return np.array(hz)
+
+
+def inputs():
+    import rasterio as rio, kyushu_month as km
+    S = pd.read_csv("sun/sun.csv", dtype=dict(no=str)); MS = range(5, 11); S = S[S[[f"s{m}" for m in MS]].notna().all(axis=1)].reset_index(drop=True); F = np.stack([S[f"s{m}"] / daylength(S.lat.to_numpy(), m) for m in MS], 1); q = np.load("p/px.npz"); zz = km.full(q["z"], q); hz = horizon(S, np.nan_to_num(zz)); P = S[["lat", "lon"]].to_numpy()
+    with rio.open("z17/kiri_slope_cloud_500m_total_by_month.tif") as r: M = [np.where((x := r.read(k)) == 65535, np.nan, x * 1e-4).astype(np.float32) for k in range(1, 7)]
+    _, Hm = km.monthly(); Hm = [km.full(x, q) for x in Hm]; M7, HM = (np.stack([km.sample(x, P) for x in X], 1) for X in (M, Hm)); k = np.isfinite(M7.sum(1) + HM.sum(1)); return S[k].reset_index(drop=True), F[k], hz[k], P[k], M7[k], HM[k], M, zz, q
+
+
+def e3():
+    """Kyushu maps corrected with the total low cloud derived from sunshine normals."""
+    import kyushu_month as km, kyushu_budget as kb
+    rng = np.random.default_rng(0); S, F, hz, P, M7, HM, M, zz, q = inputs(); s, a = kb.stations(); s = s[s.ky].reset_index(drop=True); t = a[a.h.isin([9, 15])].pivot_table(index="STATION", columns="m", values="mean").reindex(s.STATION)[list(range(5, 11))].to_numpy(); Q = s[["lat", "lon"]].to_numpy(); D = km.km(P, Q); near = D.argmin(1); co = np.flatnonzero((D.min(1) <= 5) & (abs(S.z.to_numpy() - s.z.to_numpy()[near]) <= 100) & np.isfinite(t[near]).all(1)); n6 = np.tile(np.arange(6), len(co)); st = np.repeat(np.arange(len(co)), 6); X = np.column_stack([np.eye(6)[n6], t[near[co]].ravel(), HM[co].ravel(), np.repeat(hz[co], 6)]); y = F[co].ravel()
+    def inv(c, F_, H_, h_): return (F_ - c[:6] - c[7] * H_ - c[8] * h_[:, None]) / c[6]
+    lo = np.stack([inv(np.linalg.lstsq(X[st != k], y[st != k], rcond=None)[0], F[co[k:k + 1]], HM[co[k:k + 1]], hz[co[k:k + 1]])[0] for k in range(len(co))]); e1 = 100 * (lo - t[near[co]]); ok1 = abs(e1).mean() <= 3; c = np.linalg.lstsq(X, y, rcond=None)[0]; o = ["# 日照時間の平年値で、九州の量を細かく直す（E3）", "", "手順：docs/KYUSHU2_PLAN.md のE3", "", f"日照の平年値がある九州の地点 {len(S)}（標高300 m以上 {int((S.z >= 300).sum())}、400 m以上 {int((S.z >= 400).sum())}）、目視と両方ある地点 {len(co)}", "", f"## 換算の式：日照率 ＝ a月 {c[6]:+.2f}×総量 {c[7]:+.2f}×隠れた割合 {c[8]:+.4f}×地平線", "", f"地点を抜いて逆算した総量の誤差：{abs(e1).mean():.2f}ポイント（ずれ {e1.mean():+.2f}、5〜10月の平均では {abs(e1.mean(1)).mean():.2f}）→ {'使う' if ok1 else 'ここでやめる'}", ""]; res = dict(conv=bool(ok1), ok=False)
+    T = inv(c, F, HM, hz); am = np.ones(len(S), bool); am[co] = False; z = S.z.to_numpy() / 1000; R = T - M7; DD = km.km(P, P)
+    def pred(tz, tD, src, L, k, el):                                                    # residual at targets from the source stations, optional term proportional to elevation
+        r = R[src]; b = np.zeros(6)
+        if el: A = np.column_stack([np.ones(len(src)), z[src]]); b = np.linalg.lstsq(A, r, rcond=None)[0][1]
+        w = np.exp(-tD[:, src] ** 2 / 2 / L ** 2) * (tD[:, src] >= ex); r = r - z[src][:, None] * b; return tz[:, None] * b + (w @ r) / (w.sum(1)[:, None] + k)
+    ex = 15; cf = [(L, k, el) for L in (25, 40, 60) for k in (1, 3) for el in (0, 1)]; al = np.arange(len(S)); PR = {g: M7 + pred(z, DD, al, *g) for g in cf}; Er = {g: 100 * abs(np.clip(p, 0, 1) - T).mean(1) for g, p in PR.items()}; e0 = 100 * abs(M7 - T).mean(1); north = S.lat.to_numpy() >= 32.4; new = np.zeros((len(S), 6)); ch = {}
+    for te in (north, ~north): g = min(cf, key=lambda g: Er[g][am & ~te].mean()); ch["北" if te is north else "南"] = g; new[te] = np.clip(PR[g], 0, 1)[te]
+    e2 = 100 * abs(new - T).mean(1); box = np.array([f"{int(a * 2)}_{int(b * 2)}" for a, b in P]); d = (e2 - e0)[am]; ub = np.unique(box[am]); S_, N_ = np.array([d[box[am] == b].sum() for b in ub]), np.array([(box[am] == b).sum() for b in ub]); i = rng.integers(0, len(ub), (10000, len(ub))); ci = np.quantile(S_[i].sum(1) / N_[i].sum(1), [.025, .975]); hi = am & (S.z.to_numpy() >= 300); best = min(cf, key=lambda g: Er[g][am].mean())
+    zo = s.z.to_numpy() / 1000; mo = np.stack([km.sample(x, Q) for x in M], 1); kk = np.isfinite(t).all(1); po = np.clip(mo + pred(zo, D.T, al, *best), 0, 1); o0, o1 = 100 * abs(mo - t)[kk].mean(), 100 * abs(po - t)[kk].mean(); g1, g2, g3 = ci[1] < 0, e2[hi].mean() <= e0[hi].mean(), o1 <= o0 + .1; ok = ok1 and g1 and g2 and g3; res.update(ok=bool(ok), best=list(best)); bi = lambda x, m: 100 * (x - T)[m].mean()  # noqa: E731
+    o += [f"## 判定（目視のないアメダス {int(am.sum())} 地点×6か月。15 km以内の地点は使わない）", "", "選んだ設定（L km、k、標高の項）：" + "、".join(f"{k}の判定用 {v}" for k, v in ch.items()) + f"、全体 {best}", "", "|地点|数|V1.7：誤差（ずれ）|直した後：誤差（ずれ）|", "|---|---:|---:|---:|", *(f"|{n}|{int(m.sum())}|{e0[m].mean():.2f}（{bi(M7, m):+.2f}）|{e2[m].mean():.2f}（{bi(new, m):+.2f}）|" for n, m in (("アメダス全体", am), ("標高300 m未満", am & ~hi), ("標高300 m以上", hi), ("標高500 m以上", am & (S.z.to_numpy() >= 500))) if m.any()), f"|目視の地点|{int(kk.sum())}|{o0:.2f}（{100 * (mo - t)[kk].mean():+.2f}）|{o1:.2f}（{100 * (po - t)[kk].mean():+.2f}）|", "", f"アメダス全体の差：{d.mean():+.2f}（{ci[0]:+.2f}〜{ci[1]:+.2f}）", "", "月ごとのV1.7のずれ（標高300 m以上のアメダス）：" + "、".join(f"{m}月 {v:+.1f}" for m, v in zip(range(5, 11), 100 * (M7 - T)[hi].mean(0))), "直した後：" + "、".join(f"{m}月 {v:+.1f}" for m, v in zip(range(5, 11), 100 * (new - T)[hi].mean(0))), "", f"条件：(1) {'満たす' if g1 else '満たさない'}　(2) {'満たす' if g2 else '満たさない'}　(3) {'満たす' if g3 else '満たさない'}", "", f"→ **{'採用' if ok else '採用しない'}**"]
+    Path("res").mkdir(exist_ok=True); json.dump(res, open("res/verdict_e3.json", "w")); Path("res/README_e3.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
+if __name__ == "__main__": dict(fetch=fetch, score=score, e3=e3)[sys.argv[1]]()
