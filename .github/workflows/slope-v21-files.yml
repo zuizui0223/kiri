@@ -15,7 +15,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: eval pip install -q $PK; sudo apt-get update -qq; sudo apt-get install -y -qq r-cran-terra gdal-bin fonts-noto-cjk > /dev/null
+      - run: eval timeout 600 pip install -q $PK; echo "pip done"
+      - name: R, GDAL and fonts (second mirror when the first one hangs)
+        run: |
+          get() { sudo timeout 200 apt-get -o Acquire::http::Timeout=20 -o Acquire::Retries=2 update -qq && sudo timeout 400 apt-get -o Acquire::http::Timeout=20 -o Acquire::Retries=2 install -y -qq r-cran-terra gdal-bin fonts-noto-cjk > /dev/null; }
+          get || { echo "first mirror failed"; grep -rl azure.archive /etc/apt | xargs -r sudo sed -i 's|http://azure.archive.ubuntu.com|http://archive.ubuntu.com|g'; sudo rm -f /etc/apt/apt-mirrors.txt.bak; ls /etc/apt /etc/apt/sources.list.d; get; }
+          Rscript -e 'library(terra)'; date
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52306757993, name: slope-cloud-v2.0, path: z20}
       - uses: actions/download-artifact@v4
