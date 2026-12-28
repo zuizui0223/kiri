@@ -1,0 +1,62 @@
+name: Cold half-year data
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/cold-data.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: cold-data, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs rasterio beautifulsoup4 matplotlib pyproj'
+jobs:
+  metar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/cold.py metar
+      - uses: actions/upload-artifact@v4
+        with: {name: cold-metar, path: mc, retention-days: 90, if-no-files-found: error}
+  observers:
+    strategy: {fail-fast: false, matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/cold.py observers ${{ matrix.k }} 8
+      - uses: actions/upload-artifact@v4
+        with: {name: 'oc-${{ matrix.k }}', path: oc, retention-days: 90, if-no-files-found: error}
+  images:
+    strategy: {fail-fast: false, matrix: {m: ['2023-01', '2023-02', '2023-03', '2023-04', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-11']}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/night.py extract ${{ matrix.m }} 31 j01,j02,npp
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cx-${{ matrix.m }}', path: n, retention-days: 90, if-no-files-found: error, compression-level: 0}
+  moon:
+    strategy: {fail-fast: false, matrix: {m: ['2023-01', '2023-02', '2023-03', '2023-04', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-11']}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/night_dnb.py extract ${{ matrix.m }} 31 j01,j02,npp
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cb-${{ matrix.m }}', path: b, retention-days: 90, if-no-files-found: error, compression-level: 0}
