@@ -116,4 +116,40 @@ def second():
     Path("res").mkdir(exist_ok=True); json.dump(dict(ok=bool(go), national=bool(nat_), pick=pick, delta=dl.tolist(), nat=nat.tolist()), open("res/verdict_second.json", "w"), ensure_ascii=False); Path("res/README_second.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
-if __name__ == "__main__": counts(sys.argv[2]) if sys.argv[1] == "counts" else second() if sys.argv[1] == "second" else score()
+
+MN = ("may", "jun", "jul", "aug", "sep", "oct")
+
+
+def build(out):
+    """Maps of the total estimate with the regional term, and of its six months (their mean equals the May-October map); errors with the stations within 40 km left out."""
+    import rasterio as rio, rasterio.shutil  # noqa: F401
+    from scipy.ndimage import map_coordinates as mc
+    q, s, P, f_, r, w1, g, W, Hh, pw, ph, t = setup(); ky, hill = s.ky.to_numpy(), s.z.to_numpy() >= 400; ok = np.isfinite(t).all(1); P1, w = P[ok], np.ones(int(ok.sum())); wm, hm = (np.stack([sample(x, P) for x in X], 1) for X in (W, Hh)); base = wm + hm * (f_ + g)[:, None]; dl = np.array([np.median(((t - base) / hm)[ok & ~ky, m]) for m in range(6)]); rm = (t - base) / hm - dl
+    g1 = np.stack([field(P1, rm[ok, m], w, 75, 1, P) for m in range(6)], 1); E = base + hm * (dl + g1); sea = np.clip(s.warm.to_numpy() + s.warm_high.to_numpy() * (f_ + g), 0, 1); Ec = np.clip(E + (sea - E.mean(1))[:, None], 0, 1); T = s["T"].to_numpy(); old = s.warm.to_numpy() + s.warm_high.to_numpy() * f_; isl = s.isl.to_numpy(); rows, rm_ = [], []
+    for n, m in (("Kyushu (30-34N)", ky), ("Kyushu, 400 m or higher", ky & hill), ("Nansei Islands (south of 30N)", isl), ("rest of Japan", ~ky & ~isl), ("all stations at 400 m or higher", hill), ("all stations", np.ones(len(s), bool))):
+        rows.append(dict(stations=n, n=int(m.sum()), v1_6_mean_absolute_error_points=round(float(100 * abs(old - T)[m].mean()), 2), v1_6_bias_points=round(float(100 * (old - T)[m].mean()), 2), v1_7_mean_absolute_error_points=round(float(100 * abs(sea - T)[m].mean()), 2), v1_7_bias_points=round(float(100 * (sea - T)[m].mean()), 2))); k = m & ok
+        rm_.append(dict(stations=n, n=int(k.sum()), may_october_map_mean_absolute_error_points=round(float(100 * abs(sea[:, None] - t)[k].mean()), 2), monthly_map_mean_absolute_error_points=round(float(100 * abs(Ec - t)[k].mean()), 2), before_matching_the_may_october_mean=round(float(100 * abs(np.clip(E, 0, 1) - t)[k].mean()), 2), **{f"bias_{a}": round(float(100 * (Ec - t)[k, j].mean()), 1) for j, a in enumerate(MN)}))
+    o = Path(out); o.mkdir(exist_ok=True); A, B = pd.DataFrame(rows), pd.DataFrame(rm_); A.to_csv(o / "validation_total_estimate.csv", index=False); B.drop(columns="before_matching_the_may_october_mean").to_csv(o / "validation_total_by_month.csv", index=False); print("OUT", A.to_string().replace("\n", "\nOUT ")); print("OUT", B.to_string().replace("\n", "\nOUT "))
+    la, lo = np.arange(46, 23.9, -.05), np.arange(122, 147.1, .05); N = np.stack(np.meshgrid(la, lo, indexing="ij"), -1).reshape(-1, 2); I, J = np.meshgrid((np.arange(sj.NR) + .5) * sj.D / .05, (np.arange(sj.NC) + .5) * sj.D / .05, indexing="ij"); up = lambda v: mc(v.reshape(len(la), len(lo)).astype(np.float32), [I, J], order=1).astype(np.float32)  # noqa: E731
+    G = up(field(P, r, w1, 75, 1, N, 0)); GM = [up(field(P1, rm[ok, m], w, 75, 1, N, 0)) for m in range(6)]
+    with rio.open("z16/kiri_slope_cloud_500m_quality.tif") as x: z = x.read(4).astype(np.float32) * 20; ck = x.read(1)
+    pi = PA + PB * np.clip(z / 1000, 0, 2) + G; tot = np.clip(pw + ph * pi, 0, 1); X = [W[m] + Hh[m] * (pi + dl[m] + GM[m]) for m in range(6)]; d = tot - np.mean(X, 0); X = [np.clip(x + d, 0, 1) for x in X]; v = np.isfinite(tot); ot = np.clip(pw + ph * (PA + PB * np.clip(z / 1000, 0, 2)), 0, 1)
+    print("OUT share under high cloud: range %.2f-%.2f; regional term %.3f to %.3f; shift to match the May-October mean: mean %.2f sd %.2f points; mean of months minus the May-October map: max %.3f points" % (np.nanmin(np.where(v, pi, np.nan)), np.nanmax(np.where(v, pi, np.nan)), np.nanmin(np.where(v, G, np.nan)), np.nanmax(np.where(v, G, np.nan)), 100 * np.nanmean(d), 100 * np.nanstd(d), 100 * np.nanmax(abs(np.mean(X, 0) - tot)[v])))
+    hl = v & (z >= 200); lat = sj.N - (np.arange(sj.NR) + .5) * sj.D; lon = sj.W + (np.arange(sj.NC) + .5) * sj.D; K = np.zeros(z.shape, bool); K[np.ix_((lat > 30) & (lat < 34), (lon > 129) & (lon < 132.2))] = True; K &= v
+    for n, m in (("Japan", v), ("Kyushu", K), ("Kyushu above 600 m", K & (z >= 600))): c = 100 * (tot - ot)[m]; print("OUT", n, "pixels", int(m.sum()), "total %.1f%% (V1.6 %.1f%%), change %.2f sd %.2f, range %.1f to %.1f; months" % (100 * tot[m].mean(), 100 * ot[m].mean(), c.mean(), c.std(), c.min(), c.max()), [round(float(100 * x[m].mean()), 1) for x in X])
+    a, b = sj.local_diff(np.where(v, ot, np.nan), z, hl), sj.local_diff(np.where(v, tot, np.nan), z, hl); k = np.isfinite(a + b); rk = lambda x: pd.Series(x).rank().to_numpy(); k2 = v & (ck == 1); tq = lambda x: x >= np.quantile(x, .75); print("OUT equal-elevation differences V1.6-V1.7 r %.3f; checked cells: rank correlation total V1.6-V1.7 %.3f, warm-total %.3f, top quarter of warm kept %.3f" % (np.corrcoef(a[k], b[k])[0, 1], np.corrcoef(rk(ot[k2]), rk(tot[k2]))[0, 1], np.corrcoef(rk(pw[k2]), rk(tot[k2]))[0, 1], (tq(pw[k2]) & tq(tot[k2])).sum() / tq(pw[k2]).sum()))  # noqa: E731
+    for name, B_, D_ in (("kiri_slope_cloud_500m_total_estimate.tif", (tot, tot - pw), ("total_low_cloud_estimate", "part_estimated_under_high_cloud")), ("kiri_slope_cloud_500m_total_by_month.tif", X, [f"total_{m}" for m in MN])):
+        with rio.open("t.tif", "w", driver="GTiff", width=sj.NC, height=sj.NR, count=len(B_), dtype="uint16", crs="EPSG:4326", transform=rio.transform.from_origin(sj.W, sj.N, sj.D, sj.D), nodata=65535, compress="deflate") as x:
+            for i, (b, d_) in enumerate(zip(B_, D_), 1): x.write(np.where(np.isfinite(b), np.round(np.clip(np.nan_to_num(b), 0, 1) * 1e4), 65535).astype(np.uint16), i); x.set_band_description(i, d_)
+            x.scales = [1e-4] * len(B_)
+        rio.shutil.copy("t.tif", o / name, driver="COG", compress="DEFLATE", predictor="YES", overview_resampling="average")
+    import matplotlib; matplotlib.use("Agg")  # noqa: E702
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap as LC
+    plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 13}); SEQ = LC.from_list("s", ["#f1f5fb", "#b7d0f1", "#6fa3e4", "#2a6fc9", "#123f7a"]); DIV = LC.from_list("d", ["#2a6fc9", "#a9c6ee", "#e9e9e6", "#f0b493", "#c2551b"]); s_ = np.s_[int((34.1 - 0) * -200 + 9200):int(9200 - 30.1 * 200), int((129.2 - 122) * 200):int((132.2 - 122) * 200)]; fig, ax = plt.subplots(2, 4, figsize=(20, 14.5), layout="constrained"); M = [100 * np.where(v, x, np.nan)[s_] for x in X]; lim = np.nanquantile(np.stack(M), [.005, .995])
+    for a, x, m in zip(ax.ravel()[[0, 1, 2, 4, 5, 6]], M, range(5, 11)): im = a.imshow(x, cmap=SEQ, vmin=lim[0], vmax=lim[1], aspect=1.18, interpolation="nearest"); a.set_title(f"{m}月", loc="left"); a.axis("off")
+    fig.colorbar(im, ax=ax[:, :3], shrink=.5, label="低い雲の総量の推定（昼、%）", location="bottom")
+    a = ax[0, 3]; x = 100 * np.where(v, tot, np.nan)[s_]; im = a.imshow(x, cmap=SEQ, vmin=lim[0], vmax=lim[1], aspect=1.18, interpolation="nearest"); a.set_title("5〜10月の平均", loc="left"); a.axis("off"); a = ax[1, 3]; x = 100 * np.where(v, tot - ot, np.nan)[s_]; im = a.imshow(x, cmap=DIV, vmin=-8, vmax=8, aspect=1.18, interpolation="nearest"); a.set_title("5〜10月：V1.6からの変化", loc="left"); a.axis("off"); fig.colorbar(im, ax=a, shrink=.7, label="ポイント", location="bottom"); Path("pv").mkdir(exist_ok=True); fig.savefig("pv/kyushu.png", dpi=62)
+
+
+if __name__ == "__main__": counts(sys.argv[2]) if sys.argv[1] == "counts" else second() if sys.argv[1] == "second" else build(sys.argv[2]) if sys.argv[1] == "build" else score()
