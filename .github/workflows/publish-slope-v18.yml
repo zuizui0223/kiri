@@ -1,0 +1,33 @@
+name: Publish verified slope cloud V1.8
+on:
+  push:
+    branches: ['release/publish-slope-v18-20261228']
+    paths: ['.github/workflows/publish-slope-v18.yml']
+permissions: {actions: read, contents: write}
+concurrency: publish-kiri-slope-v18
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: zuizui0223/kiri
+          SHA: cfae904e99057c928a2be9ad590f0d85c20e9ae9
+          HASH: b51caa15ca815d506f431a0a1d769a0d38f3053065e71f62905c6c00e1819c32
+        run: |
+          set -euo pipefail
+          tag=slope-cloud-v1.8
+          zip=$tag.zip
+          gh api repos/$GH_REPO/actions/artifacts/18022922562/zip > "$zip"
+          echo "$HASH  $zip" | sha256sum -c -
+          unzip -q "$zip" -d pkg
+          (cd pkg; sha256sum -c SHA256SUMS.txt; test "$(ls *.tif | wc -l)" -eq 14; grep -F 'version: "1.8"' CITATION.cff; grep -F 'zuizui0223' CITATION.cff; test -s kiri_slope_cloud_500m_total_morning_afternoon.tif)
+          test "$(gh api repos/$GH_REPO/releases/latest --jq .tag_name)" = slope-cloud-v1.7
+          gh release create "$tag" "$zip" --target "$SHA" --draft --title "kiri slope cloud V1.8: daytime low-cloud frequency on the mountain slopes of Japan (500 m, 250 m and 100 m)" --notes-file release/public-v18.md
+          gh release download "$tag" -p "$zip" -D verify
+          echo "$HASH  verify/$zip" | sha256sum -c -
+          gh release edit "$tag" --draft=false --latest
+          gh release view "$tag" --json url,isDraft,isPrerelease,tagName
