@@ -18,8 +18,8 @@ def parity():
 
 
 def smooth_layers(C, q, coef, full, km, S=None):
-    """Season map plus broad deviations of the month: visible and hidden (coef: sigma and factor for each)."""
-    fr = lambda i, m: full(np.where(C[m - 1, 1] >= 30, C[m - 1, i] / np.maximum(C[m - 1, 1], 1), np.nan)); W, Hh = [fr(0, m) for m in CM], [fr(2, m) for m in CM]; mw, mh = np.mean(W, 0), np.mean(Hh, 0); (s1, a1), (s2, a2) = coef; return [np.clip(mw + a1 * km.smooth(x - mw, s1), 0, 1) for x in W], [np.clip(mh + a2 * km.smooth(x - mh, s2), 0, 1) for x in Hh], mw, mh  # noqa: E731
+    """Season map plus broad deviations of the month: visible and hidden (coef: sigma and factor for each); only the pixels of the mask S when it is given."""
+    fr = lambda i, m: (lambda x: x if S is None else np.where(S, x, np.nan).astype(np.float32))(full(np.where(C[m - 1, 1] >= 30, C[m - 1, i] / np.maximum(C[m - 1, 1], 1), np.nan))); W, Hh = [fr(0, m) for m in CM], [fr(2, m) for m in CM]; mw, mh = np.mean(W, 0), np.mean(Hh, 0); (s1, a1), (s2, a2) = coef; return [np.clip(mw + a1 * km.smooth(x - mw, s1), 0, 1) for x in W], [np.clip(mh + a2 * km.smooth(x - mh, s2), 0, 1) for x in Hh], mw, mh  # noqa: E731
 
 
 def months():
