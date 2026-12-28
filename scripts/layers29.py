@@ -15,10 +15,11 @@ def sample(s):
  return [s.sid,d[1,1],np.median(d)]
 with ThreadPoolExecutor(4) as pool:
  dem=pd.DataFrame(pool.map(sample,st.itertuples()),columns=['sid','dem','median'])
-dem.to_csv(out/'dem.csv',index=False)
+import sys
+if sys.argv[1]=='0':dem.to_csv(out/'dem.csv',index=False)
 print((dem.dem-st.elev).describe())
 ds=xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",chunks=None,storage_options={'token':'anon'})
-vars=['specific_cloud_liquid_water_content','relative_humidity','geopotential','u_component_of_wind','v_component_of_wind']
+vars=['specific_cloud_liquid_water_content','specific_humidity','geopotential','temperature','u_component_of_wind','v_component_of_wind']
 print([(v,ds[v].dims,ds[v].encoding.get('chunks')) for v in vars if v in ds])
 print([k for k in ds if 'cloud' in k or 'humidity' in k])
 print(ds.level.values)
@@ -26,11 +27,26 @@ ix=[np.abs(ds.latitude.values-lat).argmin() for lat in st.lat]
 jx=[np.abs(ds.longitude.values-lon).argmin() for lon in st.lon]
 def slot(t):
  a={}
- for v in vars[:3]:
+ for v in vars[:4]:
   t0=time.time()
-  b=ds[v].sel(time=np.datetime64(t)).transpose('level','latitude','longitude').values
+  for trial in range(4):
+   try:
+    b=ds[v].sel(time=np.datetime64(t)).transpose('level','latitude','longitude').values
+    break
+   except Exception:
+    if trial==3:raise
+    time.sleep(4)
   a[v]=b[:,ix,jx].T.ravel()
   print(t,v,time.time()-t0,flush=True)
  a=pd.DataFrame(a);a['sid']=np.repeat(st.sid.values,len(ds.level));a['level']=np.tile(ds.level.values,len(st));a['t']=t
  return a[a.level>=500]
-slot("2024-07-03T00:00:00").to_csv(out/'profile.csv',index=False)
+import sys
+idx=int(sys.argv[1])
+times=[f'{p}-{d:02}T{hour:02}:00:00' for p in pd.period_range('2023-08','2025-12',freq='M') for d,hour in [(3,0),(17,6)]]
+a=pd.concat([slot(t) for t in times[idx::8]],ignore_index=True)
+T=a.temperature-273.15
+q=a.specific_humidity
+a['rh']=100*a.level*q/(.622+.378*q)/(6.112*np.exp(17.67*T/(T+243.5)))
+a['z']=a.geopotential/9.80665
+assert a.rh.notna().all() and a.z.notna().all()
+a.to_csv(out/f'profile{idx}.csv',index=False)
