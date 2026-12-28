@@ -1,0 +1,65 @@
+name: Kyushu months
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyushu-month.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: kyushu-month, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  counts:
+    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039355329, name: 'v131-y-${{ matrix.y }}', path: y}
+      - run: python -u -W ignore scripts/kyushu_month.py counts ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cnt-${{ matrix.y }}', path: cnt, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: counts
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'cnt-*', path: cnt}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51744514999, pattern: 'fine-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51752320064, pattern: 'fj-new-*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52062861878, pattern: 'h12-[a-z]*', path: f}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52091687122, pattern: 'pm-aqua-*', path: m}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52082910722, pattern: 'mo-*', path: m}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52112372802, pattern: 'sy-*', path: o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52113738309, name: sy-hill, path: o/hill}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52089736198, name: fixed-comparison, path: fx}
+      - run: |
+          curl -fsSL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.6/slope-cloud-v1.6.zip; unzip -q -j z.zip -d z16; rm z.zip; ln -s z16 z132
+          [ $(find m -name 'm_*.npz' | wc -l) = 19 ]; [ $(find m -name 'aqua_*.npz' | wc -l) = 19 ]; [ $(find cnt -name 'c_*.npz' | wc -l) = 7 ]
+          python -u -W ignore scripts/kyushu_month.py score
+      - uses: actions/upload-artifact@v4
+        with: {name: kyushu-month, path: res, retention-days: 90}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Kyushu level and months"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/kyushu-month
