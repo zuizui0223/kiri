@@ -96,6 +96,15 @@ top=d[valid].copy()
 tab=[]
 for label,v in [('all',top),('moving',top[top.pixels>=.5])]:
  tab.append(dict(sample=label,n=len(v),time_count=v.t.nunique(),prev_mae=(v.prev-v.CldTopHght).abs().mean(),adv_mae=(v.adv-v.CldTopHght).abs().mean()))
+for row,(label,x) in zip(tab,[('all',top),('moving',top[top.pixels>=.5])]):
+ delta=(x.adv-x.CldTopHght).abs()-(x.prev-x.CldTopHght).abs()
+ g=delta.groupby(x.t)
+ n=g.size().values;sums=g.sum().values
+ draw=np.random.default_rng(29).integers(len(n),size=(10000,len(n)))
+ row['delta']=delta.mean()
+ row['lo'],row['hi']=np.quantile(sums[draw].sum(1)/n[draw].sum(1),[.025,.975])
+ row['improved']=(delta<0).sum()
+ row['worse']=(delta>0).sum()
 pd.DataFrame(tab).to_csv(out/'motion.csv',index=False)
 for key in ['prev','adv']:
  d[key+'_contact']=geom(d,d.dem,d[key]).where(d[key]>0)
