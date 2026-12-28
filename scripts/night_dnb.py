@@ -19,7 +19,7 @@ def keys(sat, day):
     def ls(a): tag, h = a; r = nt.get(f"https://{nt.B[sat]}.s3.amazonaws.com/", params={"list-type": 2, "prefix": f"{PR[tag]}/{day:%Y/%m/%d}/{tag}_{sat}_d{day:%Y%m%d}_t{h}"}); return tag, re.findall(r"<Key>([^<]+)</Key>", r.text)
     with ThreadPoolExecutor(8) as ex:
         for tag, K in ex.map(ls, [(t, h) for t in PR for h in (15, 16, 17, 18)]):
-            for k in sorted(K): G.setdefault(re.search(r"_t(\d{7})", k)[1], {})[tag] = k
+            for k in sorted(x for x in K if x.endswith(".h5")): G.setdefault(re.search(r"_t(\d{7})", k)[1], {})[tag] = k
     return {t: g for t, g in sorted(G.items()) if len(g) == 2}
 
 
@@ -39,7 +39,7 @@ def work(a):
                 h = f["All_Data/VIIRS-DNB-GEO_All"]; tc = "Latitude_TC" in h; la, lo, vz, lz, sz = (h[k][:] for k in (("Latitude_TC" if tc else "Latitude"), ("Longitude_TC" if tc else "Longitude"), "SatelliteZenithAngle", "LunarZenithAngle", "SolarZenithAngle")); ph = float(np.ravel(h["MoonPhaseAngle"][:])[0]); il = float(np.ravel(h["MoonIllumFraction"][:])[0])
             with h5py.File(io.BytesIO(F["SVDNB"])) as f: L = f["All_Data/VIIRS-DNB-SDR_All/Radiance"][:].astype(np.float64)
             E = irr(ph) / 683 / 3.0 * 1e-4 * 3.0 if False else irr(ph) * 1.0 / 683e4 * 2.9          # lux to W cm-2 in the band, a constant factor only (the clear reference removes it)
-            c = np.cos(np.radians(lz)); ok = (vz >= 0) & (vz < 50) & (lz >= 0) & (lz < 65) & (sz > 105) & (L > -1) & np.isfinite(L); R = np.where(ok, np.pi * L / (E * np.maximum(c, .3)), np.nan).astype(np.float32); S = [np.zeros(GR.K) for _ in range(4)]; GR.add(S, la, lo, np.where(ok, vz, 99), np.where(ok, R + 200, np.nan), np.where(ok, 200, np.nan)); return np.array(S, np.float32), sum(map(len, F.values())) / 1e6, ph, il, float(np.nanmedian(np.where(ok, lz, np.nan))) if ok.any() else np.nan, tc
+            c = np.cos(np.radians(lz)); ok = (vz >= 0) & (vz < 50) & (lz >= 0) & (lz < 72) & (sz > 105) & (L > -1) & np.isfinite(L); R = np.where(ok, np.pi * L / (E * np.maximum(c, .25)), np.nan).astype(np.float32); S = [np.zeros(GR.K) for _ in range(4)]; GR.add(S, la, lo, np.where(ok, vz, 99), np.where(ok, R + 200, np.nan), np.where(ok, 200, np.nan)); return np.array(S, np.float32), sum(map(len, F.values())) / 1e6, ph, il, float(np.nanmedian(np.where(ok, lz, np.nan))) if ok.any() else np.nan, tc
         except Exception as e: err = e  # noqa: BLE001
     print("OUT FAIL", g["SVDNB"][-70:], type(err).__name__, str(err)[:90], flush=True); return None
 

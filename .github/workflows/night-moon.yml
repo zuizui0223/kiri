@@ -1,4 +1,4 @@
-name: Night moonlit images
+name: Night moonlit images, second extraction
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']

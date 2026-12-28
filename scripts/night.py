@@ -28,7 +28,7 @@ def keys(sat, day):
     def ls(a): tag, h = a; r = get(f"https://{B[sat]}.s3.amazonaws.com/", params={"list-type": 2, "prefix": f"{PR[tag]}/{day:%Y/%m/%d}/{tag}_{sat}_d{day:%Y%m%d}_t{h}"}); return tag, re.findall(r"<Key>([^<]+)</Key>", r.text)
     with ThreadPoolExecutor(12) as ex:
         for tag, K in ex.map(ls, [(t, h) for t in PR for h in (15, 16, 17, 18)]):
-            for k in sorted(K): G.setdefault(re.search(r"_t(\d{7})", k)[1], {})[tag] = k          # a later creation time replaces an earlier one
+            for k in sorted(x for x in K if x.endswith(".h5")): G.setdefault(re.search(r"_t(\d{7})", k)[1], {})[tag] = k          # a later creation time replaces an earlier one
     return {t: g for t, g in sorted(G.items()) if len(g) == 3 and t < "1845000"}
 
 
