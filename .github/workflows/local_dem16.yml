@@ -1,0 +1,22 @@
+name: Copernicus GLO90 for local elevation matching
+on:
+  push:
+    branches: ['analysis/v16-local-habitat']
+    paths: ['scripts/local_dem16.py','.github/workflows/local_dem16.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  dem:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {k: [0,1,2,3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy requests
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay16}
+      - run: python -u scripts/local_dem16.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'glo16-${{ matrix.k }}', path: dem, if-no-files-found: error, retention-days: 7}
