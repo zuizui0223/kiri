@@ -1,0 +1,44 @@
+name: Slope cloud V2.0 files
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/slope-v20-files.yml', 'release/slope-cloud-v2.0/**']
+permissions: {contents: write, actions: read}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52300693324, name: cold-layers, path: cold}
+      - run: |
+          pip install -q rasterio numpy pandas matplotlib scipy; sudo apt-get update -qq; sudo apt-get install -y -qq r-cran-terra gdal-bin fonts-noto-cjk > /dev/null
+          mkdir -p pkg z19; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.9/slope-cloud-v1.9.zip; echo "39c3953902d99dcdd5fba6dc6e467d89463af3d8b2ae7a62b560b80067ae3de5  z.zip" | sha256sum -c; unzip -q -j z.zip -d z19; rm z.zip
+          cp z19/*.tif z19/validation_*.csv pkg/; cp cold/* pkg/; cp release/slope-cloud-v2.0/* pkg/
+          python - <<'P'
+          import numpy as np, rasterio as rio
+          rd = lambda f: (lambda s: (s.read().astype(float), s.descriptions, s.nodata, s.scales))(rio.open(f"pkg/{f}.tif"))
+          d, dn, nod, sc = rd("kiri_slope_cloud_500m_nov_apr_day"); m, mn, *_ = rd("kiri_slope_cloud_500m_nov_apr_day_by_month"); e, en, en0, _ = rd("kiri_slope_cloud_500m_nov_apr_equal_elevation_difference"); q, qn, *_ = rd("kiri_slope_cloud_500m_nov_apr_quality"); w, wn, *_ = rd("kiri_slope_cloud_500m_total_estimate"); z = rd("kiri_slope_cloud_500m_quality")[0][3] * 20
+          v = (d < 65535).all(0); land = w[0] < 65535; gap = abs(m.mean(0) - d[2])[v] / 100; print("OUT", dn, sc, mn, en, qn); print("OUT winter values: %d pixels, %.1f%% of the %d land pixels of the summer total; outside that land %d; same gaps in all bands %s, months %s" % (v.sum(), 100 * (v & land).sum() / land.sum(), land.sum(), (v & ~land).sum(), bool(((d < 65535).all(0) == (d < 65535).any(0)).all()), bool(((m < 65535).all(0) == v).all()))); print("OUT months against the half-year: largest gap %.2f points, above 0.1 in %d pixels; total below visible in %d pixels; visible plus hidden above 1 in %d" % (gap.max(), (gap > .1).sum(), (d[2] < d[0] - 1)[v].sum(), (d[0] + d[1] > 10001)[v].sum()))
+          print("OUT snow mark where there are values: max %d%%; check share %s; looks (median) %d; difference only at 200 m or higher %s; below 200 m checked pixels %d" % (q[1][v].max(), {int(i): round(float((q[0][v] == i).mean()), 3) for i in range(4)}, 20 * np.median(q[2][v]), bool((z[e[0] > -32768] >= 180).all()), int(((q[0] > 0) & (z < 180)).sum()))); la = 46 - (np.arange(4400) + .5) * .005; lo = 122 + (np.arange(5000) + .5) * .005; K = np.zeros(v.shape, bool); K[np.ix_((la > 30) & (la < 34), (lo > 129) & (lo < 132.2))] = True
+          for t, a in (("Japan", v & land), ("Kyushu", v & land & K), ("Kyushu above 600 m", v & land & K & (z >= 600))): print("OUT", t, "pixels", int(a.sum()), "winter total %.1f, summer total %.1f, winter minus summer %.1f (sd %.1f); correlation of the two %.2f; months" % (d[2][a].mean() / 100, w[0][a].mean() / 100, (d[2] - w[0])[a].mean() / 100, (d[2] - w[0])[a].std() / 100, np.corrcoef(d[2][a], w[0][a])[0, 1]), [round(x[a].mean() / 100, 1) for x in m])
+          from scipy.ndimage import label
+          for nm_, bad in (("total above 0.80", d[2] > 8000), ("total below 0.15", d[2] < 1500), ("visible above 0.60", d[0] > 6000), ("visible below 0.03", d[0] < 300), ("hidden above 0.50", d[1] > 5000)):
+              bad = bad & v; lb, c = label(bad, np.ones((3, 3))); I, J = np.nonzero(bad); big = np.argsort(-np.bincount(lb[bad]) if bad.any() else [0])[:5]; print("OUT odd pixels:", nm_, int(bad.sum()), "groups", c, "largest (size, lat, lon, elevation, snow %, low, hidden, total)", [(int((lb == k).sum()), round(46 - (I[lb[bad] == k].mean() + .5) * .005, 2), round(122 + (J[lb[bad] == k].mean() + .5) * .005, 2), int(z[lb == k].mean()), int(q[1][lb == k].mean()), *(round(x[lb == k].mean() / 1e4, 2) for x in d)) for k in big if k > 0])
+          P
+          cat > /tmp/cmp.py <<'P'
+          import pandas as pd, numpy as np
+          a, b = pd.read_csv("/tmp/a.csv"), pd.read_csv("/tmp/b.csv"); assert list(a.columns) == list(b.columns), (a.columns, b.columns); num = a.select_dtypes("number").columns; d = (a[num] - b[num]).abs().max(); print("columns", len(a.columns), "largest difference between Python and R %.5f" % d.max(), "same gaps", bool((a.isna() == b.isna()).all().all()), "same notes", bool((a.note.fillna("") == b.note.fillna("")).all()), bool((a.check_nov_apr_day.fillna("") == b.check_nov_apr_day.fillna("")).all())); print(a.filter(regex="^id$|nov_apr|day_total|total_may_oct|snow|note").T.to_string())
+          P
+          n=0; for f in z19/*.tif z19/validation*.csv; do cmp -s $f pkg/$(basename $f) && n=$((n+1)) || echo "OUT differs: $(basename $f)"; done; echo "OUT files identical to V1.9: $n of $(ls z19/*.tif z19/validation*.csv | wc -l)"
+          cd pkg; echo "OUT python"; python example.py | sed 's/^/OUT /'; echo "OUT R"; Rscript example.R 2>&1 | grep -v "^ *$" | tail -40 | sed 's/^/OUT /'
+          printf 'id,lon,lat,uncertainty_m\nA,130.505,30.336,30\nB,131.10,32.88,200\nC,130.86,31.93,2000\nsefuri,130.37,33.435,\nfuji,138.727,35.361,\nsea,130.0,31.0,10\nE,129.32,28.30,\n' > /tmp/p.csv; python kiri_points.py /tmp/p.csv /tmp/a.csv .; Rscript kiri_points.R /tmp/p.csv /tmp/b.csv .; python /tmp/cmp.py | sed 's/^/OUT /'
+          gdalinfo kiri_slope_cloud_500m_nov_apr_day.tif | grep -E "LAYOUT|Description|Scale" | sed 's/^/OUT /'
+          rm -rf __pycache__; sha256sum * > /tmp/S && mv /tmp/S SHA256SUMS.txt; sha256sum -c SHA256SUMS.txt | grep -vc OK | sed 's/^/OUT checksum problems: /' || true
+          ls -l | awk '{print "OUT", $5, $9}'
+      - run: |
+          python scripts/v20_preview.py; cd pv; git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "V2.0 pictures"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/slope-v20-preview
+      - uses: actions/upload-artifact@v4
+        with: {name: slope-cloud-v2.0, path: pkg, retention-days: 90, compression-level: 0}
