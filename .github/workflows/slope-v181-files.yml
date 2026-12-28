@@ -1,0 +1,38 @@
+name: Slope cloud V1.8.1 files
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/slope-v181-files.yml']
+permissions: {contents: write, actions: read}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52240977271, name: morning-afternoon-kept-mean, path: new}
+      - run: |
+          pip install -q rasterio numpy pandas matplotlib scipy; sudo apt-get update -qq; sudo apt-get install -y -qq r-cran-terra gdal-bin fonts-noto-cjk > /dev/null
+          mkdir -p pkg z18; curl -sSfL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.8/slope-cloud-v1.8.zip; echo "b51caa15ca815d506f431a0a1d769a0d38f3053065e71f62905c6c00e1819c32  z.zip" | sha256sum -c; unzip -q -j z.zip -d z18; rm z.zip
+          cp z18/*.tif z18/validation_*.csv pkg/; cp new/* pkg/; cp release/slope-cloud-v1.8.1/* pkg/
+          mkdir -p b; gdal_translate -q pkg/kiri_slope_cloud_100m.tif b/kiri_slope_cloud_v1_japan_100m.tif; python release/tools/check.py x pkg | grep -E "total|100 m band"
+          python - <<'P'
+          import numpy as np, rasterio as rio
+          with rio.open("pkg/kiri_slope_cloud_500m_total_by_month.tif") as m, rio.open("pkg/kiri_slope_cloud_500m_total_estimate.tif") as t, rio.open("pkg/kiri_slope_cloud_500m.tif") as w:
+              a, b, c = m.read().astype(float), t.read().astype(float), w.read(w.descriptions.index("warm") + 1).astype(float); v = b[0] < 65535; assert ((a < 65535).all(0) == v).all() and ((c < 65535) == v).all(); print("OUT mean of months against May-October, largest gap (points) %.3f; total minus hidden part minus warm %.3f" % (abs(a.mean(0) - b[0])[v].max() / 100, abs(b[0] - b[1] - c)[v].max() / 100))
+          with rio.open("pkg/kiri_slope_cloud_500m_total_morning_afternoon.tif") as m, rio.open("z18/kiri_slope_cloud_500m_total_morning_afternoon.tif") as o:
+              n, p = m.read().astype(float), o.read().astype(float); assert ((n[0] < 65535) == v).all(); e = 100 * 1e-4 * (n.mean(0) - b[0])[v]; q = 100 * 1e-4 * ((n[1] - n[0]) - (p[1] - p[0]))[v]; g = 1e-2 * (p.mean(0) - b[0])[v]; print("OUT mean of the two times minus total: V1.8.1 largest %.3f; V1.8 mean %.2f sd %.2f; change of the afternoon-minus-morning difference, largest %.3f, pixels changed by more than 0.05 points %d" % (abs(e).max(), g.mean(), g.std(), abs(q).max(), (abs(q) > .05).sum()))
+          P
+          cat > /tmp/cmp.py <<'P'
+          import pandas as pd, numpy as np
+          a, b = pd.read_csv("/tmp/a.csv"), pd.read_csv("/tmp/b.csv"); assert list(a.columns) == list(b.columns), (a.columns, b.columns); num = a.select_dtypes("number").columns; d = (a[num] - b[num]).abs().max(); print("largest difference between Python and R %.5f" % d.max(), "same gaps", bool((a.isna() == b.isna()).all().all()), "same notes", bool((a.note.fillna("") == b.note.fillna("")).all()), bool((a.check_500m == b.check_500m).all())); print(a.T.to_string())
+          P
+          n=0; for f in z18/*.tif z18/validation*.csv; do cmp -s $f pkg/$(basename $f) && n=$((n+1)) || echo "OUT differs: $(basename $f)"; done; echo "OUT files identical to V1.8: $n of $(ls z18/*.tif z18/validation*.csv | wc -l)"
+          cd pkg; echo "OUT python"; python example.py | sed 's/^/OUT /'; echo "OUT R"; Rscript example.R 2>&1 | sed 's/^/OUT /'
+          printf 'id,lon,lat,uncertainty_m\nA,130.505,30.336,30\nB,131.10,32.88,200\nC,130.86,31.93,2000\nsea,130.0,31.0,10\nE,129.32,28.30,\n' > /tmp/p.csv; python kiri_points.py /tmp/p.csv /tmp/a.csv .; Rscript kiri_points.R /tmp/p.csv /tmp/b.csv .; python /tmp/cmp.py | sed 's/^/OUT /'
+          gdalinfo kiri_slope_cloud_500m_total_morning_afternoon.tif | grep -E "LAYOUT|Description|Scale" | sed 's/^/OUT /'
+          sha256sum * > /tmp/S && mv /tmp/S SHA256SUMS.txt; sha256sum -c SHA256SUMS.txt | grep -vc OK | sed 's/^/OUT checksum problems: /' || true
+          ls -l | awk '{print "OUT", $5, $9}'; cat validation_total_morning_afternoon.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: slope-cloud-v1.8.1, path: pkg, retention-days: 90, compression-level: 0}
