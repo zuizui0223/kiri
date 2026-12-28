@@ -22,7 +22,7 @@ def main():
     for nm_, b, st, asp, size in (("kyushu", (129.2, 30.1, 132.2, 34.1), 2, 1.18, (17, 17.5)), ("japan", (128.6, 30, 146, 45.6), 6, 1.25, (20, 16))):
         w = np.s_[np.searchsorted(-lat, -b[3]):np.searchsorted(-lat, -b[1]):st, np.searchsorted(lon, b[0]):np.searchsorted(lon, b[2]):st]; X = {m: rd(*F[m])[w] for m in J}; lim = np.nanquantile(np.stack(list(X.values())), [.005, .995]); fig, ax = plt.subplots(3, 4, figsize=size, layout="constrained")
         for a, (m, k) in zip(ax.ravel(), J.items()): i = panel(a, X[m], land[w], f"{k}月", SEQ, lim, asp)
-        fig.colorbar(i, ax=ax, shrink=.5, location="bottom", label="低い雲の総量の推定（昼、%）" + ("" if nm_ == "kyushu" else "。灰色は雪のため値なし")); fig.savefig(f"pv/v20_{nm_}_months.png", dpi=66); plt.close(fig)
+        fig.colorbar(i, ax=ax, shrink=.5, location="bottom", label="低い雲の総量の推定（昼、%）" + ("" if nm_ == "kyushu" else "。灰色は雪のため値なし")); fig.savefig(f"pv/v20_{nm_}_months.png", dpi=66, bbox_inches="tight", pad_inches=.15); plt.close(fig)
     w = np.s_[np.searchsorted(-lat, -34.1):np.searchsorted(-lat, -30.1), np.searchsorted(lon, 129.2):np.searchsorted(lon, 132.2)]; night = Path("pkg/kiri_slope_cloud_500m_nov_apr_night.tif").exists(); d = {"夏半年（5〜10月）の昼": rd("kiri_slope_cloud_500m_total_estimate", "total_low_cloud_estimate")[w], "冬半年（11〜4月）の昼": rd("kiri_slope_cloud_500m_nov_apr_day", "day_total_nov_apr")[w], "夏半年の夜（1時40分ごろ）": rd("kiri_slope_cloud_500m_night", "night_total")[w]}
     if night: d["冬半年の夜（1時40分ごろ）"] = rd("kiri_slope_cloud_500m_nov_apr_night", "night_total_nov_apr")[w]
     e = {"夏半年の昼：同じ標高での差": rd("kiri_slope_cloud_500m_equal_elevation_difference", "warm_minus_local_mean_at_same_elevation")[w], "冬半年の昼：同じ標高での差": rd("kiri_slope_cloud_500m_nov_apr_equal_elevation_difference", "day_low_nov_apr_minus_local_mean_at_same_elevation")[w], "夏半年の夜：同じ標高での差": rd("kiri_slope_cloud_500m_night_equal_elevation_difference", "night_low_minus_local_mean_at_same_elevation")[w]}
@@ -30,7 +30,7 @@ def main():
     n = len(d); fig, ax = plt.subplots(2, n, figsize=(5.4 * n, 15), layout="constrained"); lim = np.nanquantile(np.stack(list(d.values())), [.005, .995]); h = np.ceil(np.nanquantile(abs(np.stack(list(e.values()))), .985))
     for a, (t, x) in zip(ax[0], d.items()): i = panel(a, x, land[w], t, SEQ, lim, 1.18)
     for a, (t, x) in zip(ax[1], e.items()): j = panel(a, x, land[w], t, DIV, (-h, h), 1.18)
-    fig.colorbar(i, ax=ax[0], shrink=.6, location="bottom", label="低い雲の総量の推定（%）"); fig.colorbar(j, ax=ax[1], shrink=.6, location="bottom", label="ポイント（橙＝まわりの同じ標高より多い。灰色は標高200 m未満）"); fig.savefig("pv/v20_kyushu_seasons.png", dpi=62)
+    fig.colorbar(i, ax=ax[0], shrink=.6, location="bottom", label="低い雲の総量の推定（%）"); fig.colorbar(j, ax=ax[1], shrink=.6, location="bottom", label="ポイント（橙＝まわりの同じ標高より多い。灰色は標高200 m未満）"); fig.savefig("pv/v20_kyushu_seasons.png", dpi=62, bbox_inches="tight", pad_inches=.15)
 
 
 if __name__ == "__main__": main()

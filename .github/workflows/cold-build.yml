@@ -30,3 +30,4 @@ jobs:
       - run: python -u -W ignore scripts/cold_build.py build pkg; ls -l pkg
       - uses: actions/upload-artifact@v4
         with: {name: cold-layers, path: pkg, retention-days: 90, if-no-files-found: error}
+# rebuilt: 255 where the snow mark is unknown
