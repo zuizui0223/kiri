@@ -25,4 +25,6 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 52257402369, name: night-metar, path: mt}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52257997598, pattern: 'nb-2023-*', path: nb}
-      - run: python -u -W ignore scripts/night_dev2.py
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039355329, name: v131-y-2023, path: y}
+      - run: python -u -W ignore scripts/night_dev3.py
