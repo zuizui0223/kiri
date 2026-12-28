@@ -1,0 +1,38 @@
+name: Kiri V1.6 versus EarthEnv spatial distribution test
+on:
+  push:
+    branches: ['analysis/v16-earthenv-sdm']
+    paths: ['scripts/sdm16.py','.github/workflows/sdm16.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1', MKL_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio scikit-learn==1.7.2 pyproj
+      - run: |
+          curl -fsSL --retry 4 https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.6/slope-cloud-v1.6.zip -o k.zip
+          echo "4ecf6a68d6726acf3b130230fedb36b0af4d7e2539d14207110c18c773ab00c0  k.zip" | sha256sum -c -
+          unzip -q k.zip -d v16f
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50450289907, name: jp-records, path: st16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51495987165, name: fog-records, path: tax16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-records, path: bio16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay16}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52211800910 --jq .status)" = completed ]; do sleep 15; done
+          gh run download 52211800910 -p 'ee16-*' --dir inputs
+          mkdir ee && cp inputs/*/*.npy ee/
+          test $(ls ee|wc -l) -eq 12
+      - run: python -u scripts/sdm16.py
+      - uses: actions/upload-artifact@v4
+        with: {name: sdm16-results, path: out, if-no-files-found: error}
