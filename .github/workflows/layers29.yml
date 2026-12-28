@@ -1,0 +1,20 @@
+name: Vertical intersection inputs at Japan and Taiwan mountain stations
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/layers29.py','.github/workflows/layers29.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas xarray zarr gcsfs requests rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, name: sc-stations, path: st}
+      - run: python -u scripts/layers29.py
+      - uses: actions/upload-artifact@v4
+        with: {name: layers29, path: out, if-no-files-found: error}
