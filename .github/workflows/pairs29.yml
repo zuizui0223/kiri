@@ -1,0 +1,22 @@
+name: Fog profile support and matched control comparison
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/pairs29.py','.github/workflows/pairs29.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests scipy scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52254116138, pattern: 'case29-*', merge-multiple: true, path: data}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52253446478, name: layers29-0, path: terrain}
+      - run: python -u scripts/pairs29.py
+      - uses: actions/upload-artifact@v4
+        with: {name: pairs29, path: res, if-no-files-found: error}
