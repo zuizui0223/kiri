@@ -9,7 +9,7 @@ env:
   GH_TOKEN: '${{ github.token }}'
   PK: 'numpy pandas scipy requests rasterio pyproj matplotlib mgrs h5py xarray "zarr>=3" gcsfs fsspec aiohttp beautifulsoup4 scikit-learn==1.7.2 pillow joblib shapely'
 jobs:
-  count:
+  score:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -18,7 +18,30 @@ jobs:
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52039355329, pattern: 'v131-y-*', path: y}
-      - run: df -h / | tail -1; python -u -W ignore scripts/cold_day.py count
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52292533547, name: cold-counts, path: cd}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52217231053, pattern: 'ee-*', path: ee}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52291391751, pattern: 'eew-*', path: ee}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52292201800, pattern: 'oc-*', path: oc}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52213581546, name: slope-cloud-v1.7, path: z17}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52210644006, pattern: 'cnt-*', path: cnt}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52112372802, pattern: 'sy-*', path: o}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52113738309, name: sy-hill, path: o/hill}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52089736198, name: fixed-comparison, path: fx}
+      - run: |
+          ln -s z17 z16; ln -s z17 z132; python -u -W ignore scripts/cold_day.py score
       - uses: actions/upload-artifact@v4
-        with: {name: cold-counts, path: cd, retention-days: 90, if-no-files-found: error}
+        with: {name: cold-day-fields, path: cd/fields.npz, retention-days: 90, if-no-files-found: error}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Cold half-year, daytime: checks"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/cold-day
