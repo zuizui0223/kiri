@@ -48,7 +48,7 @@ p['water']*=p.height_weight
 p['humid']*=p.height_weight
 p['contact']=p.base*p.humid*(1-np.exp(-p.water))
 flow=pd.concat([read(x) for x in sorted(Path('flow').glob('flow*.csv.gz'))],ignore_index=True)
-flow['t']=pd.to_datetime(flow.t,utc=True)
+flow['t']=pd.to_datetime(flow.t,utc=True,format="ISO8601")
 p=p.merge(flow,on=keys,validate='one_to_one').join(s.K,on='sid')
 assert len(p)==240*len(s) and p.upcloud.notna().all()
 # Relative proxies, not event labels or reconstructed local observations.
