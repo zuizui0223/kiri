@@ -1,0 +1,36 @@
+name: Winter cloud in the mountains, Landsat and Sentinel-2
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/winterfine-data.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: winterfine-data, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs shapely'
+jobs:
+  area:
+    strategy: {fail-fast: false, matrix: {k: [yakushima, kyushu, sobo, kirishima, hikosan, kuju, amami, odai, koya, karst, ishizuchi, tsurugi, tanzawa, abukuma, sefuri, unzen, osuzu, osumi, shibi, ichifusa, kunisaki, amakusa, amagi]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/winterfine.py area ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'wf-${{ matrix.k }}', path: w, retention-days: 90, if-no-files-found: error}
+  hours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039355329, pattern: 'v131-y-*', path: y}
+      - run: python -u -W ignore scripts/winterfine.py hours
+      - uses: actions/upload-artifact@v4
+        with: {name: winter-hours, path: hr, retention-days: 90, if-no-files-found: error}
