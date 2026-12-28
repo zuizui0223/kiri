@@ -1,0 +1,54 @@
+name: Night rule by month
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/night-by-month.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: night-by-month, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj matplotlib mgrs h5py xarray "zarr>=3" gcsfs fsspec aiohttp beautifulsoup4 scikit-learn==1.7.2 pillow joblib shapely'
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52269704004, pattern: 'nst-*', path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52269704004, pattern: 'nyn-*', path: yn}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52257402369, pattern: 'nx-*', path: nx}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52257402369, name: night-metar, path: mt}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039355329, pattern: 'v131-y-202[3-6]', path: y}
+      - run: python -u -W ignore scripts/night_by_month.py
+  cold:
+    env: {SEASON: cold}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52296923418, pattern: 'cst-*', path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52296923418, pattern: 'cyn-*', path: yn}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52292201800, pattern: 'cx-*', path: nx}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52292201800, name: cold-metar, path: mt}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52039355329, pattern: 'v131-y-202[3-6]', path: y}
+      - run: python -u -W ignore scripts/night_by_month.py
