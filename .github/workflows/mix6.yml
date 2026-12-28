@@ -1,0 +1,38 @@
+name: Leave region and year out for adaptive physical weighting
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/mix6.py','.github/workflows/mix6.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52224771030, name: airport26, path: airport}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52225080201, name: external17, path: ext}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52229228579, name: budget26, path: wx}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52229266638, name: dem26, path: dem}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52228402277, name: slope-cloud-v1.8, path: v18}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52238481336, name: airport-2020-2025, path: prev}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52240425207, name: spring20, path: spring}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52240387502, pattern: 'era-*', path: annual, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52240977271, name: morning-afternoon-kept-mean, path: v181}
+      - run: |
+          export OPENBLAS_NUM_THREADS=1
+          python -u scripts/mix6.py annual
+      - uses: actions/upload-artifact@v4
+        with: {name: mix6, path: results, if-no-files-found: error}
