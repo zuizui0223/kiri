@@ -1,0 +1,11 @@
+period,stations,n,map_mean_absolute_error_points,map_bias_points,simple_alternative_error_points,interpolated_alternative_error_points,earthenv_plus_elevation_plus_interpolation_error_points
+November-April,all stations,88,2.2,0.1,5.95,4.57,3.02
+November-April,Kyushu (30-34N),22,2.23,0.6,4.9,4.93,2.67
+November-April,400 m or higher,5,3.59,2.5,4.97,4.74,3.82
+November-April,Nansei Islands (south of 30N),5,2.76,-1.2,15.27,13.25,5.69
+November-April,rest of Japan,61,2.15,-0.0,5.56,3.73,2.93
+"six months, one by one",all stations,75,2.76,,4.0,3.16,
+"six months, one by one",Kyushu (30-34N),17,3.37,,4.59,3.94,
+"six months, one by one",400 m or higher,5,4.89,,4.91,4.92,
+"six months, one by one",Nansei Islands (south of 30N),5,3.17,,3.64,3.22,
+"six months, one by one",rest of Japan,53,2.53,,3.84,2.91,

@@ -9,21 +9,7 @@ env:
   GH_TOKEN: '${{ github.token }}'
   PK: 'numpy pandas scipy requests rasterio pyproj matplotlib mgrs h5py xarray "zarr>=3" gcsfs fsspec aiohttp beautifulsoup4 scikit-learn==1.7.2 pillow joblib shapely'
 jobs:
-  parity:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: eval pip install -q $PK
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52039355329, pattern: 'v131-y-*', path: y}
-      - run: python -u -W ignore scripts/cold_month.py parity
-      - uses: actions/upload-artifact@v4
-        with: {name: cold-parity, path: cd2, retention-days: 90, if-no-files-found: error}
   months:
-    needs: parity
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -36,7 +22,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52292533547, name: cold-counts, path: cd}
       - uses: actions/download-artifact@v4
-        with: {name: cold-parity, path: cd2}
+        with: {github-token: '${{ github.token }}', run-id: 52293875770, name: cold-parity, path: cd2}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52292201800, pattern: 'oc-*', path: oc}
       - run: python -u -W ignore scripts/cold_month.py months
