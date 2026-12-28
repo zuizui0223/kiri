@@ -2,6 +2,7 @@
 def diagnose(e,s):
  from scipy.spatial import cKDTree
  h=e['hourly']
+ e['w']=h  # q() needs the original hourly pressure index.
  stations=h.station.unique()
  times=h.time.unique()
  N=len(stations);L=len(times)
@@ -24,6 +25,7 @@ def diagnose(e,s):
  dh=grid(e['lift'])
  gap=125*grid((h.temperature_2m-h.dew_point_2m).clip(lower=0))-dh
  qs=grid(e['q'](h.temperature_2m))-grid(e['terrain'])
+ assert np.isfinite(up+qs).all()
  excess=up-qs
  source=np.maximum(excess,0)
  sunlight=grid(e['sun'])
