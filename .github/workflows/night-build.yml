@@ -24,6 +24,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52257402369, name: night-metar, path: mt}
       - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52263719302, pattern: 'nb-*', path: nb}
+      - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52257402369, pattern: 'on-*', path: on}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52213581546, name: slope-cloud-v1.7, path: z17}
