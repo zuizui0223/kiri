@@ -58,6 +58,7 @@ def table(key):
     zz = np.stack([agg(Z[..., i])[0] for i in range(Z.shape[-1])], -1); fw = (S["open"] < .05) & (S["water"] < .02) & (z >= 200); b5 = T["block"].ravel(); _, b5 = np.unique(b5, return_inverse=True)
     for k in M:                                                                     # the same from the map alone: terrain formula fitted on the pixels with less than 5 % open land
         v = T["v " + k]; o = (fw & np.isfinite(v)).ravel(); nb = b5.max() + 1; bb = b5[o]; X = np.stack([demean(zz[..., i].ravel()[o], bb, nb) for i in range(zz.shape[-1])], -1); d = demean(v.ravel()[o].astype(np.float64), bb, nb); c = np.linalg.solve(X.T @ X + 1e-3 * len(X) * np.eye(X.shape[1]), X.T @ d); T["s " + k] = v - zz @ c
+    La, Lb, Qa, Qb = (ref(x)[0] for x in (g["ls_a"], g["ls_b"], O["l8q_a"], O["l8q_b"])); T.update({"La": La, "Lb": Lb, "Lq": Lq, "Qa": Qa, "Qb": Qb}); T.update({f"T{i}": zz[..., i] for i in range(zz.shape[-1])})
     return pd.DataFrame({k: (np.ravel(v) if not np.isscalar(v) else v) for k, v in T.items()})
 
 
@@ -95,4 +96,29 @@ def score():
     json.dump(dict(V=V, J=J), open("res/verdict.json", "w"), ensure_ascii=False, indent=1, default=float); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
-if __name__ == "__main__": wc() if sys.argv[1] == "wc" else score()
+
+def more():
+    """After seeing the result (description only): agreement on land with and without trees, offsets after controlling terrain, offsets by the share of open land."""
+    f.RG.update(md.AR); rng = np.random.default_rng(0); A = pd.concat([table(k).assign(dev=k in md.A13) for k in md.AR], ignore_index=True); E = A[A.ok]; TT = [c for c in A if c[0] == "T" and c[1:].isdigit()]; MP = [c[2:] for c in A if c.startswith("v ")]; F = lambda a, b, c: f"{a:+.1f}（{b:+.1f}〜{c:+.1f}）"; Path("res2").mkdir(exist_ok=True)  # noqa: E731
+    o = ["# 森林以外のずれ：追加の集計（結果を見た後の記述。判定には使わない）", "", "43山域すべて。正解は、同じ500 m画素の中の森林の部分だけのLandsat 8・9号（地形の補正つき）。", "", "## 1. 周囲約2.5 kmとの差の相関：森林の画素と、森林以外を含む画素", "", "|500 m画素の種類|画素|山域|正解|標高|500 m版 10:30|100 m版（500 m平均）|正解の信頼性|雑音補正（100 m版）|正解の差のSD（ポイント）|", "|---|---:|---:|---|" + "---:|" * 6]
+    for nm, lo, hi in (("森林以外5%未満", -1, .05), ("5〜20%", .05, .2), ("20〜50%", .2, .5), ("50%以上", .5, 2)):
+        for rf, L, a, b in (("kiriの規則", "L", "La", "Lb"), ("CFMask", "Lq", "Qa", "Qb")):
+            R = []
+            for k, d in E.groupby("region"):
+                need = [L, a, b, "z", "v 500 m版 10:30時", "v 100 m版 10:30"]; d = d[np.isfinite(d[need]).all(axis=1)]; _, bl = np.unique(d.block, return_inverse=True); nb = bl.max() + 1; q = ((d.open >= lo) & (d.open < hi)).to_numpy() & (np.bincount(bl)[bl] >= 4)
+                if q.sum() < 60: continue
+                X = {c: demean(d[c].to_numpy(float), bl, nb)[q] for c in need}; c = lambda x, y: float((X[x] * X[y]).mean() / np.sqrt((X[x] ** 2).mean() * (X[y] ** 2).mean())); r = max(c(a, b), 1e-3); R.append((int(q.sum()), c("z", L), c(need[4], L), c(need[5], L), 2 * r / (1 + r), 100 * np.sqrt((X[L] ** 2).mean())))  # noqa: E731
+            if not R: o.append(f"|{nm}|0|0|{rf}|" + "—|" * 6); continue
+            R = np.array(R); w = R[:, 0] / R[:, 0].sum(); m = w @ R; o.append(f"|{nm}|{int(R[:, 0].sum()):,}|{len(R)}|{rf}|{m[1]:.2f}|{m[2]:.2f}|{m[3]:.2f}|{m[4]:.2f}|{m[3] / m[4] ** .5:.2f}|{m[5]:.1f}|")
+    o += ["", "画素数で重みをつけた山域の平均。", "", "## 2. 500 m画素の地形（標高など）の影響も引いた後のずれ（その土地が100%の時、ポイント）", "", "|地図|正解|森林以外|農地|草地・低木|裸地・市街地など|", "|---|---|---:|---:|---:|---:|"]
+    for v in ("500 m版 10:30時", "100 m版 10:30"):
+        for rf, L in (("kiriの規則", "L"), ("CFMask", "Lq")): G = E.assign(yy=E["v " + v] - E[L]); a, b = fit(G, "yy", ["open"] + TT, rng), fit(G, "yy", ["crop", "grass", "bare"] + TT, rng); o.append(f"|{v}|{rf}|{F(a[0][0], a[1][0], a[2][0])}|" + "|".join(F(b[0][i], b[1][i], b[2][i]) for i in range(3)) + "|")
+    H = A[(A.water < .02) & (A.z >= 200)]; o += ["", "## 3. 地図だけから測ったずれ：森林以外の割合ごと（正解は使わない。周囲2.5 kmの森林の画素と地形の式からの差、ポイント）", "", "|地図|20〜50%|50〜80%|80%以上|80%以上のうち農地|80%以上のうち草地・低木|80%以上のうち裸地・市街地など|", "|---|" + "---:|" * 6]; bins = [("p1", (H.open >= .05) & (H.open < .2)), ("p2", (H.open >= .2) & (H.open < .5)), ("p3", (H.open >= .5) & (H.open < .8)), ("p4", H.open >= .8)]; G = H.assign(**{k: v.astype(float) for k, v in bins}); top = G[["crop", "grass", "bare"]].idxmax(axis=1)
+    for k in ("crop", "grass", "bare"): G["p4" + k] = G.p4 * (top == k)
+    for v in MP: a, b = fit(G, "s " + v, ["p1", "p2", "p3", "p4"], rng), fit(G, "s " + v, ["p1", "p2", "p3", "p4crop", "p4grass", "p4bare"], rng); o.append(f"|{v}|" + "|".join(F(a[0][i], a[1][i], a[2][i]) for i in (1, 2, 3)) + "|" + "|".join(F(b[0][i], b[1][i], b[2][i]) for i in (3, 4, 5)) + "|")
+    o += ["", f"80%以上の画素：{int(G.p4.sum()):,}（農地 {int(G.p4crop.sum()):,}、草地・低木 {int(G.p4grass.sum()):,}、裸地・市街地など {int(G.p4bare.sum()):,}）"]; hi = H[H.z >= 1500]; o.append(f"標高1,500 m以上で森林以外が80%以上の画素：{int((hi.open >= .8).sum()):,}")
+    for v in ("500 m版 10:30時", "100 m版 10:30") if (G.z >= 1200).sum() > 5000 else (): a = fit(G[G.z >= 1200], "s " + v, ["p1", "p2", "p3", "p4"], rng); o.append(f"- 標高1,200 m以上だけ、{v}：20〜50% {F(a[0][1], a[1][1], a[2][1])}、50〜80% {F(a[0][2], a[1][2], a[2][2])}、80%以上 {F(a[0][3], a[1][3], a[2][3])}（{len(a[4])}山域）")
+    Path("res2/README_more.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
+if __name__ == "__main__": wc() if sys.argv[1] == "wc" else more() if sys.argv[1] == "more" else score()

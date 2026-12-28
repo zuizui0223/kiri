@@ -30,9 +30,8 @@ jobs:
           for k in teshio shiretoko yurappu goyo abukuma myoko nogo koya daisen nishichugoku karst fuji kuju amami; do gh run download 52098907766 -n h14-$k -D f/h14-$k; done
           [ $(find f -name 'f_*.npz' | wc -l) = 43 ]; [ $(find l -name 'l_*.npz' | wc -l) = 43 ]
           curl -fsSL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.5/slope-cloud-v1.5.zip; unzip -q -j z.zip -d z15; rm z.zip
-          python -u -W ignore scripts/openland.py wc && python -u -W ignore scripts/openland.py score
-      - uses: actions/upload-artifact@v4
-        with: {name: openland-wc, path: w, retention-days: 90}
+          gh run download 52206329178 -n openland-wc -D w
+          python -u -W ignore scripts/openland.py more && python -u -W ignore scripts/openland.py score && cp res2/* res/
       - uses: actions/upload-artifact@v4
         with: {name: openland-score, path: res, retention-days: 90}
       - run: |
