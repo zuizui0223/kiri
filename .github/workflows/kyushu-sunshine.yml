@@ -1,4 +1,4 @@
-name: Kyushu sunshine check
+name: Kyushu sunshine check  # 2
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
