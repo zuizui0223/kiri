@@ -36,9 +36,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52089736198, name: fixed-comparison, path: fx}
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk > /dev/null; ln -s z17 z16; ln -s z17 z132; python -u -W ignore scripts/night_map.py build pkg; ls -l pkg pv
+          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk > /dev/null; ln -s z17 z16; ln -s z17 z132; python -u -W ignore scripts/night_map.py diagnose; mkdir -p pkg; echo x > pkg/x
       - uses: actions/upload-artifact@v4
         with: {name: night-maps, path: pkg, retention-days: 90, if-no-files-found: error}
       - run: |
           cd pv; git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A; git commit -qm "Night-time low cloud: pictures"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/night-preview
+          git add -A; git commit -qm "Night-time low cloud: pictures"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/night-diagnose
