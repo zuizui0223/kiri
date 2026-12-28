@@ -56,10 +56,10 @@ def match(tax,setting):
  if setting!='all_land':
   a=a[(a.amq==1)&(a.pmq==1)]
   b=b[(b.amq==1)&(b.pmq==1)]
- if setting in ['precise250','precise100','known1km']:
-  lim={'precise250':250,'precise100':100,'known1km':1000}[setting]
+ if setting in ['random250','random1km','precise250','precise100','known1km','random250','random1km']:
+  lim={'random250':250,'random1km':1000,'precise250':250,'precise100':100,'known1km':1000}[setting]
   a=a[a.unc.between(1,lim)]
-  if setting!='known1km':b=b[b.unc.between(1,lim)]
+  if setting.startswith('precise'):b=b[b.unc.between(1,lim)]
  if setting.startswith('random'):b=b[b.block.isin(a.block)]
  a=a.reset_index(drop=True);b=b.reset_index(drop=True)
  tree=cKDTree(b[['x','y']].values)
@@ -87,7 +87,7 @@ def match(tax,setting):
    ix.append(k);used.add(A[k]);taken.add(B[k])
  return a.iloc[A[ix]],b.iloc[B[ix]],dz[ix],dist[ix]
 
-R=[];N=[]
+R=[];N=[];splits=[]
 for tax in ['fern','lichen']:
  for setting in ['target','random','tight','random_tight','same_source','all_land','wide','precise100','precise250','known1km']:
   p=match(tax,setting)
@@ -98,26 +98,32 @@ for tax in ['fern','lichen']:
   print(tax,setting,len(a),m)
   N.append(dict(taxon=tax,setting=setting,pairs=len(a),blocks=m,dz=np.median(dz),maxdz=dz.max(),distance=np.median(dist),within250=((a.unc.between(1,250)).sum()),ee_ties=(a.ee.values==b.ee.values).sum()))
   if m<5 or len(a)<20:continue
-  folds={v:k%5 for k,v in enumerate(np.random.default_rng(16).permutation(ub))}
-  f=np.array([folds[t] for t in block])
-  C=['z','tas_jja','pr_jja','tas_djf','pr_djf']
-  M={'climate':[],'EE':['ee'],'100':['am'],'250':['pm'],'both':['am','pm'],'EE_both':['ee','am','pm'],'diff':['amd','pmd']}
-  result={}
-  for key,cols in M.items():
-   cols=C+cols
-   x=a[cols].values-b[cols].values
-   pred=np.zeros(len(x))
-   for k in range(5):
-    tr=f!=k
-    scale=x[tr].std(axis=0);xx=x/np.where(scale>1e-9,scale,1)
-    clf=LogisticRegression(C=.1,fit_intercept=False,max_iter=500)
-    clf.fit(np.vstack([xx[tr],-xx[tr]]),np.repeat([1,0],tr.sum()))
-    pred[~tr]=clf.decision_function(xx[~tr])
-   result[key]=pd.DataFrame(dict(win=(pred>0)+.5*(pred==0),loss=np.logaddexp(0,-pred),block=block)).groupby('block').mean()
+  for seed in range(16,36 if setting in ['target','tight','random','random250','random1km'] else 17):
+   folds={v:k%5 for k,v in enumerate(np.random.default_rng(seed).permutation(ub))}
+   f=np.array([folds[t] for t in block])
+   C=['z','tas_jja','pr_jja','tas_djf','pr_djf']
+   M={'climate':[],'EE':['ee'],'100':['am'],'250':['pm'],'both':['am','pm'],'EE_both':['ee','am','pm'],'diff':['amd','pmd']}
+   result={}
+   for key,cols in M.items():
+    cols=C+cols
+    x=a[cols].values-b[cols].values
+    pred=np.zeros(len(x))
+    for k in range(5):
+     tr=f!=k
+     scale=x[tr].std(axis=0);xx=x/np.where(scale>1e-9,scale,1)
+     clf=LogisticRegression(C=.1,fit_intercept=False,max_iter=500)
+     clf.fit(np.vstack([xx[tr],-xx[tr]]),np.repeat([1,0],tr.sum()))
+     pred[~tr]=clf.decision_function(xx[~tr])
+    result[key]=pd.DataFrame(dict(win=(pred>0)+.5*(pred==0),loss=np.logaddexp(0,-pred),block=block)).groupby('block').mean()
+   for key,t in result.items():
+    splits.append(dict(taxon=tax,setting=setting,seed=seed,model=key,accuracy=t.win.mean(),delta=(t.win-result['EE'].win).mean(),delta_loss=(t.loss-result['EE'].loss).mean()))
+   if seed==16:original=result
+  result=original
   for k,t in result.items():
    delta=t-result['EE']
    lo,hi=np.quantile(np.random.default_rng(16).choice(delta.win.values,(5000,m)).mean(1),[.025,.975])
    R.append(dict(taxon=tax,setting=setting,model=k,pairs=len(a),blocks=m,accuracy=t.win.mean(),loss=t.loss.mean(),delta=delta.win.mean(),lo=lo,hi=hi,delta_loss=delta.loss.mean(),pair_accuracy=np.average(t.win,weights=np.unique(block,return_counts=True)[1])))
 pd.DataFrame(R).to_csv(out/'scores.csv',index=False)
 pd.DataFrame(N).to_csv(out/'coverage.csv',index=False)
+pd.DataFrame(splits).to_csv(out/'splits.csv',index=False)
 assert len(R)
