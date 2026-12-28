@@ -1,4 +1,4 @@
-name: Night low cloud maps
+name: Night low cloud maps, final
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
