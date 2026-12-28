@@ -120,4 +120,25 @@ def e3():
     Path("res").mkdir(exist_ok=True); json.dump(res, open("res/verdict_e3.json", "w")); Path("res/README_e3.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
-if __name__ == "__main__": dict(fetch=fetch, score=score, e3=e3)[sys.argv[1]]()
+
+def e3map(new, out):
+    """Apply E3 to the maps: six months, their mean, and the same May-October shift for 09:00 and 15:00."""
+    import rasterio as rio, rasterio.shutil, kyushu_month as km, kyushu_budget as kb, slope_japan as sj  # noqa: F401
+    from scipy.ndimage import map_coordinates as mc
+    J = json.load(open(glob.glob("e3/**/verdict_e3.json", recursive=True)[0])); assert J["ok"]; L, k, el = J["best"]; S, F, hz, P, M7, HM, M, zz, q = inputs(); s, a = kb.stations(); s = s[s.ky].reset_index(drop=True); t = a[a.h.isin([9, 15])].pivot_table(index="STATION", columns="m", values="mean").reindex(s.STATION)[list(range(5, 11))].to_numpy(); Q = s[["lat", "lon"]].to_numpy(); D = km.km(P, Q); near = D.argmin(1); co = np.flatnonzero((D.min(1) <= 5) & (abs(S.z.to_numpy() - s.z.to_numpy()[near]) <= 100) & np.isfinite(t[near]).all(1)); n6 = np.tile(np.arange(6), len(co)); X = np.column_stack([np.eye(6)[n6], t[near[co]].ravel(), HM[co].ravel(), np.repeat(hz[co], 6)]); c = np.linalg.lstsq(X, F[co].ravel(), rcond=None)[0]; T = (F - c[:6] - c[7] * HM - c[8] * hz[:, None]) / c[6]; R = T - M7; z = S.z.to_numpy() / 1000; b = np.linalg.lstsq(np.column_stack([np.ones(len(z)), z]), R, rcond=None)[0][1] if el else np.zeros(6)
+    la, lo = np.arange(34.6, 29.39, -.02), np.arange(128.4, 132.81, .02); N = np.stack(np.meshgrid(la, lo, indexing="ij"), -1).reshape(-1, 2); w = np.exp(-km.km(N, P) ** 2 / 2 / L ** 2); C = ((w @ (R - z[:, None] * b)) / (w.sum(1)[:, None] + k)).reshape(len(la), len(lo), 6); lat = sj.N - (np.arange(sj.NR) + .5) * sj.D; lon = sj.W + (np.arange(sj.NC) + .5) * sj.D; i0, i1 = np.searchsorted(-lat, [-34.31, -29.69]); j0, j1 = np.searchsorted(lon, [128.69, 132.51]); wn = np.s_[i0:i1, j0:j1]; LA, LO = np.meshgrid(lat[i0:i1], lon[j0:j1], indexing="ij"); tp = lambda x, u, v: np.clip((x - u + .3) / .3, 0, 1) * np.clip((v + .3 - x) / .3, 0, 1); W = tp(LA, 30, 34) * tp(LO, 129, 132.2); ij = [(34.6 - LA) / .02, (LO - 128.4) / .02]; zg = np.clip(np.nan_to_num(zz[wn]) / 1000, 0, z.max())  # noqa: E731
+    G = [((mc(C[..., m].astype(np.float32), ij, order=1) + zg * b[m]) * W).astype(np.float32) for m in range(6)]; o = Path(out); o.mkdir(exist_ok=True); print("OUT stations", len(S), "highest %.0f m" % (1000 * z.max()), "elevation term by month (points per km)", (100 * b).round(1).tolist())
+    def put(name, bands, desc, meta):
+        with rio.open("t.tif", "w", driver="GTiff", width=sj.NC, height=sj.NR, count=len(bands), dtype="uint16", crs="EPSG:4326", transform=rio.transform.from_origin(sj.W, sj.N, sj.D, sj.D), nodata=65535, compress="deflate") as x:
+            for i, (v, d) in enumerate(zip(bands, desc), 1): x.write(np.where(np.isfinite(v), np.round(np.clip(np.nan_to_num(v), 0, 1) * 1e4), 65535).astype(np.uint16), i); x.set_band_description(i, d)
+            x.scales = [1e-4] * len(bands)
+        rio.shutil.copy("t.tif", o / name, driver="COG", compress="DEFLATE", predictor="YES", overview_resampling="average")
+    def rd(f):
+        with rio.open(f) as r: return [np.where((x := r.read(i)) == 65535, np.nan, x * 1e-4).astype(np.float32) for i in range(1, r.count + 1)], r.descriptions
+    X6, d6 = rd("z17/kiri_slope_cloud_500m_total_by_month.tif"); (tot, part), dt = rd("z17/kiri_slope_cloud_500m_total_estimate.tif"); (am, pm_), dh = rd(glob.glob("mp/**/kiri_slope_cloud_500m_total_morning_afternoon.tif", recursive=True)[0]); warm = tot - part; old = tot.copy()
+    for m in range(6): X6[m][wn] += G[m]
+    g = np.mean(G, 0); [x[wn].__iadd__(g) for x in (tot, am, pm_)]; part = np.maximum(tot - warm, 0); put("kiri_slope_cloud_500m_total_by_month.tif", X6, d6, None); put("kiri_slope_cloud_500m_total_estimate.tif", [tot, part], dt, None); put("kiri_slope_cloud_500m_total_morning_afternoon.tif", [am, pm_], dh, None); K = np.isfinite(tot[wn]) & (W == 1)
+    for a_, b_ in ((0, 200), (200, 600), (600, 1000), (1000, 2000)): m = K & (zz[wn] >= a_) & (zz[wn] < b_); print("OUT Kyushu", f"{a_}-{b_} m", int(m.sum()), "total %.1f%% (V1.7 %.1f%%), months" % (100 * tot[wn][m].mean(), 100 * old[wn][m].mean()), [round(float(100 * x[wn][m].mean()), 1) for x in X6], "change by month", [round(float(100 * x[m].mean()), 1) for x in G])
+
+
+if __name__ == "__main__": e3map(None, sys.argv[2]) if sys.argv[1] == "e3map" else dict(fetch=fetch, score=score, e3=e3)[sys.argv[1]]()
