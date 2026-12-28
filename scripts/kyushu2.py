@@ -96,4 +96,56 @@ def build(out):
     rio.shutil.copy("t.tif", o / "kiri_slope_cloud_500m_total_morning_afternoon.tif", driver="COG", compress="DEFLATE", predictor="YES", overview_resampling="average")
 
 
-if __name__ == "__main__": build(sys.argv[2]) if sys.argv[1:2] == ["build"] else hourslope() if sys.argv[1:2] == ["hours"] else main()
+
+def bases():
+    """Old base of the early-afternoon map and the two candidates for 13:00, 500 m grid."""
+    import rasterio as rio, composite as cp
+    a, b = km.pub("warm_1200", "warm_1500"); p3 = (a + b) / 2; c1 = (2 * a + b) / 3
+    with rio.open("z17/kiri_slope_cloud_hourly_500m.tif") as r: g = np.where((x := r.read(r.descriptions.index("low_1300") + 1)) == -32768, np.nan, x * 1e-4).astype(np.float32)
+    return p3, {"c1 13時の内挿": c1, "c2 ＋GK2Aの13時": c1 + .5 * cp.hp(g - c1)}
+
+
+def fine(a, tr, shape):
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+    o = np.full(shape, np.nan, np.float32); reproject(a.astype(np.float32), o, src_transform=from_origin(sj.W, sj.N, sj.D, sj.D), src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); return o
+
+
+def noon():
+    """F2: the early-afternoon map with a base for 13:00, judged against VIIRS."""
+    import fine100 as f, modis250 as md, modis250_pm as pm, kyushu_budget as kb, openland as ol, holdout12 as h
+    f.RG.update(md.AR); rng = np.random.default_rng(0); p3, C = bases(); R = []; B = (("10 km以内", lambda x, m: x - f.box(x, m, (101, 101))), *kb.BD[1:])
+    for key in md.AR:
+        if os.path.islink("m"): os.unlink("m")
+        os.symlink("m2" if key in md.H14 else "m1", "m"); g = dict(np.load(glob.glob(f"f/**/f_{key}.npz", recursive=True)[0])); V, _ = pm.viirs(key); Hh, Wd, tr = f.grid(key); old = ol.get("z17/kiri_slope_cloud_250m_early_afternoon.tif", 1, key); Y = {"いま": old, **{k: old + fine(x - p3, tr, (Hh, Wd)) for k, x in C.items()}}; m = (g["tree"] >= .8) & (g["ls_clr"] < .08) & (g["s2_clr"] < .08) & (g["t_z"] > 100) & np.isfinite(sum(V) + sum(Y.values()))
+        if m.sum() < 5000: continue
+        for k, x in Y.items():
+            for band, dv in B:
+                y = kb.stats(x, *V, m, dv)
+                if y: R.append(dict(region=key, dev=key in md.A13, kyushu=key in kb.KY, x=k, band=band, **y))
+        print("OUT", key, flush=True)
+    R = pd.DataFrame(R); W = R[R.band == "10 km以内"].pivot(index="region", columns="x", values="r"); dev = R.groupby("region").dev.first(); ky = R.groupby("region").kyushu.first(); pick = max(C, key=lambda k: W.loc[dev, k].mean()); d = h.boot((W[pick] - W["いま"])[~dev].to_numpy(), rng); sl = lambda k, q: float(R[(R.x == k) & (R.band == "2.5〜10 km") & R.region.isin(q)].slope.mean()); T, K = list(dev.index[~dev]), list(ky.index[ky]); ok = d[1] > -.002 and all(abs(sl(pick, q) - 1) < abs(sl("いま", q) - 1) for q in (T, K))  # noqa: E731
+    o = ["# 昼すぎの250 m版の土台を13時に合わせる（F2）", "", "手順：docs/KYUSHU2_PLAN.md。正解はVIIRS（13時30分ごろ）", "", "|地図|相関（10 km以内）：調整用13|確かめ用30|九州7|傾き 2.5〜10 km：確かめ用30|九州7|傾き 500 m〜2.5 km：確かめ用30|九州7|", "|---|" + "---:|" * 7]
+    for k in ("いま", *C): s5 = lambda q: float(R[(R.x == k) & (R.band == "500 m〜2.5 km") & R.region.isin(q)].slope.mean()); o.append(f"|{k}|{W.loc[dev, k].mean():.4f}|{W.loc[~dev, k].mean():.4f}|{W.loc[K, k].mean():.4f}|{sl(k, T):.2f}|{sl(k, K):.2f}|{s5(T):.2f}|{s5(K):.2f}|")  # noqa: E731, B023
+    o += ["", f"選んだ候補：{pick}。相関の差（確かめ用30山域）：{d[0]:+.4f}（{d[1]:+.4f}〜{d[2]:+.4f}）、{d[3]}/{d[4]}", "", f"→ **{'採用' if ok else '採用しない'}**"]; Path("res").mkdir(exist_ok=True); json.dump(dict(ok=bool(ok), pick=pick), open("res/verdict_noon.json", "w"), ensure_ascii=False); Path("res/README_noon.md").write_text("\n".join(o) + "\n"); print("\n".join(o)); return ok, C[pick] - p3
+
+
+def noonmap(out, add):
+    """Write the corrected 250 m map and its equal-elevation difference (same pixels as before)."""
+    import rasterio as rio, rasterio.shutil  # noqa: F401
+    N = "kiri_slope_cloud_250m_early_afternoon"; o = Path(out); o.mkdir(exist_ok=True)
+    with rio.open("z17/kiri_slope_cloud_500m_quality.tif") as x: z = x.read(4).astype(np.float32) * 20
+    dd = sj.local_diff(add, z, (z >= 200) & np.isfinite(add))
+    for nm, a in ((N, add), (N + "_equal_elevation_difference", dd)):
+        with rio.open(f"z17/{nm}.tif") as r: b, p, desc, nod = r.read(1), r.profile, r.descriptions[0], r.nodata; e = fine(a, r.transform, r.shape)
+        v = b != nod; k = np.isfinite(e); n = np.where(v, np.clip(np.round(b.astype(np.float32) + np.where(k, e, 0) * 1e4), 0 if nod == 65535 else -32000, 10000 if nod == 65535 else 32000), nod).astype(b.dtype); c = (n.astype(np.float32) - b)[v] / 100; print("OUT", nm, "pixels", int(v.sum()), "without a change %.4f" % (v & ~k).sum().__truediv__(v.sum()), "change mean %.2f sd %.2f range %.1f to %.1f points" % (c.mean(), c.std(), c.min(), c.max()))
+        with rio.open("t.tif", "w", driver="GTiff", width=p["width"], height=p["height"], count=1, dtype=b.dtype.name, crs=p["crs"], transform=p["transform"], nodata=nod, compress="deflate", tiled=True) as w: w.write(n, 1); w.set_band_description(1, desc); w.scales = [1e-4]
+        rio.shutil.copy("t.tif", o / f"{nm}.tif", driver="COG", compress="DEFLATE", predictor="YES", overview_resampling="average")
+
+
+def noonall(out):
+    ok, add = noon()
+    if ok: noonmap(out, add)
+
+
+if __name__ == "__main__": c = sys.argv[1:2]; build(sys.argv[2]) if c == ["build"] else hourslope() if c == ["hours"] else noonall(sys.argv[2]) if c == ["noon"] else main()
