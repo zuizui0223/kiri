@@ -188,7 +188,7 @@ for t,period in enumerate([*Y,'pooled']):
   e=p[ii]-obs[ii]
   scores.append(dict(period=period,model=model,n=len(ii),mae=abs(e).mean(),am=abs(e[:,0]).mean(),pm=abs(e[:,1]).mean(),season=abs(e.mean(1)).mean(),rho=np.mean(R),seasonrho=np.mean([u['seasonrho'] for u in rec[-len(areas):]])))
  a=pd.DataFrame(rec);a=a[a.period==period]
- def get(k):return a[a.model==k].set_index('region')
+ def get(k):return a[a.model==k].set_index('region')[['n','mae','rho','season','seasonrho']]
  ref=get('fixed');n=ref.n.values
  dr=np.random.default_rng(18).integers(len(n),size=(10000,len(n)))
  for k in variants:
