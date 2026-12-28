@@ -1,0 +1,4 @@
+region,n,no_top,no_base,low_top,high_base,cloudy,surface_above,dem_level,ground_level,old_hits
+all,112,29,6,0,44,84,11,101,112,21
+JP,93,23,6,0,42,71,11,82,93,11
+TW,19,6,0,0,2,13,0,19,19,10
