@@ -1,0 +1,34 @@
+name: Fog mechanism allocation with unconstrained ranks
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/free181.py','.github/workflows/free181.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-stations', merge-multiple: true, path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-truth-isd', merge-multiple: true, path: truth}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52229228579, pattern: 'budget26', merge-multiple: true, path: wx}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52244430196, pattern: 'slope-cloud-v1.8.1', merge-multiple: true, path: map}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52256155694, pattern: 'fog181-*', merge-multiple: true, path: profiles}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52256204215, pattern: 'metar181', merge-multiple: true, path: ap}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52259813954, pattern: 'dawn181-*', merge-multiple: true, path: profiles}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52260574871, pattern: 'flow181-*', merge-multiple: true, path: flow}
+      - run: python -u scripts/free181.py
+      - uses: actions/upload-artifact@v4
+        with: {name: free181, path: results, if-no-files-found: error}
