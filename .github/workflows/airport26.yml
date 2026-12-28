@@ -1,0 +1,15 @@
+name: Japan 2026 paired airport observations
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/airport26.py','.github/workflows/airport26.yml']
+permissions: {contents: read}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pandas numpy
+      - run: python -u scripts/airport26.py
+      - uses: actions/upload-artifact@v4
+        with: {name: airport26, path: obs, if-no-files-found: error}
