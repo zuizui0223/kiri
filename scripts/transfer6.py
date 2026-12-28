@@ -101,3 +101,33 @@ for period in [*Y,'pooled']:
 for k,x in dict(scores=rows,areas=ranges,paired=stats,coverage=counts).items():
  pd.DataFrame(x).to_csv(out/(k+'.csv'),index=False)
 print(pd.DataFrame(rows).tail(6).to_string(index=False))
+# Same calendar days for all sites within a neighbourhood, static maps only.
+common=[]
+for area,idx in groups.items():
+ stations=ss.index[idx]
+ obs=pair.loc[pair.index.get_level_values(0).isin(stations)]
+ obs=obs[obs.groupby(level=['year','month','day']).transform('size')==len(idx)]
+ g=obs.groupby(level=['station','year','month'])
+ if len(g)!=36*len(idx) or g.size().min()<15:continue
+ by=g.mean().groupby(level='station').mean().reindex(stations).values
+ for k,x in static.items():
+  p=x[keep][idx]
+  common.append(dict(area=area,model=k,n=len(idx),min_days=g.size().min(),days=len(obs)//len(idx),mae=100*abs(by-p).mean(),rho=np.mean([rho(by[:,j],p[:,j]) for j in (0,1)])))
+pd.DataFrame(common).to_csv(out/'common.csv',index=False)
+print('rank elevation',ss.iloc[np.concatenate(list(groups.values()))].elev.describe())
+# Component and season diagnostics for fixed maps.
+diag=[]
+for k in ['blend','satellite','V18center']:
+ for ref in ['V18','satellite']:
+  if k==ref:continue
+  for subset,ii in [('all',np.arange(len(ss))),('ranked',np.concatenate(list(groups.values())))]:
+   a0,b0,ob=[x[keep][ii] for x in (static[k],static[ref],truth['pooled'])]
+   ids=ss.iloc[ii]
+   cl=np.where(ids.massif=='outside',ids.index,ids.massif)
+   _,iv,n=np.unique(cl,return_inverse=True,return_counts=True)
+   draw=np.random.default_rng(18).integers(len(n),size=(10000,len(n)))
+   for metric,f in [('time',lambda x:abs(x-ob).mean(1)),('difference',lambda x:abs(np.diff(x-ob,axis=1)).ravel()),('mean',lambda x:abs((x-ob).mean(1)))]:
+    delta=100*(f(a0)-f(b0))
+    boot=np.bincount(iv,weights=delta)[draw].sum(1)/n[draw].sum(1)
+    diag.append(dict(model=k,ref=ref,subset=subset,metric=metric,n=len(ii),delta=delta.mean(),wins=(delta< -1e-9).sum(),lo=np.quantile(boot,.025),hi=np.quantile(boot,.975)))
+pd.DataFrame(diag).to_csv(out/'diagnostics.csv',index=False)
