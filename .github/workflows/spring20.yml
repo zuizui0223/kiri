@@ -1,0 +1,18 @@
+name: Complete May through July 2020 paired airport observations
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/spring20.py','.github/workflows/spring20.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio scikit-learn
+      - run: python -u scripts/spring20.py
+      - uses: actions/upload-artifact@v4
+        with: {name: spring20, path: ap, if-no-files-found: error}
