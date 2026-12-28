@@ -19,5 +19,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52310958566, name: winter-hours, path: hr}
-      - run: python -u -W ignore scripts/winter100.py hourly
+        with: {github-token: '${{ github.token }}', run-id: 52210644006, pattern: 'cnt-*', path: cnt}
+      - run: python -u -W ignore scripts/winter100.py hourly_summer

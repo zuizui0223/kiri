@@ -147,7 +147,7 @@ def pick():
 def final():
     """One test on the six areas kept aside."""
     import holdout12 as h, joblib
-    v = json.load(open(glob.glob("pick/**/pick.json", recursive=True)[0]))["v"]; rng = np.random.default_rng(0); T = rows(DEV, 90_000, rng); c = cols(v, T); n = T.key.map(T.key.value_counts()).to_numpy(); mod = model().fit(T[c].to_numpy(np.float32), T.y.to_numpy(), (1 / n) / (1 / n).mean()); Path("model").mkdir(exist_ok=True); joblib.dump(dict(v=v, c=c, m=mod), "model/w100.joblib"); R = []
+    v = json.load(open(glob.glob("pick/**/pick.json", recursive=True)[0]))["v"]; rng = np.random.default_rng(0); T = rows(DEV, 90_000, rng); c = cols(v, T); n = T.key.map(T.key.value_counts()).to_numpy(); mod = model().fit(T[c].to_numpy(np.float32), T.y.to_numpy(), (1 / n) / (1 / n).mean()); Path("model").mkdir(exist_ok=True); c2 = cols("W2", T); joblib.dump(dict(v=v, c=c, m=mod, c2=c2, m2=model().fit(T[c2].to_numpy(np.float32), T.y.to_numpy(), (1 / n) / (1 / n).mean())), "model/w100.joblib"); R = []
     for k in wf.HOLD: q, X, Y, m, _ = load(k); R += judge(k, {"新": predict(mod, c, X, Y, m)}, q, X, Y, m); print("OUT", {a: round(b, 3) if isinstance(b, float) else b for a, b in R[-2].items()}, flush=True)
     R = pd.DataFrame(R); B = ["標高", "冬500 m", "夏500 m", "夏100 m"]; F = lambda x: f"{x[0]:+.3f}（{x[1]:+.3f}〜{x[2]:+.3f}）、{x[3]}/{x[4]}"; o = ["# 冬の100 m版：取り置きの6山域での最終試験", "", f"手順：docs/WINTER100_PLAN.md（計算前に固定）。入力 {v}（{V[v][0]}）、学習は17山域。", ""]; ok = {}  # noqa: E731
     for ref in ("規則", "CFMask"):
@@ -217,6 +217,52 @@ def kfreq():
         k = f"{a:.1f}_{o:.1f}"; A = np.concatenate([x["a_" + k] for x in F if "a_" + k in x.files]); T = pd.to_datetime(np.concatenate([x["d_" + k] for x in F if "d_" + k in x.files]).astype(str)); v = (A < 255).any(0); y = np.full(v.shape, np.nan, np.float32); y[v] = wf.freq(A[:, v], T, np.ones(len(T), bool))[0]; c, r, _, _ = md.twin(a, o); z = np.full((560, 560), np.nan, np.float32)
         reproject(y, z, src_transform=from_origin(-180 + c * md.G, 90 - r * md.G, md.G, md.G), src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=from_origin(o - P * .001, a + .5 + P * .001, .001, .001), dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); i, j = int(round((RN - a - .5) / .001)) - P, int(round((o - RW) / .001)) - P; i0, i1, j0, j1 = max(i, 0), min(i + 560, KH), max(j, 0), min(j + 560, KW); q = z[i0 - i:i1 - i, j0 - j:j1 - j]; g = np.isfinite(q); u = w[i0 - i:i1 - i, j0 - j:j1 - j]; S[i0:i1, j0:j1] += np.where(g, q, 0) * u; K[i0:i1, j0:j1] += g * u; print("OUT", k, "days", len(T), "frequency %.3f" % np.nanmean(z) if g.any() else "", flush=True)
     Path("kf").mkdir(exist_ok=True); np.savez_compressed("kf/modis.npz", k=np.where(K > 0, S / np.maximum(K, 1e-6), np.nan).astype(np.float32))
+
+
+def hourly_summer():
+    """The same check for May-October (08:00, 10:30, 12:00, 15:00); halves = odd and even years."""
+    import slope_japan as sj, re
+    q = np.load("p/px.npz"); H, la, lo = {}, sj.N - (np.arange(sj.NR) + .5) * sj.D, sj.W + (np.arange(sj.NC) + .5) * sj.D; FS = sorted(glob.glob("cnt/**/c_*.npz", recursive=True))
+    for a, r in (("A", 1), ("B", 0)):
+        C = sum(np.load(x)["c"].astype(np.float32) for x in FS if int(re.search(r"c_(\d+)", x)[1]) % 2 == r)
+        for t in range(4): n = C[2, :, t]; v = np.where((n >= 20).all(0), (C[0, :, t] / np.maximum(n, 1)).mean(0), np.nan); x = np.full((sj.NR, sj.NC), np.nan, np.float32); x[q["i"], q["j"]] = np.where(q["z"] >= 200, v, np.nan); H[t, a] = x
+    m = np.isfinite(sum(H.values())); B5 = {k: f.box(x, m, (5, 5)) for k, x in H.items()}; D = {"500 m-2.5 km": {k: H[k] - B5[k] for k in H}, "2.5-10 km": {k: B5[k] - f.box(H[k], m, (21, 21)) for k in H}}; cc = lambda a, b, w: float(np.corrcoef(a[w], b[w])[0, 1]); T = ("08:00", "10:30", "12:00", "15:00")  # noqa: E731
+    for b, d in D.items():
+        for nm, (s, n, w_, e) in (("Kyushu", (30, 34, 129, 132.2)), ("all", (24, 46, 122, 147))):
+            z = np.zeros(m.shape, bool); z[np.ix_((la > s) & (la < n), (lo > w_) & (lo < e))] = True; w = z & m & np.isfinite(sum(d.values())); rel = [cc(d[t, "A"], d[t, "B"], w) for t in range(4)]; print("OUT", b, nm, "pixels", int(w.sum()), "| agreement of odd and even years", {T[t]: round(rel[t], 3) for t in range(4)}, "| between times after taking out the noise", {f"{T[a]}-{T[c]}": round(float((cc(d[a, "A"], d[c, "B"], w) + cc(d[a, "B"], d[c, "A"], w)) / 2 / np.sqrt(rel[a] * rel[c])), 3) for a in range(4) for c in range(a + 1, 4)}, "| sd in points", {T[t]: round(100 * float(np.std((d[t, "A"][w] + d[t, "B"][w]) / 2)), 2) for t in range(4)})
+
+
+def mosaic():
+    """Inputs of the whole region on one 100 m grid; terrain only on land pixels."""
+    f.RG["x"] = ("x", RW, RS, RE, RN); FS = sorted(glob.glob("kt/**/t_*.npz", recursive=True)); print("OUT terrain tiles", len(FS)); A = {k: np.full((KH, KW), np.nan, np.float32) for k in ("g_z", "water", "tree", "s2w")}; at = lambda x: (lambda a, o: np.s_[int(round((RN - a - .5) / .001)):int(round((RN - a) / .001)), int(round((o - RW) / .001)):int(round((o + .5 - RW) / .001))])(*map(float, Path(x).stem[2:].split("_")))  # noqa: E731
+    for x in FS:
+        with np.load(x) as g: [A[k].__setitem__(at(x), g[k]) for k in A]
+    land = (A["g_z"] > 0) & (A["water"] < .5); pos = np.full((KH, KW), -1, np.int32); pos[land] = np.arange(land.sum())
+    with np.load(FS[0]) as g: G = [k for k in g.files if k.startswith("g_")]
+    X = {k: np.full(int(land.sum()), np.nan, np.float32) for k in G}
+    for x in FS:
+        with np.load(x) as g: p = pos[at(x)]; w = p >= 0; [X[k].__setitem__(p[w], g[k][w]) for k in G]
+    return A, X, land
+
+
+def kmap():
+    """The winter 100 m maps of Kyushu: 10:30, daytime mean and daytime total, with the kind of estimate."""
+    import joblib, winter_dry as wd
+    M = joblib.load(glob.glob("model/**/w100.joblib", recursive=True)[0]); A, X, land = mosaic(); F1 = "kiri_slope_cloud_500m_nov_apr_day"; B = dict(p10=bil(full1030(), "x"), p3=bil(wd.v20(F1, "day_low_nov_apr"), "x"), tot=bil(wd.v20(F1, "day_total_nov_apr"), "x")); Y = dict(p10=B["p10"], p3=B["p3"], s2=A["s2w"], s100=summer100("x"), modis=np.load(glob.glob("kf/**/modis.npz", recursive=True)[0])["k"] if "m" in V[M["v"]][1] else np.zeros((KH, KW), np.float32))
+    base = land & np.isfinite(sum(B.values())); forest = base & (A["tree"] >= .8); full = forest & (A["g_z"] > 100) & np.isfinite(Y["s2"] + Y["s100"] + Y["modis"]); O = {k: np.full((KH, KW), np.nan, np.float32) for k in B}; kind = np.zeros((KH, KW), np.uint8); print("OUT land with a winter value", int(base.sum()), "forest %.3f" % (forest.sum() / base.sum()), "of the forest with every input %.3f" % (full.sum() / forest.sum()), "variant", M["v"], flush=True)
+    for mk, use, q, c, mod in ((base, base & ~forest, 2, M["c2"], M["m2"]), (forest, forest, 3, M["c2"], M["m2"]), (full, full, 1, M["c"], M["m"])):
+        z = {**Y, **({} if q == 1 else dict(s2=Y["p3"], s100=Y["p3"], modis=Y["p3"]))}; d = feats({"g_z": A["g_z"]}, z, mk); ok = use & np.isfinite(d["hm"] + d["hm3"] + (d["mc7"] + d["sc7"] + d["sm"] if q == 1 else 0)); w = ok[land]; T = np.stack([X[k][w] if k.startswith("g_") else d[k][ok] for k in c], 1).astype(np.float32); v = np.concatenate([mod.predict(T[a:a + 1_000_000]) for a in range(0, len(T), 1_000_000)]).astype(np.float32); kind[ok] = q; print("OUT kind", q, "pixels", int(ok.sum()), "sd of the fine difference %.2f points" % (100 * v.std()), flush=True)
+        for k in O: O[k][ok] = np.clip(f.box(B[k], mk)[ok] + v, 0, 1)
+    Path("ko").mkdir(exist_ok=True); np.savez_compressed("ko/k100.npz", kind=kind, z=np.clip(np.nan_to_num(A["g_z"]), 0, 9999).astype(np.uint16), **{k: np.where(np.isfinite(v), np.round(np.nan_to_num(v) * 1e4), 65535).astype(np.uint16) for k, v in O.items()}); m5 = lambda a, w: np.where(w.reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)) >= 20, np.where(w, np.nan_to_num(a), 0).reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)) / np.maximum(w.reshape(KH // 5, 5, KW // 5, 5).sum((1, 3)), 1), np.nan)  # noqa: E731
+    for k in O: a, b = m5(O[k], kind > 0), m5(B[k], kind > 0); g = np.isfinite(a + b); print("OUT", k, "500 m means of the new map against the 500 m map: mean difference %+.3f points, sd %.2f, largest %.1f; r %.4f" % (100 * (a - b)[g].mean(), 100 * (a - b)[g].std(), 100 * abs(a - b)[g].max(), np.corrcoef(a[g], b[g])[0, 1]))
+
+
+def kcheck():
+    """The finished map against Landsat in the 15 Kyushu areas; the four kept aside are marked."""
+    q0 = np.load(glob.glob("ko/**/k100.npz", recursive=True)[0]); N1 = np.where(q0["p10"] < 65535, q0["p10"] * 1e-4, np.nan).astype(np.float32); R = []
+    for k in wf.KY: q, X, Y, m, _ = load(k, False); _, w, s, e, n = wf.AR[k]; i, j = int(round((RN - n) / .001)), int(round((w - RW) / .001)); H, W = m.shape; c = np.s_[i:i + H, j:j + W]; R += judge(k, {"新": N1[c]}, q, X, Y, m & (q0["kind"][c] == 1)); r = R[-2]; print("OUT", wf.AR[k][0], "(kept aside)" if k in wf.HOLD else "", {a: round(b, 3) if isinstance(b, float) else b for a, b in r.items() if a[:2] in ("a_", "n")}, flush=True)
+    R = pd.DataFrame(R); Path("res").mkdir(exist_ok=True); R.round(4).to_csv("res/kyushu100_areas.csv", index=False)
+    for ref, d in R.groupby("ref"): print("OUT", ref, {t: {b: round(float(np.average(d[f"{t}_{b}"] / np.sqrt(d[f"{t}_rel"]), weights=d[f"{t}_rel"])), 3) for b in ("標高", "冬500 m", "夏500 m", "夏100 m", "新")} for t in "ab"})
 
 
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
