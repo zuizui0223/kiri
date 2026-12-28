@@ -1,0 +1,28 @@
+name: Matched fog event profiles at mountain stations
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/case29.py','.github/workflows/case29.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11]}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas xarray zarr gcsfs requests rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, name: sc-stations, path: st}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-f-*', merge-multiple: true, path: in}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, pattern: 'sc-truth-*', merge-multiple: true, path: truth}
+      - run: python -u scripts/case29.py ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'case29-${{ matrix.i }}', path: out, if-no-files-found: error}
