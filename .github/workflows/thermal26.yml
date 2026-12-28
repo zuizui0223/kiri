@@ -1,0 +1,19 @@
+name: Observed temperature humidity and winds for fixed mean cloud test
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/thermal26.py','.github/workflows/thermal26.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio
+      - run: |
+          python -u scripts/thermal26.py
+      - uses: actions/upload-artifact@v4
+        with: {name: thermal26, path: out, if-no-files-found: error}
