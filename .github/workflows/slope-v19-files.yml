@@ -13,7 +13,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52240977271, name: morning-afternoon-kept-mean, path: new}
       - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52274627742, name: night-maps, path: night}
+        with: {github-token: '${{ github.token }}', run-id: 52279068921, name: night-maps, path: night}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52257402369, pattern: 'nx-*', path: nx}
       - run: |
