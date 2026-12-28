@@ -16,7 +16,18 @@ def parse(f):
  dt=col('measurementdateutc','date','datetime','observationdate','observationdatetime','dateutc','measurementdate','datetimeutc')
  tm=next((c for c in a if re.sub('[^a-z0-9]','',c.lower()) in ('measurementtimeutc','time','timeutc','observationtime','measurementtime')),None)
  f.seek(0)
- a=pd.read_csv(f,encoding='latin1',usecols=[lat,lon,dt,'Site ID']+([tm] if tm else []),dtype=str)
+ import csv
+ reader=csv.reader(io.TextIOWrapper(f,encoding='latin1'))
+ keys=next(reader)
+ needed=[lat,lon,dt,tm,'Site ID']
+ idx=[keys.index(c) for c in needed]
+ picked=[]
+ for row in reader:
+  try:
+   if 24<=float(row[idx[0]])<=46 and 122<=float(row[idx[1]])<=147:
+    picked.append([row[j] for j in idx])
+  except (ValueError,IndexError):continue
+ a=pd.DataFrame(picked,columns=needed)
  a=a[pd.to_numeric(a[lat],errors='coerce').between(24,46)&pd.to_numeric(a[lon],errors='coerce').between(122,147)]
  print('box',len(a),a[dt].head(1).tolist(),a[tm].head(1).tolist() if tm else '')
  data.append(pd.DataFrame(dict(site=a['Site ID'],lat=a[lat].astype(float),lon=a[lon].astype(float),ts=a[dt]+(' '+a[tm] if tm else ''))))
@@ -38,7 +49,7 @@ for r in ThreadPoolExecutor(3).map(download,files):
 d=pd.concat(data,ignore_index=True)
 print(len(d),d.ts.notna().sum())
 d['t']=pd.to_datetime(d.ts,utc=True,errors='coerce',format='mixed')+pd.Timedelta(hours=9)
-assert d.t.notna().any()
+assert d.t.notna().mean()>.99
 d['m']=d.t.dt.month
 d['h']=d.t.dt.round('h').dt.hour
 d['date']=d.t.dt.date
