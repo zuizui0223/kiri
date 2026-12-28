@@ -1,4 +1,4 @@
-name: Frozen 50 percent blend vs released V1.8 on 2020 to 2025
+name: Annual and frozen 50 percent blend vs released V1.8 on 2020 to 2025
 on:
   push:
     branches: ['analysis/v17-elevation-transfer']
@@ -27,7 +27,9 @@ jobs:
         with: {github-token: '${{ github.token }}', run-id: 52238481336, name: airport-2020-2025, path: prev}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52240425207, name: spring20, path: spring}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52240387502, pattern: 'era-*', path: annual, merge-multiple: true}
       - run: |
-          python -u scripts/transfer6.py
+          python -u scripts/transfer6.py annual
       - uses: actions/upload-artifact@v4
         with: {name: transfer6, path: results, if-no-files-found: error}
