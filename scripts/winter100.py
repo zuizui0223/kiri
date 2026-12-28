@@ -137,7 +137,7 @@ def pick():
     """Choose the inputs: within 0.005 of the best mean correlation (kiri's rule, ~2.5 km), fewest kinds of input."""
     D = {v: pd.read_csv(glob.glob(f"dev/**/dev_{v}.csv", recursive=True)[0]) for v in V}; B = ["標高", "冬500 m", "夏500 m", "夏100 m"]; o = ["# 冬の100 m版：入力の選択（17山域、1つずつ抜いて学習）", "", "手順：docs/WINTER100_PLAN.md（計算前に固定）。", ""]; s = {}
     for ref in ("規則", "CFMask"):
-        x0 = D["W0"].query("ref == @ref").set_index("region"); X = {n: {t: x0[f"{t}_{n}"] for t in "ab"} for n in B}; X.update({v: {t: D[v].query("ref == @ref").set_index("region")[f"{t}_{v}"] for t in "ab"} for v in V}); rel = {t: x0[f"{t}_rel"] for t in "ab"}; ky = x0.index.isin(wf.KY); pool = lambda u, t, w: float(np.average((u / np.sqrt(rel[t]))[w], weights=rel[t][w]))  # noqa: E731
+        DR = {v: d[d.ref == ref].set_index("region") for v, d in D.items()}; x0 = DR["W0"]; X = {n: {t: x0[f"{t}_{n}"] for t in "ab"} for n in B}; X.update({v: {t: DR[v][f"{t}_{v}"] for t in "ab"} for v in V}); rel = {t: x0[f"{t}_rel"] for t in "ab"}; ky = x0.index.isin(wf.KY); pool = lambda u, t, w: float(np.average((u / np.sqrt(rel[t]))[w], weights=rel[t][w]))  # noqa: E731
         o += [f"## 正解：Landsat（{'kiriの規則' if ref == '規則' else 'CFMask'}）", "", "|版|相関の平均（周囲約2.5 kmとの差）|九州11|ほか6|雑音を補正（九州11／ほか6）|500 mの画素の中の差|同 雑音を補正|", "|---|---:|---:|---:|---|---:|---:|"]
         for n, u in X.items(): o.append(f"|{n + ' ' + V[n][0] if n in V else n}|{u['a'].mean():.4f}|{u['a'][ky].mean():.3f}|{u['a'][~ky].mean():.3f}|{pool(u['a'], 'a', ky):.2f}／{pool(u['a'], 'a', ~ky):.2f}|{u['b'].mean():.3f}|{pool(u['b'], 'b', ky | ~ky):.2f}|")
         o.append(""); s.update({v: X[v]["a"].mean() for v in V} if ref == "規則" else {})

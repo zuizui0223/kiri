@@ -10,32 +10,7 @@ env:
   GH_REPO: '${{ github.repository }}'
   PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
 jobs:
-  dev:
-    strategy: {fail-fast: false, matrix: {v: [W0, W1, W2, W3, W4, W5, W6]}}
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: eval pip install -q $PK
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52310958566, pattern: 'wf-*', path: w}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52310958566, name: winter-hours, path: hr}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52306757993, name: slope-cloud-v2.0, path: z20}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wg-*', path: g}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wm-*', path: m}
-      - run: '[ $(find m -name "w_*.npz" | wc -l) = 19 ] && [ $(find g -name "g_*.npz" | wc -l) = 23 ] && python -u -W ignore scripts/winter100.py dev ${{ matrix.v }}'
-      - uses: actions/upload-artifact@v4
-        with: {name: 'w100-dev-${{ matrix.v }}', path: dev, retention-days: 90, if-no-files-found: error}
   pick:
-    needs: dev
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,7 +19,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
       - uses: actions/download-artifact@v4
-        with: {pattern: 'w100-dev-*', path: dev}
+        with: {github-token: '${{ github.token }}', run-id: 52318289479, pattern: 'w100-dev-*', path: dev}
       - run: python -u -W ignore scripts/winter100.py pick
       - uses: actions/upload-artifact@v4
         with: {name: w100-pick, path: res, retention-days: 90, if-no-files-found: error}
