@@ -56,7 +56,7 @@ def match(tax,setting):
  if setting!='all_land':
   a=a[(a.amq==1)&(a.pmq==1)]
   b=b[(b.amq==1)&(b.pmq==1)]
- if setting in ['random250','random1km','precise250','precise100','known1km','random250','random1km']:
+ if setting in ['precise250','precise100','known1km','random250','random1km']:
   lim={'random250':250,'random1km':1000,'precise250':250,'precise100':100,'known1km':1000}[setting]
   a=a[a.unc.between(1,lim)]
   if setting.startswith('precise'):b=b[b.unc.between(1,lim)]
@@ -89,7 +89,7 @@ def match(tax,setting):
 
 R=[];N=[];splits=[]
 for tax in ['fern','lichen']:
- for setting in ['target','random','tight','random_tight','same_source','all_land','wide','precise100','precise250','known1km']:
+ for setting in ['target','random','tight','random_tight','same_source','all_land','wide','precise100','precise250','known1km','random250','random1km']:
   p=match(tax,setting)
   if p is None or len(p[0])==0:
    N.append(dict(taxon=tax,setting=setting,pairs=0,blocks=0));continue
@@ -127,3 +127,4 @@ pd.DataFrame(R).to_csv(out/'scores.csv',index=False)
 pd.DataFrame(N).to_csv(out/'coverage.csv',index=False)
 pd.DataFrame(splits).to_csv(out/'splits.csv',index=False)
 assert len(R)
+
