@@ -2,7 +2,7 @@ name: Slope cloud V1.8.1 files
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
-    paths: ['.github/workflows/slope-v181-files.yml']
+    paths: ['.github/workflows/slope-v181-files.yml', 'release/slope-cloud-v1.8.1/**']
 permissions: {contents: write, actions: read}
 jobs:
   package:
