@@ -301,4 +301,50 @@ def kbuild(out):
     T.to_csv(o / "validation_100m_nov_apr_new_mountains.csv", index=False); print(T.to_string())
 
 
+def viirs(year, sat):
+    """True-colour images of one VIIRS satellite (about 13:30) over the 15 Kyushu areas, November-April days of one calendar year, when it passes within 250 km."""
+    md.AR = {k: wf.AR[k] for k in wf.KY}; md.CUR[0] = sat; S = md.session(); O, T, N = {k: [] for k in md.AR}, {k: [] for k in md.AR}, 0
+    for d in [d for d in pd.date_range(f"{year}-01-01", f"{year}-12-31") if d.month in MS and d < pd.Timestamp("2026-12-27")]:
+        L, _ = md.track(S, d)
+        for k, (_, w, s, e, n) in md.AR.items():
+            if not L or md.near(L, (s + n) / 2, (w + e) / 2) > md.MAXD: continue
+            p = md.image(S, k, d); N += 1
+            if p is None: continue
+            c = md.code(p)
+            if (c == 255).mean() > .5: continue
+            O[k].append(c); T[k].append(f"{d:%Y%m%d}")
+        if d.day == 1: print("OUT", f"{d:%Y-%m-%d}", "requests", N, flush=True)
+    Path("v").mkdir(exist_ok=True); np.savez_compressed(f"v/{sat}_{year}.npz", **{f"a_{k}": np.array(v, np.uint8) for k, v in O.items() if v}, **{f"d_{k}": np.array(v) for k, v in T.items() if v}); print("OUT done", sat, year, "requests", N, "scenes per area", {k: len(v) for k, v in T.items()})
+
+
+def vcheck():
+    """The Kyushu 100 m map against VIIRS at about 13:30 (never used for it): differences from the ~2.5 km mean."""
+    import holdout12 as h, rasterio as rio
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+    md.AR = wf.AR; rng = np.random.default_rng(0); q0 = np.load(glob.glob("ko/**/k100.npz", recursive=True)[0]); N1 = np.where(q0["p3"] < 65535, q0["p3"] * 1e-4, np.nan).astype(np.float32); R = []; cc = lambda a, b: float(np.corrcoef(a, b)[0, 1])  # noqa: E731
+    def ref(key):
+        F, D = [], []; c, r, _, _ = md.win(key); H, W, tr = f.grid(key)
+        for sat in ("npp", "j01", "j02"):
+            A, T = [], []
+            for x in sorted(glob.glob(f"v/**/{sat}_*.npz", recursive=True)):
+                q = np.load(x)
+                if f"a_{key}" in q.files: A.append(q[f"a_{key}"]); T += q[f"d_{key}"].astype(str).tolist()
+            A = np.concatenate(A); T = pd.to_datetime(T); odd = np.asarray(T.year + (T.month >= 8)) % 2 == 1; o = []
+            for sel, need in ((np.ones(len(T), bool), 4), (odd, 2), (~odd, 2)):
+                k, _, n, _ = wf.freq(A, T, sel, need); k = md.dephase(k, r, c); z = np.full((H, W), np.nan, np.float32); reproject(k, z, src_transform=from_origin(-180 + c * md.G, 90 - r * md.G, md.G, md.G), src_crs="EPSG:4326", src_nodata=np.nan, dst_transform=tr, dst_crs="EPSG:4326", dst_nodata=np.nan, resampling=Resampling.bilinear); o.append(z); D.append(float(np.nanmedian(n))) if len(o) == 1 else None
+            F.append(o)
+        w = np.array(D); out = []
+        for t in range(3): a = np.stack([x[t] for x in F]); k = np.isfinite(a) * w[:, None, None]; out.append(np.where(k.sum(0) > 0, np.nansum(np.nan_to_num(a) * k, 0) / np.maximum(k.sum(0), 1e-9), np.nan).astype(np.float32))
+        return out, D
+    def pm(key):
+        H, W, tr = f.grid(key); o = np.full((H, W), np.nan, np.float32)
+        with rio.open(glob.glob("z20/**/kiri_slope_cloud_250m_early_afternoon.tif", recursive=True)[0]) as s: reproject(rio.band(s, 1), o, dst_transform=tr, dst_crs="EPSG:4326", src_nodata=s.nodata, dst_nodata=np.nan, resampling=Resampling.bilinear)
+        return o * 1e-4
+    for key in wf.KY:
+        q, X, Y, m, _ = load(key, False); (L, A, B), days = ref(key); _, w, s, e, n = wf.AR[key]; i, j = int(round((RN - n) / .001)), int(round((w - RW) / .001)); c = np.s_[i:i + m.shape[0], j:j + m.shape[1]]; P = {"標高": X["g_z"].astype(np.float32), "冬500 m": Y["p3"], "夏500 m": Y["warm"], "夏100 m": Y["s100"], "夏250 m昼すぎ": pm(key), "新": N1[c]}; o = m & (q0["kind"][c] == 1) & np.isfinite(L + A + B + sum(P.values())); dv = lambda x: x - f.box(x, o); l, a, b = dv(L), dv(A), dv(B); Z = {k: dv(x) for k, x in P.items()}; w_ = o & np.isfinite(l + a + b + sum(Z.values())); g = max(cc(a[w_], b[w_]), 1e-3); R.append(dict(region=key, n=int(w_.sum()), days=sum(days), freq=float(np.nanmean(L[w_])), rel=2 * g / (1 + g), **{k: cc(x[w_], l[w_]) for k, x in Z.items()})); print("OUT", key, {k: round(v, 3) if isinstance(v, float) else v for k, v in R[-1].items()}, flush=True)
+    R = pd.DataFrame(R); K = ("標高", "冬500 m", "夏500 m", "夏100 m", "夏250 m昼すぎ", "新"); F_ = lambda x: f"{x[0]:+.3f}（{x[1]:+.3f}〜{x[2]:+.3f}）、{x[3]}/{x[4]}"; pool = lambda d, k: float(np.average(d[k] / np.sqrt(d.rel), weights=d.rel)); hold = R.region.isin(wf.HOLD); o = ["# 九州の冬の100 m版：昼すぎのVIIRSでの確かめ", "", "手順：docs/WINTER100_PLAN.md の「追加の確かめ」（計算前に固定）。周囲約2.5 kmとの差の相関。", "", "|山域|画素|日数|" + "|".join(K) + "|VIIRSの信頼度|", "|---|---:|---:|" + "---:|" * 7] + [f"|{wf.AR[r.region][0]}{'（取り置き）' if r.region in wf.HOLD else ''}|{r.n:,}|{r.days:.0f}|" + "|".join(f"{r[k]:.3f}" for k in K) + f"|{r.rel:.2f}|" for _, r in R.iterrows()] + ["|**平均**|||" + "|".join(f"{R[k].mean():.3f}" for k in K) + f"|{R.rel.mean():.2f}|", "|雑音を補正|||" + "|".join(f"{pool(R, k):.2f}" for k in K) + "||", "|取り置きの4山域の平均|||" + "|".join(f"{R[hold][k].mean():.3f}" for k in K) + f"|{R[hold].rel.mean():.2f}|", ""]  # noqa: E731
+    B_ = {k: h.boot((R["新"] - R[k]).to_numpy(), rng) for k in K[:-1]}; o += [f"- 新 − {k}：{F_(x)}" for k, x in B_.items()] + ["", f"→ **{'満たす：朝に学習した細かい模様は、昼すぎにも当てはまる' if B_['冬500 m'][1] > 0 else '満たさない：10:30以外では確かめられない'}**"]; Path("res").mkdir(exist_ok=True); R.round(4).to_csv("res/viirs.csv", index=False); Path("res/README_viirs.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])

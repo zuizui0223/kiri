@@ -1,0 +1,55 @@
+name: Winter 100 m map of Kyushu against VIIRS
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/winter100-viirs.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: winter100-viirs, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  fetch:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026], s: [npp, j01, j02], exclude: [{y: 2020, s: j02}, {y: 2021, s: j02}, {y: 2022, s: j02}]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/winter100.py viirs ${{ matrix.y }} ${{ matrix.s }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'wv-${{ matrix.s }}-${{ matrix.y }}', path: v, retention-days: 90, if-no-files-found: error}
+  check:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'wv-*', path: v}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52320092838, name: ko, path: ko}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, pattern: 'wf-*', path: w}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, name: winter-hours, path: hr}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52306757993, name: slope-cloud-v2.0, path: z20}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52314513613, pattern: 'wg-*', path: g}
+      - run: python -u -W ignore scripts/winter100.py vcheck
+      - uses: actions/upload-artifact@v4
+        with: {name: w100-viirs, path: res, retention-days: 90, if-no-files-found: error}
+      - run: |
+          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README_viirs.md
+          git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Winter 100 m map of Kyushu against VIIRS"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/winter100-viirs
