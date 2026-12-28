@@ -17,7 +17,7 @@ def draw(name, b, asp, size, places, title):
     for a, x, t, c, v in ((ax[0], D, "昼（9〜15時）", SEQ, lim), (ax[1], N, "夜（1時半ごろ）", SEQ, lim), (ax[2], X, "夜 − 昼", DIV, (-h, h))): im = a.imshow(x, cmap=c, vmin=v[0], vmax=v[1], extent=(b[0], b[2], b[1], b[3]), aspect=asp, interpolation="nearest"); a.set_title(t, loc="left", fontsize=20); a.set_xticks([]); a.set_yticks([]); a.spines[:].set_visible(False); fig.colorbar(im, ax=a, location="bottom", shrink=.85, label="低い雲の総量（%）" if c is SEQ else "ポイント（橙＝夜に多い）")
     for n, la, lo, dx, dy, ha in places:
         for a in ax[1:]: a.plot(lo, la, "o", ms=5, mfc="none", mec="#1d1d1b", mew=1.4); a.annotate(n, (lo, la), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center", fontsize=14, color="#1d1d1b", path_effects=[pe.withStroke(linewidth=3, foreground="white")])
-    fig.suptitle(title, fontsize=19, x=.01, ha="left"); fig.savefig(f"pv/{name}.png", dpi=75); plt.close(fig)
+    fig.get_layout_engine().set(rect=(0, 0, 1, .93)); fig.text(.008, .965, title, fontsize=20, ha="left", va="center"); fig.savefig(f"pv/{name}.png", dpi=75); plt.close(fig)
 
 
 draw("v19_kyushu_day_night", (129.3, 30.1, 132.15, 34.0), 1.18, (15.5, 9.6), (("人吉盆地", 32.21, 130.75, -8, -14, "right"), ("高千穂の谷", 32.71, 131.31, 10, 12, "left"), ("椎葉・諸塚の谷", 32.47, 131.20, 12, -10, "left"), ("屋久島", 30.34, 130.51, 14, 14, "left"), ("九重山", 33.09, 131.25, 8, 12, "left")), "九州の低い雲（5〜10月の推定。上空の雲の下も含む）")
