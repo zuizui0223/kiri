@@ -1,0 +1,53 @@
+name: Publish verified slope cloud V1.7
+on:
+  push:
+    branches: ['release/publish-slope-cloud-v17']
+    paths: ['.github/workflows/publish-slope-v17.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: zuizui0223/kiri
+      TAG: slope-cloud-v1.7
+      TARGET: 32ec7f65dab4d973e721dcd70f5ad3abc4a1b39f
+      DIGEST: 8c8636ca6659759afcc4a56affb3b5b0d60a7603e424c392b199add6cb03c761
+    steps:
+      - name: Verify original archive, stage release, compare and publish
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/18016928715/zip" > "$TAG.zip"
+          echo "$DIGEST  $TAG.zip" | sha256sum -c -
+          unzip -q "$TAG.zip" -d pkg
+          (cd pkg && sha256sum -c SHA256SUMS.txt)
+          cat > notes.md <<'END'
+          日本全国の山地を対象に、昼間の低層雲総量の推定を地域に合わせて補正し、**5月から10月までの月別地図**を追加しました。
+
+          下の Assets から **slope-cloud-v1.7.zip** をダウンロードしてください。GeoTIFF 13点、検証表、日英の説明書、R・Pythonの使用例を含みます。
+
+          ## V1.6からの変更
+
+          - 500 m版の総量推定を更新しました。40 km以内の観測地点を除外した検証で、目視下層雲量に対する平均絶対誤差は全国144地点で2.79から2.20ポイント、九州22地点で3.07から2.05ポイントに下がりました。
+          - 新しい `kiri_slope_cloud_500m_total_by_month.tif` は5〜10月の6層です。九州の月別の平均絶対誤差は2.70ポイントでした。5〜10月平均を各月に当てはめた場合は6.83ポイントです。
+          - 朝100 m版と昼すぎ250 m版を含め、総量推定以外の既存地図はV1.6と同じです。
+
+          **利用上の注意**　九州の標高400 m以上の検証地点は2地点です。全国の標高400 m以上の12地点では季節総量の平均絶対誤差が1.95から2.08ポイントに増えました。総量の式には標高を使っているため、標高と雲量の関係を調べる際にはこの推定層を避けてください。地表の霧は判定できません。
+
+          ## English
+
+          Download **slope-cloud-v1.7.zip** under Assets. V1.7 adjusts the 500 m daytime low-cloud amount estimate across Japan using regional observations and adds six monthly layers for May through October. With stations within 40 km withheld, seasonal mean absolute error fell from 2.79 to 2.20 percentage points nationally and from 3.07 to 2.05 in Kyushu. At the 12 stations at or above 400 m nationwide, error rose from 1.95 to 2.08 points. The 100 m and 250 m maps are unchanged. The total estimate uses elevation and does not measure ground fog.
+
+          [README](https://github.com/zuizui0223/kiri/blob/slope-cloud-v1.7/release/slope-cloud-v1.7/README.md) · CC BY 4.0 · zuizui0223 · Keep the notices in ATTRIBUTION.md.
+          END
+          printf '\nSHA-256 (ZIP) `%s`\n' "$DIGEST" >> notes.md
+          gh release create "$TAG" "$TAG.zip" --draft --target "$TARGET" --title 'kiri slope cloud V1.7: daytime low-cloud frequency on the mountain slopes of Japan' --notes-file notes.md
+          gh release download "$TAG" -p "$TAG.zip" -D staged
+          cmp "$TAG.zip" "staged/$TAG.zip"
+          gh release edit "$TAG" --draft=false --latest
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$TAG/$TAG.zip" -o public.zip
+          cmp "$TAG.zip" public.zip
+          sha256sum public.zip
