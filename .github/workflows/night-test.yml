@@ -19,4 +19,4 @@ jobs:
       - run: eval pip install -q $PK
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
-      - run: python -u -W ignore scripts/night.py extract 2023-08 2; ls -l n
+      - run: python -u -W ignore scripts/night.py extract 2023-08 3; ls -l n

@@ -42,14 +42,17 @@ def centre(sat, k):
     print("OUT head", k[-70:], type(err).__name__, str(err)[:80], flush=True); return None
 
 
-def granule(sat, g):
-    import fsspec, h5py
-    u = f"https://{B[sat]}.s3.amazonaws.com/"
-    def geo():
-        with fsspec.filesystem("http", block_size=2 ** 23, skip_instance_cache=True).open(u + g["GITCO"]) as fh, h5py.File(fh) as f: a = f["All_Data/VIIRS-IMG-GEO-TC_All"]; return a["Latitude"][:], a["Longitude"][:], a["SatelliteZenithAngle"][:]
+def granule(sat, g, zmax=50):
+    """Swath pixels within zmax degrees of the vertical and near Japan: latitude, longitude, zenith angle, I4 and I5 (K)."""
+    import h5py
+    u = f"https://{B[sat]}.s3.amazonaws.com/"; t0 = time.time()
+    with ThreadPoolExecutor(3) as ex: F = dict(zip(g, ex.map(lambda k: get(u + g[k]).content, g)))
+    t1 = time.time()
+    with h5py.File(io.BytesIO(F["GITCO"])) as f:
+        a = f["All_Data/VIIRS-IMG-GEO-TC_All"]; vz = a["SatelliteZenithAngle"][:]; c = np.flatnonzero(((vz >= 0) & (vz < zmax)).any(0)); w = slice(c[0], c[-1] + 1); la, lo, vz = a["Latitude"][:, w], a["Longitude"][:, w], vz[:, w]
     def bt(tag, n):
-        with h5py.File(io.BytesIO(get(u + g[tag]).content)) as f: a = f[f"All_Data/VIIRS-{n}-SDR_All"]; v = a["BrightnessTemperature"][:]; s = np.ravel(a["BrightnessTemperatureFactors"][:]); return np.where(v >= 65528, np.nan, v * s[0] + s[1]).astype(np.float32) if v.dtype.kind == "u" else np.where(v < 0, np.nan, v).astype(np.float32)
-    with ThreadPoolExecutor(3) as ex: a, b, c = ex.submit(geo), ex.submit(bt, "SVI04", "I4"), ex.submit(bt, "SVI05", "I5"); return (*a.result(), b.result(), c.result())
+        with h5py.File(io.BytesIO(F[tag])) as f: a = f[f"All_Data/VIIRS-{n}-SDR_All"]; v = a["BrightnessTemperature"][:, w]; s = np.ravel(a["BrightnessTemperatureFactors"][:]); return np.where(v >= 65528, np.nan, v * np.float32(s[0]) + np.float32(s[1])).astype(np.float32) if v.dtype.kind == "u" else np.where(v < 0, np.nan, v).astype(np.float32)
+    r = la, lo, vz, bt("SVI04", "I4"), bt("SVI05", "I5"); return r, sum(map(len, F.values())) / 1e6, t1 - t0, time.time() - t1
 
 
 class Grid:
@@ -60,7 +63,7 @@ class Grid:
             for b in (-1, 0, 1): near[np.clip(i + a, 0, sj.NR - 1), np.clip(j + b, 0, sj.NC - 1)] = True
         s.id = np.full(sj.NR * sj.NC, -1, np.int32); f = np.flatnonzero(near); s.id[f] = np.arange(len(f)); s.K = len(f); s.nb = np.stack([s.id[np.clip(i + a, 0, sj.NR - 1) * sj.NC + np.clip(j + b, 0, sj.NC - 1)] for a in (-1, 0, 1) for b in (-1, 0, 1)], 1)
 
-    def add(s, S, la, lo, vz, t4, t5, zmax=55):
+    def add(s, S, la, lo, vz, t4, t5, zmax=50):
         k = (vz < zmax) & (vz >= 0) & np.isfinite(t4) & np.isfinite(t5) & (t5 > 150) & (la < sj.N) & (la > sj.N - sj.NR * sj.D) & (lo > sj.W) & (lo < sj.W + sj.NC * sj.D)
         if not k.any(): return
         c = s.id[((sj.N - la[k]) / sj.D).astype(int) * sj.NC + ((lo[k] - sj.W) / sj.D).astype(int)]; o = c >= 0; c = c[o]
@@ -72,28 +75,59 @@ class Grid:
         return X
 
 
-def night(sat, day, gr):
+def track(sat, G):
+    """Ground point under the satellite at any second, from two neighbouring granule headers and a circular orbit."""
+    ts = sorted(G); sec = lambda t: int(t[:2]) * 3600 + int(t[2:4]) * 60 + float(t[4:]) / 10 + 42.7; I, nn = np.radians(98.75), 2 * np.pi / (101.44 * 60)  # noqa: E731
+    for k in range(3, len(ts) - 1, 5):
+        a, b = centre(sat, G[ts[k]]["GITCO"]), centre(sat, G[ts[k + 1]]["GITCO"])
+        if a is None or b is None or max(abs((a[0] + a[1]) / 2), abs((b[0] + b[1]) / 2)) > 55 or a[3] < a[2] or b[3] < b[2] or a[3] - a[2] > 90 or not 30 < sec(ts[k + 1]) - sec(ts[k]) < 130: continue
+        l1, o1 = np.radians((a[0] + a[1]) / 2), (a[2] + a[3]) / 2; u = np.arcsin(np.clip(np.sin(l1) / np.sin(I), -1, 1)); u = np.pi - u if b[0] < a[0] else u; lam = lambda x: np.degrees(np.arctan2(np.cos(I) * np.sin(x), np.cos(x)))  # noqa: E731
+        def at(t): x = u + nn * (t - sec(ts[k])); return np.degrees(np.arcsin(np.sin(I) * np.sin(x))), (o1 + lam(x) - lam(u) - (t - sec(ts[k])) * 360 / 86400 + 540) % 360 - 180
+        return at, sec
+    return None, sec
+
+
+def choose(at, sec, G, land, zkm=830):
+    """Granules that see land of Japan within about 50 degrees of the vertical."""
+    O = []
+    for t in sorted(G):
+        (a0, o0), (a1, o1), (a, o) = at(sec(t) - 30), at(sec(t) + 30), at(sec(t))
+        if not 10 < a < 58 or not 100 < o < 170: continue
+        c = np.cos(np.radians(a)); d = np.array([(a1 - a0) * 111.2, (o1 - o0) * 111.2 * c]); d /= np.linalg.norm(d); y, x = (land[:, 0] - a) * 111.2, (land[:, 1] - o) * 111.2 * np.cos(np.radians((land[:, 0] + a) / 2)); al, cr = y * d[0] + x * d[1], abs(x * d[0] - y * d[1])
+        if ((abs(al) < 360) & (cr < zkm)).any(): O.append(t)
+    return O
+
+
+GR = None
+
+
+def work(a):
+    """One granule in a worker process: sums on the land cells."""
+    global GR
+    if GR is None: GR = Grid()
+    sat, g = a
+    for n in range(2):
+        try:
+            r, mb, t1, t2 = granule(sat, g); S = [np.zeros(GR.K) for _ in range(4)]; GR.add(S, *r); return np.array(S, np.float32), mb, t1, t2
+        except Exception as e: err = e  # noqa: BLE001
+    print("OUT FAIL", g["SVI05"][-70:], type(err).__name__, str(err)[:80], flush=True); return None
+
+
+def night(sat, day, gr, pool, land):
     """Best pass (smallest zenith angle) of one satellite in one night. D = (I4 - I5) / 0.1 K, T = (I5 - 190 K) / 0.5 K, V = zenith angle, K = pass number."""
     G = keys(sat, day)
-    if not G: return None
-    with ThreadPoolExecutor(16) as ex: C = dict(zip(G, ex.map(lambda t: centre(sat, G[t]["GITCO"]), G)))
+    if len(G) < 10: return None
+    at, sec = track(sat, G)
+    if at is None: return None
     use = {}
-    for t, c in C.items():
-        if c is None or c[0] > 46 or c[1] < 24 or c[3] - c[2] > 180 or c[3] - c[2] < 0: continue
-        if 110 < (c[2] + c[3]) / 2 < 160: use.setdefault(re.search(r"_b(\d+)", G[t]["GITCO"])[1], []).append(t)
-    D, T, V, K = np.full(gr.P, -128, np.int8), np.full(gr.P, 255, np.uint8), np.full(gr.P, 255, np.uint8), np.full(gr.P, 255, np.uint8); best = np.full(gr.P, 99, np.float32); tm = []
+    for t in choose(at, sec, G, land): use.setdefault(re.search(r"_b(\d+)", G[t]["GITCO"])[1], []).append(t)
+    D, T, V, K = np.full(gr.P, -128, np.int8), np.full(gr.P, 255, np.uint8), np.full(gr.P, 255, np.uint8), np.full(gr.P, 255, np.uint8); best = np.full(gr.P, 99, np.float32); tm = []; st = [0, 0, 0]
+    J = [(o, t) for o, ts in sorted(use.items()) for t in ts]; R = dict(zip(J, pool.map(work, [(sat, G[t]) for _, t in J])))
     for n, (orb, ts) in enumerate(sorted(use.items())):
-        S = [np.zeros(gr.K) for _ in range(4)]; done = 0
-        with ThreadPoolExecutor(3) as ex:
-            for r in ex.map(lambda t: safe(sat, G[t]), ts):
-                if r is not None: gr.add(S, *r); done += 1
-        d, t5, vz = gr.out(S); k = np.isfinite(d) & (vz < best); best[k] = vz[k]; D[k] = np.clip(np.round(d[k] * 10), -127, 127); T[k] = np.clip(np.round((t5[k] - 190) * 2), 0, 254); V[k] = np.round(vz[k]); K[k] = n; tm.append((n, orb, ts[0], ts[-1], done, len(ts), int(k.sum())))
-    return D, T, V, K, tm
-
-
-def safe(sat, g):
-    try: return granule(sat, g)
-    except Exception as e: print("OUT FAIL", g["SVI05"][-70:], type(e).__name__, str(e)[:80], flush=True); return None  # noqa: BLE001
+        X = [R[orb, t] for t in ts if R[orb, t] is not None]
+        if not X: continue
+        S = [sum(x[0][k].astype(np.float64) for x in X) for k in range(4)]; st = [st[k] + sum(x[k + 1] for x in X) for k in range(3)]; d, t5, vz = gr.out(S); k = np.isfinite(d) & (vz < best); best[k] = vz[k]; D[k] = np.clip(np.round(d[k] * 10), -127, 127); T[k] = np.clip(np.round((t5[k] - 190) * 2), 0, 254); V[k] = np.round(vz[k]); K[k] = n; tm.append((n, orb, ts[0], ts[-1], len(X), len(ts), int(k.sum())))
+    return D, T, V, K, tm, st
 
 
 def era(ds, day):
@@ -105,20 +139,24 @@ def era(ds, day):
     print("OUT ERAFAIL", day, str(err)[:80], flush=True); return None
 
 
-def extract(month, days=None):
-    gr = Grid(); dd = pd.date_range(month + "-01", periods=pd.Period(month).days_in_month); dd = dd[:int(days)] if days else dd; Path("n").mkdir(exist_ok=True); ds = sj.zarr(); print("OUT land pixels", gr.P, "cells", gr.K, flush=True)
+def extract(month, days=None, sats="j01,j02"):
+    from multiprocessing import get_context
+    gr = Grid(); q = np.load("p/px.npz"); land = np.unique(np.stack([np.round(sj.latc(q["i"]) * 4) / 4, np.round(sj.lonc(q["j"]) * 4) / 4], 1), axis=0); dd = pd.date_range(month + "-01", periods=pd.Period(month).days_in_month); dd = dd[:int(days)] if days else dd; Path("n").mkdir(exist_ok=True); ds = sj.zarr(); print("OUT land pixels", gr.P, "cells", gr.K, flush=True)
     with ThreadPoolExecutor(4) as ex: E = list(ex.map(lambda d: era(ds, d), dd))
     ok = [e is not None for e in E]; e0 = next((e for e in E if e is not None), None); print("OUT ERA5 nights", sum(ok), "of", len(dd), flush=True)
     if e0: np.savez_compressed(f"n/era_{month}.npz", d=np.array([f"{d:%Y%m%d}" for d in dd]), **{k: np.stack([(np.full_like(e0[k], np.nan) if e is None else e[k]) for e in E]).astype(np.float32 if k == "Z" else np.float16) for k in e0})
-    for sat in B:
+    pool = get_context("spawn").Pool(4)
+    for sat in sats.split(","):
         O, U, M, t0 = [], [], [], time.time()
         for d in dd:
-            r = night(sat, d, gr)
-            if r is None: print("OUT", sat, f"{d:%m-%d}", "no files", flush=True); continue
-            O.append(r[:4]); U.append(f"{d:%Y%m%d}"); M += [(U[-1], *x) for x in r[4]]; v = (r[2] <= 50); print("OUT", sat, U[-1], "passes", [(x[2], x[4], x[5]) for x in r[4]], "within 50 deg %.2f" % v.mean(), "I4-I5 quantiles", np.round(np.quantile(r[0][v], [.05, .25, .5, .75, .95]) / 10, 1).tolist() if v.any() else "", "%.0f s" % (time.time() - t0), flush=True)
+            try: r = night(sat, d, gr, pool, land)
+            except Exception as e: print("OUT NIGHTFAIL", sat, d, type(e).__name__, str(e)[:100], flush=True); r = None  # noqa: BLE001
+            if r is None: print("OUT", sat, f"{d:%m-%d}", "no data", flush=True); continue
+            O.append(r[:4]); U.append(f"{d:%Y%m%d}"); M += [(U[-1], *x) for x in r[4]]; v = r[2] <= 50; print("OUT", sat, U[-1], "passes", [(x[2], x[4], x[5]) for x in r[4]], "seen %.2f" % v.mean(), "I4-I5 quantiles", np.round(np.quantile(r[0][v], [.05, .25, .5, .75, .95]) / 10, 1).tolist() if v.any() else "", "MB %.0f, download %.0f s, reading %.0f s (sums), total %.0f s" % (*r[5], time.time() - t0), flush=True)
         if not O: continue
         for c, k in enumerate(np.array_split(np.arange(gr.P), NCH)): np.savez_compressed(f"n/n{c}_{sat}_{month}.npz", d=np.array(U), **{n: np.stack([o[i][k] for o in O]) for i, n in enumerate("DTVK")})
         pd.DataFrame(M, columns="day pass orbit first last read listed pixels".split()).to_csv(f"n/pass_{sat}_{month}.csv", index=False)
+    pool.close()
 
 
 def metar():
