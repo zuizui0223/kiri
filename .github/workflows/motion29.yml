@@ -1,0 +1,23 @@
+name: Ten minute cloud top advection at mountain stations
+on:
+  push:
+    branches: ['analysis/v17-elevation-transfer']
+    paths: ['scripts/motion29.py','.github/workflows/motion29.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {i: [0,1,2,3,4,5]}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests h5py opencv-python-headless
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 50682704129, name: sc-stations, path: st}
+      - run: python -u scripts/motion29.py ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'motion29-${{ matrix.i }}', path: out, if-no-files-found: error}
