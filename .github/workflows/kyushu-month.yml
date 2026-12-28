@@ -10,22 +10,7 @@ env:
   GH_REPO: '${{ github.repository }}'
   PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
 jobs:
-  counts:
-    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: eval pip install -q $PK
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52039355329, name: 'v131-y-${{ matrix.y }}', path: y}
-      - run: python -u -W ignore scripts/kyushu_month.py counts ${{ matrix.y }}
-      - uses: actions/upload-artifact@v4
-        with: {name: 'cnt-${{ matrix.y }}', path: cnt, retention-days: 90, if-no-files-found: error}
   score:
-    needs: counts
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -34,7 +19,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
       - uses: actions/download-artifact@v4
-        with: {pattern: 'cnt-*', path: cnt}
+        with: {github-token: '${{ github.token }}', run-id: 52210644006, pattern: 'cnt-*', path: cnt}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
       - uses: actions/download-artifact@v4
@@ -56,7 +41,7 @@ jobs:
       - run: |
           curl -fsSL -o z.zip https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v1.6/slope-cloud-v1.6.zip; unzip -q -j z.zip -d z16; rm z.zip; ln -s z16 z132
           [ $(find m -name 'm_*.npz' | wc -l) = 19 ]; [ $(find m -name 'aqua_*.npz' | wc -l) = 19 ]; [ $(find cnt -name 'c_*.npz' | wc -l) = 7 ]
-          python -u -W ignore scripts/kyushu_month.py score
+          python -u -W ignore scripts/kyushu_month.py score > /dev/null; python -u -W ignore scripts/kyushu_month.py second
       - uses: actions/upload-artifact@v4
         with: {name: kyushu-month, path: res, retention-days: 90}
       - run: |

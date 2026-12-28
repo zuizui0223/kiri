@@ -92,4 +92,28 @@ def score():
     Path("res").mkdir(exist_ok=True); R.round(4).to_csv("res/months.csv", index=False); json.dump(res, open("res/verdict.json", "w"), indent=1); Path("res/README.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
 
 
-if __name__ == "__main__": counts(sys.argv[2]) if sys.argv[1] == "counts" else score()
+
+def field(P, r, w, L, k, tgt=None, ex=40): return region(P if tgt is None else tgt, P, r, w, L, k, ex)
+
+
+def setup():
+    """Stations with their May-October and monthly truth, the adopted regional term, and the smooth monthly layers."""
+    import kyushu_budget as kb
+    q = np.load("p/px.npz"); s, a = kb.stations(); s = s.reset_index(drop=True); P = s[["lat", "lon"]].to_numpy(); f_ = PA + PB * np.clip(s.z.to_numpy() / 1000, 0, 2); r = s.pi.to_numpy() - f_; w1 = np.ones(len(s)); g = field(P, r, w1, 75, 1); W, Hh = monthly(); W, Hh = [full(x, q) for x in W], [full(x, q) for x in Hh]; pw, ph = pub("warm", "warm_high"); mw, mh = np.mean(W, 0), np.mean(Hh, 0)
+    W = [np.clip(pw + .78 * smooth(x - mw, 32), 0, 1) for x in W]; Hh = [np.clip(ph + smooth(x - mh, 32), 0, 1) for x in Hh]; t = a[a.h.isin([9, 15])].pivot_table(index="STATION", columns="m", values="mean").reindex(s.STATION)[list(MS)].to_numpy(); return q, s, P, f_, r, w1, g, W, Hh, pw, ph, t
+
+
+def sample(x, P): return np.array([np.nanmean(x[i - 1:i + 2, j - 1:j + 2]) for i, j in ((int((sj.N - a) / sj.D), int((b - sj.W) / sj.D)) for a, b in P)])
+
+
+def second():
+    """Second attempt for the months: regional term month by month, with or without the satellite's monthly values."""
+    rng = np.random.default_rng(0); q, s, P, f_, r, w1, g, W, Hh, pw, ph, t = setup(); ky = s.ky.to_numpy(); box = (s.lat.astype(int).astype(str) + "_" + s.lon.astype(int).astype(str)).to_numpy(); wm, hm = (np.stack([sample(x, P) for x in X], 1) for X in (W, Hh)); ok = np.isfinite(t).all(1); P1, w = P[ok], np.ones(int(ok.sum()))
+    def boot(d, b, n=10000): u = np.unique(b); S, N = np.array([d[b == x].sum() for x in u]), np.array([(b == x).sum() for x in u]); i = rng.integers(0, len(u), (n, len(u))); v = S[i].sum(1) / N[i].sum(1); return float(d.mean()), *np.quantile(v, [.025, .975])
+    base = wm + hm * (f_ + g)[:, None]; dl = np.array([np.median(((t - base) / hm)[ok & ~ky, m]) for m in range(6)]); rm = (t - base) / hm - dl; g1 = np.stack([field(P1, rm[ok, m], w, 75, 1, P) for m in range(6)], 1); E1 = np.clip(base + hm * (dl + g1), 0, 1); sea = np.clip(s.warm.to_numpy() + s.warm_high.to_numpy() * (f_ + g), 0, 1)[:, None]; an = t - t.mean(1, keepdims=True); nat = an[ok & ~ky].mean(0); g2 = np.stack([field(P1, (an - nat)[ok, m], w, 75, 1, P) for m in range(6)], 1); E2 = np.clip(sea + nat + g2, 0, 1); B0 = sea + nat; old = np.clip(s.warm.to_numpy() + s.warm_high.to_numpy() * f_, 0, 1)[:, None] + 0 * t
+    er = {n: 100 * (x - t) for n, x in (("案1 衛星の月の値＋目視", E1), ("案2 目視だけ", E2), ("B0 5〜10月＋全国の季節変化", B0), ("V1.6の5〜10月のまま", old))}; mae = lambda n, k: float(abs(er[n][k & ok]).mean()); pick = min(list(er)[:2], key=lambda n: mae(n, ~ky)); d = {k: boot((abs(er[pick]) - abs(er[list(er)[2]])).mean(1)[m & ok], box[m & ok]) for k, m in (("ky", ky), ("rest", ~ky))}; go, nat_ = d["ky"][2] < 0, d["rest"][2] < 0; hill = s.z.to_numpy() >= 400
+    o = ["# 九州の月ごとの総量：2回目", "", "手順：docs/KYUSHU_PLAN.md（Bの2回目）", "", f"6か月そろう地点：九州 {int((ky & ok).sum())}、九州以外 {int((~ky & ok).sum())}、うち標高400 m以上 {int((hill & ok).sum())}", "", "|方法|誤差：九州以外（選ぶため）|**九州**|標高400 m以上|" + "|".join(f"九州のずれ {m}月" for m in MS) + "|", "|---|" + "---:|" * 9, *(f"|{n}|{mae(n, ~ky):.2f}|**{mae(n, ky):.2f}**|{mae(n, hill):.2f}|" + "|".join(f"{v:+.1f}" for v in er[n][ky & ok].mean(0)) + "|" for n in er), "", f"選んだ案：{pick}", "", f"- B0との差：九州 {d['ky'][0]:+.2f}（{d['ky'][1]:+.2f}〜{d['ky'][2]:+.2f}）、九州以外 {d['rest'][0]:+.2f}（{d['rest'][1]:+.2f}〜{d['rest'][2]:+.2f}）", "", "標高400 m以上の月ごとのずれ：" + "、".join(f"{m}月 {v:+.1f}" for m, v in zip(MS, er[pick][hill & ok].mean(0))) + f"（V1.6のまま：" + "、".join(f"{v:+.1f}" for v in er["V1.6の5〜10月のまま"][hill & ok].mean(0)) + "）", "", f"→ **{('採用（全国の月の地図）' if nat_ else '採用（九州だけ）') if go else '採用しない'}**"]
+    Path("res").mkdir(exist_ok=True); json.dump(dict(ok=bool(go), national=bool(nat_), pick=pick, delta=dl.tolist(), nat=nat.tolist()), open("res/verdict_second.json", "w"), ensure_ascii=False); Path("res/README_second.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
+if __name__ == "__main__": counts(sys.argv[2]) if sys.argv[1] == "counts" else second() if sys.argv[1] == "second" else score()
