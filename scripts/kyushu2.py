@@ -54,4 +54,46 @@ def contrast(o, res, H, L):
     for (tm, band, nm), d in R.groupby(["time", "band", "x"], sort=False): k, n = d[d.kyushu], d[~d.kyushu]; o.append(f"|{tm}|{band}|{nm}|{k.slope.mean():.2f}|{n.slope.mean():.2f}|{pool(k):.2f}|{pool(n):.2f}|{k.sd_map.mean():.2f}|"); res[f"B2 {tm} {band} {nm}"] = [float(k.slope.mean()), float(n.slope.mean())]
 
 
-if __name__ == "__main__": main()
+
+def hourslope():
+    """Afternoon contrast against VIIRS for each hour of the GK2A layers (description only)."""
+    import rasterio as rio, fine100 as f, modis250 as md, modis250_pm as pm, kyushu_budget as kb
+    f.RG.update(md.AR); R = []
+    with rio.open("z17/kiri_slope_cloud_hourly_500m.tif") as r: X = {h: np.where((a := r.read(r.descriptions.index(f"low_{h}00") + 1)) == -32768, np.nan, a * 1e-4).astype(np.float32) for h in ("10", "11", "12", "13", "14", "15")}
+    X["Himawari 12"], X["Himawari 15"] = km.pub("warm_1200", "warm_1500"); X["250 m版"] = None
+    import openland as ol
+    def at(x, key): Hh, Wd, tr = f.grid(key); i, j = int(round((sj.N - tr.f) / sj.D)), int(round((tr.c - sj.W) / sj.D)); return np.repeat(np.repeat(x[i:i + Hh // 5, j:j + Wd // 5], 5, 0), 5, 1)
+    for key in md.AR:
+        if os.path.islink("m"): os.unlink("m")
+        os.symlink("m2" if key in md.H14 else "m1", "m"); g = dict(np.load(glob.glob(f"f/**/f_{key}.npz", recursive=True)[0])); V, _ = pm.viirs(key); Y = {k: at(x, key) if x is not None else ol.get("z17/kiri_slope_cloud_250m_early_afternoon.tif", 1, key) for k, x in X.items()}; m = (g["tree"] >= .8) & (g["ls_clr"] < .08) & (g["s2_clr"] < .08) & (g["t_z"] > 100) & np.isfinite(sum(V) + sum(Y.values()))
+        if m.sum() < 5000: continue
+        for k, x in Y.items():
+            for band, dv in kb.BD[1:]:
+                y = kb.stats(x, *V, m, dv)
+                if y: R.append(dict(region=key, kyushu=key in kb.KY, x=k, band=band, freq=100 * float(x[m].mean()), ref=100 * float(V[0][m].mean()), **y))
+    R = pd.DataFrame(R); o = ["# 昼すぎの差の大きさと時刻（VIIRS、13時30分ごろ。記述）", "", "|地図|平均（%、九州）|傾き 2.5〜10 km：九州|ほか|傾き 500 m〜2.5 km：九州|ほか|地図の差のSD 2.5〜10 km：九州（ポイント）|", "|---|---:|---:|---:|---:|---:|---:|"]
+    for k in X: a, b = (R[(R.x == k) & (R.band == n)] for n in ("2.5〜10 km", "500 m〜2.5 km")); o.append(f"|{k if not k.isdigit() else 'GK2A ' + k + '時'}|{a[a.kyushu].freq.mean():.1f}|{a[a.kyushu].slope.mean():.2f}|{a[~a.kyushu].slope.mean():.2f}|{b[b.kyushu].slope.mean():.2f}|{b[~b.kyushu].slope.mean():.2f}|{a[a.kyushu].sd_map.mean():.2f}|")
+    a = R[(R.x == "13") & (R.band == "2.5〜10 km") & R.kyushu]; o += ["", f"VIIRSの平均（九州）{a.ref.mean():.1f}%、本当の差のSD {a.sd_true.mean():.2f}ポイント"]; Path("res").mkdir(exist_ok=True); Path("res/README_hours.md").write_text("\n".join(o) + "\n"); print("\n".join(o))
+
+
+def build(out):
+    """Maps of the total low-cloud estimate at 09:00 and 15:00 (C2), all stations used."""
+    import rasterio as rio, rasterio.shutil, kyushu_budget as kb  # noqa: F401
+    from scipy.ndimage import map_coordinates as mc
+    q, s, P, f_, r, w1, g, W, Hh, pw, ph, t = km.setup(); _, a = kb.stations(); ky, hill, isl = s.ky.to_numpy(), s.z.to_numpy() >= 400, s.isl.to_numpy(); Th = np.stack([a[a.h == h].groupby("STATION")["mean"].mean().reindex(s.STATION).to_numpy() for h in (9, 15)], 1); T = s["T"].to_numpy(); mix = lambda X: (.6 * X[0] + .4 * X[1], X[3]); LW, HH = mix(km.pub(*("warm_" + h for h in HB))), mix(hours(q)); wh, hh = (np.stack([km.sample(x, P) for x in X], 1) for X in (LW, HH)); one = np.ones(len(s)); base = wh + hh * (f_ + g)[:, None]; dl = np.array([np.median(((Th - base) / hh)[~ky, k]) for k in (0, 1)]); rm = (Th - base) / hh - dl; gh = np.stack([km.field(P, rm[:, k], one, 75, 1) for k in (0, 1)], 1); C = np.clip(base + hh * (dl + gh), 0, 1); sea = np.clip(s.warm.to_numpy() + s.warm_high.to_numpy() * (f_ + g), 0, 1); B0 = sea[:, None] + (Th - T[:, None])[~ky].mean(0); R = []  # noqa: E731
+    for n, m in (("Kyushu (30-34N)", ky), ("Nansei Islands (south of 30N)", isl), ("rest of Japan", ~ky & ~isl), ("all stations at 400 m or higher", hill), ("all stations", one > 0)): R.append(dict(stations=n, n=int(m.sum()), v1_8_mean_absolute_error_points=round(100 * abs(C - Th)[m].mean(), 2), bias_0900=round(100 * (C - Th)[m, 0].mean(), 2), bias_1500=round(100 * (C - Th)[m, 1].mean(), 2), v1_7_plus_mean_daily_change_mean_absolute_error_points=round(100 * abs(B0 - Th)[m].mean(), 2), correlation_of_1500_minus_0900=round(float(np.corrcoef((C[:, 1] - C[:, 0])[m], (Th[:, 1] - Th[:, 0])[m])[0, 1]), 2)))
+    o = Path(out); o.mkdir(exist_ok=True); pd.DataFrame(R).to_csv(o / "validation_total_morning_afternoon.csv", index=False); print("OUT", pd.DataFrame(R).to_string().replace("\n", "\nOUT "))
+    la, lo = np.arange(46, 23.9, -.05), np.arange(122, 147.1, .05); N = np.stack(np.meshgrid(la, lo, indexing="ij"), -1).reshape(-1, 2); I, J = np.meshgrid((np.arange(sj.NR) + .5) * sj.D / .05, (np.arange(sj.NC) + .5) * sj.D / .05, indexing="ij"); up = lambda v: mc(v.reshape(len(la), len(lo)).astype(np.float32), [I, J], order=1).astype(np.float32); G = up(km.field(P, r, w1, 75, 1, N, 0))  # noqa: E731
+    with rio.open("z17/kiri_slope_cloud_500m_quality.tif") as x: z = x.read(4).astype(np.float32) * 20
+    X = [np.clip(LW[k] + HH[k] * (km.PA + km.PB * np.clip(z / 1000, 0, 2) + G + dl[k] + up(km.field(P, rm[:, k], one, 75, 1, N, 0))), 0, 1) for k in (0, 1)]; v = np.isfinite(pw) & np.isfinite(X[0] + X[1]); print("OUT pixels", int(v.sum()), "of", int(np.isfinite(pw).sum())); lat = sj.N - (np.arange(sj.NR) + .5) * sj.D; lon = sj.W + (np.arange(sj.NC) + .5) * sj.D; K = np.zeros(z.shape, bool); K[np.ix_((lat > 30) & (lat < 34), (lon > 129) & (lon < 132.2))] = True; K &= v
+    for n, m0 in (("Japan", v), ("Kyushu", K)):
+        for a_, b_ in ((0, 200), (200, 600), (600, 1000), (1000, 1500), (1500, 3800)):
+            m = m0 & (z >= a_) & (z < b_)
+            if m.sum() > 50: print("OUT", n, f"{a_}-{b_} m", int(m.sum()), "09 h %.1f, 15 h %.1f, difference %.1f (sd %.1f)" % (100 * X[0][m].mean(), 100 * X[1][m].mean(), 100 * (X[1] - X[0])[m].mean(), 100 * (X[1] - X[0])[m].std()))
+    with rio.open("t.tif", "w", driver="GTiff", width=sj.NC, height=sj.NR, count=2, dtype="uint16", crs="EPSG:4326", transform=rio.transform.from_origin(sj.W, sj.N, sj.D, sj.D), nodata=65535, compress="deflate") as x:
+        for i, (b, d) in enumerate(zip(X, ("total_0900", "total_1500")), 1): x.write(np.where(v, np.round(np.nan_to_num(b) * 1e4), 65535).astype(np.uint16), i); x.set_band_description(i, d)
+        x.scales = [1e-4, 1e-4]
+    rio.shutil.copy("t.tif", o / "kiri_slope_cloud_500m_total_morning_afternoon.tif", driver="COG", compress="DEFLATE", predictor="YES", overview_resampling="average")
+
+
+if __name__ == "__main__": build(sys.argv[2]) if sys.argv[1:2] == ["build"] else hourslope() if sys.argv[1:2] == ["hours"] else main()

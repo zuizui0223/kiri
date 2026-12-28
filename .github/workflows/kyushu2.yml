@@ -10,7 +10,7 @@ env:
   GH_REPO: '${{ github.repository }}'
   PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
 jobs:
-  score:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -45,10 +45,12 @@ jobs:
           for v in npp-2022 npp-2023 npp-2024 npp-2025 npp-2026 j01-2022 j01-2023 j01-2024 j01-2025 j01-2026 j02-2024 j02-2025 j02-2026; do gh run download 52098907766 -n vh-$v -D m2/$v; done
           [ $(find f -name 'f_*.npz' | wc -l) = 43 ]; [ $(find l -name 'l_*.npz' | wc -l) = 43 ]; [ $(find m1 -name '*.npz' | wc -l) = 13 ]; [ $(find m2 -name '*.npz' | wc -l) = 13 ]; [ $(find cnt -name 'c_*.npz' | wc -l) = 7 ]
           ln -s z17 z16; ln -s z17 z132
-          python -u -W ignore scripts/kyushu2.py
+          python -u -W ignore scripts/kyushu2.py hours; python -u -W ignore scripts/kyushu2.py build pkg
       - uses: actions/upload-artifact@v4
         with: {name: kyushu2, path: res, retention-days: 90}
+      - uses: actions/upload-artifact@v4
+        with: {name: kyushu2-maps, path: pkg, retention-days: 90}
       - run: |
-          cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README.md
+          git fetch -q origin results/kyushu2; for f in README.md contrast.csv verdict.json; do git show FETCH_HEAD:$f > res/$f; done; cd res; printf '\nRun %s.\n' "$GITHUB_RUN_ID" >> README_hours.md
           git init -q -b x; git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -qm "Kyushu second round"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/kyushu2
