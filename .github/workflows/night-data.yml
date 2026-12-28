@@ -1,0 +1,48 @@
+name: Night low cloud data
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/night-data.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: night-data, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs rasterio beautifulsoup4 matplotlib pyproj'
+jobs:
+  metar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/night.py metar
+      - uses: actions/upload-artifact@v4
+        with: {name: night-metar, path: mt, retention-days: 90, if-no-files-found: error}
+  observers:
+    strategy: {fail-fast: false, matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/night.py observers ${{ matrix.k }} 8
+      - uses: actions/upload-artifact@v4
+        with: {name: 'on-${{ matrix.k }}', path: on, retention-days: 90, if-no-files-found: error}
+  images:
+    strategy: {fail-fast: false, matrix: {m: ['2023-05', '2023-06', '2023-07', '2023-08', '2023-09', '2023-10', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10']}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/night.py extract ${{ matrix.m }} 31 j01,j02,npp
+      - uses: actions/upload-artifact@v4
+        with: {name: 'nx-${{ matrix.m }}', path: n, retention-days: 90, if-no-files-found: error, compression-level: 0}
