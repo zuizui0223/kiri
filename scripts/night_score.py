@@ -90,3 +90,48 @@ def score():
 def pub_day(n="warm"):
     import kyushu_month as km
     return km.pub(n)[0] if isinstance(km.pub(n), (list, tuple)) else km.pub(n)
+
+
+def maps():
+    """Final night layers: visible low cloud, hidden share, total fitted to the observers' 03:00 reports, equal-elevation difference, quality."""
+    import kyushu_month as km, synop_score as ss
+    from scipy.ndimage import map_coordinates as mc
+    q = np.load("p/px.npz"); L = load(); full = lambda v: km.full(v.astype(np.float32), q); z = np.nan_to_num(full(q["z"])); hill = z >= 200; F = dict(low=full(share(L["all"])), hid=full(share(L["all"], 2))); s = km.setup()[1].copy(); P = s[["lat", "lon"]].to_numpy(); A = ss.coded("on/**/on_*.pkl"); a = A[A.h == 3].groupby(["STATION", "m"]).L.agg(["size", "mean"]).reset_index(); a = a[a["size"] >= 30].pivot(index="STATION", columns="m", values="mean").reindex(columns=range(5, 11)); s["T3"] = a.mean(1).where(a.notna().all(1)).reindex(s.STATION).to_numpy(); s["nl"], s["nh"] = km.sample(F["low"], P), km.sample(F["hid"], P); s = s[s.T3.notna() & s.nl.notna()].reset_index(drop=True); P = s[["lat", "lon"]].to_numpy(); X = np.column_stack([np.ones(len(s)), np.clip(s.z / 1000, 0, 2)]); pi = ((s.T3 - s.nl) / s.nh).to_numpy(); b = np.linalg.lstsq(X, pi, rcond=None)[0]; r = pi - X @ b
+    la, lo = np.arange(46, 23.9, -.05), np.arange(122, 147.1, .05); N = np.stack(np.meshgrid(la, lo, indexing="ij"), -1).reshape(-1, 2); I, J = np.meshgrid((np.arange(sj.NR) + .5) * sj.D / .05, (np.arange(sj.NC) + .5) * sj.D / .05, indexing="ij"); g = mc(km.field(P, r, np.ones(len(s)), 75, 1, N, 0).reshape(len(la), len(lo)).astype(np.float32), [I, J], order=1); tot = np.clip(F["low"] + F["hid"] * (b[0] + b[1] * np.clip(z / 1000, 0, 2) + g), 0, 1); e = 100 * (km.sample(tot, P) - s.T3); print("OUT share under high cloud = %.3f + %.3f km + regional; at the %d stations of the fit: mean abs error %.2f, bias %.2f" % (*b, len(s), abs(e).mean(), e.mean())); d = sj.local_diff(F["low"], z, hill)
+    A1, B1 = (full(share(L[h], need=15)) for h in "AB"); C = cells(A1, B1, z, hill); T = L["moon"].astype(np.float32); fr = lambda i: full(np.where(T[0] >= 60, T[i] / np.maximum(T[0], 1), np.nan)); M = cells(fr(1), fr(2), z, hill).set_index(["lat", "lon"]); C["moon"] = [M.r.get((x, y), np.nan) for x, y in zip(C.lat, C.lon)]; C["ok"] = (C.r >= .5) & (C.moon > 0); fl = np.where(hill & np.isfinite(F["low"]), 2, 0).astype(np.uint8)  # noqa: E731
+    for c in C.itertuples(): i, j = int(sj.N - 1 - c.lat) * 200, int(c.lon - sj.W) * 200; w = np.s_[i:i + 200, j:j + 200]; fl[w] = np.where(hill[w], 1 if c.ok else 3, 0)
+    print("OUT cells passed", int(C.ok.sum()), "of", len(C), "failed", C[~C.ok][["lat", "lon", "r", "moon"]].round(2).values.tolist()); return q, L, F, z, hill, tot, d, C, fl, s
+
+
+def build(out):
+    import rasterio as rio, rasterio.shutil  # noqa: F401
+    q, L, F, z, hill, tot, d, C, fl, s = maps(); o = Path(out); o.mkdir(exist_ok=True); tr = rio.transform.from_origin(sj.W, sj.N, sj.D, sj.D)
+    def cog(name, B, dt, nod, desc, scale=None):
+        with rio.open("t.tif", "w", driver="GTiff", width=sj.NC, height=sj.NR, count=len(B), dtype=dt, crs="EPSG:4326", transform=tr, nodata=nod, compress="deflate") as f:
+            for k, (b, n) in enumerate(zip(B, desc)): f.write(b.astype(dt), k + 1); f.set_band_description(k + 1, n)
+            if scale: f.scales = [scale] * len(B)
+        rio.shutil.copy("t.tif", o / f"{name}.tif", driver="COG", compress="DEFLATE", predictor="YES", overview_resampling="average" if scale else "nearest")
+    u = lambda x: np.where(np.isfinite(x), np.round(np.nan_to_num(x) * 1e4), 65535); n = np.zeros(z.shape, np.float32); n[q["i"], q["j"]] = L["all"][:, 1].sum(0); cog("kiri_slope_cloud_500m_night", [u(F["low"]), u(F["hid"]), u(tot)], "uint16", 65535, ["night_low", "night_high", "night_total"], 1e-4); cog("kiri_slope_cloud_500m_night_equal_elevation_difference", [np.where(np.isfinite(d), np.round(np.nan_to_num(d) * 1e4), -32768)], "int16", -32768, ["night_low_minus_local_mean_at_same_elevation"], 1e-4); cog("kiri_slope_cloud_500m_night_quality", [fl, np.minimum(n // 10, 255)], "uint8", None, ["cell_check_1ok_2untested_3failed_0below200m", "n_looks_div10"])  # noqa: E731
+    C.round(3).rename(columns=dict(r="correlation_of_two_halves_of_dates", moon="correlation_with_moonlight", ok="passed"))[["lat", "lon", "n", "correlation_of_two_halves_of_dates", "correlation_with_moonlight", "passed"]].to_csv(o / "validation_night_cells.csv", index=False); preview(q, L, F, z, tot, d)
+
+
+def preview(q, L, F, z, tot, d):
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, kyushu_month as km, rasterio as rio  # noqa: E702
+    from matplotlib.colors import LinearSegmentedColormap as LC
+    plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 15}); Path("pv").mkdir(exist_ok=True); SEQ = LC.from_list("s", ["#e4eefb", "#a9c8ef", "#6fa3e4", "#2a6fc9", "#0f3468"]); DIV = LC.from_list("d", ["#2a6fc9", "#a9c6ee", "#f4f4f1", "#f0b493", "#c2551b"]); GR = LC.from_list("g", ["#f4f4f1", "#c9c9c2", "#8c8c84", "#3b3b36"]); [c.set_bad("#e9e9e4") for c in (SEQ, DIV, GR)]; rd = lambda f, n: (lambda s: np.where((a := s.read(s.descriptions.index(n) + 1).astype(np.float32)) == s.nodata, np.nan, a * 1e-4))(rio.open(f)); day = rd("z17/kiri_slope_cloud_500m_total_estimate.tif", "total_low_cloud_estimate"); dd = rd("z17/kiri_slope_cloud_500m_equal_elevation_difference.tif", "warm_minus_local_mean_at_same_elevation")  # noqa: E731
+    lat = sj.N - (np.arange(sj.NR) + .5) * sj.D; lon = sj.W + (np.arange(sj.NC) + .5) * sj.D
+    for nm_, b, st, asp, sz in (("kyushu", (129.2, 30.1, 132.2, 34.1), 1, 1.18, (17, 15.5)), ("japan", (128.6, 30, 146, 45.6), 4, 1.25, (18, 13.5))):
+        w = np.s_[np.searchsorted(-lat, -b[3]):np.searchsorted(-lat, -b[1]):st, np.searchsorted(lon, b[0]):np.searchsorted(lon, b[2]):st]; T = [100 * x[w] for x in (day, tot)]; lim = np.nanquantile(np.stack(T), [.005, .995]); E = [100 * x[w] for x in (dd, d)]; h = np.ceil(np.nanquantile(abs(np.stack(E)), .99)); df = T[1] - T[0]; h2 = np.ceil(np.nanquantile(abs(df), .99)); fig, ax = plt.subplots(2, 3, figsize=sz, layout="constrained")
+        for a, x, t in zip(ax[0, :2], T, ("昼の低い雲の総量", "夜（1時半ごろ）の低い雲の総量")): i1 = a.imshow(x, cmap=SEQ, vmin=lim[0], vmax=lim[1], aspect=asp, interpolation="nearest"); a.set_title(t, loc="left")
+        i2 = ax[0, 2].imshow(df, cmap=DIV, vmin=-h2, vmax=h2, aspect=asp, interpolation="nearest"); ax[0, 2].set_title("夜 − 昼", loc="left")
+        for a, x, t in zip(ax[1, :2], E, ("昼：同じ標高での差", "夜：同じ標高での差")): i3 = a.imshow(x, cmap=DIV, vmin=-h, vmax=h, aspect=asp, interpolation="nearest"); a.set_title(t, loc="left")
+        zz = np.where(z[w] > 0, z[w], np.nan); i4 = ax[1, 2].imshow(zz, cmap=GR, vmin=0, vmax=np.nanquantile(zz, .995), aspect=asp, interpolation="nearest"); ax[1, 2].set_title("標高", loc="left"); [(a.set_xticks([]), a.set_yticks([]), a.spines[:].set_visible(False)) for a in ax.ravel()]
+        for i, a, t in ((i1, ax[0, :2], "雲量の推定（%、5〜10月）"), (i2, ax[0, 2], "ポイント（橙＝夜に多い）"), (i3, ax[1, :2], "ポイント（橙＝まわりの同じ標高より多い）"), (i4, ax[1, 2], "m")): fig.colorbar(i, ax=a, shrink=.7, location="bottom", label=t)
+        fig.savefig(f"pv/night_{nm_}.png", dpi=70); plt.close(fig)
+    # months over Kyushu, and basins known for fog
+    w = np.s_[np.searchsorted(-lat, -34.1):np.searchsorted(-lat, -30.1), np.searchsorted(lon, 129.2):np.searchsorted(lon, 132.2)]; al = L["all"].astype(np.float32); X = [100 * km.full(np.where(al[m, 1] >= 30, al[m, 0] / np.maximum(al[m, 1], 1), np.nan).astype(np.float32), q)[w] for m in range(6)]; lim = np.nanquantile(np.stack(X), [.005, .995]); fig, ax = plt.subplots(2, 3, figsize=(17, 15.5), layout="constrained")
+    for a, x, m in zip(ax.ravel(), X, range(5, 11)): i = a.imshow(x, cmap=SEQ, vmin=lim[0], vmax=lim[1], aspect=1.18, interpolation="nearest"); a.set_title(f"{m}月", loc="left"); a.set_xticks([]); a.set_yticks([]); a.spines[:].set_visible(False)
+    fig.colorbar(i, ax=ax, shrink=.5, location="bottom", label="夜（1時半ごろ）に見えた低い雲（%）"); fig.savefig("pv/night_kyushu_months.png", dpi=70)
+    G = (("人吉盆地", 32.21, 130.75), ("都城盆地", 31.73, 131.07), ("日田盆地", 33.32, 130.94), ("由布院", 33.265, 131.355), ("阿蘇谷", 32.955, 131.10), ("大口盆地", 32.05, 130.61), ("三次盆地", 34.80, 132.85), ("大洲盆地", 33.51, 132.55), ("津山盆地", 35.06, 134.00), ("亀岡盆地", 35.02, 135.56), ("豊岡盆地", 35.54, 134.82), ("高山盆地", 36.14, 137.25), ("遠野盆地", 39.33, 141.53), ("富良野盆地", 43.34, 142.39), ("名寄盆地", 44.36, 142.46), ("屋久島山頂部", 30.335, 130.505), ("霧島山", 31.93, 130.86), ("九重山", 33.085, 131.25), ("祖母山", 32.83, 131.35), ("市房山", 32.31, 131.10)); oc = km.full(np.where(al[5, 1] >= 30, al[5, 0] / np.maximum(al[5, 1], 1), np.nan).astype(np.float32), q); R = []
+    for n, a, b in G: i, j = int((sj.N - a) / sj.D), int((b - sj.W) / sj.D); g = lambda x, k=2: 100 * float(np.nanmean(x[i - k:i + k + 1, j - k:j + k + 1])); R.append((n, round(float(z[i - 2:i + 3, j - 2:j + 3].mean())), *(round(v, 1) for v in (g(day), g(tot), g(dd), g(d), g(F["low"]), g(F["low"], 40), g(oc), g(oc, 40)))))  # noqa: E731
+    print("OUT " + pd.DataFrame(R, columns=["place", "z", "day_total", "night_total", "day_equal_elev", "night_equal_elev", "night_seen", "night_seen_40km", "oct_seen", "oct_seen_40km"]).to_string().replace("\n", "\nOUT "))
