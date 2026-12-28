@@ -14,14 +14,22 @@ def load(key):
     q, g, p, M, _, _, _ = ms.load(key); return q, g, p, M, dict(np.load(glob.glob(f"l/**/l_{key}.npz", recursive=True)[0]))
 
 
+def rows(rng):
+    """Training rows from the 13 areas: features and the Landsat 8/9 deviation from the 2.5 km mean."""
+    X = []
+    for key in md.A13:
+        q, g, p, M, O = load(key); C = l5.mix(O); m = (q["tree"] >= .8) & (q["ls_clr"] < .08) & (q["s2_clr"] < .08) & np.isfinite(q["ls"] + p + g["s2c"] + M + C) & (g["g_z"] > 100); d = feats(g, g["s2c"], p, M, C, m); d["ls"] = q["ls"] - f.box(q["ls"], m); i, j = np.nonzero(m & np.isfinite(d["ls"] + d["hm"])); k = rng.permutation(len(i))[:90_000]; X.append(pd.DataFrame({a: b[i[k], j[k]] for a, b in d.items()})); print("OUT train", key, len(k), flush=True)
+    return pd.concat(X, ignore_index=True)
+
+
+def cols(X): return [c for c in X if c.startswith("g_")] + ["gz", "hm", "sc", "sc3", "sc7"] + ms.MF  # noqa: E302
+
+
 def score():
     from sklearn.ensemble import HistGradientBoostingRegressor as GB
     import rasterio as rio
     from rasterio.warp import reproject, Resampling
-    f.RG.update(md.AR); rng = np.random.default_rng(0); X = []; fr = []
-    for key in md.A13:
-        q, g, p, M, O = load(key); C = l5.mix(O); m = (q["tree"] >= .8) & (q["ls_clr"] < .08) & (q["s2_clr"] < .08) & np.isfinite(q["ls"] + p + g["s2c"] + M + C) & (g["g_z"] > 100); d = feats(g, g["s2c"], p, M, C, m); d["ls"] = q["ls"] - f.box(q["ls"], m); i, j = np.nonzero(m & np.isfinite(d["ls"] + d["hm"])); k = rng.permutation(len(i))[:90_000]; X.append(pd.DataFrame({a: b[i[k], j[k]] for a, b in d.items()})); print("OUT train", key, len(k), flush=True)
-    X = pd.concat(X, ignore_index=True); S = [c for c in X if c.startswith("g_")] + ["gz", "hm", "sc", "sc3", "sc7"] + ms.MF; fit = lambda c: GB(max_iter=300, learning_rate=.05, max_leaf_nodes=31, min_samples_leaf=200, l2_regularization=1., random_state=0).fit(X[c].to_numpy(np.float32), X.ls); mo = {"いま": (S, fit(S)), "新": (S + LF, fit(S + LF))}; cc = lambda a, b: float(np.corrcoef(a, b)[0, 1]); sb = lambda r: 2 * r / (1 + r); R, N = [], []; print("OUT trained on", len(X), "rows", flush=True)  # noqa: E731
+    f.RG.update(md.AR); rng = np.random.default_rng(0); X = rows(rng); S = cols(X); fit = lambda c: GB(max_iter=300, learning_rate=.05, max_leaf_nodes=31, min_samples_leaf=200, l2_regularization=1., random_state=0).fit(X[c].to_numpy(np.float32), X.ls); mo = {"いま": (S, fit(S)), "新": (S + LF, fit(S + LF))}; cc = lambda a, b: float(np.corrcoef(a, b)[0, 1]); sb = lambda r: 2 * r / (1 + r); R, N = [], []; print("OUT trained on", len(X), "rows", flush=True)  # noqa: E731
     for key in md.A16:
         q, g, p, M, O = load(key); C = l5.mix(O); m0 = (q["tree"] >= .8) & np.isfinite(p + g["s2c"] + M + C) & (g["g_z"] > 100); d = feats(g, g["s2c"], p, M, C, m0); ok = m0 & np.isfinite(d["hm"]); Y = {}
         for v, (c, b) in mo.items(): y = np.full(p.shape, np.nan, np.float32); y[ok] = f.box(p, m0)[ok] + b.predict(np.stack([d[x][ok] for x in c], 1).astype(np.float32)); Y[v] = y
