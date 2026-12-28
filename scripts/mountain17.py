@@ -22,7 +22,7 @@ X=np.c_[np.ones(len(z)),np.clip(z/1000,0,2)]
 assert np.isfinite(pi).all()
 B=np.floor(P).astype(int)@[1000,1]
 A=s.area.to_numpy(dtype=str)
-sets=dict(Japan=z==z,Kyushu=s.ky.values,hill=z>=400,high=z>=1000,low=z<400,Nansei=s.isl.values,other=(~s.ky&~s.isl).values)
+sets=dict(Japan=z==z,Kyushu=s.ky.values,hill=z>=400,high=z>=1000,middle=(z>=400)&(z<1000),low=z<400,Nansei=s.isl.values,other=(~s.ky&~s.isl).values)
 rows=[]
 for test in ['40km','75km','100km','box']:
  mask=D>=int(test[:-2]) if test!='box' else (A[:,None]!=A)&(D>=40)
@@ -39,6 +39,10 @@ for test in ['40km','75km','100km','box']:
    W=G*np.exp(-.5*((z[:,None]-z)/width)**2)
    predictions['elev'+str(width)]=base+regional(W)
   predictions['blend']=base+.5*(regional(G)+regional(G*np.exp(-.5*((z[:,None]-z)/500)**2)))
+  # Exploratory follow-up. Preserve the original correction below 400 m.
+  ramp=np.clip((z-400)/600,0,1)
+  predictions['taper']=base+regional(G)*(1-ramp)
+  predictions['taper500']=predictions['distance']+ramp*(predictions['elev500']-predictions['distance'])
   errors={k:100*(np.clip(warm+h*p,0,1)-truth) for k,p in predictions.items()}
   for group,m in sets.items():
    bx,iv,c=np.unique(B[m],return_inverse=True,return_counts=True)
