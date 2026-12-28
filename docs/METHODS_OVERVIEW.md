@@ -31,7 +31,8 @@
 |宵と夜明け前の低い雲|ひまわり9号の3.9と10.4 µm（2 km、21時・1時40分・3時・日の出の1時間前）の変化をV1.9の夜に足す|docs/PREDAWN_PLAN、PREDAWN_RESULTS|空港とは合うが、目視と再現性の条件を満たさず不採用。九州の夜はほぼ一定（人吉盆地だけ夜明けに+3ポイント）|
 |冬半年（11〜4月）の低い雲|判定済みのひまわりの毎日の画像（10:30・12:00・15:00）を11〜4月で集計し、冬の目視で総量にする。月ごとも。夜はV1.9の規則をそのまま当てる|docs/COLDSEASON_PLAN、COLDSEASON_RESULTS|昼は採用（V2.0）。夏と模様が違う（相関0.40）。夜は、冬の昼の地図より良いと確かめられず不採用|
 |冬の地図の細かい模様|冬のLandsat（kiriの規則・CFMask）とSentinel-2、23山域|docs/WINTERFINE_PLAN、WINTERFINE_RESULTS|2.5 kmより粗い模様はよく合う（0.90）。500 m〜2.5 kmは夏の地図と変わらない（0.67）|
-|冬の100 m版|地形＋Sentinel-2の冬＋MODISの冬（2001〜2019年）＋冬の500 m版。正解は冬のLandsat。最終試験は取り置きの6山域|docs/WINTER100_PLAN、WINTER100_RESULTS|合格（0.62→0.87、雑音を補正）。CFMaskでは夏の100 m版との差は小さい。九州の版を作る|
+|冬の100 m版|地形＋Sentinel-2の冬＋MODISの冬（2001〜2019年）＋冬の500 m版。正解は冬のLandsat。最終試験は取り置きの6山域|docs/WINTER100_PLAN、WINTER100_RESULTS|合格（0.62→0.87、雑音を補正）。昼すぎのVIIRSでも九州15山域すべてで500 m版より良い。CFMaskでは夏の100 m版との差は小さい。九州で採用（V2.1）|
+|夏の昼の平均の100 m版（九州）|公開中の朝10:30の100 m版と昼すぎの250 m版の細かい差を、ひまわりの時刻ごとの模様から決めた重みで足す|docs/WINTER100_PLAN、WINTER100_RESULTS|LandsatとVIIRSの平均に、元の2つより近い（7/7）。九州で採用（V2.1）|
 |冬の乾き|冬（11〜4月）の飽差226地点と、冬・夏の雲、EarthEnv|docs/WINTERFINE_RESULTS（B）|冬の総量で、山の誤差が0.073→0.046 kPa。夏の地図では下がらない。EarthEnvの冬と同じくらい。降水のない日だけでは不確か|
 |公開データとの直接の比較|EarthEnv（MODIS 1 km）とkiri V1.7を、山の中の模様・目視の量・乾きで比べる|docs/EARTHENV_PLAN、EARTHENV_RESULTS|模様（500 m〜2.5 kmで0.44対0.85）と量はkiriが良い。乾きは差なし。分布モデル（analysis/v16-earthenv-sdm）でも優越なし|
 |植物|ナツツバキ3種、ブナ・シダ・コケシノブなど|stewartia-*、docs/PLANT_*、kyushu-epiphytes|V1.3とコケシノブ類に弱い正の関係。ほかは確かめられない|
