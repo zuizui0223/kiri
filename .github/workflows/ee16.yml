@@ -1,0 +1,24 @@
+name: EarthEnv monthly frequencies on Kiri mountain grid
+on:
+  push:
+    branches: ['analysis/v16-earthenv-sdm']
+    paths: ['scripts/ee16.py','.github/workflows/ee16.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  sample:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: {m: [5,6,7,8,9,10,1,2,3,4,11,12]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests numpy rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay}
+      - run: python -u scripts/ee16.py ${{ matrix.m }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ee16-${{ matrix.m }}', path: out, if-no-files-found: error}
