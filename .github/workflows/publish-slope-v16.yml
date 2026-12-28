@@ -1,0 +1,53 @@
+name: Publish verified slope cloud V1.6
+on:
+  push:
+    branches: ['release/publish-slope-cloud-v16']
+    paths: ['.github/workflows/publish-slope-v16.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: zuizui0223/kiri
+      TAG: slope-cloud-v1.6
+      TARGET: 32c319a5ab70a24ffbd1a16be645b9bb09b6015e
+      DIGEST: 4ecf6a68d6726acf3b130230fedb36b0af4d7e2539d14207110c18c773ab00c0
+    steps:
+      - name: Verify original archive, stage release, compare and publish
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/17978348802/zip" > "$TAG.zip"
+          echo "$DIGEST  $TAG.zip" | sha256sum -c -
+          unzip -q "$TAG.zip" -d pkg
+          (cd pkg && sha256sum -c SHA256SUMS.txt)
+          cat > notes.md <<'END'
+          日本の山の斜面で昼間に低い雲が見える頻度に加え、**上空の雲に隠れた分を含む低層雲の総量推定**を収録しました。
+
+          下の Assets から **slope-cloud-v1.6.zip** をダウンロードしてください。GeoTIFF 12点、検証表、日英の説明書、R・Pythonの使用例を含みます。
+
+          ## V1.5からの変更
+
+          - 5〜10月の昼を対象とした500 m版 `kiri_slope_cloud_500m_total_estimate.tif` を追加しました。第1層は総量、第2層は上空の雲に隠れた分の推定値です。V1.5の既存地図は変更していません。
+          - 気象台の目視下層雲量を用いて、総量を `warm + warm_high × (0.570 + 0.107 × 標高km)` と推定しました。式に使う標高は2 kmが上限です。
+          - 目視下層雲量に対する平均絶対誤差は、式の決定に使わなかった75地点（標高4〜357 m）で3.00ポイント、山岳12地点（420〜1,946 m）で各地点を含む2度区画を除外した検証では2.06ポイントでした。目視と衛星の観測年代は異なります。
+
+          **利用上の注意**　総量の推定式に標高を使うため、標高と雲量の関係を調べる際にはこの推定層を使わないでください。雲が地面に触れているかは判定できません。
+
+          ## English
+
+          Download **slope-cloud-v1.6.zip** under Assets. V1.6 adds a 500 m estimate of total daytime low-cloud amount for May–October, including the estimated portion hidden by higher clouds. All V1.5 maps are unchanged. Mean absolute error against visual observations was 3.00 percentage points at 75 independent lowland sites and 2.06 points at 12 mountain sites in spatial cross-validation. The estimate uses elevation, so avoid using it to study cloud dependence on elevation. It does not measure ground fog.
+
+          [README](https://github.com/zuizui0223/kiri/blob/slope-cloud-v1.6/release/slope-cloud-v1.6/README.md) · CC BY 4.0 · zuizui0223 · Keep the notices in ATTRIBUTION.md.
+          END
+          printf '\nSHA-256 (ZIP) `%s`\n' "$DIGEST" >> notes.md
+          gh release create "$TAG" "$TAG.zip" --draft --target "$TARGET" --title 'kiri slope cloud V1.6: daytime low-cloud frequency on the mountain slopes of Japan' --notes-file notes.md
+          gh release download "$TAG" -p "$TAG.zip" -D staged
+          cmp "$TAG.zip" "staged/$TAG.zip"
+          gh release edit "$TAG" --draft=false --latest
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$TAG/$TAG.zip" -o public.zip
+          cmp "$TAG.zip" public.zip
+          sha256sum public.zip
