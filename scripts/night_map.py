@@ -30,12 +30,12 @@ def reference(A, C, use, mon, need=40):
 
 def classes(k):
     q = np.load("p/px.npz"); ix = d2.CH[k]; P = len(ix); z = q["z"][ix]; zc = d2.coarse(q)[ix]; la, lo = sj.latc(q["i"][ix]), sj.lonc(q["j"][ix]); E = nd.Era(MONTHS); H4, fz = np.maximum(4000, z + 2000), np.exp(-(z - zc) / 2200); W = {}
-    A, C, F, meta, R = [], [], [], [], []
+    A, C, F, meta, R, PH = [], [], [], [], [], []
     for m in MONTHS:
         for s in SATS:
             f = glob.glob(f"nx/**/n{k}_{s}_{m}.npz", recursive=True)
             if not f: print("OUT missing", s, m); continue
-            f = np.load(f[0]); D, T, V, K = (f[n] for n in "DTVK"); dd = f["d"].astype(str); ps = pd.read_csv(glob.glob(f"nx/**/pass_{s}_{m}.csv", recursive=True)[0], dtype={"day": str, "orbit": int, "first": str}); orb = {(a, b): (c, t.zfill(7)) for a, b, c, t in zip(ps.day, ps["pass"], ps.orbit, ps["first"])}; g = glob.glob(f"nb/**/b{k}_{s}_{m}.npz", recursive=True); g = np.load(g[0]) if g else None; gd = {} if g is None else {x: n for n, x in enumerate(g["d"].astype(str))}; gR, gO = (None, None) if g is None else (g["R"], g["O"])
+            f = np.load(f[0]); D, T, V, K = (f[n] for n in "DTVK"); dd = f["d"].astype(str); ps = pd.read_csv(glob.glob(f"nx/**/pass_{s}_{m}.csv", recursive=True)[0], dtype={"day": str, "orbit": int, "first": str}); orb = {(a, b): (c, t.zfill(7)) for a, b, c, t in zip(ps.day, ps["pass"], ps.orbit, ps["first"])}; g = glob.glob(f"nb/**/b{k}_{s}_{m}.npz", recursive=True); pc = {} if not g else pd.read_csv(g[0].replace(f"/b{k}_", "/pass_").replace(".npz", ".csv"), dtype={"day": str}).groupby("day").phase.first().to_dict(); g = np.load(g[0]) if g else None; gd = {} if g is None else {x: n for n, x in enumerate(g["d"].astype(str))}; gR, gO = (None, None) if g is None else (g["R"], g["O"])
             for i, d in enumerate(dd):
                 if d not in E.d: continue
                 if d not in W: t4, w = E.at(d, la, lo, H4); ta, _ = E.at(d, la, lo, np.maximum(z, 0)); W = {d: (t4, ta, w * fz)} if len(W) > 2 else {**W, d: (t4, ta, w * fz)}
@@ -43,7 +43,7 @@ def classes(k):
                 A.append(np.where(v, np.clip(np.round(a * 20), -127, 127), -128).astype(np.int8)); C.append(np.where(v, np.clip(np.round(c * 2), -127, 127), -128).astype(np.int8)); F.append(np.where(v, (t5 < t4).astype(np.uint8), 255).astype(np.uint8)); r = np.full(P, 255, np.uint8)
                 if d in gd:
                     o = np.array([orb.get((d, n), (-1, ""))[0] % 250 for n in range(4)]); r = np.where(gO[gd[d]] == o[np.clip(K[i], 0, 3)], gR[gd[d]], 255).astype(np.uint8)
-                R.append(r); meta.append((d, s, min((orb[d, n][1] for n in range(4) if (d, n) in orb), default="")))
+                R.append(r); PH.append(float(pc.get(d, 999))); meta.append((d, s, min((orb[d, n][1] for n in range(4) if (d, n) in orb), default="")))
         print("OUT", m, "looks", len(A), flush=True)
     A, C, F, R = (np.array(x) for x in (A, C, F, R)); meta = pd.DataFrame(meta, columns=["d", "s", "t"]); mon = meta.d.str[4:6].astype(int).to_numpy(); yr = meta.d.str[:4].astype(int).to_numpy(); val = F < 255
     use = val & (F == 0) & (abs(A.astype(np.int16)) < 50) & (C > -16); a0, c0 = reference(A, C, use, mon); Y = np.full(A.shape, 255, np.uint8)
@@ -55,10 +55,17 @@ def classes(k):
     for n, m in enumerate(MS):
         w = np.flatnonzero((abs(mon - m) <= 1) & (R < 255).any(1)); x = np.sort(R[w], 0); c = (x < 255).sum(0); r = x[np.floor(.12 * np.maximum(c - 1, 0)).astype(int), np.arange(P)].astype(np.int16); bad = (c < 25) | (r > 60); ref[n] = np.where(bad, np.nan, r)
         for i in np.flatnonzero((mon == m) & (R < 255).any(1)): B[i] = np.where((R[i] == 255) | bad, 255, (R[i] > r + 16) & (R[i] > 30))
+    # a stricter version: only nights within 45 degrees of full moon, with their own dark reference (a weak moon lifts the dark level everywhere)
+    PH = np.array(PH); Q = np.full(R.shape, 255, np.uint8); st = PH <= 45
+    for n, m in enumerate(MS):
+        w = np.flatnonzero((abs(mon - m) <= 1) & st & (R < 255).any(1)); x = np.sort(R[w], 0); c = (x < 255).sum(0); r = x[np.floor(.12 * np.maximum(c - 1, 0)).astype(int), np.arange(P)].astype(np.int16); bad = (c < 20) | (r > 60)
+        for i in np.flatnonzero((mon == m) & st & (R < 255).any(1)): Q[i] = np.where((R[i] == 255) | bad, 255, (R[i] > r + 16) & (R[i] > 30))
     half = ((pd.to_datetime(meta.d) - pd.Timestamp("2020-08-01")).dt.days // 10 % 2).to_numpy().astype(bool); every = np.ones(len(meta), bool)
     def tab(sel): return np.stack([np.stack([(Y[sel & (mon == m)] == 1).sum(0), (Y[sel & (mon == m)] < 255).sum(0), (Y[sel & (mon == m)] == 2).sum(0)]) for m in MS]).astype(np.uint16)          # month x (low, all, hidden) x pixel
     o = dict(all=tab(every), A=tab(half), B=tab(~half), **{f"y{y}": tab(yr == y) for y in (2023, 2024, 2025, 2026)}, **{s: tab((meta.s == s).to_numpy()) for s in SATS}); both = (B < 255) & (Y < 2)
     for n, w in (("moon", yr >= 2024), ("moon2023", yr == 2023), ("moonA", (yr >= 2024) & half), ("moonB", (yr >= 2024) & ~half)): b = both[w]; o[n] = np.stack([b.sum(0), (b & (Y[w] == 1)).sum(0), (b & (B[w] == 1)).sum(0), (b & (Y[w] == 1) & (B[w] == 1)).sum(0)]).astype(np.uint16)
+    both2 = (Q < 255) & (Y < 2)
+    for n, w in (("full", yr >= 2024), ("fullall", yr > 0), ("fullA", half), ("fullB", ~half)): b = both2[w]; o[n] = np.stack([b.sum(0), (b & (Y[w] == 1)).sum(0), (b & (Q[w] == 1)).sum(0), (b & (Y[w] == 1) & (Q[w] == 1)).sum(0)]).astype(np.uint16)
     Path("st").mkdir(exist_ok=True); np.savez_compressed(f"st/n_{k}.npz", ix=ix, a0=a0, c0=c0, moonref=ref, **o); Path("yn").mkdir(exist_ok=True); np.savez_compressed(f"yn/yn{k}.npz", y=Y, d=meta.d.to_numpy().astype(str), s=meta.s.to_numpy().astype(str), t=meta.t.to_numpy().astype(str)); v = Y < 255; print("OUT chunk", k, "looks", len(meta), "seen %.2f low %.3f hidden %.3f" % (v.mean(), (Y == 1).sum() / v.sum(), (Y == 2).sum() / v.sum()), "no reference %.3f" % np.isnan(a0).mean(), "moonlit looks", int((B < 255).any(1).sum()))
 
 
