@@ -178,9 +178,15 @@ KH, KW = 8000, 4000; DAY = .91                                                  
 def ktiles(): return [(float(a), float(o)) for a, o in md.subtiles() if RS <= a < RN and RW <= o < RE]
 
 
-def kterr(k, n):
+def lowtiles():
+    """The other tiles of the region with land (five or more 500 m pixels) but almost nothing above 200 m; no MODIS there, so their forest is estimated from terrain and the 500 m map."""
+    import slope_japan as sj
+    q = np.load("p/px.npz"); T = pd.DataFrame(dict(a=np.floor(sj.latc(q["i"]) * 2) / 2, o=np.floor(sj.lonc(q["j"]) * 2) / 2)).value_counts(); return [(float(a), float(o)) for (a, o), n in T.sort_index().items() if n >= 5 and RS <= a < RN and RW <= o < RE and (a, o) not in ktiles()]
+
+
+def kterr(k, n, low=False):
     """Terrain, trees, water and winter Sentinel-2 of the production tiles (inside of each tile only)."""
-    os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="3"); L = ktiles(); print("OUT tiles", len(L), L, flush=True); cache = {}; Path("kt").mkdir(exist_ok=True)
+    os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="3"); L = lowtiles() if low else ktiles(); print("OUT tiles", len(L), L, flush=True); cache = {}; Path("kt").mkdir(exist_ok=True)
     for a, o in L[int(k)::int(n)]:
         f.RG["x"] = ("x", o, a, round(o + .5, 3), round(a + .5, 3)); z, m = f.glo30("x"); X = {"g_" + c: v for c, v in f.terrain(z, m, a).items()}; del z; fj.water.tree = None; w = fj.water("x"); t = fj.water.tree if fj.water.tree is not None else np.zeros_like(w); X["s2w"], X["s2snow"] = s2cog("x", cache); np.savez_compressed(f"kt/t_{a:.1f}_{o:.1f}.npz", water=w, tree=t, **X); print("OUT", a, o, "land %.2f" % ((X["g_z"] > 0) & (w < .5)).mean(), "tree %.2f" % (t >= .8).mean(), "S2 %.2f" % np.isfinite(X["s2w"]).mean(), flush=True)
 
