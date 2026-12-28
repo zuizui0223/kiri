@@ -9,7 +9,7 @@ env:
   GH_TOKEN: '${{ github.token }}'
   PK: 'numpy pandas scipy requests h5py fsspec aiohttp xarray "zarr>=3" gcsfs rasterio beautifulsoup4 matplotlib pyproj'
 jobs:
-  classes:
+  metar:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -17,32 +17,26 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52284696928, pattern: 'ph-*', path: ph}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52257402369, pattern: 'nx-*', path: nx}
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 52269704004, pattern: 'nyn-*', path: yn}
-      - run: python -u -W ignore scripts/predawn_score.py classes
-      - uses: actions/upload-artifact@v4
-        with: {name: predawn-classes, path: pc, retention-days: 90, if-no-files-found: error}
-  score:
-    needs: classes
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: eval pip install -q $PK
-      - uses: actions/download-artifact@v4
-        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
-      - uses: actions/download-artifact@v4
-        with: {name: predawn-classes, path: pc}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52257402369, name: night-metar, path: mt}
+      - run: python -u -W ignore scripts/predawn_score.py metar
+      - uses: actions/upload-artifact@v4
+        with: {name: predawn-metar, path: mt2, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: metar
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52287762473, name: predawn-classes, path: pc}
+      - uses: actions/download-artifact@v4
+        with: {name: predawn-metar, path: mt}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52257402369, pattern: 'on-*', path: on}
       - uses: actions/download-artifact@v4

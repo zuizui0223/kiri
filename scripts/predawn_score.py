@@ -65,6 +65,14 @@ def truth(s):
     rise = np.stack([(pd_.sunrise(f"2024{m:02d}15", s.lat.to_numpy(), s.lon.to_numpy()) - 900) / 60 for m in M], 1); f = np.clip((rise - 1 - 3) / 3, 0, 1); T3 = at(3); mean = lambda x: np.where(np.isfinite(x).all(1), x.mean(1), np.nan); return dict(t3=mean(T3), t2100=mean(T3 + diff(21)), tpre=mean(T3 + f * diff(6)), u2100=mean(at(21)), upre=mean(T3 + f * (at(6) - T3)), t6=mean(T3 + diff(6)), t0300=mean(T3), hour=(rise - 1).mean(1))  # noqa: E731
 
 
+def inland(s):
+    """Distance to the sea (km) on the 500 m grid."""
+    from scipy.ndimage import distance_transform_edt as edt
+    q = np.load("p/px.npz"); m = np.zeros((sj.NR, sj.NC), bool); m[q["i"], q["j"]] = True; m = ~(uniform_filter((~m).astype(np.float32), 9) > .5); i, j = ((sj.N - s.lat) / sj.D).astype(int).to_numpy(), ((s.lon - sj.W) / sj.D).astype(int).to_numpy(); R = []
+    for a, b, la in zip(i, j, s.lat): w = m[max(a - 200, 0):a + 201, max(b - 260, 0):b + 261]; R.append(edt(w, sampling=(.556, .556 * np.cos(np.radians(la))))[min(a, 200), min(b, 260)])
+    return np.array(R)
+
+
 def airports(Y, d, pre, g, o, ver):
     import night_dev3 as d3
     S = pd.read_csv(glob.glob("mt/**/meta.csv", recursive=True)[0]); px, _ = nd.pixels(S[["lat", "lon"]].to_numpy()); k = (px >= 0).sum(1) >= 5; S, px = S[k].reset_index(drop=True), px[k]; q2 = np.where(px >= 0, g["inv"][px], -1); M = [m for m in nm.MONTHS if m >= "2024"]; yr = np.array([x[:4] >= "2024" for x in d]); rep = nd.reports(); N = {}; i0 = np.flatnonzero(yr)
@@ -99,11 +107,32 @@ def observers(F, V, g, o, ver, rng):
             o += [f"### {NAME[k]}{lab}", "", f"地点 {len(u)}。目視の下層雲量の平均：3時 {100 * u.t3.mean():.1f}% → この時刻 {100 * Tn.mean():.1f}%" + (f"（日の出の1時間前＝平均 {u.hour.mean():.1f}時）" if k == "pre" else "") + f"。衛星の変化（見えた低い雲＋隠れた×0.7、1時40分から）{100 * ds.mean():+.1f}。隠れた時刻の補正の割合：{full[0]:.3f} ＋ {full[1]:+.3f}×標高km", "", "|方法|" + "|".join(f"{n}（{int(m.sum())}）" for n, m in G.items()) + "|地点間の相関|", "|---|" + "---:|" * (len(G) + 1)]
             for n, v in (("V1.9の夜の総量＋全国共通の差", B0), ("V1.9の夜の総量＋まわりの地点の差の補間", B1), ("V1.9の夜の総量＋衛星の変化＋全国共通の差（参考）", S2), ("**この時刻の地図（まわりの地点で合わせる）**", S1)): o.append(f"|{n}|" + "|".join((f"{100 * abs(v - Tn)[m].mean():.2f}（{100 * (v - Tn)[m].mean():+.1f}）" if m.any() else "—") for m in G.values()) + f"|{np.corrcoef(v, Tn)[0, 1]:.2f}|")
             b = {n: boot_(100 * (abs(S1 - Tn) - abs(v - Tn)), box, rng) for n, v in (("B0", B0), ("B1", B1))}; b2 = boot_(100 * (abs(S2 - Tn) - abs(B0 - Tn)), box, rng); obs = Tn - u.t3.to_numpy(); Z = np.column_stack([np.ones(len(u)), np.clip(u.z / 1000, 0, 2), u.lat - 36, u.lon - 137]); rs = lambda x: x - Z @ np.linalg.lstsq(Z, x, rcond=None)[0]; o += ["", "誤差の平均（かっこ内はずれ）、ポイント。", "", f"- この時刻の地図 − V1.9の夜＋全国共通の差：**{C(b['B0'])}**", f"- この時刻の地図 − V1.9の夜＋まわりの地点の差の補間（厳しい比較）：**{C(b['B1'])}**", f"- 参考：V1.9の夜＋衛星の変化＋全国共通の差 − V1.9の夜＋全国共通の差：{C(b2)}", f"- 3時からの変化の地点間の相関（目視と衛星）{np.corrcoef(obs, ds)[0, 1]:.2f}、標高・緯度・経度をそろえると {np.corrcoef(rs(obs), rs(ds))[0, 1]:.2f}。変化のSD：目視 {100 * obs.std():.1f}、衛星 {100 * ds.std():.1f} ポイント", ""]  # noqa: E731
+            if not lab:
+                h3 = ((u.l0300 + .7 * u.h0300) - (u.nl + .7 * u.nh)).to_numpy(); d3 = ds - h3; o += [f"事後の確認：3時からの変化だけをひまわりから取ると（{NAME[k]}−3時）、目視との相関 {np.corrcoef(obs, d3)[0, 1]:.2f}（標高・緯度・経度をそろえると {np.corrcoef(rs(obs), rs(d3))[0, 1]:.2f}）、平均 {100 * d3.mean():+.1f}、SD {100 * d3.std():.1f}。", "", "|事後の確認：地点の種類|地点|目視の変化（3時から）|衛星の変化（3時から）|衛星の変化（1時40分から）|", "|---|---:|---:|---:|---:|"]; inl = inland(u)
+                for t, w in (("海から30 km以上の内陸", inl >= 30), ("うち標高200 m以上", (inl >= 30) & (u.z >= 200)), ("海から10〜30 km", (inl >= 10) & (inl < 30)), ("海から10 km未満", inl < 10)):
+                    if np.sum(w) >= 3: w = np.asarray(w); o.append(f"|{t}|{int(w.sum())}|{100 * obs[w].mean():+.1f}|{100 * d3[w].mean():+.1f}|{100 * ds[w].mean():+.1f}|")
+                o.append("")
             if not lab: ver.setdefault(k, {}); ver[k]["observers"], ver[k]["strict"] = bool(b["B0"][2] < 0), bool(b["B1"][2] < 0)
     return s
 
 
 boot_ = ns.boot
+
+
+def metar():
+    """Airport reports at 11-13 and 18-21 UTC (21:00 JST and before sunrise), 2024-2026, added to those of the night check (one connection, pauses)."""
+    import io, time
+    import night as nt
+    S = pd.read_csv(glob.glob("mt/**/meta.csv", recursive=True)[0]); D = [pd.read_pickle(glob.glob("mt/**/mt.pkl", recursive=True)[0])]; H = ("https://mesonet.agron.iastate.edu", "https://iem.weather.im")
+    for y in (2024, 2025, 2026):
+        for m in range(5, 11):
+            a0 = pd.Timestamp(y, m, 1); e = a0 + pd.offsets.MonthBegin(1); p = [("network", "JP__ASOS"), *[("data", f) for f in ("metar", "skyc1", "skyc2", "skyc3", "skyc4", "skyl1", "skyl2", "skyl3", "skyl4", "vsby")], ("year1", a0.year), ("month1", a0.month), ("day1", a0.day), ("year2", e.year), ("month2", e.month), ("day2", e.day), ("tz", "Etc/UTC"), ("format", "onlycomma"), ("latlon", "no"), ("missing", "M"), ("trace", "T"), ("direct", "no"), ("report_type", "3")]
+            for k in range(6):
+                try: a = pd.read_csv(io.StringIO(nt.get(H[k % 2] + "/cgi-bin/request/asos.py", tries=1, params=p).text), comment="#", dtype=str); a["t"] = pd.to_datetime(a.valid, errors="coerce"); a = a[a.station.isin(S.station) & a.t.dt.hour.isin([11, 12, 13, 18, 19, 20, 21]) & a.t.dt.minute.isin([0, 30])]; assert len(a) > 500, len(a); D.append(a.drop(columns="valid")); print("OUT", y, m, len(a), "airports at 12 UTC", a[a.t.dt.hour == 12].station.nunique(), "at 20 UTC", a[a.t.dt.hour == 20].station.nunique(), flush=True); break
+                except Exception as x: print("OUT retry", y, m, str(x)[:80], flush=True); time.sleep(20 * (k + 1))  # noqa: BLE001
+            else: raise SystemExit("no data")
+            time.sleep(6)
+    Path("mt2").mkdir(exist_ok=True); S.to_csv("mt2/meta.csv", index=False); pd.concat(D).drop_duplicates(["station", "t"]).to_pickle("mt2/mt.pkl")
 
 
 def score():
@@ -117,7 +146,7 @@ def score():
             R = cells(x, y, g, elev=el); K = R[R.lat.between(30, 33) & R.lon.between(129, 131)]; o.append(f"|{NAME[s]}|{n}|{len(R)}|**{R.r.median():.2f}**|{R.r.quantile(.25):.2f}〜{R.r.quantile(.75):.2f}|{100 * (R.r > 0).mean():.0f}%|{K.r.median():.2f}|")
             if "条件" in n: CE[s] = R; ver.setdefault(s, {}); ver[s]["dates"] = bool(R.r.median() >= .5 and (R.r > 0).mean() >= .8); ver[s]["dates_r"] = round(float(R.r.median()), 3)
     o += ["", "## 判定", ""]
-    for s in ("2100", "pre"): v = ver[s]; ok = v["airport"] and v["observers"] and v["dates"]; v["adopt"] = bool(ok); o.append(f"- **{NAME[s]}**：1 空港 {'○' if v['airport'] else '×'}、2 目視 {'○' if v['observers'] else '×'}（厳しい比較 {'○' if v['strict'] else '×'}）、3 再現性 {'○' if v['dates'] else '×'} → **{'3つとも満たす。層として加える' if ok else '加えない'}**")
+    for s in ("2100", "pre"): v = {**dict(airport=False, observers=False, strict=False, dates=False), **ver[s]}; ver[s] = v; ok = v["airport"] and v["observers"] and v["dates"]; v["adopt"] = bool(ok); o.append(f"- **{NAME[s]}**：1 空港 {'○' if v['airport'] else '×'}、2 目視 {'○' if v['observers'] else '×'}（厳しい比較 {'○' if v['strict'] else '×'}）、3 再現性 {'○' if v['dates'] else '×'} → **{'3つとも満たす。層として加える' if ok else '加えない'}**")
     # what changes during the night, by position in the terrain
     z = np.zeros((sj.NR, sj.NC), np.float32); z[q["i"], q["j"]] = q["z"]; m = np.zeros_like(z); m[q["i"], q["j"]] = 1; loc = uniform_filter(z, 21) / np.maximum(uniform_filter(m, 21), 1e-3); rel = np.bincount(g["inv"], (z - loc)[q["i"], q["j"]]) / g["n"]; lc = np.bincount(g["inv"], loc[q["i"], q["j"]]) / g["n"]; o += ["", "## 夜のあいだの変わり方（見えた低い雲、%。2 km画素、5〜10月の平均）", "", "まわり10 km四方の平均標高が150 m以上の内陸で、その平均からの高低差ごと。", "", "|範囲|まわりとの高低差|画素|21時|1時40分|3時|夜明け前|夜明け前−21時|隠れた（1時40分）|", "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for n_, u in (("九州", ky), ("全国", np.ones(len(ky), bool))):
