@@ -20,7 +20,7 @@ def horizon(S, zz0):
 
 def score():
     import rasterio as rio, kyushu_month as km, earthenv_direct as ed
-    rng = np.random.default_rng(0); S = pd.read_csv(glob.glob("sun/**/sun.csv", recursive=True)[0], dtype=dict(no=str)); S = S[S[[f"s{m}" for m in CM]].notna().all(axis=1)].reset_index(drop=True); P = S[["lat", "lon"]].to_numpy(); F = np.stack([S[f"s{m}"] / sk.daylength(S.lat.to_numpy(), m) for m in CM], 1); q = np.load("p/px.npz"); zz = km.full(q["z"], q); sam = lambda x: km.sample(x, P)  # noqa: E731
+    sk.parse(); rng = np.random.default_rng(0); S = pd.read_csv("sun/sun.csv", dtype=dict(no=str)); S = S[S[[f"s{m}" for m in CM]].notna().all(axis=1)].reset_index(drop=True); P = S[["lat", "lon"]].to_numpy(); F = np.stack([S[f"s{m}"] / sk.daylength(S.lat.to_numpy(), m) for m in CM], 1); q = np.load("p/px.npz"); zz = km.full(q["z"], q); sam = lambda x: km.sample(x, P)  # noqa: E731
     def rd(f, n):
         with rio.open(glob.glob(f"z19/**/{f}", recursive=True)[0]) as r: a = r.read(r.descriptions.index(n) + 1); return np.where(a == 65535, np.nan, a * 1e-4).astype(np.float32)
     f = np.load(glob.glob("cdf/**/fields.npz", recursive=True)[0]); full = lambda v: km.full(np.asarray(v, np.float32), q); low, high = sam(full(f["cold"])), sam(full(f["cold_high"])); warm = sam(rd("kiri_slope_cloud_500m_total_estimate.tif", "total_low_cloud_estimate")); X = {m: np.load(glob.glob(f"ee/**/ee_{m:02d}.npz", recursive=True)[0]) for m in CM}; EM = np.stack([ed.at(X[m]["a"], Affine(*X[m]["t"]), S.lon, S.lat) for m in CM], 1)
