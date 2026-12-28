@@ -38,7 +38,7 @@ def locations(d,strict=False):
  v=d.sort_values(['unc','key']).drop_duplicates('pix')
  return D.loc[v.pix[v.pix.isin(D.index)]].drop_duplicates('cell')
 K=['total','equal','pm']
-models={'C':[],'EE':['ee'],'total':['total'],'equal':['equal'],'pm':['pm'],'K':K,'both':['ee']+K,'EE3':['ee','year','season'],'no_total':['equal','pm'],'no_equal':['total','pm'],'no_pm':['total','equal'],'visible':['warm','equal','pm']}
+models={'EE_total':['ee','total'],'EE_equal':['ee','equal'],'EE_pm':['ee','pm'],'C':[],'EE':['ee'],'total':['total'],'equal':['equal'],'pm':['pm'],'K':K,'both':['ee']+K,'EE3':['ee','year','season'],'no_total':['equal','pm'],'no_equal':['total','pm'],'no_pm':['total','equal'],'visible':['warm','equal','pm']}
 proj=Transformer.from_crs(4326,'+proj=laea +lat_0=36 +lon_0=138 +datum=WGS84 +units=m',always_xy=True)
 rows=[];counts=[];blockrows=[]
 bg=D.sample(n=min(len(D),40000),random_state=160).drop_duplicates('cell')
@@ -62,7 +62,7 @@ for tax,(a,b) in targets.items():
   cnt=np.bincount(folds[y],minlength=5)
   counts.append(dict(taxon=tax,setting=setting,n=len(p),background=len(n),blocks=len(set(blocks[y])),min_fold=cnt.min(),known=len(locations(a,True))))
   if len(p)<20 or cnt.min()<2 or np.bincount(folds[~y],minlength=5).min()<2:continue
-  table={};within={}
+  table={};within={};preds={}
   groups=[np.flatnonzero(blocks==k) for k in np.unique(blocks[y])]
   groups=[g for g in groups if (~y[g]).sum()>=3]
   for model,extra in models.items():
@@ -86,12 +86,39 @@ for tax,(a,b) in targets.items():
    def local(g):
     r=pred[g];t=y[g];return ((r[t,None]>r[~t]).mean()+.5*(r[t,None]==r[~t]).mean())
    within[model]=np.array([local(g) for g in groups])
+   preds[model]=pred
    table[model]=np.array([auc,loss])
   if not groups:continue
+  # Use identical block resamples for both models and recompute fold AUC.
+  ci={}
+  if setting=='main':
+   scores={k:[] for k in ['EE','K','both','EE_total','EE_equal','EE_pm']}
+   rng=np.random.default_rng(16028)
+   for f in range(5):
+    ids=np.flatnonzero(folds==f)
+    _,u=np.unique(blocks[ids],return_inverse=True)
+    nb=u.max()+1
+    w=rng.multinomial(nb,np.ones(nb)/nb,size=2400)
+    valid=(w[:,np.unique(u[y[ids]])].sum(1)>0)&(w[:,np.unique(u[~y[ids]])].sum(1)>0)
+    w=w[valid][:2000]
+    assert len(w)==2000
+    for k in scores:
+     p0=preds[k][ids]
+     mat=np.zeros((nb,nb))
+     for t in np.unique(u[y[ids]]):
+      p1=np.sort(p0[y[ids]&(u==t)])
+      p2=p0[~y[ids]]
+      mat[t]=np.bincount(u[~y[ids]],weights=len(p1)-.5*(np.searchsorted(p1,p2)+np.searchsorted(p1,p2,side='right')),minlength=nb)
+     num=((w@mat)*w).sum(1)
+     den=(w@np.bincount(u[y[ids]],minlength=nb))*(w@np.bincount(u[~y[ids]],minlength=nb))
+     assert np.isclose(mat.sum()/(y[ids].sum()*(~y[ids]).sum()),table[k][0,f])
+     scores[k].append(num/den)
+   for k in scores:
+    ci[k]=np.quantile(np.mean(np.array(scores[k])-np.array(scores['EE']),axis=0),[.025,.975])
   for m,(auc,loss) in table.items():
    d=within[m]-within['EE']
    lo,hi=np.quantile(np.random.default_rng(16).choice(d,(5000,len(d))).mean(1),[.025,.975])
-   rows.append(dict(taxon=tax,setting=setting,model=m,n=len(p),nblocks=len(d),auc=auc.mean(),logloss=loss.mean(),delta_auc=(auc-table['EE'][0]).mean(),delta_loss=(loss-table['EE'][1]).mean(),wins=(auc>table['EE'][0]).sum(),local=within[m].mean(),delta_local=d.mean(),lo=lo,hi=hi))
+   rows.append(dict(auc_lo=ci.get(m,[np.nan,np.nan])[0],auc_hi=ci.get(m,[np.nan,np.nan])[1],taxon=tax,setting=setting,model=m,n=len(p),nblocks=len(d),auc=auc.mean(),logloss=loss.mean(),delta_auc=(auc-table['EE'][0]).mean(),delta_loss=(loss-table['EE'][1]).mean(),wins=(auc>table['EE'][0]).sum(),local=within[m].mean(),delta_local=d.mean(),lo=lo,hi=hi))
    for f in range(5):blockrows.append(dict(taxon=tax,setting=setting,model=m,fold=f,n=cnt[f],auc=auc[f],loss=loss[f]))
 for k,l in [('scores',rows),('coverage',counts),('folds',blockrows)]:pd.DataFrame(l).to_csv(out/(k+'.csv'),index=False)
 assert len({r['taxon'] for r in rows if r['setting']=='main'})==5
