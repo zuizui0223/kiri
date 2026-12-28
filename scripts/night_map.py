@@ -6,9 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slope_japan as sj, night as nt, night_dev as nd, night_dev2 as d2
 QD, QT = (-0.3548, 0.0258, 0.0576), (-3.9406, -0.0403, -0.0532); LOW, COLD, CIR = -1.0, -6., 2.
 MONTHS = [f"{y}-{m:02d}" for y in (2023, 2024, 2025, 2026) for m in range(5, 11)]; SATS = ("j01", "j02", "npp"); MS = range(5, 11)
-COLD = os.environ.get("SEASON") == "cold"          # November to April, counted as months 5 to 10 so that all windows of one month before and after stay the same (docs/COLDSEASON_PLAN.md)
-if COLD: MONTHS = [f"{y}-{m:02d}" for y in (2023, 2024, 2025, 2026) for m in (1, 2, 3, 4, 11, 12) if "2023-10" < f"{y}-{m:02d}" < "2026-12"]
-pm = (lambda m: 5 + (m - 11) % 12) if COLD else (lambda m: m)
+WINTER = os.environ.get("SEASON") == "cold"          # November to April, counted as months 5 to 10 so that all windows of one month before and after stay the same (docs/COLDSEASON_PLAN.md)
+if WINTER: MONTHS = [f"{y}-{m:02d}" for y in (2023, 2024, 2025, 2026) for m in (1, 2, 3, 4, 11, 12) if "2023-10" < f"{y}-{m:02d}" < "2026-12"]
+pm = (lambda m: 5 + (m - 11) % 12) if WINTER else (lambda m: m)
 cur = lambda q, s: q[0] + q[1] * s + q[2] * s * s / 100  # noqa: E731
 
 
@@ -32,6 +32,7 @@ def reference(A, C, use, mon, need=40):
 
 
 def classes(k):
+    assert (LOW, COLD, CIR) == (-1.0, -6.0, 2.0)                       # the thresholds of V1.9, fixed on 2023
     q = np.load("p/px.npz"); ix = d2.CH[k]; P = len(ix); z = q["z"][ix]; zc = d2.coarse(q)[ix]; la, lo = sj.latc(q["i"][ix]), sj.lonc(q["j"][ix]); E = nd.Era(MONTHS); H4, fz = np.maximum(4000, z + 2000), np.exp(-(z - zc) / 2200); W = {}
     A, C, F, meta, R, PH = [], [], [], [], [], []
     for m in MONTHS:

@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import slope_japan as sj, night_map as nm, night_score as ns, cold_day as cd
-assert nm.COLD; KYB = ns.KYB; BANDS = ((0, 200), (200, 600), (600, 1000), (1000, 1400), (1400, 3800))
+assert nm.WINTER; KYB = ns.KYB; BANDS = ((0, 200), (200, 600), (600, 1000), (1000, 1400), (1400, 3800))
 
 
 def fields(q, full):
