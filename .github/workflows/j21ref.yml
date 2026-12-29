@@ -1,0 +1,24 @@
+name: Landsat 8 and 9 in unseen Japan mountain windows
+on:
+  push:
+    branches: ['analysis/japan-v21-validation']
+    paths: ['.github/workflows/j21ref.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: j21ref, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  reference:
+    strategy: {fail-fast: false, max-parallel: 10, matrix: {k: [kitami, sobetsu, iwaki, kitakami, zahir, yamizo, boso, okutama, mikawa, yoro, rokko, kumano, kibi, takanawa, muroto, yanbaru, iriomote]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: python -u -W ignore scripts/j21ref.py ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ref-${{ matrix.k }}', path: ref, if-no-files-found: error}
