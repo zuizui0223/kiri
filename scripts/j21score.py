@@ -54,6 +54,7 @@ for season in sys.argv[1:]:
         pred={'native500':native(five),'bilinear500':window(five,r,c,h,b),'fine100':fine}
         support=(Q==1)&(Z>=200)&np.isfinite(sum(pred.values()))
         A=np.load(file)
+        print(key,season,'quality',np.unique(Q,return_counts=True),'high',(Z>=200).sum(),'valid',*[np.isfinite(a).sum() for a in pred.values()],'support',support.sum(),'obs',np.isfinite(A[season+'_red']).sum(),'snow',(A[season+'_snow']<=.05).sum(),'count',(A[season+'_count']>=60).sum())
         for method in ['red','cf']:
             obs=A[season+'_'+method]
             m=support&np.isfinite(obs)&(A[season+'_snow']<=.05)&(A[season+('_count' if method=='red' else '_nq')]>=60)
@@ -70,6 +71,7 @@ for season in sys.argv[1:]:
         tp={'native500':native(tot),'bilinear500':window(tot,r,c,h,b),'fine100':total}
         v=A[season+'_red']
         test('total_proxy',key,season,v,support&np.isfinite(v+sum(tp.values()))&(A[season+'_snow']<=.05)&(A[season+'_count']>=60),tp)
+print(pd.DataFrame(audit).groupby('reference').n.max() if audit else 'no regions')
 df=pd.DataFrame(results)
 pd.DataFrame(audit).to_csv(out/'support.csv',index=False)
 df.to_csv(out/'scores.csv',index=False)
