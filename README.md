@@ -1,4 +1,11 @@
-# kiri slope cloud V2.2
+# Kiri | 日本の山地の低層雲と霧
+
+**地上の霧を調べる方へ**　[RealFog Japan v1.0 の全国図と使い方](docs/realfog-japan/README.md) · [データ一式（ZIP・50 MB）](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.0/realfog-japan-v1.0.zip)
+
+RealFog は視程1 km未満の霧の頻度を、約500 m格子・2季節・日本時間の6時刻別に推定しています。雨を伴う霧を含みます。  
+[Ground fog in Japan, 1991–2020 · RealFog v1.0](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.0)
+
+## kiri slope cloud V2.2
 
 日本の山地斜面に**低い雲がかかる頻度**を、衛星画像から推定したデータです（昼は一年を通して、夜は5〜10月。500 m・250 m・100 m。昼は夏も冬も100 m）。雲が地面に接しているかは判定できません。**地表霧の発生率や霧日数には換算できません。** 九州の13の山を監視カメラの画像で確かめると、「低い雲」と判定した時に山頂が実際に雲の中だったのは約3分の2でした（2026年12月の8日間、[予備の結果](https://github.com/zuizui0223/kiri/blob/analysis/v1.3-cloud-position-20261226/docs/CAMERA_RESULTS.md)）。残りの時は、山頂が見えていました。
 
@@ -27,7 +34,8 @@
 | **1つの山の中の細かな差** | `kiri_slope_cloud_100m_japan_may_oct.tif`（5〜10月）と `kiri_slope_cloud_100m_japan_nov_apr.tif`（11〜4月） | 昼の平均。夏と冬が同じ格子なので、そのまま比べられる。推定値。**夏は低地の一部（東京・千葉、伊勢湾の沿岸、釧路〜根室の海岸など）に値がなく、冬は北海道・東北・日本海側のほとんどに値がない**（500 m版を使う） |
 | 朝10時30分、昼すぎ（13時ごろ）の細かな差 | 100 m版（朝）、250 m版（昼すぎ） | 5〜10月。地形・Sentinel-2・MODISを使った推定値 |
 | 調査地点の値をまとめて読む | [`kiri_points.py`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.2/release/slope-cloud-v2.2/kiri_points.py)、[`kiri_points.R`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.2/release/slope-cloud-v2.2/kiri_points.R) | 緯度経度の表を渡すと、すべての層の値と注意を付けて返します。手元で動くので、位置は外に出ません |
-| 地表霧の発生や霧水の供給量 | 地上の視程・霧・霧水観測を別途使用 | 本製品だけでは推定できません |
+| 地表の霧の頻度 | [RealFog Japan v1.0](docs/realfog-japan/README.md) | 山頂付近に合わせた補正です。中腹では補正なしの値も比較してください |
+| 霧水の供給量 | 現地の霧水観測 | 低層雲や霧の頻度だけでは推定できません |
 
 昼の層は2020年8月〜2022年11月と2023年8月〜2026年11月、夜の層は2023〜2026年です。観測年数は月によって異なるため、長期平年値としては使えません。
 
@@ -59,7 +67,7 @@
 
 **細かい地図を使える土地**　森林が全くない広い草原・農地と、標高2,500 m以上の岩場・草地は、直接は確かめていません。100 m版ではなく500 m版を使ってください。
 
-## バージョンと引用
+## Slope Cloud のバージョンと引用
 
 解析にはV2.2のZIPを使用してください。V1・V1.1には最大数百 mの位置ずれ、V1.2には10時30分の雲の北への約500 mのずれ、V1.3には8時と15時の約2 kmごとの縞、V1.3.1には1時間ごとの層の誤り、V1.8には朝と昼すぎの総量の水準のずれがあります。総量の推定はV1.7で地域に合わせ、V1.9で夜、V2.0で冬半年、V2.1で九州の昼の100 m版（夏と冬）、V2.2でその範囲を全国に広げました。V1.4は公開していません（改善が確かめられなかったため）。GitHubの Source code にはデータ本体が含まれません。
 
