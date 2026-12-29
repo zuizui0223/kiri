@@ -235,4 +235,18 @@ def compare(B="1000"):
     Path("co").mkdir(exist_ok=True); M.to_pickle("co/matched.pkl")
 
 
+
+def after():
+    """Checks thought of after the comparison (descriptive, no gate): own elevation of the pixels, years outside the training period, eye readings only, hour of day by season, wind."""
+    from sklearn.metrics import roc_auc_score as auc
+    M = pd.read_pickle(G1("co/**/matched.pkl")); tr = M.t0.between("2023-08-01", "2025-08-31")
+    for c, g in M.groupby("cam"):
+        q = g.groupby("pid").agg(h=("h", "first"), z=("zm", "mean"), hid=("hid", "mean"), fog=("fog", "mean")); so, sm = 1e4 * np.polyfit(q.h, q.hid, 1)[0], 1e4 * np.polyfit(q.z, q.fog, 1)[0]; print("OUT after", c, "ratio with the elevation of the pixels themselves %.2f" % (sm / so)); m = g[~tr.loc[g.index]]
+        if len(m) and c != 101: s = shape(m); print("OUT after", c, "outside Aug 2023-Aug 2025: photographs", m.t.nunique(), "ratio %.2f top %.1f/%.1f middle %.1f/%.1f AUC %.3f" % (s["fog_slope"] / s["hid_slope"], s["hid_top"], s["fog_top"], s["hid_mid"], s["fog_mid"], auc(m.hid, m.fog)))
+        y = g.groupby(g.t0.dt.year)[["hid", "fog"]].mean() * 100; print("OUT after", c, "by year", y.round(1).to_dict("index")); mo = 100 * g.groupby(g.t0.dt.month)[["hid", "fog"]].mean(); print("OUT after", c, "by month", mo.round(0).astype(int).to_dict("list"), "r %.2f" % mo.hid.corr(mo.fog)); f = g.groupby("t").agg(hid=("hid", "mean"), fog=("fog", "mean")); print("OUT after", c, "photographs all hidden %.3f none hidden %.3f partly %.3f" % ((f.hid > .95).mean(), (f.hid < .05).mean(), f.hid.between(.05, .95).mean())); b_ = pd.cut(g.fog, [0, .05, .1, .2, .3, .5, .7, 1]); print("OUT after", c, "seen share by RealFog value", {str(k): (round(100 * v.hid.mean()), len(v)) for k, v in g.groupby(b_)})
+    Y = truth(); E = M.merge(Y, on=["cam", "t", "sec"]); E = E[E.base.isin([0, 9999]) | (abs(E.h - E.base) > 25)]; E["eye"] = np.where(E.base == 0, 1, np.where(E.base == 9999, 0, E.h > E.base)).astype(int)
+    for c, g in E.groupby("cam"): print("OUT after", c, "eye readings only: photographs", g.t.nunique(), "seen %.1f model %.1f automatic %.1f AUC %.3f" % (100 * g.eye.mean(), 100 * g.fog.mean(), 100 * g.hid.mean(), auc(g.eye, g.fog)))
+    g = M[(M.cam == 60) & M.sec.isin([1, 2]) & M.h.between(1275, 1475)]; d = (np.degrees(np.arctan2(-g.u, -g.v)) % 360 // 90).astype(int); w = g.pivot_table(index="t", columns="sec", values="hid"); dd = pd.DataFrame(dict(diff=100 * (w[1] - w[2]), d=d.groupby(g.t).first())); print("OUT after Yakushima left minus middle by wind quarter (0 = from N-E)", dd.groupby("d")["diff"].agg(["mean", "size"]).round(1).to_dict("index")); yy = pd.DataFrame(dict(diff=100 * (w[1] - w[2]), y=g.t0.dt.year.groupby(g.t).first())); print("OUT after Yakushima left minus middle by year", yy.groupby("y")["diff"].mean().round(1).to_dict())
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])

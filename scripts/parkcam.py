@@ -56,7 +56,7 @@ def sample():
     Path("pc/SOURCE.txt").write_text("出典：「インターネット自然研究所 国立公園・野生生物ライブ映像」（環境省生物多様性センター）https://www.sizenken.biodic.go.jp/ を縮小・並べて作成（zuizui0223/kiri）\n")
 
 
-POS = {60: (30.304434, 130.57124), 58: (32.843614, 131.147853), 59: (31.946017, 130.844218), 101: (33.119797, 131.229501)}; YEARS = {60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
+POS = {60: (30.304434, 130.57124), 58: (32.843614, 131.147853), 59: (31.946017, 130.844218), 101: (33.119797, 131.229501), 68: (35.344108, 133.591491), 85: (36.117175, 137.613682), 91: (38.715319, 139.881694), 80: (37.677599, 140.07153)}; YEARS = {68: range(2023, 2027), 85: range(2023, 2027), 91: range(2023, 2027), 80: range(2023, 2027), 60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
 
 
 def collect(no):
@@ -82,13 +82,14 @@ def collect(no):
     import collections; print("OUT sizes", collections.Counter((a[0][:4], a[1], a[2]) for a in log)); (P / "sizes.txt").write_text("\n".join(",".join(map(str, a)) for a in log))
 
 
-def dem():
+def dem(only=""):
     """10 m elevation (GSI tiles, zoom 14) within about 9 km of each camera."""
     import io, math
     import numpy as np
     from PIL import Image
     Path("pd").mkdir(exist_ok=True)
     for no, (la, lo) in POS.items():
+        if only and str(no) not in only.split(","): continue
         f = lambda a, o: ((o + 180) / 360 * 2 ** 14, (1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * 2 ** 14); d = .085; x0, y0 = map(int, f(la + d, lo - d / .85)); x1, y1 = map(int, f(la - d, lo + d / .85)); Z = np.full(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.nan, np.float32)  # noqa: E731
         for x in range(x0, x1 + 1):
             for y in range(y0, y1 + 1):

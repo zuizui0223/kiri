@@ -19,6 +19,7 @@ jobs:
       - run: |
           gh run download 52564559192 -p 'cloudline-m-*' -D cm; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" pcam; rm -rf pcam/lab
       - run: python -u -W ignore scripts/cloudline.py calib 60,58,59,101
-      - run: python -u -W ignore scripts/cloudline.py compare
+      - run: python -u -W ignore scripts/cloudline.py compare 20
+      - run: python -u -W ignore scripts/cloudline.py after
       - uses: actions/upload-artifact@v4
         with: {name: cloudline-matched, path: co, retention-days: 90}
