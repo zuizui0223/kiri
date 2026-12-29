@@ -108,7 +108,7 @@ def drift(A, T, no):
     for i in range(n):
         if good[i]: S[i] = X[i, :2]; continue
         c = [ga[p] for p in (pos[i] - 1, pos[i]) if 0 <= p < len(ga)]; S[i] = X[min(c, key=lambda v: abs((T[v] - T[i]).total_seconds())), :2]; far[i] = min(abs((T[v] - T[i]).days) for v in c) > 45
-    keep = np.flatnonzero(~far); z = o[good[o]]; j = np.flatnonzero(np.abs(np.diff(X[z, :2], axis=0)).max(1) > 6); print("OUT jumps", no, [(str(T[z[a + 1]])[:10], *X[z[a + 1], :2].astype(int).tolist()) for a in j][:40]); print("OUT dropped by month", no, pd.Series(T[far].to_period("M").astype(str)).value_counts().sort_index().to_dict()); print("OUT", no, "shift from the photograph itself %d, from neighbours %d, dropped %d; rows %d to %d, columns %d to %d; moved more than 4 pixels %d" % (good.sum(), (~good).sum(), n - len(keep), *np.quantile(S[keep, 0], [0, 1]), *np.quantile(S[keep, 1], [0, 1]), (abs(S[keep]).max(1) > 4).sum()), "kept", str(T[keep].min())[:10], "to", str(T[keep].max())[:10]); drift.flag = good; print('OUT likeness of clear photographs', np.quantile(X[good, 2], [.05, .5, .95]).round(2)); return S, keep
+    keep = np.flatnonzero(~far); z = o[good[o]]; j = np.flatnonzero(np.abs(np.diff(X[z, :2], axis=0)).max(1) > 6); print("OUT jumps", no, [(str(T[z[a + 1]])[:10], *X[z[a + 1], :2].astype(int).tolist()) for a in j][:40]); print("OUT dropped by month", no, pd.Series(T[far].to_period("M").astype(str)).value_counts().sort_index().to_dict()); print("OUT", no, "shift from the photograph itself %d, from neighbours %d, dropped %d; rows %d to %d, columns %d to %d; moved more than 4 pixels %d" % (good.sum(), (~good).sum(), n - len(keep), *np.quantile(S[keep, 0], [0, 1]), *np.quantile(S[keep, 1], [0, 1]), (abs(S[keep]).max(1) > 4).sum()), "kept", str(T[keep].min())[:10], "to", str(T[keep].max())[:10]); drift.flag, drift.like, drift.raw = good, X[:, 2], X[:, :2]; print('OUT likeness of clear photographs', np.quantile(X[good, 2], [.05, .5, .95]).round(2)); return S, keep
 
 
 def moved(a, s):
@@ -135,14 +135,14 @@ def sheets(no):
 
 def read(no):
     """Likeness (rho) and strength (amp) of the fine detail in every patch against clear photographs of the same season and hour."""
-    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); T, A, S, fl = T[k], A[k], S[k], drift.flag[k]; n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
+    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); k_ = k; T, A, S, fl = T[k], A[k], S[k], drift.flag[k]; n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
     for i in range(n): Q[i] = hp(moved(A[i], S[i]).astype(np.float32)).ravel()[al]
     E = np.sqrt(np.maximum(np.add.reduceat(Q ** 2, sp, 1), 1e-6)); npx = np.array([len(p) for p in pix]); br = A[:, ::8, ::8].mean((1, 2)); r = E / np.sqrt(npx); full = np.nanpercentile(r[br > 60], 85, axis=0); clear = np.minimum(r / full, 1).mean(1); mon, hr = T.month.to_numpy(), T.hour.to_numpy(); rho, amp = np.zeros((n, len(ids)), np.float32), np.zeros((n, len(ids)), np.float32); nref = np.zeros(n, int)
     for i in range(n):
         dm = abs((mon - mon[i] + 6) % 12 - 6); c = np.flatnonzero((dm <= 1) & (abs(hr - hr[i]) <= 3) & (np.arange(n) != i) & (abs((T - T[i]).days.to_numpy()) >= 1)); c = c[np.argsort(-clear[c])[:14]]; nref[i] = len(c)
         if len(c) < 4: rho[i] = amp[i] = np.nan; continue
         R = np.add.reduceat(Q[c] * Q[i], sp, 1) / (E[c] * E[i]); rho[i] = np.sort(R, 0)[-3:].mean(0); amp[i] = r[i] / np.median(r[c], 0)
-    Path("rd").mkdir(exist_ok=True); np.savez_compressed(f"rd/{no}.npz", t=T.to_numpy().astype("datetime64[m]"), ids=ids, npx=npx, rho=rho, amp=amp, bright=br, clear=clear, nref=nref, shift=S, own=fl); print("OUT read", no, "photographs", n, "patches", len(ids), "median rho", np.nanmedian(rho).round(3), "amp", np.nanmedian(amp).round(3), "bright<45", int((br < 45).sum()))
+    Path("rd").mkdir(exist_ok=True); np.savez_compressed(f"rd/{no}.npz", t=T.to_numpy().astype("datetime64[m]"), ids=ids, npx=npx, rho=rho, amp=amp, bright=br, clear=clear, nref=nref, shift=S, own=fl, like=drift.like[k_], raw=drift.raw[k_]); print("OUT read", no, "photographs", n, "patches", len(ids), "median rho", np.nanmedian(rho).round(3), "amp", np.nanmedian(amp).round(3), "bright<45", int((br < 45).sum()))
 
 
 

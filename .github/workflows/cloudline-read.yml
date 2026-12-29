@@ -21,6 +21,7 @@ jobs:
           gh run download 52561083810 -n parkcam-${{ matrix.no }} -D im/${{ matrix.no }}; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" out; ls im/* | wc -l
       - run: test -f out/${{ matrix.no }}_list.csv || python -u -W ignore scripts/cloudline.py sheets ${{ matrix.no }}
       - run: python -u -W ignore scripts/cloudline.py read ${{ matrix.no }}
+      - run: mkdir -p rd/lab; (cat out/${{ matrix.no }}_list.csv sh/${{ matrix.no }}_list.csv 2>/dev/null || true) | tail -n +2 | cut -d, -f3 | sort -u | grep 20 | while read t; do f=$(find im -name "$t.jpg" | head -1); [ -n "$f" ] && cp $f rd/lab/${{ matrix.no }}_$t.jpg; done; ls rd/lab | wc -l
       - uses: actions/upload-artifact@v4
         with: {name: 'cloudline-r-${{ matrix.no }}', path: rd, retention-days: 90, if-no-files-found: error}
       - run: |
