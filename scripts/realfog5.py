@@ -65,4 +65,17 @@ def refit(y):
     print("OUT ADOPT", y, "loss", bool(c1), "Japan", bool(e1 < e0), "R1-R3", bool(r1), ok, "->", bool(c1 and e1 < e0 and r1 and all(ok))); Path("f6").mkdir(exist_ok=True); joblib.dump(train5(A), f"f6/{y}.joblib"); A.drop(columns=r2.COL["ET"]).to_pickle(f"f6/{y}_pred.pkl")
 
 
+
+def japan():
+    """One offset of the log odds for the mountains of Japan, estimated without the mountain it is tested on."""
+    from scipy.optimize import brentq
+    lo = lambda p: np.log(np.clip(p, 1e-5, 1 - 1e-5) / (1 - np.clip(p, 1e-5, 1 - 1e-5))); si = lambda x: 1 / (1 + np.exp(-x))  # noqa: E731
+    for y in ("any", "dry"):
+        A = pd.read_pickle(G1(f"f6/**/{y}_pred.pkl")); A = A[A.s.isin(JP)]; S = list(A.s.unique()); w = 1 / A.groupby("s").fog.transform("size"); off = lambda k: brentq(lambda c: float((w[k] * (si(lo(A.p0[k]) + c) - A.fog[k])).sum()), -3, 3); ll = lambda p, o: float(-(o * np.log(np.clip(p, 1e-4, 1)) + (1 - o) * np.log(np.clip(1 - p, 1e-4, 1))).mean()); R = []  # noqa: E731
+        for s in S:
+            c = off(A.s != s); x = A[A.s == s]; q = si(lo(x.p0) + c); v = x.assign(q=q).groupby("warm")[["fog", "p0", "q"]].mean(); R.append(dict(name=x.name.iloc[0], offset=c, l0=ll(x.p0, x.fog), l1=ll(q, x.fog), cold_obs=v.fog[False], cold0=v.p0[False], cold1=v.q[False], warm_obs=v.fog[True], warm0=v.p0[True], warm1=v.q[True]))
+        R = pd.DataFrame(R); e0 = (abs(R.cold0 - R.cold_obs).mean() + abs(R.warm0 - R.warm_obs).mean()) / 2; e1 = (abs(R.cold1 - R.cold_obs).mean() + abs(R.warm1 - R.warm_obs).mean()) / 2; k = int((R.l1 < R.l0).sum()); print("OUT", y, "offset with all six %.3f" % off(A.s.notna()), "| mean abs difference %.4f -> %.4f, log loss better at %d of %d ->" % (e0, e1, k, len(R)), "ADOPT", bool(e1 < e0 and k >= 5)); print(R.round(4).to_string())
+        for s in S: x = A[(A.s == s) & A.warm]; g = x.groupby(x.t.dt.year).agg(o=("fog", "mean"), p=("p0", "mean"), n=("fog", "size")); g = g[g.n >= 30]; print("OUT", y, "years", x.name.iloc[0], "n", len(g), "r %.2f" % g.o.corr(g.p) if len(g) >= 8 else "few", "sd obs %.3f pred %.3f" % (g.o.std(), g.p.std()))
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)

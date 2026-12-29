@@ -1,0 +1,19 @@
+name: Real fog fifth stage, one offset for Japan
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog5-japan.yml']
+permissions: {contents: read, actions: read}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  japan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy
+      - run: gh run download 52501039158 -p 'realfog-f6-*' -D f6
+      - run: python -u -W ignore scripts/realfog5.py japan
