@@ -1,0 +1,24 @@
+name: Recover within-cell controls
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['.github/workflows/wetcontrols.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1', MKL_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52444916799 --jq .status)" != completed ]; do sleep 20; done
+          gh run download 52444916799 -n precision22 -D precision
+      - run: pip install -q requests numpy pandas
+      - run: python -u scripts/near22.py
+      - uses: actions/upload-artifact@v4
+        with: {name: wetcontrols, path: precision, retention-days: 3, if-no-files-found: error}
