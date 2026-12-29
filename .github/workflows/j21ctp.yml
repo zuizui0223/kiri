@@ -1,0 +1,37 @@
+name: Terra cloud top pressure availability for Japan
+on:
+  push:
+    branches: ['analysis/japan-v21-validation']
+    paths: ['.github/workflows/j21ctp.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: j21ctp, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  GDAL_CACHEMAX: '400'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          python - <<'PY'
+          import urllib.request as u, xml.etree.ElementTree as ET
+          root=ET.fromstring(u.urlopen("https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/1.0.0/WMTSCapabilities.xml",timeout=60).read())
+          for l in root.findall('.//{*}Layer'):
+              n=l.findtext('{*}Identifier')
+              if 'Terra' in n and ('Cloud_Top' in n or 'Cloud_Phase' in n):
+                  print(n,[s.text for s in l.findall('.//{*}TileMatrixSet')],l.findtext('{*}Format'))
+                  for m in l.findall('{*}Metadata'):
+                      h=m.get('{http://www.w3.org/1999/xlink}href','')
+                      if 'colormaps/v1.3' in h:
+                          print(h)
+                          a=ET.fromstring(u.urlopen(h).read()).findall('.//ColorMapEntry')
+                          print(len(a),[t.attrib for t in a[::max(1,len(a)//5)]])
+          PY
