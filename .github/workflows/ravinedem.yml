@@ -1,0 +1,23 @@
+name: Local drainage and horizon angles from GLO-30
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/ravinedem.py','.github/workflows/ravinedem.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy: {fail-fast: false, matrix: {part: [0,1,2,3,4,5,6,7,8,9,10,11]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio requests pyproj pyflwdir scipy
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52451583542, name: wetcontrols, path: precision}
+      - run: python -u scripts/ravinedem.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'terrain-${{ matrix.part }}', path: relief, retention-days: 3, if-no-files-found: error}
