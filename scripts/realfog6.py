@@ -165,4 +165,20 @@ def natmerge():
     cb = f.colorbar(im, ax=ax, shrink=.6, pad=.01); cb.set_label("Share of hours (%)", fontsize=10); cb.outline.set_visible(False); f.suptitle("Mountains of Japan above 600 m: real fog (visibility below 1 km), 1991-2020, all hours, TRIAL", x=.01, ha="left", fontsize=13); f.savefig("out/japan_real_fog_trial.png")
 
 
+
+def check10():
+    """The published RealFog Japan v1.0 files read at every station of Japan, against the visibility reports of eight years; and the layers of this stage at the same places."""
+    import rasterio as rio
+    from scipy.spatial import cKDTree
+    st = pd.concat([pd.read_pickle(G1("p6/**/st.pkl")), pd.read_pickle(G1("p5/**/st.pkl"))]).drop_duplicates("s"); st = st[st.s.str.startswith("47") & (st.s.str.len() > 6) & (st.CTRY == "JA")]; o = pd.read_pickle(G1("p6/**/obs.pkl")); o = o[o.s.isin(st.s) & ~o.snow]; j = o.t + pd.Timedelta("9h"); o["jst"], o["warm"], o["any"] = j.dt.hour, j.dt.month.between(5, 10), (o.vis < 1000).astype(float); o = o[o.jst.isin([3, 9, 12, 15, 18, 21])]; e = pd.read_pickle(G1("f6/**/any_pred.pkl")); e = e[e.s.isin(["47751099999", "47894099999", "47821099999"])]; H = o.groupby(["s", "warm", "jst"])["any"].agg(["mean", "size"]).reset_index(); H = H[H["size"] >= 20].groupby(["s", "warm"]).agg(o=("mean", "mean"), k=("mean", "size"), n=("size", "sum")).reset_index(); H = H[(H.k == 6) & (H.n >= 150)]; x = e.groupby(["s", "warm"])["any"].agg(["mean", "size"]).reset_index().rename(columns={"mean": "o", "size": "n"}); H = pd.concat([H, x[~x.s.isin(H.s)]], ignore_index=True).merge(st[["s", "name", "e", "lat", "lon"]], on="s"); G = pd.read_pickle(G1("land/**/jp.pkl")); d, i = cKDTree(np.c_[G.la * 111.2, G.lo * 91]).query(np.c_[H.lat * 111.2, H.lon * 91], k=30); c = np.argmin(abs(G.z.to_numpy()[i] - H.e.to_numpy()[:, None]) + 40 * d, 1); q = i[np.arange(len(H)), c]; H["dist"], H["pz"] = d[np.arange(len(H)), c], G.z.to_numpy()[q]; r, c = G.i.to_numpy()[q].astype(int), G.j.to_numpy()[q].astype(int); V = {}
+    for n, w in (("may-oct", True), ("nov-apr", False)):
+        for k in ("corrected", "uncorrected"):
+            with rio.open(G1(f"v10/**/RealFog_Japan_{n}_{k}_500m.tif")) as f: a = f.read().astype(float); a[a == 65535] = np.nan; V[k, w] = a.mean(0) / 1e4
+        with rio.open(G1("tr/**/kiri_real_fog_500m.tif")) as f: a = f.read(1 if w else 2).astype(float); a[a == 65535] = np.nan; V["new", w] = a / 1e4
+    for k in ("corrected", "uncorrected", "new"): H[k] = [V[k, w][a, b_] for w, a, b_ in zip(H.warm, r, c)]
+    H = H[(H.dist < 4) & (abs(H.pz - H.e) < 150)]; H["band"] = pd.cut(H.e, [-1, 200, 600, 5000], labels=["<200", "200-600", ">=600"]); print("OUT v1.0 at stations", H.s.nunique(), "station half-years", len(H))
+    for bnd, y in H.groupby("band", observed=True): print("OUT v1.0 band", bnd, "stations", y.s.nunique(), "observed %.2f %%" % (100 * y.o.mean()), {k: "map %.2f %%, mean abs difference %.2f, r %.2f" % (100 * y[k].mean(), 100 * abs(y[k] - y.o).mean(), y.o.corr(y[k])) for k in ("corrected", "uncorrected", "new") if y[k].notna().sum() > 5})
+    y = H[H.band == ">=600"]; print(y[["name", "warm", "e", "pz", "o", "corrected", "uncorrected", "new", "n"]].sort_values(["name", "warm"]).round(3).to_string()); lowf = H[(H.band == "<200")]; print("OUT v1.0 below 200 m: map more than 3 times the observed share, or more than 3 points above, at %.2f of the station half-years" % ((lowf.corrected > np.maximum(3 * lowf.o, 0)) & (lowf.corrected - lowf.o > .01)).mean(), "mean ratio %.1f" % (lowf.corrected.mean() / lowf.o.mean()))
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
