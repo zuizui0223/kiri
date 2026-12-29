@@ -181,4 +181,25 @@ def check10():
     y = H[H.band == ">=600"]; print(y[["name", "warm", "e", "pz", "o", "corrected", "uncorrected", "new", "n"]].sort_values(["name", "warm"]).round(3).to_string()); lowf = H[(H.band == "<200")]; print("OUT v1.0 below 200 m: map more than 3 times the observed share, or more than 3 points above, at %.2f of the station half-years" % ((lowf.corrected > np.maximum(3 * lowf.o, 0)) & (lowf.corrected - lowf.o > .01)).mean(), "mean ratio %.1f" % (lowf.corrected.mean() / lowf.o.mean()))
 
 
+
+def pack():
+    """The files of RealFog Japan v1.1: the layers of this stage with no value below 600 m, texts, examples and checksums."""
+    import hashlib, shutil, rasterio as rio, slope_japan as sj
+    G = pd.read_pickle(G1("land/**/jp.pkl")); hi = np.zeros((sj.NR, sj.NC), bool); k = (G.z >= 600).to_numpy(); hi[G.i.to_numpy().astype(int)[k], G.j.to_numpy().astype(int)[k]] = True; O = Path("pk/realfog-japan-v1.1"); O.mkdir(parents=True, exist_ok=True); V = {}
+    M = {"kiri_real_fog_500m": "fog", "kiri_real_fog_500m_by_month": "fog_by_month", "kiri_real_fog_500m_by_hour_may_oct": "fog_by_hour_may-oct", "kiri_real_fog_500m_by_hour_nov_apr": "fog_by_hour_nov-apr", "kiri_fog_without_rain_500m": "fog_without_rain", "kiri_fog_without_rain_500m_by_month": "fog_without_rain_by_month", "kiri_fog_without_rain_500m_by_hour_may_oct": "fog_without_rain_by_hour_may-oct", "kiri_fog_without_rain_500m_by_hour_nov_apr": "fog_without_rain_by_hour_nov-apr", "kiri_real_fog_500m_without_level": "fog_without_level", "kiri_real_fog_500m_flag": "flag"}
+    for x, y in M.items():
+        with rio.open(G1(f"tr/**/{x}.tif")) as f:
+            d, pr, ds, sc = f.read(), f.profile, f.descriptions, f.scales; nod = f.nodata; d[:, ~hi] = int(nod)
+            with rio.open(O / f"RealFog_Japan_v1.1_{y}.tif", "w", **pr) as g:
+                g.write(d); g.scales = sc
+                for b_, t in enumerate(ds, 1): g.set_band_description(b_, "1: 600-2000 m, 2: above 2000 m" if y == "flag" else t)
+                g.update_tags(TITLE="Kiri RealFog Japan v1.1", CONTENT=y, LICENSE="CC BY 4.0")
+        V[y] = d
+    n = int(hi.sum()); ok = V["fog"][0] != 65535; print("OUT pixels", n, "with a value", {k_: int((v[0] != (0 if k_ == "flag" else 65535)).sum()) for k_, v in V.items()}); assert (ok == hi).all()
+    for x in ("", "_by_month", "_by_hour_may-oct", "_by_hour_nov-apr"): p, q = V["fog" + x][:, hi], V["fog_without_rain" + x][:, hi]; assert (q <= p + 1).all() and p.max() <= 10000; print("OUT", "fog" + x, "range %.3f to %.3f, mean %.3f; without rain mean %.3f" % (p.min() / 1e4, p.max() / 1e4, p.mean() / 1e4, q.mean() / 1e4))
+    m = V["fog_by_month"][:, hi].astype(float); print("OUT season bands agree with the months, largest difference", abs(m[4:10].mean(0) - V["fog"][0][hi]).max(), abs(m.mean(0) - V["fog"][2][hi]).max())
+    for f in ("README.md", "ATTRIBUTION.md", "CITATION.cff", "example.py", "example.R"): shutil.copy(f"release/realfog-japan-v1.1/{f}", O / f)
+    (O / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in sorted(O.iterdir()) if f.name != "SHA256SUMS")); print("OUT files", [(f.name, f.stat().st_size) for f in sorted(O.iterdir())])
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)

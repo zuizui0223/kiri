@@ -1,0 +1,9 @@
+# Sources and attribution
+
+Kiri RealFog Japan v1.1 — zuizui0223, CC BY 4.0. Modelled values; no station records or reanalysis fields are distributed. The providers do not endorse these estimates.
+
+- **ERA5**: Hersbach et al. (2020), https://doi.org/10.1002/qj.3803. Contains modified Copernicus Climate Change Service information; neither the European Commission nor ECMWF is responsible for any use of it. Read through ARCO-ERA5, https://github.com/google-research/arco-era5
+- **Copernicus DEM GLO-90**: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- **NOAA NCEI Integrated Surface Database / Global Hourly**: visibility and weather reports for fitting and checking. https://registry.opendata.aws/noaa-isd/
+- **Central Weather Administration, Taiwan (CODiS)**: visibility and rain at five mountain stations for fitting and checking. https://codis.cwa.gov.tw/
+- **Natural Earth**: land mask, public domain. https://www.naturalearthdata.com/
