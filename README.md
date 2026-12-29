@@ -1,18 +1,18 @@
-# kiri slope cloud V2.0
+# kiri slope cloud V2.1
 
-日本の山地斜面に**低い雲がかかる頻度**を、衛星画像から推定したデータです（昼は一年を通して、夜は5〜10月。500 m・250 m・100 m）。雲が地面に接しているかは判定できません。**地表霧の発生率や霧日数には換算できません。**
+日本の山地斜面に**低い雲がかかる頻度**を、衛星画像から推定したデータです（昼は一年を通して、夜は5〜10月。500 m・250 m・100 m。九州は夏も冬も100 m）。雲が地面に接しているかは判定できません。**地表霧の発生率や霧日数には換算できません。** 九州の13の山を監視カメラの画像で確かめると、「低い雲」と判定した時に山頂が実際に雲の中だったのは約3分の2でした（2026年12月の8日間、[予備の結果](https://github.com/zuizui0223/kiri/blob/analysis/v1.3-cloud-position-20261226/docs/CAMERA_RESULTS.md)）。残りは、雲が山頂より上にありました。
 
-[**V2.0 データ一式をダウンロード（ZIP・約273 MB）**](https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v2.0/slope-cloud-v2.0.zip) · [公開ページ](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v2.0) · [全レイヤーと検証結果 / Full guide](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/README.md)
+[**V2.1 データ一式をダウンロード（ZIP・約301 MB）**](https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v2.1/slope-cloud-v2.1.zip) · [公開ページ](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v2.1) · [全レイヤーと検証結果 / Full guide](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/README.md)
 
-> **古い版を使った方へ**：V1.3.1の1時間ごとの層（海岸と残雪のある高山）と、V1.8の「朝と昼すぎの総量」（水準が平均0.5ポイント低い）には誤りがありました。どちらも直してあるので、V2.0に差し替えてください。
+> **古い版を使った方へ**：V1.3.1の1時間ごとの層（海岸と残雪のある高山）と、V1.8の「朝と昼すぎの総量」（水準が平均0.5ポイント低い）には誤りがありました。どちらも直してあるので、V2.1に差し替えてください。
 >
-> **Corrections:** the hourly file of V1.3.1 (coasts, late snow) and the morning and early-afternoon totals of V1.8 (level 0.5 points too low) were wrong. Both are corrected; please use V2.0.
+> **Corrections:** the hourly file of V1.3.1 (coasts, late snow) and the morning and early-afternoon totals of V1.8 (level 0.5 points too low) were wrong. Both are corrected; please use V2.1.
 
-**Low-cloud frequency on mountain slopes in Japan**, by day through the year and at night from May to October. These maps show low clouds seen from space. They cannot establish whether clouds touched the ground. [English guide](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/README.md#english) · [Python](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/example.py) · [R](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/example.R)
+**Low-cloud frequency on mountain slopes in Japan**, by day through the year and at night from May to October. These maps show low clouds seen from space. They cannot establish whether clouds touched the ground: on 13 mountains of Kyushu, cameras showed the summit inside the cloud in about two thirds of the low-cloud cases (8 days in December 2026, preliminary). [English guide](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/README.md#english) · [Python](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/example.py) · [R](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/example.R)
 
-![九州の低い雲の総量の推定（昼）を1月から12月まで並べた図。1月と12月は北西側と屋久島に多く、6〜8月は山地に多い。](docs/v20/kyushu_12months.png)
+![九州の昼の低い雲の総量の推定を、5〜10月と11〜4月で並べた100 mの地図。夏は九州山地や大隅半島の山に多く、冬は北西側の山と屋久島に多い。](docs/v21/kyushu_100m_summer_winter.png)
 
-九州の低い雲の総量の推定（昼、月ごと）。冬は北西側と屋久島に、夏は山地に多くなります。
+九州の低い雲の総量の推定（昼、100 m）。夏は山地全体に、冬は北西側の山と屋久島に多くなります。V2.1で、九州の昼の地図が夏も冬も100 mになりました。
 
 ## 研究目的に合わせた選び方
 
@@ -24,8 +24,9 @@
 | **夜の雲**（葉のぬれ、夜の冷え込み） | `kiri_slope_cloud_500m_night.tif`（5〜10月、1時40分ごろ） | 夜は盆地や谷に多く、昼とは模様が違う。冬の夜の層はない |
 | 同じ標高でも雲のかかりやすい場所 | `equal_elevation_difference` のファイル（夏の昼、冬の昼、夏の夜、100 m、250 m） | 正の値は、周辺の同じ標高の地点より高頻度。地形や気候の影響は残ります |
 | 朝と昼すぎの違い | `kiri_slope_cloud_500m_total_morning_afternoon.tif`、1時間ごとの層 `kiri_slope_cloud_hourly_500m.tif` | 5〜10月。雲の量と一緒に使います |
-| 1つの山の中の細かな差 | 100 m版（朝10時30分）、250 m版（13時ごろ） | 5〜10月。地形・Sentinel-2・MODISを使った推定値 |
-| 調査地点の値をまとめて読む | [`kiri_points.py`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/kiri_points.py)、[`kiri_points.R`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/kiri_points.R) | 緯度経度の表を渡すと、すべての層の値と注意を付けて返します。手元で動くので、位置は外に出ません |
+| **九州の1つの山の中の細かな差** | `kiri_slope_cloud_100m_kyushu_may_oct.tif`（5〜10月）と `kiri_slope_cloud_100m_kyushu_nov_apr.tif`（11〜4月） | 昼の平均。夏と冬が同じ格子なので、そのまま比べられる。推定値 |
+| ほかの地域の1つの山の中の細かな差 | 100 m版（朝10時30分）、250 m版（13時ごろ） | 5〜10月。地形・Sentinel-2・MODISを使った推定値 |
+| 調査地点の値をまとめて読む | [`kiri_points.py`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/kiri_points.py)、[`kiri_points.R`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/kiri_points.R) | 緯度経度の表を渡すと、すべての層の値と注意を付けて返します。手元で動くので、位置は外に出ません |
 | 地表霧の発生や霧水の供給量 | 地上の視程・霧・霧水観測を別途使用 | 本製品だけでは推定できません |
 
 昼の層は2020年8月〜2022年11月と2023年8月〜2026年11月、夜の層は2023〜2026年です。観測年数は月によって異なるため、長期平年値としては使えません。
@@ -37,7 +38,7 @@
 3. 単一画素だけでなく、周囲の数画素の平均でも結果を比較します。九州で確認した500 m版の実効的な細かさは約2.5 kmです。
 4. 上層雲で「隠れた」時刻を、晴れと同じに扱わないでください。地上の日照は、低い雲の時刻と同じくらい少なくなっています。
 
-**検証の範囲**（くわしくは [全レイヤーと検証結果](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/README.md)）
+**検証の範囲**（くわしくは [全レイヤーと検証結果](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/README.md)）
 
 | 層 | 確かめた相手 | 結果 |
 |---|---|---|
@@ -47,6 +48,7 @@
 | 総量の推定（5〜10月の夜） | 気象台の目視（3時）、76地点 | 誤差3.1ポイント（昼の総量に全国共通の差を足すと4.4）。九州8地点2.5 |
 | 夜の「同じ標高での差」 | 月明かりの画像（別の原理、同じ晩） | 相関の平均0.60、74区画すべてで正 |
 | 100 m版（10時30分） | Landsat、一度も使っていない14山域 | まわり約2.5 kmとの差の相関0.43（標高だけなら0.31）。Landsatの雑音を補正すると0.87 |
+| **九州の冬の100 m版** | 冬のLandsat、学習に使っていない6山域 | 同じく、雑音を補正した相関が0.62（500 m版）から0.87に。別の衛星・別の時刻（VIIRS、13時半）でも九州15山域すべてで500 m版より良い |
 | 250 m版（13時ごろ） | VIIRS、同じ14山域 | 同じく0.59（標高だけなら0.40）。雑音を補正すると0.87 |
 | 12時・15時（500 m版） | VIIRS（13時30分ごろ、1,615場面） | 「同じ標高での差」の相関の平均0.79、72区画すべてで同じ向き |
 | 1時間ごとの層 | 気象台など149地点の日照計（5〜8月、ほとんどが平地） | 「晴れ」の時の日照は晴天の91〜93%、「低い雲」の時は29〜37% |
@@ -58,8 +60,8 @@
 
 ## バージョンと引用
 
-解析にはV2.0のZIPを使用してください。V1・V1.1には最大数百 mの位置ずれ、V1.2には10時30分の雲の北への約500 mのずれ、V1.3には8時と15時の約2 kmごとの縞、V1.3.1には1時間ごとの層の誤り、V1.8には朝と昼すぎの総量の水準のずれがあります。総量の推定はV1.7で地域に合わせ、V1.9で夜、V2.0で冬半年を加えました。V1.4は公開していません（改善が確かめられなかったため）。GitHubの Source code にはデータ本体が含まれません。
+解析にはV2.1のZIPを使用してください。V1・V1.1には最大数百 mの位置ずれ、V1.2には10時30分の雲の北への約500 mのずれ、V1.3には8時と15時の約2 kmごとの縞、V1.3.1には1時間ごとの層の誤り、V1.8には朝と昼すぎの総量の水準のずれがあります。総量の推定はV1.7で地域に合わせ、V1.9で夜、V2.0で冬半年、V2.1で九州の昼の100 m版（夏と冬）を加えました。V1.4は公開していません（改善が確かめられなかったため）。GitHubの Source code にはデータ本体が含まれません。
 
-> zuizui0223 (2026). *kiri slope cloud V2.0: low-cloud frequency on the mountain slopes of Japan by day through the year and at night from May to October (500 m, 250 m and 100 m).* [GitHub Releases](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v2.0).
+> zuizui0223 (2026). *kiri slope cloud V2.1: low-cloud frequency on the mountain slopes of Japan by day through the year and at night from May to October (500 m, 250 m and 100 m).* [GitHub Releases](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v2.1).
 
-データはCC BY 4.0です。再配布時には[原データの出典と利用条件](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.0/release/slope-cloud-v2.0/ATTRIBUTION.md)を保持してください。[引用情報](CITATION.cff) · [解析方法](https://github.com/zuizui0223/kiri/tree/slope-cloud-v2.0/docs)
+データはCC BY 4.0です。再配布時には[原データの出典と利用条件](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/ATTRIBUTION.md)を保持してください。[引用情報](CITATION.cff) · [解析方法](https://github.com/zuizui0223/kiri/tree/slope-cloud-v2.1/docs)
