@@ -1,0 +1,23 @@
+name: Forest water and canopy for V2.2 habitat
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/forestwater.py','.github/workflows/forestwater.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy: {fail-fast: false, matrix: {part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio requests
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52451583542, name: wetcontrols, path: precision}
+      - run: python -u scripts/forestwater.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'water-${{ matrix.part }}', path: sat, retention-days: 3, if-no-files-found: error}
