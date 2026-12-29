@@ -1,0 +1,19 @@
+name: Mountain fog truth of East Asia, inventory
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog-inventory.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog-inventory, cancel-in-progress: true}
+jobs:
+  inv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs shapely matplotlib pillow mgrs scikit-learn==1.7.2 joblib
+      - run: python -u -W ignore scripts/realfog.py inventory
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-obs, path: rf, retention-days: 90}
