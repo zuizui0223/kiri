@@ -154,4 +154,52 @@ def recheck():
         A = {m: share(o, m, **kw) for m in cc.LP}; p = np.array([A[m][j] for m, j in zip(K.m, i)]); g = np.isfinite(p); r = (p >= .5) & g; r2 = r & kh; u = np.unique(day); ix = {d: np.flatnonzero((day == d) & g) for d in u}; bs = [np.concatenate([ix[d] for d in rng.choice(u, len(u))]) for _ in range(2000)]; d_ = [cc.kap(y[q], r2[q]) - cc.kap(y[q], k[q]) for q in bs]; print("OUT %-36s n %d mountains %d; K %.3f, B %.3f, B and not clear %.3f, minus K %+.3f (%+.3f to %+.3f), hit %.2f false %.2f" % (n, g.sum(), K.m[g].nunique(), cc.kap(y[g], k[g]), cc.kap(y[g], r[g]), cc.kap(y[g], r2[g]), cc.kap(y[g], r2[g]) - cc.kap(y[g], k[g]), *np.quantile(d_, [.025, .975]), r2[g][y[g] == 1].mean(), 1 - y[g][r2[g]].mean()))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"ky": lambda: ky(a[0]), "airports": airports, "fetch": fetch, "fit": fit, "build": lambda: build(a[0]), "recheck": recheck}[c]()
+
+def bright(year):
+    """Kyushu part of the stored reflectance codes (ground position), one file per year."""
+    import subprocess, shutil, slope_v1 as sv
+    q, k, la, lo = pixels(); C = np.array_split(np.arange(len(q["z"])), sv.NCH); A, T, Sa = [], [], []
+    for m in range(1, 13):
+        shutil.rmtree("dl", ignore_errors=True); r = subprocess.run(["gh", "run", "download", "51806351919", "-n", f"pp0-{year}-{m:02d}", "-D", "dl"], capture_output=True, text=True)
+        if r.returncode: print("OUT none", year, m, r.stderr[:80].replace("\n", " ")); continue
+        mo = f"{year}-{m:02d}"; g = np.load(next(Path("dl").rglob(f"m_{mo}.npz"))); o = np.full((len(g["t"]), len(k)), 255, np.uint8)
+        for c, ix in enumerate(C):
+            w = np.isin(k, ix, assume_unique=True)
+            if w.any(): o[:, w] = np.load(next(Path("dl").rglob(f"c{c}_{mo}.npz")))["a"][:, k[w] - ix[0]]
+        A.append(o); T.append(g["t"]); Sa.append(g["s"])
+    Path("kb").mkdir(exist_ok=True); A, T, Sa = np.concatenate(A), np.concatenate(T), np.concatenate(Sa); np.savez_compressed(f"kb/kb_{year}.npz", a=A, t=T, s=Sa); print("OUT", year, A.shape, "missing %.3f snow %.3f" % ((A == 255).mean(), (A == 253).mean()))
+
+
+def excess(a, hod, mon, sat):
+    """Code minus the clear-sky code of the same satellite, hour and season (12th percentile, as in the product); nan where missing or snow."""
+    o = np.full(a.shape, np.nan, np.float32)
+    for s in np.unique(sat):
+        for h in np.unique(hod):
+            for m in range(1, 13):
+                w = (sat == s) & (hod == h) & np.isin(mon, [(m - 2) % 12 + 1, m, m % 12 + 1]); u = (sat == s) & (hod == h) & (mon == m)
+                if w.sum() < 25 or not u.any(): continue
+                b = np.sort(np.where(a[w] >= 251, 255, a[w]), 0); n = (b < 255).sum(0); clr = b[np.floor(.12 * np.maximum(n - 1, 0)).astype(int), np.arange(a.shape[1])].astype(np.float32); o[u] = np.where((a[u] < 251) & (n >= 25), a[u] - clr, np.nan)
+    return o
+
+
+def brightfit():
+    import pickle
+    from sklearn.metrics import roc_auc_score as auc
+    rng = np.random.default_rng(0); P_ = pickle.load(open(glob.glob("md/**/model.pkl", recursive=True)[0], "rb")); M = P_["M"]; q, k, la, lo = pixels(); d = pd.read_pickle("ch/hill.pkl"); g = d[(d.s == 47818) & d.vis.notna() & (d.t.dt.minute == 0) & d.t.dt.hour.isin([3, 6]) & (d.t >= "2020-08-01")].drop_duplicates("t").sort_values("t"); sla, slo, z = float(g.LATITUDE.iloc[-1]), float(g.LONGITUDE.iloc[-1]), float(g.ELEVATION.astype(float).median()); n0 = np.argsort(np.hypot(la[k] - sla, (lo[k] - slo) * .84))[:9]
+    A, T, Sa, Y, TY = [], [], [], [], []
+    for f in sorted(glob.glob("kb/**/kb_*.npz", recursive=True)): r = np.load(f); A.append(r["a"][:, n0]); T.append(r["t"]); Sa.append(r["s"])
+    for f in sorted(glob.glob("ky/**/ky_*.npz", recursive=True)): r = np.load(f); Y.append(r["y"][:, n0]); TY.append(r["t"])
+    A, T, Sa, Y, TY = (np.concatenate(x) for x in (A, T, Sa, Y, TY)); T = pd.to_datetime(T, format="ISO8601").tz_localize(None); TY = pd.to_datetime(TY, format="ISO8601").tz_localize(None); E = excess(A, np.asarray(T.hour), np.asarray((T + pd.Timedelta("9h")).month), Sa); e = pd.Series(np.where(np.isfinite(E).sum(1) >= 5, np.nanmean(E, 1), np.nan), index=T.to_numpy().astype("datetime64[ns]")); s = pd.DataFrame(dict(low=(Y == 1).mean(1), hid=(Y == 2).mean(1), un=(Y == 255).mean(1)), index=TY.to_numpy().astype("datetime64[ns]")); a = pd.read_pickle("ch/metar.pkl"); S = pd.read_pickle("ap/st.pkl"); a = a[a.station.isin(S.station) & (a.t >= "2020-07-31")].reset_index(drop=True); X, B = feats(tables(a, S, g.t.to_numpy()), weights(S, sla, slo), z); ok = np.isfinite(B); p = np.full(len(B), np.nan); p[ok] = M.predict_proba(X[ok])[:, 1]
+    f = pd.DataFrame(dict(y=(g.vis.to_numpy() < 1000) * 1, p=p), index=g.t.to_numpy().astype("datetime64[ns]")).join(s, how="inner").join(e.rename("e"), how="inner"); print("OUT hours", len(f), "with brightness", int(f.e.notna().sum()), "with airports", int(f.p.notna().sum())); f = f[(f.un < .5) & f.e.notna() & f.p.notna()].copy(); f["lp"] = np.log(np.clip(f.p, 1e-4, .9999) / np.clip(1 - f.p, 1e-4, .9999)); f["yr"] = f.index.year; f["mo"] = (f.index + pd.Timedelta("9h")).month; f["e2"] = np.maximum(f.e, 0); print("OUT compared", len(f), "in cloud", int(f.y.sum()), "%.3f" % f.y.mean())
+    V = dict(cls=["low", "hid"], e=["e2"], cls_e=["low", "hid", "e2"], P=["lp"], P_cls=["lp", "low", "hid"], P_e=["lp", "e2"], P_cls_e=["lp", "low", "hid", "e2"]); R = {}
+    for n, c in V.items():
+        o = np.zeros(len(f))
+        for u in f.yr.unique(): tr = (f.yr != u).to_numpy(); o[~tr] = model().fit(f.loc[tr, c], f.y[tr]).predict_proba(f.loc[~tr, c])[:, 1]
+        R[n] = o
+    y = f.y.to_numpy(); u = f.index.to_period("M"); ix = {q_: np.flatnonzero(u == q_) for q_ in u.unique()}; bs = [np.concatenate([ix[q_] for q_ in rng.choice(list(ix), len(ix))]) for _ in range(2000)]; ls = lambda o: -(y * np.log(np.clip(o, 1e-5, 1)) + (1 - y) * np.log(np.clip(1 - o, 1e-5, 1)))  # noqa: E731
+    for n, o in R.items(): print("OUT %-8s AUC %.3f log loss %.4f" % (n, auc(y, o), ls(o).mean()))
+    da = [auc(y[i], R["e"][i]) - auc(y[i], R["cls"][i]) for i in bs if 0 < y[i].sum() < len(i)]; dl = ls(R["P_e"]) - ls(R["P"]); db = [dl[i].mean() for i in bs]; dc = ls(R["P_cls_e"]) - ls(R["P_cls"]); dd = [dc[i].mean() for i in bs]; e1, e2 = auc(y, R["e"]) - auc(y, R["cls"]), dl.mean(); q1, q2, q3 = np.quantile(da, [.025, .975]), np.quantile(db, [.025, .975]), np.quantile(dd, [.025, .975]); print("OUT E1 AUC difference %+.3f (%+.3f to %+.3f)" % (e1, *q1), "E2 log loss difference %+.4f (%+.4f to %+.4f)" % (e2, *q2), "with class %+.4f (%+.4f to %+.4f)" % (dc.mean(), *q3), "gate", bool(q1[0] > 0), bool(q2[1] < 0))
+    f["b"] = pd.cut(f.e, [-99, 10, 20, 40, 60, 80, 100, 130, 260]); print("OUT by brightness"); print(f.groupby("b", observed=True).y.agg(["size", "mean"]).round(3).T.to_string()); f["w"] = f.mo.between(5, 10); print(f.groupby(["w", "b"], observed=True).y.agg(["size", "mean"]).round(3).unstack(0).to_string()); print("OUT among low"); x = f[f.low >= .5]; print(x.groupby("b", observed=True).y.agg(["size", "mean"]).round(3).T.to_string()); print("OUT among hidden"); x = f[f.hid >= .5]; print(x.groupby("b", observed=True).y.agg(["size", "mean"]).round(3).T.to_string())
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"ky": lambda: ky(a[0]), "airports": airports, "fetch": fetch, "fit": fit, "build": lambda: build(a[0]), "recheck": recheck, "bright": lambda: bright(a[0]), "brightfit": brightfit}[c]()
