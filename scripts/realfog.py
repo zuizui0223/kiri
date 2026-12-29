@@ -17,11 +17,35 @@ def isd(a):
             r.raise_for_status(); break
         except Exception as e: err = e; time.sleep(3 * (k + 1))  # noqa: BLE001
     else: print("OUT FAIL", y, s, str(err)[:80]); return None
-    d = pd.read_csv(io.StringIO(r.text), dtype=str, low_memory=False, usecols=lambda c: c in ("STATION", "DATE", "LATITUDE", "LONGITUDE", "ELEVATION", "REPORT_TYPE", "VIS", "MW1", "AW1", "AU1", "TMP", "DEW", "AA1"))
-    if "VIS" not in d: return None
-    t = pd.to_datetime(d.DATE); d = d[(t.dt.minute <= 5) | (t.dt.minute >= 55)].copy(); d["t"] = pd.to_datetime(d.DATE).dt.round("h"); v = d.VIS.str.split(",", expand=True); d["vis"] = pd.to_numeric(v[0], errors="coerce"); d.loc[(d.vis >= 999999) | ~v[1].isin(["0", "1", "4", "5", "9"]), "vis"] = np.nan
-    for c, n in (("TMP", "tt"), ("DEW", "td")): x = d[c].str.split(",", expand=True); q = pd.to_numeric(x[0], errors="coerce") / 10; d[n] = q.where(abs(q) < 90) if c in d else np.nan
-    d["ww"] = d.MW1.str[:2] if "MW1" in d else None; d["aw"] = d.AW1.str[:2] if "AW1" in d else None; d["s"] = s; return d[["s", "t", "vis", "ww", "aw", "tt", "td", "REPORT_TYPE", "LATITUDE", "LONGITUDE", "ELEVATION"]]
+    return parse_isd(r.text, s)
+
+
+def parse_isd(text, s):
+    try:
+        d = pd.read_csv(io.StringIO(text), dtype=str, low_memory=False,
+                        usecols=lambda c: c in ("DATE", "LATITUDE", "LONGITUDE", "ELEVATION", "REPORT_TYPE", "VIS", "MW1", "AW1", "TMP", "DEW"))
+    except pd.errors.EmptyDataError:
+        return None
+    if d.empty or not {"VIS", "DATE"}.issubset(d):
+        return None
+    t = pd.to_datetime(d.DATE, errors="coerce", format="mixed")
+    d = d.loc[(t.dt.minute <= 5) | (t.dt.minute >= 55)].copy()
+    if d.empty:
+        return None
+    d["t"] = t.loc[d.index].dt.round("h")
+    v = d.VIS.astype("string").str.split(",", n=2, expand=True).reindex(columns=[0, 1])
+    vis = pd.to_numeric(v[0], errors="coerce").astype(float)
+    d["vis"] = vis.where(vis.between(0, 999998) & v[1].isin(["0", "1", "4", "5", "9"]))
+    for c, n in (("TMP", "tt"), ("DEW", "td")):
+        if c in d:
+            q = pd.to_numeric(d[c].astype("string").str.split(",").str[0], errors="coerce").astype(float) / 10
+            d[n] = q.where(abs(q) < 90)
+        else:
+            d[n] = np.nan
+    for c, n in (("MW1", "ww"), ("AW1", "aw")):
+        d[n] = d[c].str[:2] if c in d else None
+    d["s"] = s
+    return d.reindex(columns=["s", "t", "vis", "ww", "aw", "tt", "td", "REPORT_TYPE", "LATITUDE", "LONGITUDE", "ELEVATION"])
 
 
 def terrain(lat, lon):

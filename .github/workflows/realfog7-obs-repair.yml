@@ -1,0 +1,26 @@
+name: Recover missing Japan visibility partition and test ISD parsing
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog7-obs-repair.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog7-obs-repair, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  obs:
+    strategy: {fail-fast: false, matrix: {p: [0]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52542947298, name: realfog-t7, path: t7}
+      - run: python scripts/check_isd.py
+      - run: python -u -W ignore scripts/realfog7.py obs ${{ matrix.p }} 6
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-o7-${{ matrix.p }}', path: o7, retention-days: 90, if-no-files-found: error}
