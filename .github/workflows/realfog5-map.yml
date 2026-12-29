@@ -1,0 +1,44 @@
+name: Real fog with the offset for Japan, trial map of Kyushu 1991-2020
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog5-map.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: realfog5-map, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  map:
+    strategy: {fail-fast: false, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: |
+          gh run download 52468291527 -n realfog-k2 -D k2; gh run download 52459797027 -n realfog-e-${{ matrix.p }} -D ex; gh run download 52466712409 -n realfog-p3 -D p3
+          gh run download 52466712409 -n realfog-fit3 -D f2
+      - run: RF_OFFSET=0.755 python -u -W ignore scripts/realfog_fit2.py kymap ${{ matrix.p }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-om-${{ matrix.p }}', path: km, retention-days: 90, if-no-files-found: error}
+  merge:
+    needs: map
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download 52468291527 -n realfog-k2 -D k2
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog-om-*', path: km}
+      - run: RF_NAME=kyushu_real_fog_corrected_trial RF_LABEL='real fog (level set to mountains of Japan)' RF_MAX=50 python -u -W ignore scripts/realfog_fit2.py kymerge
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-kyushu-corrected-trial, path: out, retention-days: 90, if-no-files-found: error}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/*.png /tmp/o/ && git fetch -q origin results/realfog-trial && git checkout -q -f -B results/realfog-trial FETCH_HEAD && cp /tmp/o/*.png . && git add *.png && git commit -qm "Trial picture of real fog in Kyushu with the level of Japanese mountains" && git push -q origin results/realfog-trial

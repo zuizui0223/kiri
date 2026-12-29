@@ -89,6 +89,12 @@ def secs(G, m, r, c):
     S, gx, gy = kernels(32.3); O = np.stack([fftconvolve(m, k[::-1, ::-1], mode="same")[r, c] for k in (*S, gx, gy)], 1); Path("k2").mkdir(exist_ok=True); np.savez("k2/sec.npz", sec=O[:, :16], gx=O[:, 16], gy=O[:, 17])
 
 
+def shift(p):
+    """The offset of the log odds for the mountains of Japan (docs/REALFOG5_RESULTS.md), set by RF_OFFSET; 0 leaves the probability as it is."""
+    import os
+    c = float(os.environ.get("RF_OFFSET", 0)); q = np.clip(p, 1e-6, 1 - 1e-6); return p if c == 0 else 1 / (1 + np.exp(-(np.log(q / (1 - q)) + c)))
+
+
 def kymap(part):
     """Sum of the probabilities by half-year, hour and period over the times 1991-2020 of one share, bilinear between the ERA5 cells."""
     import joblib
@@ -100,7 +106,7 @@ def kymap(part):
             x_ = {v: X[v][k][..., a, b_].T if X[v][k].ndim == 3 else X[v][k][a, b_] for v in X if v.startswith("e_")}; f = pd.DataFrame({v: np.broadcast_to(q, len(G)) for v, q in era(x_, z).items()}); f[TER] = G[TER].to_numpy()
             if Q is not None: f["lift"], f["rise"] = wind(f.u.to_numpy(float), f.v.to_numpy(float), Q["sec"], Q["gx"], Q["gy"], z)
             rows.append(f)
-        P = ens(M, pd.concat(rows, ignore_index=True)).reshape(4, -1); p = sum(P[q] * C[q][2] for q in range(4)); s = int(5 <= j.month <= 10); d = int(j.year >= 2006); h = HH.index(t[k].hour); S[d, s, h] += p; n[d, s, h] += 1
+        P = shift(ens(M, pd.concat(rows, ignore_index=True))).reshape(4, -1); p = sum(P[q] * C[q][2] for q in range(4)); s = int(5 <= j.month <= 10); d = int(j.year >= 2006); h = HH.index(t[k].hour); S[d, s, h] += p; n[d, s, h] += 1
     Path("km").mkdir(exist_ok=True); np.savez_compressed(f"km/km_{int(part):02d}.npz", S=S.astype(np.float32), n=n); print("OUT part", part, "times", len(T), n.sum((0,)).tolist())
 
 
@@ -133,7 +139,7 @@ def kymerge():
     np.savez_compressed("out/trial.npz", P=P.astype(np.float32), H=H.mean(2).astype(np.float32), **{c: G[c].to_numpy() for c in ("i", "j", "z")})
     f, ax = plt.subplots(1, 3, figsize=(13.5, 6.6), dpi=130, constrained_layout=True)
     for x, v, t in ((ax[0], m5[1], "May-Oct"), (ax[1], m5[0], "Nov-Apr"), (ax[2], P[1, 4], "May-Oct, 3 a.m.")): im = x.imshow(grid(v * 100), extent=ext, cmap="Blues", vmin=0, vmax=VM, aspect=1 / np.cos(np.radians(32.3)), interpolation="nearest"); x.set_title(t, loc="left", fontsize=12); x.set_facecolor("#e9e9e6"); x.tick_params(labelsize=8, color="#999", labelcolor="#555"); [q.set_visible(False) for q in x.spines.values()]
-    cb = f.colorbar(im, ax=ax, shrink=.6, pad=.01); cb.set_label(f"Share of hours with {LAB} (%)", fontsize=10); cb.outline.set_visible(False); f.suptitle(f"Kyushu: {LAB}, 1991-2020, TRIAL (not yet confirmed by independent data)", x=.01, ha="left", fontsize=13); f.savefig(f"out/{NAME}.png")
+    cb = f.colorbar(im, ax=ax, shrink=.6, pad=.01); cb.set_label(f"Share of hours with {LAB} (%)", fontsize=10); cb.outline.set_visible(False); f.suptitle(f"Kyushu: {LAB}, 1991-2020, TRIAL", x=.01, ha="left", fontsize=13); f.savefig(f"out/{NAME}.png")
 
 
 
