@@ -1,0 +1,15 @@
+taxon,setting,band,train,test,blocks
+fern,forest,0,48,92,30
+fern,forest,1,46,91,30
+fern,forest,2,43,88,29
+fern,forest,3,40,86,27
+fern,observed,0,15,23,12
+fern,observed,1,4,18,7
+fern,observed,2,11,9,7
+fern,observed,3,5,30,16
+lichen,forest,0,0,10,8
+lichen,forest,1,0,10,8
+lichen,forest,2,0,9,8
+lichen,forest,3,0,10,8
+lichen,observed,2,0,1,1
+lichen,observed,3,0,2,2
