@@ -1,0 +1,38 @@
+name: Publish verified slope cloud V2.1
+on:
+  push:
+    branches: ['release/publish-slope-v21-20261229']
+    paths: ['.github/workflows/publish-slope-v21.yml']
+permissions: {actions: read, contents: write}
+concurrency: publish-kiri-slope-v21
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: zuizui0223/kiri
+          SHA: 1f08ad82996d072b7b802bab6aed041d82f6ff01
+          HASH: e06cd3082c7116de26e59e3f955d1509e7c02746fd8524f944b63ae83ab7464b
+        run: |
+          set -euo pipefail
+          tag=slope-cloud-v2.1
+          zip=$tag.zip
+          gh api repos/$GH_REPO/actions/artifacts/18067950837/zip > "$zip"
+          echo "$HASH  $zip" | sha256sum -c -
+          unzip -q "$zip" -d pkg
+          (cd pkg; sha256sum -c SHA256SUMS.txt; test "$(ls *.tif | wc -l)" -eq 28; grep -F 'version: "2.1"' CITATION.cff; grep -F 'zuizui0223' CITATION.cff; test -s kiri_slope_cloud_500m_night.tif; test -s validation_nov_apr.csv; test -s validation_100m_kyushu.csv; for season in may_oct nov_apr; do for suffix in '' _equal_elevation_difference _quality; do test -s "kiri_slope_cloud_100m_kyushu_${season}${suffix}.tif"; done; done)
+          test "$(gh api repos/$GH_REPO/releases/latest --jq .tag_name)" = slope-cloud-v2.0
+          gh release create "$tag" "$zip" --target "$SHA" --draft --title "kiri slope cloud V2.1: 100 m daytime low-cloud maps for both half-years in Kyushu" --notes-file release/public-v21.md
+          gh release download "$tag" -p "$zip" -D verify
+          echo "$HASH  verify/$zip" | sha256sum -c -
+          gh release edit "$tag" --draft=false --latest
+          gh release view "$tag" --json url,isDraft,isPrerelease,tagName
+
+          test "$(gh api repos/$GH_REPO/git/ref/tags/$tag --jq .object.sha)" = "$SHA"
+          test "$(gh api repos/$GH_REPO/releases/latest --jq .tag_name)" = "$tag"
+          curl -fsSL --retry 3 "https://github.com/$GH_REPO/releases/download/$tag/$zip" -o public.zip
+          echo "$HASH  public.zip" | sha256sum -c -
