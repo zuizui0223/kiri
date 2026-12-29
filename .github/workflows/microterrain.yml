@@ -1,0 +1,29 @@
+name: Local drainage and seepage potential for leaf water scenarios
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['scripts/microterrain.py','.github/workflows/microterrain.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: microterrain, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: ${{ github.token }}
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '3'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numba -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib shapely
+      - run: |
+          gh run download 52466626124 -p 'scalegeo-*' -D panels
+          gh run download 52466800269 -p 'lichenscale-*' -D extras
+          mkdir env && cp panels/*/*.csv extras/*/*.csv env/
+          test $(ls env/*.csv|wc -l) -eq 24
+      - run: python -u scripts/microterrain.py
+      - uses: actions/upload-artifact@v4
+        with: {name: microterrain, path: hydro.pkl, retention-days: 5, if-no-files-found: error}
