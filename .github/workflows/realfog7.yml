@@ -1,0 +1,72 @@
+name: Real fog seventh stage, basins and lowlands of Japan
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog7.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog7, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  terr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download 52479625523 -n fog6land -D land; gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52497076184 -n realfog-p5 -D p5
+      - run: python -u -W ignore scripts/realfog7.py terr
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-t7, path: t7, retention-days: 90, if-no-files-found: error}
+  obs:
+    needs: terr
+    strategy: {fail-fast: false, matrix: {p: [0, 1, 2, 3, 4, 5]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-t7, path: t7}
+      - run: python -u -W ignore scripts/realfog7.py obs ${{ matrix.p }} 6
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-o7-${{ matrix.p }}', path: o7, retention-days: 90, if-no-files-found: error}
+  columns:
+    needs: terr
+    strategy: {fail-fast: false, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-t7, path: t7}
+      - run: python -u -W ignore scripts/realfog7.py columns ${{ matrix.p }} 14
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-e7-${{ matrix.p }}', path: e7, retention-days: 90, if-no-files-found: error}
+  fit:
+    needs: [terr, obs, columns]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-t7, path: t7}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog-o7-*', path: o7}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog-e7-*', path: e7}
+      - run: gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52466712409 -n realfog-p3 -D p3
+      - run: python -u -W ignore scripts/realfog7.py fit
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-f9, path: f9, retention-days: 90, if-no-files-found: error}
