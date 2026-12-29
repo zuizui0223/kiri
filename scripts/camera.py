@@ -66,4 +66,42 @@ def extract(H):
         print("OUT J", json.dumps(dict(h=H, m=name, z=int(np.median(q["z"][m])), clr=int(np.median(clr[m])), low=round(float((Y[:, m] == 1).mean()), 3), hid=round(float((Y[:, m] == 2).mean()), 3), d=o), ensure_ascii=False))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"prep": prep, "extract": lambda: extract(int(a[0]))}[c]()
+
+def state(g):
+    """Mountain state from the readings of one hour: 0 visible, 1 partly in cloud, 2 hidden, 9 unknown."""
+    sc_, top = CAM[g.name[0]]; s = g[g.camera.isin(sc_) & (g.s < 9)]; c = g[g.camera.isin(top) & (g.c < 9)]; high = c[c.camera != 50507]
+    if len(s):
+        if (s.s == 0).any(): return 0
+        if (s.s == 1).any(): return 1
+        if (s.c != 1).any() or (c.c == 1).any(): return 2
+        return 9
+    return 9 if not len(high) else 2 if (high.c == 1).any() else 0
+
+
+def table(gap=20, half=.5):
+    t = pd.read_csv("data/camera_labels_202612.csv", parse_dates=["time_jst"]); t["hr"] = (t.time_jst + pd.Timedelta("30min")).dt.floor("h"); t["gap"] = (t.time_jst - t.hr).abs(); t = t[t.gap <= pd.Timedelta(minutes=gap)].sort_values("gap").drop_duplicates(["camera", "hr"]); S = json.load(open("data/camera_satellite_202612.json")); R = []
+    for m, (a, b) in CAM.items():
+        x = t[t.camera.isin({*a, *b})].assign(m=m)
+        if not len(x): continue
+        for (n, h), g in x.groupby(["m", "hr"]):
+            g.name = (n, h); st = state(g); v = S[m]["h"].get(str(h.hour), {}).get("d", {}).get(f"{h:%d}")
+            if v is None: continue
+            n0, n1, n2, n3, nx, ex, top, vt = v; N = n0 + n1 + n2 + n3
+            if N == 0 or nx > N: continue
+            R.append(dict(m=m, day=h.day, hour=h.hour, state=st, sat=2 if n2 >= half * N and n2 > 0 else 1 if n1 >= .5 * (N - n2) else 0, snow=n3 / N, low=n1 / N, hid=n2 / N, bright=ex, top=top, z=S[m]["z"], fog_only=st == 9))
+    return pd.DataFrame(R)
+
+
+def boot(x, f, n=5000, seed=0):
+    r = np.random.default_rng(seed); d = np.unique(x.day); G = {k: g for k, g in x.groupby("day")}; v = [f(pd.concat([G[k] for k in r.choice(d, len(d))])) for _ in range(n)]; return tuple(np.nanquantile(v, [.025, .975]))
+
+
+def score():
+    T = table(); T.to_csv("res_table.csv", index=False) if Path("res").exists() else None; K = T[T.state < 9]; cov = lambda x: float((x.state > 0).mean()) if len(x) else np.nan  # noqa: E731
+    print("OUT mountain-hours", len(T), "with a known state", len(K), "days", K.day.nunique()); print(pd.crosstab(T.sat.map({0: "clear", 1: "low", 2: "hidden"}), T.state).to_string())
+    for c, n in ((1, "low cloud"), (0, "clear"), (2, "hidden")): x = K[K.sat == c]; print("OUT", n, "n", len(x), "share in cloud %.3f (%.3f to %.3f)" % (cov(x), *boot(x, cov)), "fully hidden %.3f" % (x.state == 2).mean())
+    M = K.groupby("m").apply(lambda g: pd.Series(dict(n=len(g), z=g.z.iloc[0], cam=cov(g), low=(g.sat == 1).mean(), hid=(g.sat == 2).mean(), c_low=cov(g[g.sat == 1]), c_clear=cov(g[g.sat == 0]), c_hid=cov(g[g.sat == 2])))); S = json.load(open("data/camera_satellite_202612.json")); M["p"] = [((v[2] - v[0]) / v[1]) if (v := S[m]["v20"])[0] is not None else np.nan for m in M.index]; M["total"] = M.low + M.hid * M.p.fillna(M.p.mean()); print(M.round(3).to_string()); print("OUT mean difference %.3f, correlation %.2f" % ((M.total - M.cam).mean(), np.corrcoef(M.total, M.cam)[0, 1]))
+    return T, M
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"prep": prep, "extract": lambda: extract(int(a[0])), "score": score}[c]()
