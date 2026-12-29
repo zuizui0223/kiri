@@ -1,0 +1,59 @@
+name: Publish RealFog Japan mountain v1.1 and warn v1.0 users
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/mountain11-public.yml']
+permissions: {contents: write, actions: read}
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: realfog-japan-v1.1
+  SOURCE: 53370d4ae9f64875237a7cd8480acfac8b86e297
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preserve old assets and prepend the lowland warning
+        run: |
+          gh api repos/$GH_REPO/releases/502399808 > old.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a=json.load(open('old.json'))
+          assert a['tag_name']=='realfog-japan-v1.0'
+          w=Path('docs/REALFOG10_WARNING.md').read_text().strip()
+          Path('old.md').write_text(a['body'] if w in a['body'] else w+'\n\n'+a['body'])
+          PY
+          gh api -X PATCH repos/$GH_REPO/releases/502399808 -F body=@old.md -f make_latest=false --jq .html_url
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52540365680, name: realfog-japan-v1.1-candidate, path: input}
+      - name: Preserve candidate rasters and replace candidate notes with release documentation
+        run: |
+          git fetch --depth=1 origin "$SOURCE"
+          echo "239d75a7e3cfc83bf032a10e0f2bd66142c0979b8f04886c3fee6d777c9da634  input/$TAG.zip" | sha256sum -c -
+          unzip -q input/$TAG.zip
+          (cd "$TAG" && sha256sum -c SHA256SUMS && sha256sum *.tif > ../rasters.sha256)
+          git archive "$SOURCE" "release/$TAG" | tar -x
+          cp release/$TAG/* "$TAG/"
+          (cd "$TAG" && sha256sum -c ../rasters.sha256 && test "$(ls *.tif|wc -l)" -eq 10 && rm SHA256SUMS && sha256sum * > ../new.sha256) 
+          mv new.sha256 "$TAG/SHA256SUMS"
+          (cd "$TAG" && sha256sum -c SHA256SUMS)
+          zip -q -r "$TAG.zip" "$TAG"
+          unzip -tq "$TAG.zip"
+          sha256sum "$TAG.zip" > "$TAG.zip.sha256"
+      - name: Verify release files before publication
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 1; fi
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG"; then
+            git tag "$TAG" "$SOURCE"
+            git push origin "refs/tags/$TAG"
+          fi
+          test "$(git ls-remote --tags origin "refs/tags/$TAG" | cut -f1)" = "$SOURCE"
+          gh release create "$TAG" --verify-tag --draft --target "$SOURCE" --title "Kiri RealFog Japan v1.1 | 標高600 m以上の山地・月別と3時間ごとの霧頻度" -F docs/REALFOG11_RELEASE.md
+          gh release upload "$TAG" "$TAG.zip" "$TAG.zip.sha256"
+          gh release download "$TAG" -D check --pattern "*"
+          cmp "$TAG.zip" "check/$TAG.zip"
+          cmp "$TAG.zip.sha256" "check/$TAG.zip.sha256"
+          gh release edit "$TAG" --draft=false --latest=false
+          gh release view "$TAG" --json url,isDraft,isPrerelease,assets
