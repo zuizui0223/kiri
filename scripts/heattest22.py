@@ -160,7 +160,7 @@ for season,cols in [('both',['S','W']),('summer',['S'])]:
     for key,extra in M.items():
      keys=C+[c for c in extra if c!='cross']
      raw=a[keys].values-b[keys].values
-     pred=np.zeros(len(x))
+     pred=np.zeros(len(raw))
      for v in ub:
       tr=block!=v
       x=raw
