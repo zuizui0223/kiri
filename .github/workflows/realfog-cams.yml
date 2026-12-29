@@ -1,0 +1,27 @@
+name: Camera summits of Kyushu, satellite and weather
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog-cams.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog-cams, cancel-in-progress: true}
+jobs:
+  extract:
+    strategy: {fail-fast: false, matrix: {m: ['2026-11', '2026-12'], h: [0, 1, 2, 3, 4, 5, 6]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51806351919, name: geo-offsets, path: geo}
+      - run: python -u -W ignore scripts/realfog.py sites
+      - run: python -u -W ignore scripts/realfog.py extract ${{ matrix.m }} ${{ matrix.h }}
+      - run: mv rx/x_${{ matrix.m }}.npz rx/x_${{ matrix.m }}_${{ matrix.h }}.npz
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-c-${{ matrix.m }}-${{ matrix.h }}', path: rx, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        if: matrix.m == '2026-12' && matrix.h == 0
+        with: {name: realfog-camsites, path: ps, retention-days: 90}

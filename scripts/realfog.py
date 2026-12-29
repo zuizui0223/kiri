@@ -88,7 +88,7 @@ def extract(month, hours="3,6"):
     g = pd.read_pickle(glob.glob("ps/**/st.pkl", recursive=True)[0]); sc.H9 = sv.B[9]; R0, C0 = sj.nav(g.lat.to_numpy(), g.lon.to_numpy(), g.e.to_numpy()); T_ = pd.read_csv(next(Path("geo").rglob("geo_offsets.csv"))); T_ = T_[T_.sat == 9]; T_["m"] = T_.month.str[5:].astype(int); p = pd.Period(month, "M"); T = [datetime(p.year, p.month, d, h, tzinfo=timezone.utc) for d in range(1, p.days_in_month + 1) for h in map(int, hours.split(","))]; ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); ei = [abs(ds.latitude.values - y).argmin() for y in g.lat]; ej = [abs(ds.longitude.values - x).argmin() for x in g.lon]; lv = [list(ds.level.values).index(v) for v in LV]; tmp = Path("tmp"); tmp.mkdir(exist_ok=True); X = []
     k3, k2 = np.arange(-7, 8), np.arange(-2, 3)
     def sat(t):
-        x = T_[(T_.hour == t.hour) & (T_.m == t.month)]; dr, dc = (x.drow.mean() / 4, x.dcol.mean() / 4) if len(x) else (0, 0); R, C = R0 + dr, C0 + dc; ks = [k for k in sc.s3_keys(f"AHI-L1b-FLDK/{t:%Y/%m/%d/%H%M}/") if re.search(r"_B0(3_FLDK_R05|5_FLDK_R20|7_FLDK_R20)_S0(2|3)10\.DAT|_B1(3|5)_FLDK_R20_S0(2|3)10\.DAT", k)]
+        x = T_[T_.m == t.month].assign(h=lambda q: q.hour.map({23: -1, 1: 1.5, 3: 3, 6: 6})).groupby("h")[["drow", "dcol"]].mean(); hh = t.hour - 24 if t.hour > 12 else t.hour; dr, dc = (float(np.interp(hh, x.index, x[c])) / 4 for c in ("drow", "dcol")); R, C = R0 + dr, C0 + dc; ks = [k for k in sc.s3_keys(f"AHI-L1b-FLDK/{t:%Y/%m/%d/%H%M}/") if re.search(r"_B0(3_FLDK_R05|5_FLDK_R20|7_FLDK_R20)_S0(2|3)10\.DAT|_B1(3|5)_FLDK_R20_S0(2|3)10\.DAT", k)]
         if len(ks) != 10: raise IOError(f"L1b files {len(ks)}")
         def dl(k): r = sc.get(f"{sc.H9}/{k}"); q = tmp / Path(k).name; q.write_bytes(r.content); return str(q)
         with ThreadPoolExecutor(5) as ex: fs = list(ex.map(dl, ks))
@@ -116,7 +116,9 @@ def extract(month, hours="3,6"):
             print("OUT ERAFAIL", t, n, str(err)[:60]); return n, np.full((len(g), len(LV)) if pl else len(g), np.nan, np.float32)
         with ThreadPoolExecutor(3) as ex: o = dict(ex.map(f, [*((n, v, 0) for n, v in SL.items()), *((n, v, 1) for n, v in PL.items())]))
         return o
-    K = None; t0 = time.time()
+    end = ds.attrs.get("valid_time_stop_era5t") or ds.attrs.get("valid_time_stop"); print("OUT ERA5 to", ds.attrs.get("valid_time_stop"), "first version to", end, flush=True); full = era
+    def era(t): return full(t) if t.replace(tzinfo=None) < pd.Timestamp(str(end)) + pd.Timedelta("1D") else {n: np.full((len(g), len(LV)) if n in PL else len(g), np.nan, np.float32) for n in (*SL, *PL)}
+    t0 = time.time()
     for t in T:
         try:
             with ThreadPoolExecutor(2) as ex: a, b = ex.submit(sat, t), ex.submit(era, t); o = {**a.result(), **{"e_" + k: v for k, v in b.result().items()}}
@@ -125,4 +127,11 @@ def extract(month, hours="3,6"):
     N = sorted(set().union(*(x.keys() for x in X)) - {"t"}); ref = {n: next(x[n] for x in X if n in x) for n in N}; Path("rx").mkdir(exist_ok=True); np.savez_compressed(f"rx/x_{month}.npz", t=np.array([x["t"] for x in X], "datetime64[s]"), s=g.s.to_numpy().astype(str), **{n: np.stack([x.get(n, np.full_like(ref[n], np.nan)) for x in X]).astype(np.float32) for n in N}); print("OUT", month, len(X), "of", len(T), {n: ref[n].shape for n in N})
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract)[c](*a)
+
+def sites():
+    """The summits seen by the cameras of Kyushu (named summits, docs/CAMERA_PLAN.md) as a station table."""
+    import contact_camera as cc
+    g = pd.DataFrame([dict(s=f"C{i:02d}", name=m, CTRY="KY", e=float(cc.ZS[m]), lat=float(cc.LP[m][0]), lon=float(cc.LP[m][1])) for i, m in enumerate(cc.ZS)]); g[["z", "zm", "zlo", "zhi", "z1"]] = [terrain(r.lat, r.lon) for r in g.itertuples()]; Path("ps").mkdir(exist_ok=True); g.to_pickle("ps/st.pkl"); print(g.round(2).to_string())
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites)[c](*a)
