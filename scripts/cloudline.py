@@ -163,4 +163,49 @@ def calib(cams="60"):
     Path("cb").mkdir(exist_ok=True); joblib.dump(f, "cb/rule.joblib"); D.to_pickle("cb/patches.pkl"); return D, M
 
 
+
+def matched():
+    """Patches joined with RealFog v1.1 at the same hour: elevation-weighted mean (sd 50 m) of the land pixels around the slope."""
+    D = pd.read_pickle(G1("**/patches.pkl")); X = [dict(np.load(f)) for f in sorted(glob.glob("cm/**/m_*.npz", recursive=True))]; t = pd.DatetimeIndex(np.concatenate([x["t"] for x in X])) + pd.Timedelta("9h"); fog, dry, met = (np.concatenate([x[k] for x in X]) for k in ("fog", "dry", "met")); no, z = X[0]["no"], X[0]["z"]; o = []
+    for (c, h), g in D.groupby(["cam", "h"]):
+        k = np.flatnonzero(no == c); w = np.exp(-.5 * ((z[k] - h) / 50) ** 2); w /= w.sum(); o.append(pd.DataFrame(dict(cam=c, h=h, t0=t, fog=fog[:, k] @ w, dry=dry[:, k] @ w, zm=float(z[k] @ w), rain=np.expm1(met[:, k, 0].mean(1)) / 10, u=met[:, k, 1].mean(1), v=met[:, k, 2].mean(1), lcl=met[:, k, 3].mean(1), cb=met[:, k, 4].mean(1))))
+    D["t0"] = D.t.dt.floor("h"); M = D[D.p.notna()].merge(pd.concat(o), on=["cam", "h", "t0"]); M["day"] = M.t0.dt.normalize(); M["hid"] = (M.p > .5).astype(float); print("OUT matched patches", len(M), "photographs", M.groupby("cam").t.nunique().to_dict(), "model elevation minus band (m)", M.assign(q=M.zm - M.h).groupby("cam").q.agg(["min", "max"]).round(0).to_dict("index")); return M
+
+
+def shape(g):
+    """Slope of the share against elevation (points per 100 m), shares at the top two bands and in the middle third."""
+    q = g.groupby("pid").agg(h=("h", "first"), hid=("hid", "mean"), fog=("fog", "mean")); hs = np.sort(q.h.unique()); top, mid = hs[-2:], hs[len(hs) // 3:max(len(hs) // 3 + 1, 2 * len(hs) // 3)]; r = {}
+    for k in ("hid", "fog"): r[k + "_slope"] = 1e4 * np.polyfit(q.h, q[k], 1)[0]; r[k + "_top"] = 100 * q[k][q.h.isin(top)].mean(); r[k + "_mid"] = 100 * q[k][q.h.isin(mid)].mean()
+    return r
+
+
+def compare(B="1000"):
+    """C1-C4 of docs/CLOUDLINE_PLAN.md."""
+    from scipy.stats import spearmanr
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score as auc
+    from realfog6 import lo, si
+    M = matched(); rng = np.random.default_rng(1); B = int(B); ok1, d2, A = [], [], []
+    def boot(g, fn, B=B):
+        days = g.day.unique(); ix = {d: x for d, x in g.groupby("day").indices.items()}; r = []
+        for _ in range(B): r.append(fn(g.iloc[np.concatenate([ix[d] for d in rng.choice(days, len(days))])]))
+        return r
+    for c, g in M.groupby("cam"):
+        s = shape(g); b = pd.DataFrame(boot(g, shape, 300)); ra = s["fog_slope"] / s["hid_slope"]; rb = b.fog_slope / b.hid_slope; ok1.append(.67 <= ra <= 1.5); d2 += [s["fog_top"] - s["hid_top"], s["fog_mid"] - s["hid_mid"]]; A.append(auc(g.hid, g.fog)); print("OUT C1", c, "photographs", g.t.nunique(), "slope per 100 m seen %.2f model %.2f ratio %.2f (%.2f to %.2f)" % (s["hid_slope"], s["fog_slope"], ra, *rb.quantile([.025, .975])), "| C2 top seen %.1f model %.1f, middle seen %.1f model %.1f" % (s["hid_top"], s["fog_top"], s["hid_mid"], s["fog_mid"]), "| C3 AUC %.3f within bands %.3f" % (A[-1], np.mean([auc(x.hid, x.fog) for _, x in g.groupby("h") if 5 < x.hid.sum() < len(x) - 5]))); q = g.groupby("h")[["hid", "fog", "dry"]].mean() * 100; print("OUT profile", c, {int(h): tuple(v) for h, v in zip(q.index, q.round(1).to_numpy().tolist())}); d0 = g[g.rain < .1]; print("OUT no rain", c, "share of photographs %.2f" % (len(d0) / len(g)), {k: round(v, 2) for k, v in shape(d0).items()}); print("OUT season/hour", c, (100 * g.groupby([g.t0.dt.month.between(5, 10).map({True: "May-Oct", False: "Nov-Apr"}), g.t0.dt.hour])[["hid", "fog"]].mean()).round(1).to_dict("index"))
+        e = g.groupby("t").agg(hid=("hid", "mean"), fog=("fog", "mean"), lcl=("lcl", "first"), cb=("cb", "first")); print("OUT hour by hour", c, "rank r of the hidden part with RealFog %.2f, lifting level %.2f, ERA5 cloud base %.2f" % tuple(spearmanr(e.hid, e[k])[0] * (1 if k == "fog" else -1) for k in ("fog", "lcl", "cb")))
+    print("OUT C1 GATE", int(sum(ok1)), "of", len(ok1), sum(ok1) >= 3, "| C2 GATE mean abs difference %.1f" % np.mean(np.abs(d2)), np.mean(np.abs(d2)) <= 10, "signed %.1f" % np.mean(d2), "| C3 GATE mean AUC %.3f" % np.mean(A), np.mean(A) >= .8)
+    for c, g in M.groupby("cam"):
+        for a, b_ in ((1, 3), (1, 2), (2, 3)):
+            H = sorted(set(g.h[g.sec == a]) & set(g.h[g.sec == b_]))
+            if not H: print("OUT C4", c, a, b_, "no common band"); continue
+            w = g[g.h.isin(H) & g.sec.isin([a, b_])]; o = {}
+            for nm, y, k in (("main", .5, None), ("0.3", .3, None), ("0.7", .7, None), ("no rain", .5, "r")):
+                x = w if k is None else w[w.rain < .1]; x = x.assign(q=(x.p > y).astype(float)).pivot_table(index=["day", "t"], columns=["sec", "h"], values="q"); df = pd.concat([x[(a, h)] - x[(b_, h)] for h in H], axis=1).mean(1).dropna(); dd = df.groupby("day").agg(["sum", "count"]).to_numpy(); r = [(lambda z: z[:, 0].sum() / z[:, 1].sum())(dd[rng.integers(0, len(dd), len(dd))]) for _ in range(B)]; o[nm] = (round(100 * df.mean(), 1), *[round(100 * v, 1) for v in np.quantile(r, [.025, .975])])
+            same = len({np.sign(v[0]) for v in o.values()}) == 1 and all(v[1] * v[2] > 0 for v in o.values()); print("OUT C4", c, {1: "left", 2: "middle", 3: "right"}[a], "minus", {1: "left", 2: "middle", 3: "right"}[b_], "bands", (int(min(H)), int(max(H))), o, "->", "difference" if same and abs(o["main"][0]) >= 5 else "small but steady" if same else "none shown")
+    if sum(ok1) < 3 or np.mean(np.abs(d2)) > 10:
+        M["x"] = M.h - M.groupby("cam").h.transform("mean"); f = M[M.cam.isin([60, 101])]; w = 1 / f.groupby("cam").h.transform("size"); from scipy.optimize import minimize; L0 = lo(np.clip(f.fog.to_numpy(float), 1e-4, 1 - 1e-4)); y, x, wt = f.hid.to_numpy(), f.x.to_numpy() / 100, w.to_numpy(); R = minimize(lambda q: -np.sum(wt * (y * np.log(si(L0 + q[0] + q[1] * x) + 1e-9) + (1 - y) * np.log(1 - si(L0 + q[0] + q[1] * x) + 1e-9))), [0, 0], method="Nelder-Mead").x; print("OUT correction from Yakushima and Kuju: a %.2f b %.2f per 100 m" % tuple(R)); M["old"] = M.fog; M["fog"] = si(lo(np.clip(M.fog.to_numpy(float), 1e-4, 1 - 1e-4)) + R[0] + R[1] * M.x.to_numpy() / 100)
+        for c, g in M[M.cam.isin([58, 59])].groupby("cam"): s, s0 = shape(g), shape(g.assign(fog=g.old)); print("OUT corrected, checked on", c, {k: round(v, 2) for k, v in s.items()}, "ratio before %.2f after %.2f" % (s0["fog_slope"] / s0["hid_slope"], s["fog_slope"] / s["hid_slope"]), "top/middle error before %.1f %.1f after %.1f %.1f" % (s0["fog_top"] - s0["hid_top"], s0["fog_mid"] - s0["hid_mid"], s["fog_top"] - s["hid_top"], s["fog_mid"] - s["hid_mid"]))
+    Path("co").mkdir(exist_ok=True); M.to_pickle("co/matched.pkl")
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
