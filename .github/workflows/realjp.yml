@@ -1,0 +1,29 @@
+name: Recompute Japan RealFog with calibrated odds at each hour and ERA5 corner
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/realjp.yml','scripts/realjp.py']
+permissions: {contents: read, actions: read}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: ${{ github.token }}
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '3'
+jobs:
+  maps:
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib shapely
+      - run: |
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52466712409 -n realfog-fit3 -D f2
+          gh run download 52466712409 -n realfog-p3 -D p3
+          gh run download 52479455057 -n jp6-e-${{ matrix.p }} -D ex
+      - run: python -u scripts/realjp.py ${{ matrix.p }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realjp-${{ matrix.p }}', path: out, retention-days: 14, if-no-files-found: error}
