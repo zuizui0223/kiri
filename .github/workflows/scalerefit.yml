@@ -1,0 +1,33 @@
+name: Refit scale contrasts after leaving out each target region
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/scalerefit.py','.github/workflows/scalerefit.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy pyproj
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 52466626124 52466800269; do
+            until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq .status)" = completed ]; do sleep 15; done
+          done
+          gh run download 52466460600 -n scalepairs -D match
+          gh run download 52466693123 -n lichenbands -D both
+          gh run download 52466693123 -n lichenwarm -D summer
+          gh run download 52466626124 -p 'scalegeo-*' -D panels
+          gh run download 52466800269 -p 'lichenscale-*' -D extras
+          gh run download 52466800269 -n lichenlight -D light
+          mkdir env && cp panels/*/*.csv extras/*/*.csv env/
+          test $(ls env/*.csv|wc -l) -eq 24
+      - run: python -u scripts/scalerefit.py
+      - uses: actions/upload-artifact@v4
+        with: {name: scalerefit, path: out, if-no-files-found: error}
