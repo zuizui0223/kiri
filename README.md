@@ -1,6 +1,6 @@
 # kiri slope cloud V2.1
 
-日本の山地斜面に**低い雲がかかる頻度**を、衛星画像から推定したデータです（昼は一年を通して、夜は5〜10月。500 m・250 m・100 m。九州は夏も冬も100 m）。雲が地面に接しているかは判定できません。**地表霧の発生率や霧日数には換算できません。** 九州の13の山を監視カメラの画像で確かめると、「低い雲」と判定した時に山頂が実際に雲の中だったのは約3分の2でした（2026年12月の8日間、[予備の結果](https://github.com/zuizui0223/kiri/blob/analysis/v1.3-cloud-position-20261226/docs/CAMERA_RESULTS.md)）。残りは、雲が山頂より上にありました。
+日本の山地斜面に**低い雲がかかる頻度**を、衛星画像から推定したデータです（昼は一年を通して、夜は5〜10月。500 m・250 m・100 m。九州は夏も冬も100 m）。雲が地面に接しているかは判定できません。**地表霧の発生率や霧日数には換算できません。** 九州の13の山を監視カメラの画像で確かめると、「低い雲」と判定した時に山頂が実際に雲の中だったのは約3分の2でした（2026年12月の8日間、[予備の結果](https://github.com/zuizui0223/kiri/blob/analysis/v1.3-cloud-position-20261226/docs/CAMERA_RESULTS.md)）。残りの時は、山頂が見えていました。
 
 [**V2.1 データ一式をダウンロード（ZIP・約301 MB）**](https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v2.1/slope-cloud-v2.1.zip) · [公開ページ](https://github.com/zuizui0223/kiri/releases/tag/slope-cloud-v2.1) · [全レイヤーと検証結果 / Full guide](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.1/release/slope-cloud-v2.1/README.md)
 
