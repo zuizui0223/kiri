@@ -1,0 +1,6 @@
+# Fixed comparisons for summer heat and dry direct sun
+Reuse the suntest22 matched points, including their V2.2 and run baselines and 50 km held-out blocks. Primary: summer+winter V2.2, actual taxonomic controls, GLO-90 height gap <=10 m. Exact, rounded, tighter and dual DEM comparisons and forest availability separately. Only claim improvement if lower held-out log loss and strictly positive paired 95% lower accuracy gain against both V2.2 and V2.2 + JJA mean daily longest sun run. Treat <20 pairs or <5 blocks as descriptive.
+
+Joint = run baseline + JJA terrain shade (fraction of potential horizontal beam energy obstructed) + product of V2.2 May–Oct low cloud frequency and terrain shade, centered on training sites + mean daily longest simultaneous >=25 C, >=1.5 kPa VPD and >=50 W/m² estimated direct horizontal sun on visible slopes in June–August 2024. Include days without qualifying hours. Use a common meteorological height in each parent cell. Not a direct observation of low-cloud radiative effects.
+
+Additional check: substitute the simultaneous overlap of hourly ERA5 low cover and terrain shade under <=10% each mid/high cover, weighted by solar altitude sine, and compare with hourly direct radiation. Alternative absolute and local thresholds, separate additions and interaction-free model are exploratory.
