@@ -24,6 +24,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: 'cloudline-r-${{ matrix.no }}', path: rd, retention-days: 90, if-no-files-found: error}
       - run: |
-          mkdir -p sh; cp -r sh/. rd/. out/ && cd out && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Sheets for reading, camera ${{ matrix.no }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
-# features to the results branch
-# shift from clear photographs only
+          mkdir -p sh; for i in 1 2 3 4 5; do rm -rf o2; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" o2; cp -r sh/. rd/. o2/; (cd o2 && git config user.name kiri && git config user.email actions@github.com && git add . && git commit -qm "Camera ${{ matrix.no }}: sheets and features" && git push -q) && break; sleep $((RANDOM % 20)); done
