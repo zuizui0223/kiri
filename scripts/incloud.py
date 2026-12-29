@@ -142,4 +142,16 @@ def build(year):
     Path("ic").mkdir(exist_ok=True); np.savez_compressed(f"ic/ic_{year}.npz", F=F.astype(np.float32), N=N, L=L, k=k); print("OUT", year, "times", len(sel), "mean probability %.3f" % (F[:, :, 2].sum() / N.sum()))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"ky": lambda: ky(a[0]), "airports": airports, "fetch": fetch, "fit": fit, "build": lambda: build(a[0])}[c]()
+
+def recheck():
+    """Rule B on the camera truth again: right elevation of Tanegashima airport, and other settings (sensitivity only)."""
+    import camera as cm, contact_camera as cc
+    T = cm.table(); T["t"] = (pd.to_datetime([f"2026-12-{q:02d}" for q in T.day]) + pd.to_timedelta(T.hour - 9, unit="h")).astype("datetime64[ns]"); a, S = pd.read_pickle("ap/metar.pkl"), pd.read_pickle("ap/st.pkl"); a = a[a.t >= "2026-12-20"].reset_index(drop=True); U = np.unique(T.t.to_numpy()); O = tables(a, S, U); O0 = tables(a, S.assign(elev=np.where(S.station == "RJFG", 95., S.elev)), U); rng = np.random.default_rng(0)
+    def share(O, m, cov=.43, rad=120, pw=2, add=0):
+        la, lo = cc.LP[m]; q = np.hypot((S.lat - la) * 111.2, (S.lon - lo) * 111.2 * np.cos(np.radians(la))).to_numpy(); w = pd.Series(np.where(q <= rad, 1 / np.maximum(q, 5) ** pw, 0), index=S.station); V = sum(w.get(s, 0) * o["v"] for s, o in O.items()); B = sum(w.get(s, 0) * o["v"] * ((o["C"] >= cov) & (o["Z"] <= cc.ZS[m] + add)).any(1) for s, o in O.items()); return np.where(V > 0, B / np.maximum(V, 1e-12), np.nan)
+    K = T[T.state < 9].copy(); i = np.searchsorted(U, K.t.to_numpy()); y = (K.state > 0).to_numpy() * 1; day = K.day.to_numpy(); kh, k = (K.sat > 0).to_numpy(), (K.sat == 1).to_numpy()
+    for n, (o, kw) in {"as planned, elevation of the table": (O0, {}), "elevation of Tanegashima corrected": (O, {}), "from 6/8": (O, dict(cov=.7)), "from 1/8": (O, dict(cov=.1)), "80 km": (O, dict(rad=80)), "150 km": (O, dict(rad=150)), "weight 1/d": (O, dict(pw=1)), "summit +150 m": (O, dict(add=150)), "summit -150 m": (O, dict(add=-150))}.items():
+        A = {m: share(o, m, **kw) for m in cc.LP}; p = np.array([A[m][j] for m, j in zip(K.m, i)]); g = np.isfinite(p); r = (p >= .5) & g; r2 = r & kh; u = np.unique(day); ix = {d: np.flatnonzero((day == d) & g) for d in u}; bs = [np.concatenate([ix[d] for d in rng.choice(u, len(u))]) for _ in range(2000)]; d_ = [cc.kap(y[q], r2[q]) - cc.kap(y[q], k[q]) for q in bs]; print("OUT %-36s n %d mountains %d; K %.3f, B %.3f, B and not clear %.3f, minus K %+.3f (%+.3f to %+.3f), hit %.2f false %.2f" % (n, g.sum(), K.m[g].nunique(), cc.kap(y[g], k[g]), cc.kap(y[g], r[g]), cc.kap(y[g], r2[g]), cc.kap(y[g], r2[g]) - cc.kap(y[g], k[g]), *np.quantile(d_, [.025, .975]), r2[g][y[g] == 1].mean(), 1 - y[g][r2[g]].mean()))
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"ky": lambda: ky(a[0]), "airports": airports, "fetch": fetch, "fit": fit, "build": lambda: build(a[0]), "recheck": recheck}[c]()
