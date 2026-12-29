@@ -1,0 +1,79 @@
+name: Real fog sixth stage, coherent rain split, unused hours, all stations of Japan
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog6.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog6, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: |
+          gh run download 52455384753 -n realfog-p2 -D p2; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52479625523 -n fog6land -D land
+      - run: python -u -W ignore scripts/realfog6.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-p6, path: p6, retention-days: 90, if-no-files-found: error}
+  columns:
+    needs: prep
+    strategy: {fail-fast: false, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-p6, path: p2}
+      - run: RF_SLOTS=six python -u -W ignore scripts/realfog.py columns ${{ matrix.p }} 18
+      - run: rm -f ex/box_*
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-e6-${{ matrix.p }}', path: ex, retention-days: 90, if-no-files-found: error}
+  fits:
+    strategy: {fail-fast: false, matrix: {f: [split, lomo]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: |
+          gh run download 52459797027 -p 'realfog-e-*' -D ex; gh run download 52455384753 -n realfog-p2 -D p2; gh run download 52453558746 -n realfog-fit -D fo
+          gh run download 52428716921 -n contact-hill -D ch; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52446085116 -p 'realfog-x-*' -D rx
+          gh run download 52478794484 -n realfog-p4 -D p4; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52497076184 -p 'realfog-eo-*' -D eo; gh run download 52501039158 -p 'realfog-f6-*' -D f6
+      - run: OMP_NUM_THREADS=1 python -u -W ignore scripts/realfog6.py ${{ matrix.f }}
+      - run: mkdir -p res; cp f7/* f8/* res/ 2>/dev/null; ls res
+        shell: bash {0}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-r6-${{ matrix.f }}', path: res, retention-days: 90, if-no-files-found: error}
+  hours:
+    needs: [prep, columns, fits]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-p6, path: p6}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog-e6-*', path: e6}
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-r6-split, path: f7}
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-r6-lomo, path: f8}
+      - run: gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52466712409 -n realfog-p3 -D p3
+      - run: python -u -W ignore scripts/realfog6.py hours
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-t6, path: t6, retention-days: 90, if-no-files-found: error}

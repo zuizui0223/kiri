@@ -160,6 +160,7 @@ def prep2():
 
 def slots(part, n):
     import os
+    if os.environ.get("RF_SLOTS") == "six": import realfog6; return realfog6.times()[int(part)::int(n)]
     if os.environ.get("RF_SLOTS") == "old": return [d + pd.Timedelta(hours=h) for d in [*pd.date_range("1979-01-01", "1990-12-31", freq="4D"), *pd.date_range("1991-01-01", "2022-12-31", freq="8D")] for h in H5][int(part)::int(n)]
     if os.environ.get("RF_SLOTS") == "day": return [d + pd.Timedelta(hours=h) for d in pd.date_range("2020-08-01", "2026-11-30", freq="D") for h in (3, 6)][int(part)::int(n)]
     a = [d + pd.Timedelta(hours=h) for d in pd.date_range("2023-08-01", "2025-08-31", freq="4D") for h in (0, 12, 18)]; b = [d + pd.Timedelta(hours=h) for d in pd.date_range("1991-01-01", "2022-12-31", freq="4D") for h in H5]; return sorted(a + b)[int(part)::int(n)]
