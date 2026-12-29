@@ -1,5 +1,10 @@
 # RealFog Japan v1.0 | 全国の霧頻度
 
+> [!WARNING]
+> **標高600 m未満ではRealFog Japan v1.0を使用しないでください。** 標高200 m未満の180局で、霧の頻度は実測0.48%に対して補正後2.97%、補正前も1.47%でした。低地の過大推定は補正を外しても残ります。欠測は霧ゼロを意味しません。
+>
+> **Do not use RealFog Japan v1.0 below 600 m.** Both corrected and uncorrected estimates overstate lowland fog frequency.
+
 [**全国データをダウンロード（ZIP・50 MB）**](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.0/realfog-japan-v1.0.zip) · [正式リリース](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.0) · [補正前後の比較表](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.0/comparison.csv) · [SHA-256](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.0/realfog-japan-v1.0.zip.sha256)
 
 地上視程が1 km未満となる霧の頻度を1991〜2020年の標本日から推定しました。雨を伴う場合も含みます。衛星で低い雲を捉える [Slope Cloud V2.2](../../README.md) とは対象が異なります。

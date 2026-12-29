@@ -1,5 +1,10 @@
 # Kiri | 日本の山地の低層雲と霧
 
+> [!WARNING]
+> **標高600 m未満ではRealFog Japan v1.0を使用しないでください。** 標高200 m未満の180局で、霧の頻度は実測0.48%に対して補正後2.97%、補正前も1.47%でした。低地の過大推定は補正を外しても残ります。欠測は霧ゼロを意味しません。
+>
+> **Do not use RealFog Japan v1.0 below 600 m.** Both corrected and uncorrected estimates overstate lowland fog frequency.
+
 **地上の霧を調べる方へ**　[RealFog Japan v1.0 の全国図と使い方](docs/realfog-japan/README.md) · [データ一式（ZIP・50 MB）](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.0/realfog-japan-v1.0.zip)
 
 RealFog は視程1 km未満の霧の頻度を、約500 m格子・2季節・日本時間の6時刻別に推定しています。雨を伴う霧を含みます。  
