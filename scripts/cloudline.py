@@ -93,18 +93,22 @@ def likeness(a, FB):
 def drift(A, T, no):
     """Shift of every photograph against the pose: first against the month of the pose, then against a template of its calendar month; photographs with little detail take the shift of their neighbours in time."""
     from scipy.ndimage import gaussian_filter
-    q = A.shape[2] / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]; n = len(A); g = lambda i, s=(0, 0): gaussian_filter(np.minimum(abs(hp(moved(A[i], s)[y0:y1, x0:x1].astype(np.float32))), 15), 1); w = np.outer(np.hanning(y1 - y0), np.hanning(x1 - x0))  # noqa: E731
+    q = A.shape[2] / 480; mx, my = zip(*MASK[no]); x0, x1 = int(max(min(mx) - 10, 0) * q), int(min(max(mx) + 10, 480) * q); y0, y1 = int(max(min(my) - 12, 0) * q), int((max(my) + 5) * q); n = len(A); g = lambda i, s=(0, 0): gaussian_filter(np.minimum(abs(hp(moved(A[i], s)[y0:y1, x0:x1].astype(np.float32))), 15), 1); w = np.outer(np.hanning(y1 - y0), np.hanning(x1 - x0))  # noqa: E731
     def tem(b): b = (b - b.mean()) * w; return np.conj(np.fft.rfft2(b)), w, np.sqrt((b ** 2).sum())
     M = T.to_period("M"); k = np.flatnonzero(M == pd.Period(REF[no])); e = np.array([g(i).mean() for i in k]); r = tem(np.mean([g(i) for i in k[np.argsort(-e)[:max(4, len(k) // 3)]]], 0)); X = np.array([likeness(g(i), r) for i in range(n)]); first = X.copy(); mon = T.month.to_numpy()
     for m in range(1, 13):
         j = np.flatnonzero(mon == m); c = j[np.argsort(-X[j, 2])[:12]]; c = c[X[c, 2] > .3]
         if len(c) < 4: continue
         t = tem(np.mean([g(i, first[i, :2].astype(int)) for i in c], 0)); X[j] = [likeness(g(i), t) for i in j]
-    good = X[:, 2] > .5; S = np.zeros((n, 2), int); o = np.argsort(T.to_numpy()); ga = o[good[o]]; pos = np.searchsorted(T[ga].to_numpy(), T.to_numpy()); far = np.zeros(n, bool)
+    d = np.array([g(i, X[i, :2].astype(int)).mean() for i in range(n)]); good = (X[:, 2] > .55) & (d > .5 * np.quantile(d, .8)) & (abs(X[:, :2]).max(1) < 80); u = np.argsort(T.to_numpy()); u = u[good[u]]
+    for a in range(len(u)):                                                                       # a shift that no clear neighbour shares is not believed
+        b = [c for c in range(max(a - 3, 0), min(a + 4, len(u))) if c != a]
+        if min(abs(X[u[a], :2] - X[u[c], :2]).max() for c in b) > 3: good[u[a]] = False
+    S = np.zeros((n, 2), int); o = np.argsort(T.to_numpy()); ga = o[good[o]]; pos = np.searchsorted(T[ga].to_numpy(), T.to_numpy()); far = np.zeros(n, bool)
     for i in range(n):
         if good[i]: S[i] = X[i, :2]; continue
         c = [ga[p] for p in (pos[i] - 1, pos[i]) if 0 <= p < len(ga)]; S[i] = X[min(c, key=lambda v: abs((T[v] - T[i]).total_seconds())), :2]; far[i] = min(abs((T[v] - T[i]).days) for v in c) > 45
-    keep = np.flatnonzero(~far & (abs(S).max(1) < 80)); print("OUT", no, "shift from the photograph itself %d, from neighbours %d, dropped %d; rows %d to %d, columns %d to %d; moved more than 4 pixels %d" % (good.sum(), (~good).sum(), n - len(keep), *np.quantile(S[keep, 0], [0, 1]), *np.quantile(S[keep, 1], [0, 1]), (abs(S[keep]).max(1) > 4).sum()), "kept", str(T[keep].min())[:10], "to", str(T[keep].max())[:10]); return S, keep
+    keep = np.flatnonzero(~far); z = o[good[o]]; j = np.flatnonzero(np.abs(np.diff(X[z, :2], axis=0)).max(1) > 6); print("OUT jumps", no, [(str(T[z[a + 1]])[:10], *X[z[a + 1], :2].astype(int).tolist()) for a in j][:40]); print("OUT dropped by month", no, pd.Series(T[far].to_period("M").astype(str)).value_counts().sort_index().to_dict()); print("OUT", no, "shift from the photograph itself %d, from neighbours %d, dropped %d; rows %d to %d, columns %d to %d; moved more than 4 pixels %d" % (good.sum(), (~good).sum(), n - len(keep), *np.quantile(S[keep, 0], [0, 1]), *np.quantile(S[keep, 1], [0, 1]), (abs(S[keep]).max(1) > 4).sum()), "kept", str(T[keep].min())[:10], "to", str(T[keep].max())[:10]); return S, keep
 
 
 def moved(a, s):

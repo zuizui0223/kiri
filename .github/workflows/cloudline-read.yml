@@ -26,3 +26,4 @@ jobs:
       - run: |
           mkdir -p sh; cp -r sh/. rd/. out/ && cd out && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Sheets for reading, camera ${{ matrix.no }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
 # features to the results branch
+# shift from clear photographs only
