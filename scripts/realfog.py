@@ -212,4 +212,13 @@ def prep3():
     R = np.array(R); Path("p3").mkdir(exist_ok=True); np.savez("p3/sec.npz", s=g.s.to_numpy().astype(str), sec=R[:, :16], gx=R[:, 16], gy=R[:, 17]); print("OUT stations", len(R), "cell minus station elevation, quantiles", np.quantile(R[:, 18] - g.e, [.05, .5, .95]).round(0)); o = [pd.read_pickle(f)[["s", "t", "ww", "aw"]] for p in ("rf", "jp") for f in glob.glob(p + "/**/obs.pkl", recursive=True)]; c = pd.read_pickle(glob.glob("ch/**/hill.pkl", recursive=True)[0]); num = lambda v: v.str.split(",").str[0]; c = pd.DataFrame(dict(s=c.s.astype(str).str[:5] + "099999", t=c.t, ww=num(c.MW1) if "MW1" in c else None, aw=num(c.AW1) if "AW1" in c else None)); W = pd.concat([*o, c]); W["s"] = W.s.astype(str); W["t"] = W.t.astype("datetime64[ns]"); W["ww"], W["aw"] = pd.to_numeric(W.ww, errors="coerce"), pd.to_numeric(W.aw, errors="coerce"); W["snow"] = W.ww.isin([36, 37, 38, 39]) | W.ww.between(70, 79) | W.ww.between(83, 88) | W.aw.between(70, 78) | W.aw.between(85, 87); W["wet"] = W.ww.between(50, 69) | W.ww.between(80, 82) | W.aw.between(40, 68) | W.aw.between(80, 84); W = W.groupby(["s", "t"])[["snow", "wet"]].any().reset_index(); W[W.s.isin(g.s)].to_pickle("p3/wx.pkl"); print("OUT reports", len(W), "snow %.3f" % W.snow.mean())
 
 
+
+def sector(g):
+    """Mean elevation of 16 upwind sectors and the mean slope at the points of a table with lat, lon."""
+    R = []
+    for r in g.itertuples():
+        S, gx, gy = kernels(r.lat); ny, nx = S.shape[1] // 2, S.shape[2] // 2; pad = max(ny, nx) * .005 + .01; b = (int(np.floor(r.lat - pad)), int(np.floor(r.lat + pad)) + 1, int(np.floor(r.lon - pad)), int(np.floor(r.lon + pad)) + 1); H = cells(*b); i, j = int(round((b[1] - r.lat) / .005 - .5)), int(round((r.lon - b[2]) / .005 - .5)); w = H[i - ny:i + ny + 1, j - nx:j + nx + 1]; R.append([*(S * w).sum((1, 2)), (gx * w).sum(), (gy * w).sum()])
+    R = np.array(R); return R[:, :16], R[:, 16], R[:, 17]
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan, prep2=prep2, columns=columns, prep3=prep3)[c](*a)

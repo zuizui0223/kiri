@@ -135,4 +135,12 @@ def kymerge():
     cb = f.colorbar(im, ax=ax, shrink=.6, pad=.01); cb.set_label("Share of hours in fog, visibility below 1 km (%)", fontsize=10); cb.outline.set_visible(False); f.suptitle("Kyushu: real fog, 1991-2020, TRIAL (not yet confirmed by independent data)", x=.01, ha="left", fontsize=13); f.savefig("out/kyushu_real_fog_trial.png")
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(fit=fit, pix=pix, kymap=kymap, diag=diag, kymerge=kymerge)[c](*a)
+
+def cams3():
+    """The third-stage models on the summits seen by the cameras, 21-28 December 2026, as far as ERA5 reaches (preliminary; the final check uses new days)."""
+    import joblib, camera as cm, contact_camera as cc, realfog
+    from sklearn.metrics import roc_auc_score as auc
+    g = pd.read_pickle(glob.glob("cs/**/st.pkl", recursive=True)[0]); L = [np.load(f) for f in sorted(glob.glob("rc/**/x_*.npz", recursive=True))]; X = {k: np.concatenate([x[k] for x in L]) for k in L[0].files if k.startswith("e_") or k == "t"}; z = g.e.to_numpy(); f = era(X, z[None]); n = len(X["t"]); D = pd.DataFrame({k: np.broadcast_to(v, (n, len(g))).ravel().astype(float) for k, v in f.items()}); D["t"] = np.repeat(X["t"].astype("datetime64[ns]"), len(g)); D["m"] = np.tile(g.name, n); D["elev"] = np.tile(z / 1000, n); D["above"] = np.tile((g.e - g.zm) / 1000, n); D["pos"] = np.tile((g.e - g.zlo) / (g.zhi - g.zlo), n); sec, gx, gy = realfog.sector(g); ix = np.tile(np.arange(len(g)), n); D["lift"], D["rise"] = wind(D.u.to_numpy(), D.v.to_numpy(), sec[ix], gx[ix], gy[ix], z[ix]); K = cm.table(); K["t"] = (pd.to_datetime([f"2026-12-{q:02d}" for q in K.day]) + pd.to_timedelta(K.hour - 9, unit="h")).astype("datetime64[ns]"); W = K[K.state < 9].merge(D, on=["m", "t"], how="left"); W = W[W[COL["ET"]].notna().all(axis=1)].copy(); M = joblib.load(glob.glob("f2/**/models.joblib", recursive=True)[0]); W["p"] = ens(M, W); y = (W.state > 0).astype(int).to_numpy(); h = W.assign(y=y).groupby("m").agg(n=("y", "size"), y=("y", "mean"), full=("state", lambda v: (v == 2).mean()), p=("p", "mean")); print("OUT cams3 hours", len(W), "days", sorted(W.day.unique().tolist()), "AUC %.3f" % auc(y, W.p), "low cloud class %.3f" % auc(y, (W.sat == 1) * 1.), "mean %.3f against %.3f in cloud, %.3f fully hidden" % (W.p.mean(), y.mean(), (W.state == 2).mean()), "mountains rank r %.2f" % h.y.corr(h.p, method="spearman"), "kappa at .3 %.2f" % cc.kap(y, (W.p >= .3).to_numpy())); print(h.round(2).to_string()); print("OUT by day", W.assign(y=y).groupby("day")[["y", "p"]].mean().round(2).to_dict("index"))
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(fit=fit, pix=pix, kymap=kymap, diag=diag, kymerge=kymerge, cams3=cams3)[c](*a)
