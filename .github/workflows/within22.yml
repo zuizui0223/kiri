@@ -1,0 +1,40 @@
+name: V2.2 within 500 m cells at matched height
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/within22.py','.github/workflows/within22.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1', MKL_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio scikit-learn==1.7.2 pyproj
+      - run: |
+          curl -fsSL --retry 4 https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v2.2/slope-cloud-v2.2.zip -o k.zip
+          echo "d88b9ada5e02d837e3f2f2daffb72a9d7496cbf0637a704995e487a07c619391  k.zip" | sha256sum -c -
+          unzip -q k.zip -d v16f
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51495987165, name: fog-records, path: tax16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52216988378, pattern: 'glo16-*', merge-multiple: true, path: dem}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-records, path: bio16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52217231053, pattern: 'ee-*', merge-multiple: true, path: ee}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52291391751, pattern: 'eew-*', merge-multiple: true, path: ee}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52444916799 --jq .status)" != completed ]; do sleep 20; done
+          gh run download 52444916799 -n precision22 -D precision
+      - run: python -u scripts/within22.py
+      - uses: actions/upload-artifact@v4
+        with: {name: within22, path: out, if-no-files-found: error}
