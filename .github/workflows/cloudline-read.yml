@@ -27,3 +27,4 @@ jobs:
       - run: |
           mkdir -p sh; for i in 1 2 3 4 5; do rm -rf o2; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" o2; cp -r sh/. rd/. o2/; (cd o2 && git config user.name kiri && git config user.email actions@github.com && git add . && git commit -qm "Camera ${{ matrix.no }}: sheets and features" && git push -q) && break; sleep $((RANDOM % 20)); done
 # single shifts with a clear match
+# best matching shift

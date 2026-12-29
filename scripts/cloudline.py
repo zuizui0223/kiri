@@ -137,12 +137,24 @@ def read(no):
     """Likeness (rho) and strength (amp) of the fine detail in every patch against clear photographs of the same season and hour."""
     no = int(no); F, T, A = load(no); S, k = drift(A, T, no); k_ = k; T, A, S, fl = T[k], A[k], S[k], drift.flag[k]; n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
     for i in range(n): Q[i] = hp(moved(A[i], S[i]).astype(np.float32)).ravel()[al]
-    E = np.sqrt(np.maximum(np.add.reduceat(Q ** 2, sp, 1), 1e-6)); npx = np.array([len(p) for p in pix]); br = A[:, ::8, ::8].mean((1, 2)); r = E / np.sqrt(npx); full = np.nanpercentile(r[br > 60], 85, axis=0); clear = np.minimum(r / full, 1).mean(1); mon, hr = T.month.to_numpy(), T.hour.to_numpy(); rho, amp = np.zeros((n, len(ids)), np.float32), np.zeros((n, len(ids)), np.float32); nref = np.zeros(n, int)
+    npx = np.array([len(p) for p in pix]); br = A[:, ::8, ::8].mean((1, 2)); mon, hr, day = T.month.to_numpy(), T.hour.to_numpy(), T.to_numpy().astype("datetime64[h]").astype(int) / 24; en = lambda q: np.sqrt(np.maximum(np.add.reduceat(q ** 2, sp, -1), 1e-6)); E = en(Q); r = E / np.sqrt(npx); full = np.nanpercentile(r[br > 60], 85, axis=0); clear = np.minimum(r / full, 1).mean(1); own = np.flatnonzero(fl); like, raw = drift.like[k_], drift.raw[k_].astype(int)
+    def refs(i): d = abs((mon[own] - mon[i] + 6) % 12 - 6); c = own[(d <= 1) & (abs(hr[own] - hr[i]) <= 3) & (abs(day[own] - day[i]) >= .9)]; return c[np.argsort(-clear[c])[:14]]
+    def rhos(q, c): return np.sort(np.add.reduceat(Q[c] * q, sp, 1) / (E[c] * en(q)), 0)[-3:].mean(0)
+    rho, amp = np.full((n, len(ids)), np.nan, np.float32), np.full((n, len(ids)), np.nan, np.float32); nref, new = np.zeros(n, int), S.copy(); moved_ = 0
     for i in range(n):
-        dm = abs((mon - mon[i] + 6) % 12 - 6); c = np.flatnonzero((dm <= 1) & (abs(hr - hr[i]) <= 3) & (np.arange(n) != i) & (abs((T - T[i]).days.to_numpy()) >= 1)); c = c[np.argsort(-clear[c])[:14]]; nref[i] = len(c)
-        if len(c) < 4: rho[i] = amp[i] = np.nan; continue
-        R = np.add.reduceat(Q[c] * Q[i], sp, 1) / (E[c] * E[i]); rho[i] = np.sort(R, 0)[-3:].mean(0); amp[i] = r[i] / np.median(r[c], 0)
-    Path("rd").mkdir(exist_ok=True); np.savez_compressed(f"rd/{no}.npz", t=T.to_numpy().astype("datetime64[m]"), ids=ids, npx=npx, rho=rho, amp=amp, bright=br, clear=clear, nref=nref, shift=S, own=fl, like=drift.like[k_], raw=drift.raw[k_]); print("OUT read", no, "photographs", n, "patches", len(ids), "median rho", np.nanmedian(rho).round(3), "amp", np.nanmedian(amp).round(3), "bright<45", int((br < 45).sum()))
+        c = refs(i); nref[i] = len(c)
+        if len(c) < 4: continue
+        q0 = Q[i]; b0 = rhos(q0, c); w = npx / npx.sum()
+        if not fl[i] or like[i] < .7:                                                              # try the photograph's own shift, those of the same days, and none: the one at which most of the slope matches
+            near = np.flatnonzero((abs(day - day[i]) <= 3.2) & (like > .4)); C = {tuple(raw[i]), (0, 0), *map(tuple, raw[near])} - {tuple(S[i])}; best = (np.maximum(b0, 0) @ w + .05, q0, b0, S[i])
+            for u in C:
+                if max(map(abs, u)) > 94: continue
+                q = hp(moved(A[i], u).astype(np.float32)).ravel()[al]; b_ = rhos(q, c); v = np.maximum(b_, 0) @ w
+                if v > best[0]: best = (v, q, b_, np.array(u))
+            moved_ += int((best[3] != S[i]).any()); q0, b0, new[i] = best[1], best[2], best[3]
+        rho[i] = b0; amp[i] = en(q0) / np.sqrt(npx) / np.median(r[c], 0)
+    print("OUT", no, "photographs given another shift because the slope matches better there:", moved_)
+    Path("rd").mkdir(exist_ok=True); np.savez_compressed(f"rd/{no}.npz", t=T.to_numpy().astype("datetime64[m]"), ids=ids, npx=npx, rho=rho, amp=amp, bright=br, clear=clear, nref=nref, shift=new, own=fl, like=drift.like[k_], raw=drift.raw[k_]); print("OUT read", no, "photographs", n, "patches", len(ids), "median rho", np.nanmedian(rho).round(3), "amp", np.nanmedian(amp).round(3), "bright<45", int((br < 45).sum()))
 
 
 
