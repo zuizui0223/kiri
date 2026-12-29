@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: true}
       - uses: actions/download-artifact@v4
         with: {name: realjp-verified, run-id: 52513731448, github-token: '${{ github.token }}', path: dist}
       - working-directory: dist
@@ -25,7 +25,9 @@ jobs:
           cmp comparison.csv "$TAG/comparison.csv"
           if gh release view "$TAG" >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
           test "$(gh api repos/$GH_REPO/branches/$GITHUB_REF_NAME --jq .commit.sha)" = "$GITHUB_SHA"
-          gh release create "$TAG" --draft --target "$GITHUB_REF_NAME" --title "Kiri RealFog Japan v1.0 | 全国の霧頻度・季節別6時刻（1991–2020年）" -F ../docs/REALFOG_JAPAN_V1.md
+          git tag "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" --verify-tag --draft --title "Kiri RealFog Japan v1.0 | 全国の霧頻度・季節別6時刻（1991–2020年）" -F ../docs/REALFOG_JAPAN_V1.md
           gh release upload "$TAG" "$TAG.zip" "$TAG.zip.sha256" comparison.csv
           mkdir check
           gh release download "$TAG" -D check --pattern "*"
