@@ -1,5 +1,5 @@
 """Low-cloud classes on the summits seen by the mountain cameras of Kyushu (docs/CAMERA_PLAN.md). prep | extract HOUR(UTC) | score"""
-import sys, glob, json
+import os, sys, glob, json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -8,7 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 SUM = {"九重山": [(33.0936, 131.2342), (33.105, 131.2444)], "阿蘇・高岳": [(32.8844, 131.1039)], "阿蘇・杵島岳と烏帽子岳": [(32.889, 131.056), (32.874, 131.070)], "雲仙・平成新山": [(32.7614, 130.2989)], "新燃岳": [(31.9094, 130.8864)], "韓国岳": [(31.9342, 130.8617)], "高千穂峰": [(31.8864, 130.9189)], "桜島": [(31.5925, 130.6567)], "薩摩硫黄島": [(30.7931, 130.3053)], "口永良部島": [(30.4433, 130.2172)], "中之島": [(29.8592, 129.8569)], "諏訪之瀬島": [(29.6383, 129.7139)], "伽藍岳": [(33.3175, 131.4269)]}
 LOW = {"草千里": (32.885, 131.052), "えびの高原": (31.945, 130.853), "雲仙・野岳": (32.739, 130.282)}                       # lower places, described only
 CAM = {"九重山": ([50201, 50202, 50203], [50202]), "阿蘇・高岳": ([50301], []), "阿蘇・杵島岳と烏帽子岳": ([50302], []), "雲仙・平成新山": ([50401, 50402], []), "新燃岳": ([50501], []), "韓国岳": ([50505], [50504]), "高千穂峰": ([50502, 50508], [50507]), "桜島": ([50601, 50602], []), "薩摩硫黄島": ([50801], []), "口永良部島": ([50901], []), "中之島": ([51001], [51002]), "諏訪之瀬島": ([51102], []), "伽藍岳": ([51301], [])}
-D0, D1 = datetime(2026, 11, 15), datetime(2026, 12, 28)
+D0, D1 = datetime(2026, 11, 15), datetime(2026, 12, 28)                    # first day for the clear-sky reference, last day; other days: CAM_D0, CAM_D1, CAM_FROM (YYYY-MM-DD)
+if os.environ.get("CAM_D1"): D0, D1 = (datetime.fromisoformat(os.environ[k]) for k in ("CAM_D0", "CAM_D1"))
+FROM = datetime.fromisoformat(os.environ.get("CAM_FROM", "2026-12-21")).replace(tzinfo=timezone.utc)
 
 
 def prep():
@@ -61,8 +63,8 @@ def extract(H):
         else: m = area(q["i"], q["j"], q["z"], L)
         o = {}
         for n, t in enumerate(T):
-            if t < datetime(2026, 12, 21, tzinfo=timezone.utc): continue
-            y = Y[n][m]; x = b[n][m]; e = (x - clr[m])[x < 251]; hh = H8[n][R[m], C[m]].astype(int) * 50; o[f"{t:%d}"] = [*(int((y == c).sum()) for c in (0, 1, 2, 3, 255)), int(np.median(e)) if len(e) else -99, int(np.median(hh[hh > 0])) if (hh > 0).any() else 0, round(float((hh > 0).mean()), 2)]
+            if t < FROM: continue
+            y = Y[n][m]; x = b[n][m]; e = (x - clr[m])[x < 251]; hh = H8[n][R[m], C[m]].astype(int) * 50; o[f"{t:%d}" if FROM.year == 2026 and D1 <= datetime(2026, 12, 28) else f"{t:%Y-%m-%d}"] = [*(int((y == c).sum()) for c in (0, 1, 2, 3, 255)), int(np.median(e)) if len(e) else -99, int(np.median(hh[hh > 0])) if (hh > 0).any() else 0, round(float((hh > 0).mean()), 2)]
         print("OUT J", json.dumps(dict(h=H, m=name, z=int(np.median(q["z"][m])), clr=int(np.median(clr[m])), low=round(float((Y[:, m] == 1).mean()), 3), hid=round(float((Y[:, m] == 2).mean()), 3), d=o), ensure_ascii=False))
 
 
