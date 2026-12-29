@@ -1,10 +1,10 @@
 """Height at which cloud cuts a mountain slope, read from fixed cameras, against RealFog v1.1 at the same hours (docs/CLOUDLINE_PLAN.md)."""
-import glob, sys, time
+import glob, json, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np, pandas as pd
 G1 = lambda p: sorted(glob.glob(p, recursive=True))[0]  # noqa: E731
-POS = {60: (30.304434, 130.57124), 58: (32.843614, 131.147853), 59: (31.946017, 130.844218), 101: (33.119797, 131.229501)}
+POS = {int(k): tuple(v) for f in glob.glob("campos/**/campos.json", recursive=True)[:1] for k, v in json.load(open(f)).items()}           # map marks of the cameras, from the artifact parkcam-pos (not in Git)
 VIEW = {60: (331, 1200, 2000), 58: (356, 4000, 3000), 59: (111, 1500, 2200), 101: (143, 2000, 2700)}                 # direction, distance to the middle of the slope, radius (m)
 
 
