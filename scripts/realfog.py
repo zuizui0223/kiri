@@ -134,4 +134,13 @@ def sites():
     g = pd.DataFrame([dict(s=f"C{i:02d}", name=m, CTRY="KY", e=float(cc.ZS[m]), lat=float(cc.LP[m][0]), lon=float(cc.LP[m][1])) for i, m in enumerate(cc.ZS)]); g[["z", "zm", "zlo", "zhi", "z1"]] = [terrain(r.lat, r.lon) for r in g.itertuples()]; Path("ps").mkdir(exist_ok=True); g.to_pickle("ps/st.pkl"); print(g.round(2).to_string())
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites)[c](*a)
+
+def japan(y0="1991", y1="2023"):
+    """Japanese stations at 400 m or higher with visibility reports in 1991-2022: truth in Japan that no fit has seen."""
+    import requests
+    h = pd.read_csv(io.StringIO(requests.get("https://noaa-isd-pds.s3.amazonaws.com/isd-history.csv", timeout=120).text), dtype=str); h.columns = [c.strip() for c in h.columns]; h["e"], h["la"], h["lo"] = (pd.to_numeric(h[c], errors="coerce") for c in ("ELEV(M)", "LAT", "LON")); h = h[(h.CTRY == "JA") & (h.e >= 400) & (h.END >= y0) & h.USAF.str.startswith("47")]; h["id"] = h.USAF + h.WBAN; print(h[["id", "STATION NAME", "e", "BEGIN", "END"]].to_string())
+    with ThreadPoolExecutor(12) as ex: D = [x for x in ex.map(isd, [(y, r.id) for r in h.itertuples() for y in range(int(y0), int(y1)) if int(r.BEGIN[:4]) <= y <= int(r.END[:4])]) if x is not None and len(x)]
+    d = pd.concat(D, ignore_index=True); d = d[d.vis.notna()].drop_duplicates(["s", "t"]); h = h.drop_duplicates("id").set_index("id"); d["y"] = d.t.dt.year; d["h"] = d.t.dt.hour; g = d.groupby("s").agg(n=("vis", "size"), fog=("vis", lambda v: (v < 1000).mean()), first=("y", "min"), last=("y", "max")).join(h[["STATION NAME", "e", "la", "lo"]]); P = [place(r.la, r.lo, r.e) for r in g.itertuples()]; g[["lat", "lon", "zd", "moved"]] = P; g[["z", "zm", "zlo", "zhi", "z1"]] = [terrain(r.lat, r.lon) for r in g.itertuples()]; g["hours"] = [sorted(x.h.value_counts()[lambda v: v > len(x) / 30].index.tolist()) for _, x in d.groupby("s")]; Path("jp").mkdir(exist_ok=True); g.to_pickle("jp/st.pkl"); d.to_pickle("jp/obs.pkl"); print("OUT Japan"); print(g.assign(rel=g.zhi - g.zlo, pos=(g.e - g.zlo) / (g.zhi - g.zlo), above=g.e - g.zm)[["STATION NAME", "e", "zd", "moved", "rel", "pos", "above", "n", "fog", "first", "last", "hours"]].sort_values("fog", ascending=False).round(2).to_string()); q = d[d.s.isin(g.index[g.fog >= .05])]; print("OUT reports a year"); print(q.groupby(["s", "y"]).size().unstack(0).to_string())
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan)[c](*a)

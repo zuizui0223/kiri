@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent)); warnings.filterwarnings("ignore")
 LV = np.array((500, 550, 600, 650, 700, 750, 800, 850, 875, 900, 925, 950, 975, 1000), float)
 SAT = ["e3", "e15", "sd", "r16", "dT", "b1315", "b0713", "top", "notop", "ice", "liq", "mu"]; ERA = ["rh", "rh_lo", "rh_hi", "cc", "lw", "lclz", "lcc", "mcc", "hcc", "cbz", "rain", "ws"]; TER = ["above", "pos", "elev"]
-SETS = {"S1": ["e3"], "E": ERA, "M1": SAT, "M2": SAT + ERA, "M3": SAT + ERA + TER}
+SETS = {"S1": ["e3"], "E": ERA, "M1": SAT, "M2": SAT + ERA, "M3": SAT + ERA + TER}; POST = {"ET": ERA + TER, "MT": SAT + TER}
 
 
 def es(t): return 6.112 * np.exp(17.67 * t / (t + 243.5))                                    # hPa, t in C
@@ -106,4 +106,27 @@ def cams():
     for q in R: print("OUT by mountain", q); print(R[q].round(2).to_string())
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(fit=fit, cams=cams)[c](*a)
+
+def post():
+    """After seeing the result of `fit`: is the satellite needed once ERA5 and the terrain are known? (labelled post hoc in docs/REALFOG_RESULTS.md)"""
+    import joblib
+    D = pd.read_pickle(glob.glob("fo/**/table.pkl", recursive=True)[0]); O = pd.read_pickle(glob.glob("fo/**/pred.pkl", recursive=True)[0]); J = D.name.eq("UNZENDAKE").to_numpy(); fs = D[~J].groupby("s").fog.mean(); F = list(fs.index[fs >= .03]); w = 1 / D.groupby("s").fog.transform("size").to_numpy(); w *= len(D) / w.sum(); y = D.fog.to_numpy(); grp = D.s.replace("466930", "466910").to_numpy(); P = {tuple(c.split("_")): O[c].to_numpy() for c in O if "_" in c and c.split("_")[0] in SETS}; N = {}
+    for n, c in POST.items():
+        A = D[c].to_numpy(float)
+        for k in ("log", "gbm"):
+            p = np.full(len(D), np.nan)
+            for s in np.unique(grp[~J]): te = grp == s; tr = ~te & ~J; p[te] = fitp(k, A[tr], w[tr], y[tr], A[te])[1]
+            N[n, k], p[J] = fitp(k, A[~J], w[~J], y[~J], A[J]); P[n, k] = p
+    for k in ("log", "gbm"): P["mean of M3 and ET", k] = (P["M3", k] + P["ET", k]) / 2
+    ll = lambda p: -(y * np.log(np.clip(p, 1e-4, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-4, 1)))  # noqa: E731
+    for (n, k), p in P.items():
+        if n in ("M2", "M3", "ET", "MT", "E") or "mean" in n: r = score(D[~J], p[~J], F)[0]; u = D[J].assign(p=p[J]).groupby("warm").p.mean(); print("OUT post", n, k, {i: round(float(v), 3) for i, v in r.items()}, "| Unzendake cold/warm", u.round(3).tolist())
+    U = np.unique(D.s[~J]); rng = np.random.default_rng(2); L = {k: pd.Series(ll(p)).groupby(D.s.to_numpy()).mean() for k, p in P.items()}
+    for a_, b_ in ((("M3", "gbm"), ("ET", "gbm")), (("M3", "log"), ("ET", "log")), (("M3", "gbm"), ("MT", "gbm")), (("M3", "gbm"), ("M2", "gbm"))): d = (L[a_] - L[b_])[U].to_numpy(); q = np.quantile([rng.choice(d, len(d)).mean() for _ in range(4000)], [.025, .975]); f = (L[a_] - L[b_])[F]; print("OUT post loss", a_, "minus", b_, "%+.4f (%+.4f to %+.4f)" % (d.mean(), *q), "foggy stations %+.4f, better at %d of %d" % (f.mean(), int((f < 0).sum()), len(f)))
+    from scipy.stats import spearmanr
+    for (n, k) in (("M3", "gbm"), ("ET", "gbm"), ("MT", "gbm")):                                # inside one mountain and month: does it pick the right days?
+        x = D[["s", "fog"]].assign(p=P[n, k], ym=D.t.dt.to_period("M"))[D.s.isin(F).to_numpy() & ~J]; m = x.groupby(["s", "ym"]).agg(o=("fog", "mean"), p=("p", "mean"), n=("fog", "size")); m = m[m.n >= 40]; z = m - m.groupby("s").transform("mean"); print("OUT post months within a station", n, "r %.2f" % z.o.corr(z.p), "n", len(m))
+    joblib.dump(N, "fo/models_post.joblib")
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(fit=fit, cams=cams, post=post)[c](*a)
