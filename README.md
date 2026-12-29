@@ -2,6 +2,10 @@
 
 **地上の霧を調べる方へ**　[RealFog Japan v1.0 の全国図と使い方](docs/realfog-japan/README.md) · [データ一式（ZIP・50 MB）](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.0/realfog-japan-v1.0.zip)
 
+> **RealFog v1.0 は、標高600 m未満では使わないでください。** 山頂に合わせた補正を全国にかけたため、低地の霧を多く見積もっています（標高200 m未満の観測局180か所：実測0.5%、地図3.0%）。600 m以上の山どうしの比較には使えます。[くわしく](docs/realfog-japan/README.md#標高600-m未満では使わないでください)
+>
+> **Do not use RealFog v1.0 below 600 m.** It overstates lowland fog about six times (180 stations below 200 m: 0.5% observed, 3.0% on the map).
+
 RealFog は視程1 km未満の霧の頻度を、約500 m格子・2季節・日本時間の6時刻別に推定しています。雨を伴う霧を含みます。  
 [Ground fog in Japan, 1991–2020 · RealFog v1.0](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.0)
 
