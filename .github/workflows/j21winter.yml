@@ -1,0 +1,74 @@
+name: Japan winter V2.1 100 m - frozen inference
+on:
+  push:
+    branches: ['analysis/japan-v21-validation']
+    paths: ['.github/workflows/j21winter.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: j21winter, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  GDAL_CACHEMAX: '400'
+jobs:
+  frequency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: 'sj-px', path: p, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52335208188, name: 'slope-cloud-v2.1', path: z20, merge-multiple: true}
+      - name: Wait for all 19 mk inputs
+        run: |
+          for i in $(seq 1 120); do
+            count=$(gh api 'repos/zuizui0223/kiri/actions/runs/52424458860/artifacts?per_page=100' --jq '[.artifacts[]|select(.name|startswith("mk-"))]|length')
+            echo "$count inputs"
+            if [ "$count" = "19" ]; then exit 0; fi
+            sleep 30
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52424458860, pattern: 'mk-*', path: mk, merge-multiple: true}
+      - run: python -u -W ignore scripts/j21freq.py
+      - uses: actions/upload-artifact@v4
+        with: {name: 'j21-modis', path: kf, if-no-files-found: error, retention-days: 90}
+  winter:
+    needs: frequency
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: 'sj-px', path: p, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52335208188, name: 'slope-cloud-v2.1', path: z20, merge-multiple: true}
+      - name: Wait for all 24 kt inputs
+        run: |
+          for i in $(seq 1 120); do
+            count=$(gh api 'repos/zuizui0223/kiri/actions/runs/52424458860/artifacts?per_page=100' --jq '[.artifacts[]|select(.name|startswith("kt-"))]|length')
+            echo "$count inputs"
+            if [ "$count" = "24" ]; then exit 0; fi
+            sleep 30
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52424458860, pattern: 'kt-*', path: kt, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52310958566, name: 'winter-hours', path: hr, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52319591389, name: 'w100-model', path: model, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: j21-modis, path: kf}
+      - run: python -u -W ignore scripts/j21map.py winter
+      - uses: actions/upload-artifact@v4
+        with: {name: 'j21-winter', path: output, if-no-files-found: error, retention-days: 90}
