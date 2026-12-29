@@ -31,7 +31,7 @@ def probe2():
 
 def month(no, y, m, h):
     """Image addresses of one camera, one month, one hour (one page)."""
-    r = get(f"view_day.php?no={no}&year={y}&mon={m:02d}&hour={h:02d}"); return sorted(set(re.findall(rf"camera_img/{no}_c/[^\"' )]+?\.jpg", r.text, re.I)))
+    r = get(f"view_day.php?no={no}&year={y}&mon={m}&hour={h}"); return sorted(set(re.findall(rf"camera_img/{no}_c/[^\"' )]+?\.jpg", r.text, re.I)))
 
 
 def sample():

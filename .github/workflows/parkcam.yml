@@ -17,3 +17,4 @@ jobs:
       - run: python -u scripts/parkcam.py sample
       - run: |
           cd pc && git init -q . && git checkout -q -b results/parkcam && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Contact sheets of park cameras" && git push -qf "https://x-access-token:${{ github.token }}@github.com/zuizui0223/kiri" results/parkcam
+# years again
