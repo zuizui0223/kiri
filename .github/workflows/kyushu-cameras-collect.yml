@@ -14,7 +14,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,19 +22,26 @@ jobs:
       - run: pip install -q numpy pandas requests pillow
       - uses: actions/cache/restore@v4
         with: {path: state, key: 'cam-state-${{ github.run_id }}', restore-keys: 'cam-state-'}
-      - run: python scripts/kyushu_cameras.py collect --out out --state state/last.json
-      - uses: actions/cache/save@v4
-        if: always()
-        with: {path: state, key: 'cam-state-${{ github.run_id }}'}
-      - name: Upload to monthly release
+      - name: Collect and add to the monthly release; when started by day, stay until 16:05 JST
+        # GitHub starts scheduled runs only every 2 to 9 hours, while the source keeps pictures for about 1 hour.
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           set -e
-          TAG="cams-$(TZ=Asia/Tokyo date +%Y%m)"
-          NAME="$(TZ=Asia/Tokyo date +%Y%m%dT%H%M)_run${GITHUB_RUN_ID}.tar"
-          tar -cf "$NAME" -C out .
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --prerelease --title "$TAG Kyushu volcano camera archive" \
-              --notes "出典：気象庁ホームページ「監視カメラ画像」（https://www.data.jma.go.jp/vois/data/obs/volcam/）を加工して作成。各時刻最初のフレームを480 pxに縮小し、全フレームの明るさ・コントラスト・エッジ量などを算出。霧の正解データ作成用（kiri）。"
-          fi
-          gh release upload "$TAG" "$NAME" --clobber
+          while :; do
+            rm -rf out
+            python scripts/kyushu_cameras.py collect --out out --state state/last.json
+            TAG="cams-$(TZ=Asia/Tokyo date +%Y%m)"
+            NAME="$(TZ=Asia/Tokyo date +%Y%m%dT%H%M)_run${GITHUB_RUN_ID}.tar"
+            tar -cf "$NAME" -C out .
+            if ! gh release view "$TAG" >/dev/null 2>&1; then
+              gh release create "$TAG" --prerelease --title "$TAG Kyushu volcano camera archive" \
+                --notes "出典：気象庁ホームページ「監視カメラ画像」（https://www.data.jma.go.jp/vois/data/obs/volcam/）を加工して作成。各時刻最初のフレームを480 pxに縮小し、全フレームの明るさ・コントラスト・エッジ量などを算出。霧の正解データ作成用（kiri）。"
+            fi
+            gh release upload "$TAG" "$NAME" --clobber
+            H=$((10#$(TZ=Asia/Tokyo date +%H%M)))
+            if [ $H -lt 650 ] || [ $H -ge 1605 ] || [ $SECONDS -gt 18000 ]; then break; fi
+            sleep 2400
+          done
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: state, key: 'cam-state-${{ github.run_id }}'}
