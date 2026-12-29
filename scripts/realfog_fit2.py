@@ -5,7 +5,8 @@ import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent)); warnings.filterwarnings("ignore")
 import realfog_fit as rf
 from realfog_fit import LV, ERA, TER, es
-KY = ("47821099999", "47818099999"); MODELS = [("E", "log"), ("E", "gbm"), ("ET", "log"), ("ET", "gbm")]; COL = {"E": ERA, "ET": ERA + TER}
+KY = ("47821099999", "47818099999"); MODELS = [("E", "log"), ("E", "gbm"), ("ET", "log"), ("ET", "gbm")]; COL = {"E": ERA, "ET": ERA + TER}; STAGE3 = bool(glob.glob("p3/**/sec.npz", recursive=True))
+if STAGE3: COL["ET"] = ERA + TER + ["lift", "rise"]
 
 
 def era(X, z):
@@ -19,7 +20,12 @@ def era(X, z):
     for k in range(len(LV) - 1): m = (sp <= LV[k + 1]) & (sp > LV[k]); w = (LV[k + 1] - sp) / (LV[k + 1] - LV[k]); zs = np.where(m, Z[..., k + 1] * (1 - w) + Z[..., k] * w, zs)
     zs = np.where(sp > LV[-1], Z[..., -1] - (sp - LV[-1]) * 8.3, zs); f["lclz"] = np.clip((zs + 125 * (X["e_t2m"] - X["e_d2m"]) - zz) / 1000, -3, 3); f["cbz"] = np.clip(np.nan_to_num((zs + X["e_cbh"] - zz) / 1000, nan=8), -3, 8)
     for k in ("lcc", "mcc", "hcc"): f[k] = X["e_" + k]
-    f["rain"] = np.log1p(X["e_tp"] * 1e4); f["ws"] = np.hypot(X["e_u10"], X["e_v10"]); return f
+    f["rain"] = np.log1p(X["e_tp"] * 1e4); f["ws"] = np.hypot(X["e_u10"], X["e_v10"]); f["u"], f["v"] = X["e_u10"], X["e_v10"]; return f
+
+
+def wind(u, v, sec, gx, gy, z):
+    """lift: rise of the 10 m wind over the mean slope within 10 km (m/s); rise: elevation above the mean of the 5-25 km upwind sector (km). sec: (..., 16)."""
+    a = np.degrees(np.arctan2(-u, -v)) % 360 / 22.5; i = np.floor(a).astype(int) % 16; w = a - np.floor(a); m = np.take_along_axis(sec, i[..., None], -1)[..., 0] * (1 - w) + np.take_along_axis(sec, ((i + 1) % 16)[..., None], -1)[..., 0] * w; return u * gx + v * gy, (z - m) / 1000
 
 
 def ens(M, A): return np.mean([m.predict_proba(A[COL[n]].to_numpy(float))[:, 1] for (n, _), m in M.items()], 0)
@@ -28,8 +34,20 @@ def ens(M, A): return np.mean([m.predict_proba(A[COL[n]].to_numpy(float))[:, 1] 
 def train(A): w = 1 / A.groupby(["s", A.t.dt.hour]).fog.transform("size").to_numpy(); w *= len(A) / w.sum(); return {(n, k): rf.fitp(k, A[COL[n]].to_numpy(float), w, A.fog.to_numpy(), A[COL[n]].to_numpy(float)[:5])[0] for n, k in MODELS}
 
 
+def daywind():
+    """The 10 m wind components of ERA5 at the daytime hours of the first stage."""
+    L = []
+    for f in sorted(glob.glob("rx/**/x_*.npz", recursive=True)): x = np.load(f); n, m = x["e_u10"].shape; L.append(pd.DataFrame(dict(s=np.tile(x["s"].astype(str), n), t=np.repeat(x["t"].astype("datetime64[ns]"), m), u=x["e_u10"].ravel(), v=x["e_v10"].ravel())))
+    return pd.concat(L, ignore_index=True)
+
+
 def table():
-    g = pd.read_pickle(glob.glob("p2/**/st.pkl", recursive=True)[0]); g["s"] = g.s.astype(str); L = [dict(np.load(f)) for f in sorted(glob.glob("ex/**/st_*.npz", recursive=True))]; assert all((x["s"] == g.s.to_numpy()).all() for x in L); X = {k: np.concatenate([x[k] for x in L]) for k in L[0] if k != "s"}; f = era(X, g.e.to_numpy()[None]); n = len(X["t"]); D = pd.DataFrame({k: np.broadcast_to(v, (n, len(g))).ravel().astype(float) for k, v in f.items()}); D["t"] = np.repeat(X["t"].astype("datetime64[ns]"), len(g)); D["s"] = np.tile(g.s, n); T = pd.read_pickle(glob.glob("fo/**/table.pkl", recursive=True)[0]); T["t"] = T.t.astype("datetime64[ns]"); T["s"] = T.s.astype(str); D = pd.concat([D, T[["s", "t", *ERA]]], ignore_index=True).drop_duplicates(["s", "t"]); o = pd.read_pickle(glob.glob("p2/**/obs.pkl", recursive=True)[0]); o["t"] = o.t.astype("datetime64[ns]"); o["s"] = o.s.astype(str); c = pd.read_pickle(glob.glob("ch/**/hill.pkl", recursive=True)[0]); c = c[(c.s.astype(str).str[:5] == "47821") & c.vis.notna() & (c.t.dt.minute == 0) & c.t.dt.hour.isin([0, 3, 6, 12, 18])]; c = pd.DataFrame(dict(s="47821099999", t=c.t.astype("datetime64[ns]"), vis=c.vis.astype(float), set="old")).drop_duplicates("t"); print("OUT Asosan reports after 2000", len(c), c.t.dt.year.min(), c.t.dt.year.max(), "fog %.3f" % (c.vis < 1000).mean()); o = pd.concat([o, c], ignore_index=True).drop_duplicates(["s", "t"]); D = D.merge(o[["s", "t", "vis", "set"]], on=["s", "t"]); g["elev"] = g.e / 1000; g["above"] = (g.e - g.zm) / 1000; g["pos"] = (g.e - g.zlo) / (g.zhi - g.zlo); D = D.merge(g[["s", "name", "elev", "above", "pos"]], on="s"); D["fog"] = (D.vis < 1000).astype(int); jst = D.t + pd.Timedelta("9h"); D["warm"] = jst.dt.month.between(5, 10); D["mon"] = jst.dt.month; D["jst"] = jst.dt.hour; ok = D[ERA].notna().all(axis=1); print("OUT times", n, "rows", len(D), "usable", int(ok.sum())); return D[ok].reset_index(drop=True), g
+    g = pd.read_pickle(glob.glob("p2/**/st.pkl", recursive=True)[0]); g["s"] = g.s.astype(str); L = [dict(np.load(f)) for f in sorted(glob.glob("ex/**/st_*.npz", recursive=True))]; assert all((x["s"] == g.s.to_numpy()).all() for x in L); X = {k: np.concatenate([x[k] for x in L]) for k in L[0] if k != "s"}; f = era(X, g.e.to_numpy()[None]); n = len(X["t"]); D = pd.DataFrame({k: np.broadcast_to(v, (n, len(g))).ravel().astype(float) for k, v in f.items()}); D["t"] = np.repeat(X["t"].astype("datetime64[ns]"), len(g)); D["s"] = np.tile(g.s, n); T = pd.read_pickle(glob.glob("fo/**/table.pkl", recursive=True)[0]); T["t"] = T.t.astype("datetime64[ns]"); T["s"] = T.s.astype(str); T = T.merge(daywind(), on=["s", "t"], how="left") if STAGE3 else T.assign(u=np.nan, v=np.nan); D = pd.concat([D, T[["s", "t", *ERA, "u", "v"]]], ignore_index=True).drop_duplicates(["s", "t"]); o = pd.read_pickle(glob.glob("p2/**/obs.pkl", recursive=True)[0]); o["t"] = o.t.astype("datetime64[ns]"); o["s"] = o.s.astype(str); c = pd.read_pickle(glob.glob("ch/**/hill.pkl", recursive=True)[0]); c = c[(c.s.astype(str).str[:5] == "47821") & c.vis.notna() & (c.t.dt.minute == 0) & c.t.dt.hour.isin([0, 3, 6, 12, 18])]; c = pd.DataFrame(dict(s="47821099999", t=c.t.astype("datetime64[ns]"), vis=c.vis.astype(float), set="old")).drop_duplicates("t"); print("OUT Asosan reports after 2000", len(c), c.t.dt.year.min(), c.t.dt.year.max(), "fog %.3f" % (c.vis < 1000).mean()); o = pd.concat([o, c], ignore_index=True).drop_duplicates(["s", "t"]); D = D.merge(o[["s", "t", "vis", "set"]], on=["s", "t"]); g["elev"] = g.e / 1000; g["above"] = (g.e - g.zm) / 1000; g["pos"] = (g.e - g.zlo) / (g.zhi - g.zlo); D = D.merge(g[["s", "name", "elev", "above", "pos"]], on="s"); D["fog"] = (D.vis < 1000).astype(int); jst = D.t + pd.Timedelta("9h"); D["warm"] = jst.dt.month.between(5, 10); D["mon"] = jst.dt.month; D["jst"] = jst.dt.hour; D = stage3(D, g) if STAGE3 else D; ok = D[ERA].notna().all(axis=1); print("OUT times", n, "rows", len(D), "usable", int(ok.sum())); return D[ok].reset_index(drop=True), g
+
+
+def stage3(D, g):
+    """Leave out hours with snow, add wind and terrain (docs/REALFOG3_PLAN.md)."""
+    q = np.load(glob.glob("p3/**/sec.npz", recursive=True)[0]); ix = pd.Series(np.arange(len(q["s"])), index=q["s"]).reindex(D.s).to_numpy(); D["lift"], D["rise"] = wind(D.u.to_numpy(float), D.v.to_numpy(float), q["sec"][ix], q["gx"][ix], q["gy"][ix], 1000 * D.elev.to_numpy()); W = pd.read_pickle(glob.glob("p3/**/wx.pkl", recursive=True)[0]); D = D.merge(W, on=["s", "t"], how="left"); D["snow"], D["wet"] = D.snow.fillna(False).astype(bool), D.wet.fillna(False).astype(bool); n = len(D); D = D[~D.snow & D.u.notna()]; print("OUT stage 3: rows", n, "left without snow and with wind", len(D), "lift quantiles", D.lift.quantile([.05, .5, .95]).round(3).tolist(), "rise", D.rise.quantile([.05, .5, .95]).round(2).tolist()); return D.reset_index(drop=True)
 
 
 def fit():
@@ -61,17 +79,27 @@ def pix():
                 with rio.open(ss.glo90(x, y)) as f: t = f.read(1)
             except Exception: continue  # noqa: BLE001
             r = (N - 1 - y) * 1200; H[r:r + 1200, (x - W) * 1200:(x - W + 1) * 1200] = t[:1200, :1200]
-    B = H.reshape(H.shape[0] // 6, 6, H.shape[1] // 6, 6); m, lo_, hi = B.mean((1, 3)), B.min((1, 3)), B.max((1, 3)); yy, xx = np.indices((21, 25)); fp = np.hypot((yy - 10) * .005 * 111.2, (xx - 12) * .005 * 111.2 * np.cos(np.radians(32.3))) <= 5; zm, zl, zh = convolve(m, fp / fp.sum()), minimum_filter(lo_, footprint=fp), maximum_filter(hi, footprint=fp); r, c = np.round((N - sj.latc(i)) / .005 - .5).astype(int), np.round((sj.lonc(j) - W) / .005 - .5).astype(int); G = pd.DataFrame(dict(i=i, j=j, la=sj.latc(i), lo=sj.lonc(j), z=z, zm=zm[r, c], zlo=zl[r, c], zhi=zh[r, c])); G["elev"] = G.z / 1000; G["above"] = (G.z - G.zm) / 1000; G["pos"] = ((G.z - G.zlo) / (G.zhi - G.zlo).clip(lower=1)); print("OUT pixels", len(G), "elevation check r %.4f, mean difference %.1f m" % (np.corrcoef(z, m[r, c])[0, 1], (m[r, c] - z).mean())); Path("k2").mkdir(exist_ok=True); G.to_pickle("k2/pix.pkl")
+    B = H.reshape(H.shape[0] // 6, 6, H.shape[1] // 6, 6); m, lo_, hi = B.mean((1, 3)), B.min((1, 3)), B.max((1, 3)); yy, xx = np.indices((21, 25)); fp = np.hypot((yy - 10) * .005 * 111.2, (xx - 12) * .005 * 111.2 * np.cos(np.radians(32.3))) <= 5; zm, zl, zh = convolve(m, fp / fp.sum()), minimum_filter(lo_, footprint=fp), maximum_filter(hi, footprint=fp); r, c = np.round((N - sj.latc(i)) / .005 - .5).astype(int), np.round((sj.lonc(j) - W) / .005 - .5).astype(int); G = pd.DataFrame(dict(i=i, j=j, la=sj.latc(i), lo=sj.lonc(j), z=z, zm=zm[r, c], zlo=zl[r, c], zhi=zh[r, c])); G["elev"] = G.z / 1000; G["above"] = (G.z - G.zm) / 1000; G["pos"] = ((G.z - G.zlo) / (G.zhi - G.zlo).clip(lower=1)); secs(G, m, r, c); print("OUT pixels", len(G), "elevation check r %.4f, mean difference %.1f m" % (np.corrcoef(z, m[r, c])[0, 1], (m[r, c] - z).mean())); Path("k2").mkdir(exist_ok=True); G.to_pickle("k2/pix.pkl")
+
+
+def secs(G, m, r, c):
+    """Upwind sector means and mean slope at the pixels, with the same kernels as at the stations (row by row of whole degrees)."""
+    from scipy.signal import fftconvolve
+    from realfog import kernels
+    S, gx, gy = kernels(32.3); O = np.stack([fftconvolve(m, k[::-1, ::-1], mode="same")[r, c] for k in (*S, gx, gy)], 1); Path("k2").mkdir(exist_ok=True); np.savez("k2/sec.npz", sec=O[:, :16], gx=O[:, 16], gy=O[:, 17])
 
 
 def kymap(part):
     """Sum of the probabilities by half-year, hour and period over the times 1991-2020 of one share, bilinear between the ERA5 cells."""
     import joblib
-    G = pd.read_pickle(glob.glob("k2/**/pix.pkl", recursive=True)[0]); M = joblib.load(glob.glob("f2/**/models.joblib", recursive=True)[0]); X = dict(np.load(glob.glob(f"ex/**/box_{int(part):02d}.npz", recursive=True)[0])); t = pd.DatetimeIndex(X["t"]); la, lo = X["la"], X["lo"]; y, x = (la[0] - G.la.to_numpy()) / .25, (G.lo.to_numpy() - lo[0]) / .25; y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = y - y0, x - x0; C = [(y0, x0, (1 - fy) * (1 - fx)), (y0, x0 + 1, (1 - fy) * fx), (y0 + 1, x0, fy * (1 - fx)), (y0 + 1, x0 + 1, fy * fx)]; HH = [0, 3, 6, 12, 18]; S = np.zeros((2, 2, 5, len(G))); n = np.zeros((2, 2, 5)); T = np.flatnonzero((t.year >= 1991) & (t.year <= 2020)); z = G.z.to_numpy()
-    for k in T:
+    G = pd.read_pickle(glob.glob("k2/**/pix.pkl", recursive=True)[0]); M = joblib.load(glob.glob("f2/**/models.joblib", recursive=True)[0]); X = dict(np.load(glob.glob(f"ex/**/box_{int(part):02d}.npz", recursive=True)[0])); t = pd.DatetimeIndex(X["t"]); la, lo = X["la"], X["lo"]; y, x = (la[0] - G.la.to_numpy()) / .25, (G.lo.to_numpy() - lo[0]) / .25; y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = y - y0, x - x0; C = [(y0, x0, (1 - fy) * (1 - fx)), (y0, x0 + 1, (1 - fy) * fx), (y0 + 1, x0, fy * (1 - fx)), (y0 + 1, x0 + 1, fy * fx)]; HH = [0, 3, 6, 12, 18]; S = np.zeros((2, 2, 5, len(G))); n = np.zeros((2, 2, 5)); T = np.flatnonzero((t.year >= 1991) & (t.year <= 2020)); z = G.z.to_numpy(); q_ = glob.glob("k2/**/sec.npz", recursive=True); Q = dict(np.load(q_[0])) if q_ and STAGE3 else None
+    for k in T[::2]:
         j = t[k] + pd.Timedelta("9h"); p = np.zeros(len(G)); u = np.unique(np.concatenate([a * 1000 + b_ for a, b_, _ in C]))
         rows = []
-        for a, b_, w in C: x_ = {v: X[v][k][..., a, b_].T if X[v][k].ndim == 3 else X[v][k][a, b_] for v in X if v.startswith("e_")}; f = pd.DataFrame({v: np.broadcast_to(q, len(G)) for v, q in era(x_, z).items()}); f[TER] = G[TER].to_numpy(); rows.append(f)
+        for a, b_, w in C:
+            x_ = {v: X[v][k][..., a, b_].T if X[v][k].ndim == 3 else X[v][k][a, b_] for v in X if v.startswith("e_")}; f = pd.DataFrame({v: np.broadcast_to(q, len(G)) for v, q in era(x_, z).items()}); f[TER] = G[TER].to_numpy()
+            if Q is not None: f["lift"], f["rise"] = wind(f.u.to_numpy(float), f.v.to_numpy(float), Q["sec"], Q["gx"], Q["gy"], z)
+            rows.append(f)
         P = ens(M, pd.concat(rows, ignore_index=True)).reshape(4, -1); p = sum(P[q] * C[q][2] for q in range(4)); s = int(5 <= j.month <= 10); d = int(j.year >= 2006); h = HH.index(t[k].hour); S[d, s, h] += p; n[d, s, h] += 1
     Path("km").mkdir(exist_ok=True); np.savez_compressed(f"km/km_{int(part):02d}.npz", S=S.astype(np.float32), n=n); print("OUT part", part, "times", len(T), n.sum((0,)).tolist())
 

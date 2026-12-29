@@ -184,4 +184,32 @@ def columns(part, n):
     Path("ex").mkdir(exist_ok=True); np.savez_compressed(f"ex/st_{int(part):02d}.npz", t=np.array(K), s=g.s.to_numpy().astype(str), **{"e_" + k: np.stack(v) for k, v in S.items()}); np.savez_compressed(f"ex/box_{int(part):02d}.npz", t=np.array(K), la=la[bi], lo=lo[bj], **{"e_" + k: np.stack(v) for k, v in B.items()}); print("OUT part", part, "times", len(K), "of", len(T), "%.0f s" % (time.time() - t0))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan, prep2=prep2, columns=columns)[c](*a)
+
+def cells(S, N, W, E):
+    """Mean elevation in 0.005 degree cells from the 90 m DEM (sea = 0), whole degrees; row 0 is the north."""
+    import rasterio as rio, stewartia_species as ss
+    H = np.zeros(((N - S) * 200, (E - W) * 200), np.float32)
+    def one(a):
+        y, x = a
+        try:
+            with rio.open(ss.glo90(x, y)) as f: t = f.read(1)
+        except Exception: return  # noqa: BLE001
+        h, w = t.shape; t = t[:1200, :w - w % 200]; k = t.shape[1] // 200; r = (N - 1 - y) * 200; H[r:r + 200, (x - W) * 200:(x - W + 1) * 200] = t.reshape(200, 6, 200, k).mean((1, 3))
+    with ThreadPoolExecutor(8) as ex: list(ex.map(one, [(y, x) for y in range(S, N) for x in range(W, E)]))
+    return H
+
+
+def kernels(lat):
+    """Weights on the 0.005 degree grid: 16 upwind sectors (direction the wind comes from, 0 = north, clockwise) at 5-25 km, and the plane slope within 10 km (east, north; m per m)."""
+    k = np.cos(np.radians(lat)); ny, nx = 46, int(np.ceil(25 / (.556 * k))) + 1; y, x = np.mgrid[ny:-ny - 1:-1, -nx:nx + 1]; X, Y = x * .556 * k, y * .556; d = np.hypot(X, Y); az = np.degrees(np.arctan2(X, Y)) % 360; S = np.stack([(d >= 5) & (d <= 25) & (abs((az - c + 180) % 360 - 180) <= 22.5) for c in np.arange(16) * 22.5]).astype(float); S /= S.sum((1, 2), keepdims=True); m = d <= 10; return S, np.where(m, X, 0) / (X[m] ** 2).sum() / 1000, np.where(m, Y, 0) / (Y[m] ** 2).sum() / 1000
+
+
+def prep3():
+    """Terrain by direction at the stations of the second stage, and weather codes of all reports."""
+    g = pd.read_pickle(glob.glob("p2/**/st.pkl", recursive=True)[0]); R = []
+    for r in g.itertuples():
+        S, gx, gy = kernels(r.lat); ny, nx = S.shape[1] // 2, S.shape[2] // 2; pad = max(ny, nx) * .005 + .01; b = (int(np.floor(r.lat - pad)), int(np.floor(r.lat + pad)) + 1, int(np.floor(r.lon - pad)), int(np.floor(r.lon + pad)) + 1); H = cells(*b); i, j = int(round((b[1] - r.lat) / .005 - .5)), int(round((r.lon - b[2]) / .005 - .5)); w = H[i - ny:i + ny + 1, j - nx:j + nx + 1]; R.append([*(S * w).sum((1, 2)), (gx * w).sum(), (gy * w).sum(), H[i, j]])
+    R = np.array(R); Path("p3").mkdir(exist_ok=True); np.savez("p3/sec.npz", s=g.s.to_numpy().astype(str), sec=R[:, :16], gx=R[:, 16], gy=R[:, 17]); print("OUT stations", len(R), "cell minus station elevation, quantiles", np.quantile(R[:, 18] - g.e, [.05, .5, .95]).round(0)); o = [pd.read_pickle(f)[["s", "t", "ww", "aw"]] for p in ("rf", "jp") for f in glob.glob(p + "/**/obs.pkl", recursive=True)]; c = pd.read_pickle(glob.glob("ch/**/hill.pkl", recursive=True)[0]); num = lambda v: v.str.split(",").str[0]; c = pd.DataFrame(dict(s=c.s.astype(str).str[:5] + "099999", t=c.t, ww=num(c.MW1) if "MW1" in c else None, aw=num(c.AW1) if "AW1" in c else None)); W = pd.concat([*o, c]); W["s"] = W.s.astype(str); W["t"] = W.t.astype("datetime64[ns]"); W["ww"], W["aw"] = pd.to_numeric(W.ww, errors="coerce"), pd.to_numeric(W.aw, errors="coerce"); W["snow"] = W.ww.isin([36, 37, 38, 39]) | W.ww.between(70, 79) | W.ww.between(83, 88) | W.aw.between(70, 78) | W.aw.between(85, 87); W["wet"] = W.ww.between(50, 69) | W.ww.between(80, 82) | W.aw.between(40, 68) | W.aw.between(80, 84); W = W.groupby(["s", "t"])[["snow", "wet"]].any().reset_index(); W[W.s.isin(g.s)].to_pickle("p3/wx.pkl"); print("OUT reports", len(W), "snow %.3f" % W.snow.mean())
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan, prep2=prep2, columns=columns, prep3=prep3)[c](*a)

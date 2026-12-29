@@ -1,0 +1,36 @@
+name: Real fog third stage, without snow and with lifting by the wind
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog-fit3.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog-fit3, cancel-in-progress: true}
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52459797027, pattern: 'realfog-e-*', path: ex}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52455384753, name: realfog-p2, path: p2}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52453558746, name: realfog-fit, path: fo}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52428716921, name: contact-hill, path: ch}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52454512811, name: realfog-japan, path: jp}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52445052334, name: realfog-obs, path: rf}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52446085116, pattern: 'realfog-x-*', path: rx}
+      - run: python -u -W ignore scripts/realfog.py prep3
+      - run: python -u -W ignore scripts/realfog_fit2.py fit
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-fit3, path: f2, retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-p3, path: p3, retention-days: 90, if-no-files-found: error}
