@@ -1,0 +1,24 @@
+name: Cloud line on slopes, comparison with RealFog v1.1
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/cloudline-compare.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: cloudline-compare, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52564559192 -p 'cloudline-m-*' -D cm; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" pcam; rm -rf pcam/lab
+      - run: python -u -W ignore scripts/cloudline.py calib 60,58,59,101
+      - run: python -u -W ignore scripts/cloudline.py compare
+      - uses: actions/upload-artifact@v4
+        with: {name: cloudline-matched, path: co, retention-days: 90}
