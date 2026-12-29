@@ -1,0 +1,29 @@
+name: Kyushu cameras, one daytime without gaps (test)
+# Source images: 気象庁ホームページ「監視カメラ画像」. Stored copies are reduced to 480 px.
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/camera-daytime.yml']
+permissions: {contents: write}
+concurrency: {group: camera-daytime, cancel-in-progress: true}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests pillow
+      - name: Collect every 40 minutes until 16:10 JST
+        run: |
+          B="results/cams-$(TZ=Asia/Tokyo date +%Y%m%d)"
+          mkdir store && cd store && git init -q && git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com && git remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO" && cd ..
+          for i in $(seq 1 9); do
+            python scripts/kyushu_cameras.py collect --out store --state state/last.json || true
+            (cd store && git add -A && git commit -q -m "Camera pictures of one day without gaps（出典：気象庁ホームページ「監視カメラ画像」を加工して作成）" && git push -q -f origin HEAD:refs/heads/$B) || true
+            [ "$(TZ=Asia/Tokyo date +%H%M)" -ge 1605 ] && break
+            [ $SECONDS -gt 18600 ] && break
+            sleep 2300
+          done
