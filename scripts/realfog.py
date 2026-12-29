@@ -143,4 +143,45 @@ def japan(y0="1991", y1="2023"):
     d = pd.concat(D, ignore_index=True); d = d[d.vis.notna()].drop_duplicates(["s", "t"]); h = h.drop_duplicates("id").set_index("id"); d["y"] = d.t.dt.year; d["h"] = d.t.dt.hour; g = d.groupby("s").agg(n=("vis", "size"), fog=("vis", lambda v: (v < 1000).mean()), first=("y", "min"), last=("y", "max")).join(h[["STATION NAME", "e", "la", "lo"]]); P = [place(r.la, r.lo, r.e) for r in g.itertuples()]; g[["lat", "lon", "zd", "moved"]] = P; g[["z", "zm", "zlo", "zhi", "z1"]] = [terrain(r.lat, r.lon) for r in g.itertuples()]; g["hours"] = [sorted(x.h.value_counts()[lambda v: v > len(x) / 30].index.tolist()) for _, x in d.groupby("s")]; Path("jp").mkdir(exist_ok=True); g.to_pickle("jp/st.pkl"); d.to_pickle("jp/obs.pkl"); print("OUT Japan"); print(g.assign(rel=g.zhi - g.zlo, pos=(g.e - g.zlo) / (g.zhi - g.zlo), above=g.e - g.zm)[["STATION NAME", "e", "zd", "moved", "rel", "pos", "above", "n", "fog", "first", "last", "hours"]].sort_values("fog", ascending=False).round(2).to_string()); q = d[d.s.isin(g.index[g.fog >= .05])]; print("OUT reports a year"); print(q.groupby(["s", "y"]).size().unstack(0).to_string())
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan)[c](*a)
+
+H5 = (0, 3, 6, 12, 18)                                                                      # hours (UTC) of the second stage
+
+
+def prep2():
+    """Stations and visibility at the five hours: East Asia 2023-08 to 2025-08 and the mountain stations of Japan since 1991 (docs/REALFOG2_PLAN.md)."""
+    from mountain_truth import CODIS, codis_block, _val
+    import requests
+    g = pd.read_pickle(glob.glob("ps/**/st.pkl", recursive=True)[0]); g["s"] = g.s.astype(str); o = pd.read_pickle(glob.glob("rf/**/obs.pkl", recursive=True)[0]); o["s"] = o.s.astype(str)
+    def month(a):
+        s, p = a; ses = requests.Session(); ses.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS}); return [dict(s=s, t0=b.get("DataTime"), vis=1000 * _val(b, "Visibility", "Instantaneous")) for b in codis_block(ses, s, p.year, p.month, 1)]
+    with ThreadPoolExecutor(3) as ex: C = pd.DataFrame([r for x in ex.map(month, [(s, p) for s in TW for p in pd.period_range("2023-08", "2025-08", freq="M")]) for r in x])
+    C["t"] = pd.to_datetime(C.t0) - pd.Timedelta("8h"); T = pd.concat([o[o.s.isin(g.s)][["s", "t", "vis"]], C[["s", "t", "vis"]]]); T = T[(T.t >= "2023-08-01") & (T.t < "2025-09-01")].assign(set="train"); j = pd.read_pickle(glob.glob("jp/**/st.pkl", recursive=True)[0]).reset_index(); j["s"] = j.s.astype(str); j = j[(j.n >= 200)].rename(columns={"STATION NAME": "name"}).assign(CTRY="JA"); q = pd.read_pickle(glob.glob("jp/**/obs.pkl", recursive=True)[0]); q["s"] = q.s.astype(str); q = q[q.s.isin(j.s)][["s", "t", "vis"]].assign(set="old"); c = ["s", "name", "CTRY", "e", "lat", "lon", "z", "zm", "zlo", "zhi"]; S = pd.concat([g[c], j.loc[~j.s.isin(g.s), c]], ignore_index=True); D = pd.concat([T, q]); D = D[D.vis.notna() & D.t.dt.hour.isin(H5)].drop_duplicates(["s", "t"]); Path("p2").mkdir(exist_ok=True); S.to_pickle("p2/st.pkl"); D.to_pickle("p2/obs.pkl"); print("OUT stations", len(S)); print(D.assign(h=D.t.dt.hour, fog=D.vis < 1000).groupby(["set", "h"]).fog.agg(["size", "mean"]).round(3).to_string()); x = D[D.set == "old"].assign(fog=lambda v: v.vis < 1000, h=lambda v: v.t.dt.hour); print(x.groupby(["s", "h"]).fog.agg(["size", "mean"]).unstack().round(2).to_string())
+
+
+def slots(part, n):
+    a = [d + pd.Timedelta(hours=h) for d in pd.date_range("2023-08-01", "2025-08-31", freq="4D") for h in (0, 12, 18)]; b = [d + pd.Timedelta(hours=h) for d in pd.date_range("1991-01-01", "2022-12-31", freq="12D") for h in H5]; return sorted(a + b)[int(part)::int(n)]
+
+
+def columns(part, n):
+    """ERA5 at the stations and in the box of Kyushu for one share of the times."""
+    import xarray as xr
+    g = pd.read_pickle(glob.glob("p2/**/st.pkl", recursive=True)[0]); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lo = ds.latitude.values, ds.longitude.values; ei, ej = [abs(la - y).argmin() for y in g.lat], [abs(lo - x).argmin() for x in g.lon]; lv = [list(ds.level.values).index(v) for v in LV]; I, J = np.flatnonzero((la >= 30) & (la <= 34.5)), np.flatnonzero((lo >= 128.75) & (lo <= 132.5)); bi, bj = slice(I[0], I[-1] + 1), slice(J[0], J[-1] + 1); T = slots(part, n); t0 = time.time(); V = [*((k, v, 0) for k, v in SL.items()), *((k, v, 1) for k, v in PL.items())]; pool = ThreadPoolExecutor(8)
+    def one(a):
+        t, (k, v, pl) = a
+        for r in range(4):
+            try: x = np.asarray(ds[v].sel(time=np.datetime64(t)).values, np.float32); return (x[lv][:, ei, ej].T, x[lv][:, bi, bj]) if pl else (x[ei, ej], x[bi, bj])
+            except Exception as e: err = e; time.sleep(3)  # noqa: BLE001
+        print("OUT ERAFAIL", t, k, str(err)[:60], flush=True); return None
+    S, B, K = {k: [] for k, _, _ in V}, {k: [] for k, _, _ in V}, []
+    for c in range(0, len(T), 2):
+        U = T[c:c + 2]; R = list(pool.map(one, [(t, v) for t in U for v in V]))
+        for i, t in enumerate(U):
+            r = R[i * len(V):(i + 1) * len(V)]
+            if any(x is None for x in r): continue
+            K.append(np.datetime64(t, "s"))
+            for (k, _, _), x in zip(V, r): S[k].append(x[0]); B[k].append(x[1])
+        if c % 40 == 0: print("TIME", c, "of", len(T), "%.0f s" % (time.time() - t0), flush=True)
+    Path("ex").mkdir(exist_ok=True); np.savez_compressed(f"ex/st_{int(part):02d}.npz", t=np.array(K), s=g.s.to_numpy().astype(str), **{"e_" + k: np.stack(v) for k, v in S.items()}); np.savez_compressed(f"ex/box_{int(part):02d}.npz", t=np.array(K), la=la[bi], lo=lo[bj], **{"e_" + k: np.stack(v) for k, v in B.items()}); print("OUT part", part, "times", len(K), "of", len(T), "%.0f s" % (time.time() - t0))
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan, prep2=prep2, columns=columns)[c](*a)
