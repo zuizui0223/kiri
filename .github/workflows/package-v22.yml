@@ -1,0 +1,62 @@
+name: Verify and package national Kiri V2.2
+on:
+  push:
+    branches: ['analysis/japan-v21-validation']
+    paths: ['.github/workflows/package-v22.yml','release/slope-cloud-v2.2/**','scripts/verify_v22.py']
+permissions: {actions: read, contents: read}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir pkg
+          curl -fsSL --retry 3 https://github.com/zuizui0223/kiri/releases/download/slope-cloud-v2.1/slope-cloud-v2.1.zip -o v21.zip
+          echo 'e06cd3082c7116de26e59e3f955d1509e7c02746fd8524f944b63ae83ab7464b  v21.zip' | sha256sum -c -
+          unzip -q v21.zip -d pkg
+          (cd pkg; sha256sum -c SHA256SUMS.txt; mv README.md README_V21.md; rm SHA256SUMS.txt; sha256sum *.tif validation*.csv > ../old.sha)
+          cp release/slope-cloud-v2.2/* pkg/
+          for item in '18105315382 5d78fa484b86ad69fd6f2ff50f3373ae741f4831229004750b706dc0c376ea5c' '18104194003 baa1fe6c4cd40f9dad75cae91ad177ae8cfea029c62728aaa11be04fb712e49d'; do
+            read id hash <<< "$item"
+            gh api repos/zuizui0223/kiri/actions/artifacts/$id/zip > $id.zip
+            echo "$hash  $id.zip" | sha256sum -c -
+            unzip -q $id.zip -d maps
+          done
+          cp maps/*coverage.csv pkg/
+          for f in summary paired support snow_audit scores; do cp docs/japan-v21/$f.csv pkg/validation_japan_$f.csv; done
+      - run: |
+          set -euo pipefail
+          pip install -q numpy pandas rasterio
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y -qq r-cran-terra > /dev/null
+          python -u scripts/verify_v22.py
+          cd pkg
+          sha256sum -c ../old.sha
+          python example.py
+          Rscript example.R
+          python kiri_points.py ../test.csv ../py.csv .
+          Rscript kiri_points.R ../test.csv ../r.csv .
+          python - <<'PY'
+          import pandas as pd,numpy as np
+          a,b=[pd.read_csv('../'+n+'.csv') for n in ['py','r']]
+          assert list(a)==list(b) and a.isna().equals(b.isna())
+          for key in a:
+              if a[key].dtype.kind in 'iuf':np.testing.assert_allclose(a[key],b[key],atol=.00001,rtol=0)
+              else:assert a[key].fillna('').equals(b[key].fillna('')),key
+          print('R / Python agree',a.shape)
+          print(a[['id','day_total_may_oct_100m','day_total_nov_apr_100m','land_100m_may_oct','land_100m_nov_apr']])
+          assert a.iloc[1:4].day_total_may_oct_100m.notna().any()
+          assert a.iloc[1:4].day_total_nov_apr_100m.notna().any()
+          PY
+          test "$(ls *.tif | wc -l)" -eq 34
+          sha256sum * > ../sums && mv ../sums SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: slope-cloud-v2.2, path: pkg, compression-level: 0, retention-days: 90, if-no-files-found: error}
