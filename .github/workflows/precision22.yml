@@ -1,0 +1,19 @@
+name: Precise Japanese records for V2.2
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/precision22.py','.github/workflows/precision22.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1', MKL_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - run: python -u scripts/precision22.py
+      - uses: actions/upload-artifact@v4
+        with: {name: precision22, path: precision, retention-days: 3, if-no-files-found: error}
