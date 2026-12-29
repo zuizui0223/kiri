@@ -1,0 +1,37 @@
+name: Supplement Usnea terrain, canopy and sunlight
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/lichenscale.py','.github/workflows/lichenscale.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  geo:
+    strategy: {fail-fast: false, matrix: {part: [0,1,2,3,4,5,6,7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests numpy pandas rasterio pyproj scipy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52466693123 --jq .status)" = completed ]; do sleep 10; done
+          gh run download 52466693123 -n lichenbands -D both
+          gh run download 52466693123 -n lichenwarm -D summer
+          gh run download 52466510638 -n scalelight -D light
+      - run: |
+          mkdir match
+          python - <<'PY'
+          import pandas as pd
+          pd.concat([pd.read_csv(f'{k}/sites.csv') for k in ['both','summer']]).drop_duplicates('fine').to_csv('match/sites.csv',index=False)
+          PY
+      - if: matrix.part == 0
+        run: python -u scripts/lichenlight.py
+      - if: matrix.part == 0
+        uses: actions/upload-artifact@v4
+        with: {name: lichenlight, path: light, retention-days: 3, if-no-files-found: error}
+      - run: python -u scripts/lichenscale.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'lichenscale-${{ matrix.part }}', path: env, retention-days: 3, if-no-files-found: error}
