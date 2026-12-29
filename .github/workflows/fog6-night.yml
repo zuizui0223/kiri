@@ -1,0 +1,25 @@
+name: RealFog Japan overnight ERA5 on the same 180 dates
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['scripts/fog6night.py','.github/workflows/fog6-night.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: fog6-night, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: ${{ github.token }}
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '3'
+jobs:
+  extract:
+    strategy: {fail-fast: false, matrix: {part: [0,1,2,3,4,5,6,7,8]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas xarray 'zarr>=3' gcsfs fsspec aiohttp
+      - run: python scripts/fog6night.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'night-${{ matrix.part }}', path: night, if-no-files-found: error}
