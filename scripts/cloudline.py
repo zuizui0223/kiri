@@ -79,7 +79,10 @@ def load(no):
     F = sorted(glob.glob(f"im/**/{no}/*.jpg", recursive=True) or glob.glob("im/**/*.jpg", recursive=True)); T, A = [], []
     for f in F:
         a = np.asarray(Image.open(f).convert("L")); T.append(pd.to_datetime(Path(f).stem, format="%Y%m%d%H%M")); A.append(a)
-    h = pd.Series([a.shape[0] for a in A]).mode()[0]; k = [i for i, a in enumerate(A) if a.shape[0] == h]; print("OUT", no, "photographs", len(A), "usual shape", len(k), (960, h)); return [F[i] for i in k], pd.DatetimeIndex([T[i] for i in k]), np.stack([A[i] for i in k])
+    h = pd.Series([a.shape[0] for a in A]).mode()[0]; k = [i for i, a in enumerate(A) if a.shape[0] == h]; print("OUT", no, "photographs", len(A), "usual shape", len(k), (960, h))
+    if no == 59:                                                                                    # scaffolding in front of the camera in spring 2026: strong level edges in the upper part
+        e = [i for i in k if abs(np.diff(A[i][:170].astype(np.float32), axis=0)).mean(1).max() > 8]; print("OUT scaffolding", len(e), pd.Series([str(T[i])[:7] for i in e]).value_counts().sort_index().to_dict()); k = [i for i in k if i not in set(e)]
+    return [F[i] for i in k], pd.DatetimeIndex([T[i] for i in k]), np.stack([A[i] for i in k])
 
 
 REF = {60: "2026-11", 58: "2026-11", 59: "2026-11", 101: "2018-11"}; BOX = {60: (0, 30, 480, 200), 58: (0, 40, 480, 160), 59: (0, 90, 480, 200), 101: (0, 20, 420, 170)}
