@@ -1,14 +1,17 @@
 # Kiri | 日本の山地の低層雲と霧
 
+## RealFog Japan v1.1
+
+[**山地の霧データ一式（ZIP・36 MB）**](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.1/realfog-japan-v1.1.zip) · [季節・時刻別の地図と使い方](docs/realfog-japan/README.md) · [正式リリース](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.1) · [引用情報](release/realfog-japan-v1.1/CITATION.cff)
+
+**標高600 m以上**の山地で視程1 km未満の霧が発生する頻度を推定しました。1991〜2020年、約500 m格子、12か月・季節別8時刻。雨のない霧も別に収録しています。夕方18時は時刻別ファイルの第7バンドです。
+
+[Ground fog and fog without rain in Japan, ≥600 m, 1991–2020](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.1)
+
 > [!WARNING]
 > **標高600 m未満ではRealFog Japan v1.0を使用しないでください。** 標高200 m未満の180局で、霧の頻度は実測0.48%に対して補正後2.97%、補正前も1.47%でした。低地の過大推定は補正を外しても残ります。欠測は霧ゼロを意味しません。
 >
 > **Do not use RealFog Japan v1.0 below 600 m.** Both corrected and uncorrected estimates overstate lowland fog frequency.
-
-**地上の霧を調べる方へ**　[RealFog Japan v1.0 の全国図と使い方](docs/realfog-japan/README.md) · [データ一式（ZIP・50 MB）](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.0/realfog-japan-v1.0.zip)
-
-RealFog は視程1 km未満の霧の頻度を、約500 m格子・2季節・日本時間の6時刻別に推定しています。雨を伴う霧を含みます。  
-[Ground fog in Japan, 1991–2020 · RealFog v1.0](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.0)
 
 ## kiri slope cloud V2.2
 
@@ -39,7 +42,7 @@ RealFog は視程1 km未満の霧の頻度を、約500 m格子・2季節・日�
 | **1つの山の中の細かな差** | `kiri_slope_cloud_100m_japan_may_oct.tif`（5〜10月）と `kiri_slope_cloud_100m_japan_nov_apr.tif`（11〜4月） | 昼の平均。夏と冬が同じ格子なので、そのまま比べられる。推定値。**夏は低地の一部（東京・千葉、伊勢湾の沿岸、釧路〜根室の海岸など）に値がなく、冬は北海道・東北・日本海側のほとんどに値がない**（500 m版を使う） |
 | 朝10時30分、昼すぎ（13時ごろ）の細かな差 | 100 m版（朝）、250 m版（昼すぎ） | 5〜10月。地形・Sentinel-2・MODISを使った推定値 |
 | 調査地点の値をまとめて読む | [`kiri_points.py`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.2/release/slope-cloud-v2.2/kiri_points.py)、[`kiri_points.R`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.2/release/slope-cloud-v2.2/kiri_points.R) | 緯度経度の表を渡すと、すべての層の値と注意を付けて返します。手元で動くので、位置は外に出ません |
-| 地表の霧の頻度 | [RealFog Japan v1.0](docs/realfog-japan/README.md) | 山頂付近に合わせた補正です。中腹では補正なしの値も比較してください |
+| 山地の地表霧の頻度 | [RealFog Japan v1.1](docs/realfog-japan/README.md) | 600 m以上に限定。山域間や季節・時刻を比較する場合に使用 |
 | 霧水の供給量 | 現地の霧水観測 | 低層雲や霧の頻度だけでは推定できません |
 
 昼の層は2020年8月〜2022年11月と2023年8月〜2026年11月、夜の層は2023〜2026年です。観測年数は月によって異なるため、長期平年値としては使えません。
