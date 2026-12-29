@@ -1,0 +1,21 @@
+name: Airport cloud base against mountain stations
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/contact-hill.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: contact-hill, cancel-in-progress: true}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests
+      - run: python -u -W ignore scripts/contact_hill.py fetch
+      - run: python -u -W ignore scripts/contact_hill.py score
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: contact-hill, path: ch, retention-days: 90}
