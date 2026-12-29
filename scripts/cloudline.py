@@ -40,4 +40,97 @@ def model(part, n):
     Path("cm").mkdir(exist_ok=True); np.savez_compressed(f"cm/m_{int(part):02d}.npz", t=np.array(TT), fog=np.stack(O), dry=np.stack(D2), met=np.stack(RN), no=G.no.to_numpy(), z=z, la=G.la.to_numpy(), lo=G.lo.to_numpy()); print("OUT part", part, "times", len(TT), "of", len(T), "pixels", G.no.value_counts().to_dict(), "%.0f s" % (time.time() - t0))
 
 
+
+# ---- geometry -------------------------------------------------------------------------------------------------
+POSE = {60: (400, 150, 330.3, 9.1, 2.7, 1.40), 58: (0, 400, 356.2, 4.1, .3, 1.08), 59: (100, 0, 111.0, 15.4, 1.5, .77), 101: (0, 200, 142.9, 1.1, -4.7, .98)}     # camera offset east, north (m) from the map mark; yaw, pitch, roll; focal length in image widths
+SEC = {60: (30, 150, 260, 415), 58: (66, 215, 320, 478), 59: (96, 250, 365, 478), 101: (22, 160, 270, 400)}        # columns (image 480 wide) that part left, middle, right
+ZON = {60: (700, 1100, 1550), 58: (1500, 700, 1450), 59: (550, 1300, 1650), 101: (700, 1100, 1750)}                 # nearest distance, lowest and highest elevation used (m)
+MASK = {60: [(28, 85), (28, 62), (60, 55), (180, 55), (270, 115), (415, 125), (415, 185), (255, 185), (250, 150), (100, 90)], 58: [(66, 60), (478, 60), (478, 148), (66, 148)], 59: [(96, 120), (478, 120), (478, 192), (300, 190), (96, 184)], 101: [(22, 45), (400, 45), (400, 122), (400, 150), (300, 158), (22, 162)]}  # part of the photograph without foreground (480 wide)
+CAMZ = {60: 995, 58: 640, 59: 1205, 101: 1032}
+
+
+def elevation(no, W, H):
+    """Elevation (m) and distance (m) of the terrain in every pixel of a photograph W x H."""
+    import math
+    from scipy.ndimage import map_coordinates
+    d = np.load(G1(f"**/dem{no}.npz")); Z = np.where(d["z"] == -9999, 0, d["z"] / 10.).astype(float); x0, y0 = int(d["x0"]) * 256, int(d["y0"]) * 256; la0, lo0 = POS[no]; Q = 2 ** 14 * 256; R = np.concatenate([np.arange(120, 3000, 10.), np.arange(3000, 9000, 15.), np.arange(9000, 14000, 40.)])
+    def at(E, N): la = la0 + N / 111200; lo = lo0 + E / (111320 * math.cos(math.radians(la0))); return map_coordinates(Z, [(1 - np.arcsinh(np.tan(np.radians(la))) / np.pi) / 2 * Q - y0 - .5, (lo + 180) / 360 * Q - x0 - .5], order=1, mode="constant", cval=0)
+    de, dn, yaw, pit, rol, f = POSE[no]; az = np.arange(yaw - 60, yaw + 60, .04); zc = float(at(np.array([de]), np.array([dn]))[0]) + 6; a = np.radians(az)[:, None]; zz = at(de + R * np.sin(a), dn + R * np.cos(a)); cum = np.maximum.accumulate(np.degrees(np.arctan2(zz - zc - R ** 2 / (2 * 6371000) * .87, R)), 1)
+    x, y = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5); u, v = (x - W / 2) / W, -(y - H / 2) / W; c, s = math.cos(math.radians(rol)), math.sin(math.radians(rol)); u, v = c * u - s * v, s * u + c * v; cp, sp = math.cos(math.radians(pit)), math.sin(math.radians(pit)); Y, V = f * cp - v * sp, f * sp + v * cp; A = np.degrees(np.arctan2(u, Y)) + yaw; E = np.degrees(np.arctan2(V, np.hypot(u, Y))); i = np.clip(np.round((A - az[0]) / .04).astype(int), 0, len(az) - 1); k = np.empty(i.shape, int)
+    for q in np.unique(i): m = i == q; k[m] = np.searchsorted(cum[q], E[m])
+    ok = k < len(R); k = np.minimum(k, len(R) - 1); return np.where(ok, zz[i, k], np.nan), np.where(ok, R[k], np.nan)
+
+
+def patches(no, W, H):
+    """Label of the patch (sector * 100 + elevation band of 50 m) in every pixel, 0 outside."""
+    from PIL import Image, ImageDraw
+    z, d = elevation(no, W, H); q = W / 480; im = Image.new("L", (W, H)); ImageDraw.Draw(im).polygon([(a * q, b * q) for a, b in MASK[no]], fill=1); m = (np.asarray(im) > 0) & np.isfinite(z); r, a, b = ZON[no]; m &= (d > r) & (z >= a) & (z < b); x = np.arange(W)[None] / q; s = np.digitize(np.broadcast_to(x, (H, W)), SEC[no]); m &= (s >= 1) & (s <= 3); L = np.where(m, s * 100 + np.nan_to_num(z // 50, nan=0), 0).astype(int); u, n = np.unique(L, return_counts=True); L[np.isin(L, u[n < 200 * (W / 960) ** 2])] = 0; return L, z
+
+
+# ---- photographs ----------------------------------------------------------------------------------------------
+def hp(a):
+    from scipy.ndimage import gaussian_filter
+    return gaussian_filter(a, .8) - gaussian_filter(a, 3.5)
+
+
+def load(no):
+    """Grey photographs (960 wide) of the usual shape, time, brightness."""
+    from PIL import Image
+    F = sorted(glob.glob(f"im/**/{no}/*.jpg", recursive=True) or glob.glob("im/**/*.jpg", recursive=True)); T, A = [], []
+    for f in F:
+        a = np.asarray(Image.open(f).convert("L")); T.append(pd.to_datetime(Path(f).stem, format="%Y%m%d%H%M")); A.append(a)
+    h = pd.Series([a.shape[0] for a in A]).mode()[0]; k = [i for i, a in enumerate(A) if a.shape[0] == h]; print("OUT", no, "photographs", len(A), "usual shape", len(k), (960, h)); return [F[i] for i in k], pd.DatetimeIndex([T[i] for i in k]), np.stack([A[i] for i in k])
+
+
+REF = {60: "2026-11", 58: "2026-11", 59: "2026-11", 101: "2018-11"}; BOX = {60: (0, 30, 480, 200), 58: (0, 40, 480, 160), 59: (0, 90, 480, 200), 101: (0, 20, 420, 170)}
+
+
+def drift(A, T, no):
+    """Shift (rows, columns) of every month against the month of the pose, from the edges around the slope."""
+    from scipy.ndimage import gaussian_filter
+    M = T.to_period("M"); E = {}; q = A.shape[2] / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]
+    for u in sorted(M.unique()):
+        k = np.flatnonzero((M == u) & (A[:, ::8, ::8].mean((1, 2)) > 60))
+        if len(k) < 5: continue
+        h = np.stack([np.minimum(abs(hp(A[i, y0:y1, x0:x1].astype(np.float32))), 15) for i in k]); e = h.mean((1, 2)); E[u] = gaussian_filter(h[np.argsort(-e)[:max(4, len(k) // 3)]].mean(0), 1)
+    def pc(a, b):
+        w = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1])); X = np.fft.rfft2((a - a.mean()) * w) * np.conj(np.fft.rfft2((b - b.mean()) * w)); c = np.fft.irfft2(X, a.shape); y, x = np.unravel_index(c.argmax(), c.shape); H, W = a.shape; return (y + H // 2) % H - H // 2, (x + W // 2) % W - W // 2, float(c.max() / np.sqrt(((a - a.mean()) ** 2 * w ** 2).sum() * ((b - b.mean()) ** 2 * w ** 2).sum()))
+    U = sorted(E); r = pd.Period(REF[no]); r = r if r in E else U[-1]; S = {u: pc(E[u], E[r]) for u in U}; print("OUT", no, "monthly shift (rows, columns, likeness)", {str(u): (int(v[0]), int(v[1]), round(v[2], 2)) for u, v in S.items()}); good = {u: v for u, v in S.items() if v[2] > .35}
+    return {u: good[min(good, key=lambda g: abs((g - u).n))][:2] for u in M.unique()}
+
+
+def moved(a, s):
+    """The photograph put back on the frame of the pose."""
+    y, x = s; return np.roll(np.roll(a, -y, 0), -x, 1) if (y or x) else a
+
+
+def sheets(no):
+    """A random 60 photographs of one camera for reading by eye, with small elevation marks and no automatic result."""
+    from PIL import Image, ImageDraw
+    no = int(no); F, T, A = load(no); S = drift(A, T, no); ok = np.flatnonzero(A[:, ::8, ::8].mean((1, 2)) > 45); W, H = A.shape[2], A.shape[1]; rng = np.random.default_rng(1000 + no); k = rng.permutation(ok)[:60]; L, z = patches(no, W, H); q = W / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]; w = 640; h = round(w * (y1 - y0) / (x1 - x0)); c = w / (x1 - x0); Path("sh").mkdir(exist_ok=True); X = [int((SEC[no][i] + SEC[no][i + 1]) / 2 * q) for i in range(3)]; G = []
+    for v in X:
+        col = np.where(L[:, v] > 0, z[:, v], np.nan); G.append([(e, int(np.nanargmin(abs(col - e)))) for e in range(700, 1800, 100) if np.isfinite(col).any() and np.nanmin(abs(col - e)) < 15])
+    for p in range(0, 60, 12):
+        im = Image.new("RGB", (3 * w, 4 * (h + 4)))
+        for j, i in enumerate(k[p:p + 12]):
+            t = Image.open(F[i]).convert("RGB"); t = Image.fromarray(moved(np.asarray(t), S[T[i].to_period("M")])).crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS); d = ImageDraw.Draw(t)
+            for v, g in zip(X, G):
+                for e, y in g: xx, yy = (v - x0) * c, (y - y0) * c; d.line((xx - 5, yy, xx + 5, yy), fill=(255, 255, 0)); d.text((xx + 8, yy - 5), str(e), fill=(255, 255, 0))
+            d.text((4, 3), f"#{p + j}", fill=(255, 0, 0)); im.paste(t, (j % 3 * w, j // 3 * (h + 4)))
+        im.save(f"sh/{no}_{p // 12}.jpg", quality=86)
+    pd.DataFrame(dict(cam=no, id=range(len(k)), time=T[k].strftime("%Y%m%d%H%M"))).to_csv(f"sh/{no}_list.csv", index=False); print("OUT sheets", no, len(k), "daylight", len(ok), "of", len(T))
+
+
+def read(no):
+    """Likeness (rho) and strength (amp) of the fine detail in every patch against clear photographs of the same season and hour."""
+    no = int(no); F, T, A = load(no); S = drift(A, T, no); n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
+    for i in range(n): Q[i] = hp(moved(A[i], S[T[i].to_period("M")]).astype(np.float32)).ravel()[al]
+    E = np.sqrt(np.maximum(np.add.reduceat(Q ** 2, sp, 1), 1e-6)); npx = np.array([len(p) for p in pix]); br = A[:, ::8, ::8].mean((1, 2)); r = E / np.sqrt(npx); full = np.nanpercentile(r[br > 60], 85, axis=0); clear = np.minimum(r / full, 1).mean(1); mon, hr = T.month.to_numpy(), T.hour.to_numpy(); rho, amp = np.zeros((n, len(ids)), np.float32), np.zeros((n, len(ids)), np.float32); nref = np.zeros(n, int)
+    for i in range(n):
+        dm = abs((mon - mon[i] + 6) % 12 - 6); c = np.flatnonzero((dm <= 1) & (abs(hr - hr[i]) <= 3) & (np.arange(n) != i) & (abs((T - T[i]).days.to_numpy()) >= 1)); c = c[np.argsort(-clear[c])[:14]]; nref[i] = len(c)
+        if len(c) < 4: rho[i] = amp[i] = np.nan; continue
+        R = np.add.reduceat(Q[c] * Q[i], sp, 1) / (E[c] * E[i]); rho[i] = np.sort(R, 0)[-3:].mean(0); amp[i] = r[i] / np.median(r[c], 0)
+    Path("rd").mkdir(exist_ok=True); np.savez_compressed(f"rd/{no}.npz", t=T.to_numpy().astype("datetime64[m]"), ids=ids, npx=npx, rho=rho, amp=amp, bright=br, clear=clear, nref=nref); print("OUT read", no, "photographs", n, "patches", len(ids), "median rho", np.nanmedian(rho).round(3), "amp", np.nanmedian(amp).round(3), "bright<45", int((br < 45).sum()))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])

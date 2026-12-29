@@ -1,0 +1,27 @@
+name: Cloud line on slopes, read the photographs
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/cloudline-read.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: cloudline-read, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, matrix: {no: [60]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy pillow
+      - run: |
+          gh run download 52561083810 -n parkcam-${{ matrix.no }} -D im/${{ matrix.no }}; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" out; ls im/* | wc -l
+      - run: python -u -W ignore scripts/cloudline.py sheets ${{ matrix.no }}
+      - run: python -u -W ignore scripts/cloudline.py read ${{ matrix.no }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cloudline-r-${{ matrix.no }}', path: rd, retention-days: 90, if-no-files-found: error}
+      - run: |
+          cp sh/* out/ && cd out && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Sheets for reading, camera ${{ matrix.no }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
