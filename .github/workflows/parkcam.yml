@@ -1,17 +1,19 @@
-name: National-park cameras, probe
+name: National-park cameras
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
     paths: ['.github/workflows/parkcam.yml']
-permissions: {contents: read}
+permissions: {contents: write}
 concurrency: {group: parkcam, cancel-in-progress: false}
 jobs:
-  probe:
+  sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q requests
-      - run: python -u scripts/parkcam.py probe2
+      - run: pip install -q requests pillow
+      - run: python -u scripts/parkcam.py sample
+      - run: |
+          cd pc && git init -q . && git checkout -q -b results/parkcam && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Contact sheets of park cameras" && git push -qf "https://x-access-token:${{ github.token }}@github.com/zuizui0223/kiri" results/parkcam

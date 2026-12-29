@@ -29,4 +29,31 @@ def probe2():
         q = get(u.lstrip("./") if not u.startswith("http") else u); print("OUT JS", u, len(q.text), re.sub(r"\s+", " ", q.text)[:2500])
 
 
+def month(no, y, m, h):
+    """Image addresses of one camera, one month, one hour (one page)."""
+    r = get(f"view_day.php?no={no}&year={y}&mon={m:02d}&hour={h:02d}"); return sorted(set(re.findall(rf"camera_img/{no}_c/[^\"' )]+?\.jpg", r.text, re.I)))
+
+
+def sample():
+    """How many years each camera has, and a contact sheet of a few images."""
+    import io
+    from PIL import Image, ImageDraw
+    Path("pc").mkdir(exist_ok=True)
+    for no, nm in CAM.items():
+        n = {}
+        for y in (2003, 2006, 2009, 2012, 2015, 2018, 2021, 2024, 2026): n[y] = month(no, y, 7, 12)
+        print("OUT", no, nm, "July noon images", {y: len(v) for y, v in n.items()}, [v[0] for v in n.values() if v][:1], flush=True); ys = [y for y in n if len(n[y]) > 5]
+        if not ys: continue
+        U = [n[y][k] for y in ys[-3:] for k in (3, len(n[y]) // 2, -3)] + month(no, ys[-1], 11, 12)[4:7]; T = []
+        for u in U[:12]:
+            r = get(u)
+            try: im = Image.open(io.BytesIO(r.content)).convert("RGB")
+            except Exception: continue
+            size = im.size; im.thumbnail((480, 480)); d = ImageDraw.Draw(im); d.text((4, 4), re.search(r"NCS(\d{10})|(\d{10})", u).group(0), fill=(255, 255, 0)); T.append(im)
+        w, h = max(t.width for t in T), max(t.height for t in T); S = Image.new("RGB", (4 * w, 3 * h))
+        for k, t in enumerate(T): S.paste(t, (k % 4 * w, k // 4 * h))
+        S.save(f"pc/{no}.jpg", quality=80); print("OUT size", size, len(T), flush=True)
+    Path("pc/SOURCE.txt").write_text("出典：「インターネット自然研究所 国立公園・野生生物ライブ映像」（環境省生物多様性センター）https://www.sizenken.biodic.go.jp/ を縮小・並べて作成（zuizui0223/kiri）\n")
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
