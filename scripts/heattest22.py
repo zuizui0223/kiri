@@ -142,10 +142,10 @@ for season,cols in [('both',['S','W']),('summer',['S'])]:
     N.append(dict(**meta,dz=np.median(dz),maxdz=dz.max(),distance=np.median(dist),median_unc=a.unc.median(),new_sites=(~a.fine.isin(old.loc[(old.pair==tax)&(old.g==1),'fine'])).sum()))
     if m<2 or len(a)<5:continue
     base=low+cols
-    old=base+['sunrun']
-    add=old+['topo']
+    runbase=base+['sunrun']
+    add=runbase+['topo']
     full=add+['hot']
-    M={'V22':base,'run':old,'terrain':add,'hot':old+['hot'],'additive':full,
+    M={'V22':base,'run':runbase,'terrain':add,'hot':runbase+['hot'],'additive':full,
        'interaction':add+['cross'],'joint':full+['cross'],
        'replace':base+['topo','hot','cross'],
        'sync':full+['overlap'],'syncBeam':base+['topo','hourlySun','hourlyHot','overlap'],
