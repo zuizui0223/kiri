@@ -83,8 +83,9 @@ def match(tax,setting):
  def ab(k):return a[k].values[A],b[k].values[B]
  def diff(k):return np.subtract(*ab(k))
  dz=abs(diff('z'));dist=np.hypot(diff('x'),diff('y'))
- tol={'exact':0,'tight':10}.get(setting,25)
+ tol={'exact':0,'one':1,'rounded':1,'five':5,'tight':10}.get(setting,25)
  good=(dz<=tol)&(diff('block')==0)&(dist>=250)
+ if setting=='rounded':good&=np.equal(*map(np.rint,ab('z')))
  if setting=='same_source':good&=np.equal(*ab('dataset'))
  A,B,dz,dist=[x[good] for x in [A,B,dz,dist]]
  # Require a continuous upland corridor and no substantial intervening valley.
@@ -106,7 +107,7 @@ for season,cols in [('both',['S','W']),('summer',['S']),('winter',['W'])]:
  d=D.dropna(subset=cols+low+ee)
  for k in low:d=d[d[k+'q']==1]
  for tax in ['fern','lichen']:
-  for setting in ['target','tight','exact','same_source','precise100','precise250','wide','random','random250']:
+  for setting in ['target','tight','exact','rounded','one','five','same_source','precise100','precise250','wide','random','random250']:
    p=match(tax,setting)
    meta=dict(season=season,taxon=tax,setting=setting)
    if p is None or not len(p[0]):
