@@ -97,13 +97,14 @@ def cap():
 
 
 def mapslots(per=1):
-    """One day in every month of 1991-2020 for each of the eight hours, spread over the days of the month by a fixed rule."""
-    o = []
+    """One day in every month of 1991-2020 for each of the eight hours, spread over the days of the month by a fixed rule; RF_DRAW=1 gives a second set of days."""
+    import os
+    sh = 9 * int(os.environ.get("RF_DRAW", 0)); o = []
     for y in range(1991, 2021):
         for m in range(1, 13):
             n = pd.Period(f"{y}-{m:02d}").days_in_month
             for k, h in enumerate(H8):
-                for r in range(per): o.append(pd.Timestamp(y, m, 1 + (y * 7 + m * 11 + k * 13 + r * 17) % n) + pd.Timedelta(hours=h))        # UTC
+                for r in range(per): o.append(pd.Timestamp(y, m, 1 + (y * 7 + m * 11 + k * 13 + r * 17 + sh) % n) + pd.Timedelta(hours=h))        # UTC
     return o
 
 
@@ -147,8 +148,13 @@ def natmerge():
             if unit: f.scales = [1e-4] * len(V)
     MN = [pd.Timestamp(2001, m, 1).strftime("%b") for m in range(1, 13)]; HN = [f"{h:02d} JST" for h in (0, 3, 6, 9, 12, 15, 18, 21)]; w, c = np.arange(4, 10), np.r_[0:4, 10:12]
     for k, n in (("fog", "real_fog"), ("dry", "fog_without_rain")): save(f"kiri_{n}_500m_by_month", S[k], MN); save(f"kiri_{n}_500m_by_hour_may_oct", U[k][1][order], HN); save(f"kiri_{n}_500m_by_hour_nov_apr", U[k][0][order], HN); save(f"kiri_{n}_500m", [S[k][w].mean(0), S[k][c].mean(0), S[k].mean(0)], ["May-Oct", "Nov-Apr", "Year"])
-    save("kiri_real_fog_500m_without_level", [S["raw"][w].mean(0), S["raw"][c].mean(0)], ["May-Oct", "Nov-Apr"]); save("kiri_real_fog_500m_flag", [flag], ["1: 600-2000 m, 2: above 2000 m, 3: 300-600 m"], False); q = pd.cut(z, [299, 600, 800, 1000, 1200, 1500, 2000, 4000]); T = pd.DataFrame(dict(z=q, warm=S["fog"][w].mean(0), cold=S["fog"][c].mean(0), drywarm=S["dry"][w].mean(0), drycold=S["dry"][c].mean(0))); print("OUT by elevation"); print(T.groupby("z").mean().round(3).assign(n=T.groupby("z").size()).to_string()); print("OUT dry above fog", int((S["dry"] > S["fog"] + 1e-6).sum()), "not finite", int((~np.isfinite(S["fog"])).sum()))
-    st = pd.read_pickle(G1("p6/**/st.pkl")); o = pd.concat([pd.read_pickle(G1("t5/**/new.pkl"))[["s", "t", "any", "dry"]], pd.read_pickle(G1("f6/**/any_pred.pkl"))[["s", "t", "any", "dry"]]]).drop_duplicates(["s", "t"]); o["mon"] = (o.t + pd.Timedelta("9h")).dt.month
+    save("kiri_real_fog_500m_without_level", [S["raw"][w].mean(0), S["raw"][c].mean(0)], ["May-Oct", "Nov-Apr"]); save("kiri_real_fog_500m_flag", [flag], ["1: 600-2000 m, 2: above 2000 m, 3: 300-600 m"], False); q = pd.cut(z, [299, 600, 800, 1000, 1200, 1500, 2000, 4000]); T = pd.DataFrame(dict(z=q, warm=S["fog"][w].mean(0), cold=S["fog"][c].mean(0), drywarm=S["dry"][w].mean(0), drycold=S["dry"][c].mean(0))); print("OUT by elevation"); print(T.groupby("z").mean().round(3).assign(n=T.groupby("z").size()).to_string()); two = [[x for f, x in zip(sorted(glob.glob("nm/**/nm_*.npz", recursive=True)), L) if f"draw{d}" in f] for d in (0, 1)]
+    if all(two):
+        A = [{k: sum(x["S_" + k].astype(np.float64) for x in t) / sum(x["nm"] for x in t)[:, None] for k in ("fog", "dry")} for t in two]; B = [sum(x["U_fog"].astype(np.float64) for x in t) / sum(x["nh"] for x in t)[..., None] for t in two]; hi = z >= 600
+        for k in ("fog", "dry"): d = (A[0][k] - A[1][k])[:, hi]; print("OUT two sets of days,", k, "z >= 600 m: monthly standard error of the mean of both %.4f (share %.3f), r between pixels by month" % (np.sqrt((d ** 2).mean()) / 2, S[k][:, hi].mean()), [round(float(np.corrcoef(A[0][k][m][hi], A[1][k][m][hi])[0, 1]), 3) for m in range(12)], "half-year error %.4f" % (np.sqrt(((d[w].mean(0)) ** 2).mean()) / 2))
+        d = (B[0] - B[1])[..., hi]; print("OUT two sets of days, by half-year and hour: standard error %.4f" % (np.sqrt((d ** 2).mean()) / 2))
+    print("OUT dry above fog", int((S["dry"] > S["fog"] + 1e-6).sum()), "not finite", int((~np.isfinite(S["fog"])).sum()))
+    st = pd.concat([pd.read_pickle(G1("p6/**/st.pkl")), pd.read_pickle(G1("p5/**/st.pkl"))]).drop_duplicates("s"); o = pd.concat([pd.read_pickle(G1("t5/**/new.pkl"))[["s", "t", "any", "dry"]], pd.read_pickle(G1("f6/**/any_pred.pkl"))[["s", "t", "any", "dry"]]]).drop_duplicates(["s", "t"]); o["mon"] = (o.t + pd.Timedelta("9h")).dt.month
     for s in ("47821099999", "47818099999", "47690099999", "47751099999", "47894099999", "47622099999"):
         v = st[st.s == s].iloc[0]; d = np.hypot((G.la - v.lat) * 111.2, (G.lo - v.lon) * 91); k = np.flatnonzero(d <= 2.5); k = k[np.argmin(abs(z[k] - v.e) + 60 * d.to_numpy()[k])]; m = o[o.s == s].groupby("mon")[["any", "dry"]].mean(); print("OUT at", v["name"], "station %.0f m, pixel %.0f m" % (v.e, z[k]), "fog obs %.3f map %.3f, months r %.2f; without rain obs %.3f map %.3f, r %.2f" % (m["any"].mean(), S["fog"][:, k].mean(), np.corrcoef(m["any"], S["fog"][m.index - 1, k])[0, 1], m["dry"].mean(), S["dry"][:, k].mean(), np.corrcoef(m["dry"], S["dry"][m.index - 1, k])[0, 1]), "| obs", (100 * m["any"]).round(0).astype(int).tolist(), "map", (100 * S["fog"][:, k]).round(0).astype(int).tolist())
     R = {"大雪山": (142.4, 143.3, 43.2, 43.9), "日高": (142.5, 143.0, 42.3, 42.9), "早池峰": (141.3, 141.7, 39.4, 39.7), "飯豊・朝日": (139.5, 140.1, 37.7, 38.4), "日光・尾瀬": (139.1, 139.8, 36.55, 37.1), "北アルプス": (137.3, 138.0, 36.0, 36.8), "南アルプス": (138.0, 138.5, 35.3, 35.9), "白山": (136.6, 137.0, 36.0, 36.3), "大台ヶ原・大峰": (135.8, 136.2, 34.0, 34.4), "大山": (133.4, 133.7, 35.3, 35.45), "剣山": (133.9, 134.4, 33.7, 34.0), "石鎚": (133.0, 133.5, 33.6, 33.95), "祖母・大崩": (131.25, 131.65, 32.6, 32.95), "九州山地": (130.9, 131.4, 32.1, 32.75), "霧島": (130.75, 131.0, 31.8, 32.0), "屋久島": (130.35, 130.72, 30.2, 30.48)}; mean = {k: v.mean(0) for k, v in S.items()}
