@@ -1,0 +1,24 @@
+name: Japan terrain for six fog hours
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/fog6-land.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: fog6-land, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52216988378, pattern: 'glo16-*', merge-multiple: true, path: dem}
+      - run: python -u scripts/fog6land.py
+      - uses: actions/upload-artifact@v4
+        with: {name: fog6land, path: land, retention-days: 30, if-no-files-found: error}
