@@ -1,0 +1,72 @@
+name: Verify and release Kiri RealFog Japan v1.0
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/publish-realjp-v1.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: publish-realjp-v1, cancel-in-progress: false}
+env:
+  MAP_SHA: '76176a7f23e4129a05f14f12607a0d6c084ced74'
+  MAP_RUN: '52513252624'
+  TAG: realfog-japan-v1.0
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 250
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib shapely
+      - name: Check map provenance and wait for all eighteen partitions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$MAP_RUN --jq .head_sha)" = "$MAP_SHA"
+          while true; do
+            state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$MAP_RUN --jq '.conclusion // .status') || { sleep 60; continue; }
+            echo "$state"
+            case "$state" in
+              success) break;;
+              queued|waiting|pending|in_progress|requested) sleep 60;;
+              *) exit 1;;
+            esac
+          done
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52480031137 -n Japan-RealFog-6hours-trial -D old
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: '${{ env.MAP_RUN }}', pattern: 'realjp-*', merge-multiple: true, path: parts}
+      - run: |
+          cp -r release/$TAG .
+          python -u scripts/package_realjp.py
+          (cd "$TAG" && sha256sum -c SHA256SUMS)
+          sha256sum -c "$TAG.zip.sha256"
+          mkdir dist
+          cp "$TAG.zip" "$TAG.zip.sha256" "$TAG/comparison.csv" dist/
+      - uses: actions/upload-artifact@v4
+        with: {name: realjp-verified, path: dist, if-no-files-found: error, retention-days: 90}
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: realjp-verified, path: dist}
+      - name: Publish only after verifying draft assets
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c "$TAG.zip.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Kiri RealFog Japan v1.0 | 全国の霧頻度・季節別6時刻（1991–2020年）" --notes-file ../docs/REALFOG_JAPAN_V1.md "$TAG.zip" "$TAG.zip.sha256" comparison.csv
+          mkdir check
+          gh release download "$TAG" -D check --pattern "*"
+          for f in "$TAG.zip" "$TAG.zip.sha256" comparison.csv; do cmp "$f" "check/$f"; done
+          test "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          gh release edit "$TAG" --draft=false --latest=false
+          gh release view "$TAG" --json url,isDraft,isPrerelease,assets
