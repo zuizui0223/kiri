@@ -1,0 +1,22 @@
+name: Annual hourly humidity and wind for mountain habitat
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/ravineyear.py','.github/workflows/ravineyear.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio requests
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51756742815, name: p2-layers, path: lay16}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52451583542, name: wetcontrols, path: precision}
+      - run: python -u scripts/ravineyear.py
+      - uses: actions/upload-artifact@v4
+        with: {name: ravineyear, path: year, retention-days: 7, if-no-files-found: error}
