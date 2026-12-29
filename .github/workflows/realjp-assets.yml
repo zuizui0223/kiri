@@ -1,0 +1,35 @@
+name: Publish the verified RealFog Japan v1.0 archive
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/realjp-assets.yml']
+permissions: {contents: write, actions: read}
+env:
+  TAG: realfog-japan-v1.0
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: realjp-verified, run-id: 52513731448, github-token: '${{ github.token }}', path: dist}
+      - working-directory: dist
+        run: |
+          echo "e05f7bc9781eb555f3f3a9c5a9a2fbdf9b7b081cdaef5d60af3283bceaa24dc3  $TAG.zip" | sha256sum -c -
+          sha256sum -c "$TAG.zip.sha256"
+          unzip -q "$TAG.zip"
+          (cd "$TAG" && sha256sum -c SHA256SUMS)
+          cmp comparison.csv "$TAG/comparison.csv"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
+          test "$(gh api repos/$GH_REPO/branches/$GITHUB_REF_NAME --jq .commit.sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" --draft --target "$GITHUB_REF_NAME" --title "Kiri RealFog Japan v1.0 | 全国の霧頻度・季節別6時刻（1991–2020年）" -F ../docs/REALFOG_JAPAN_V1.md
+          gh release upload "$TAG" "$TAG.zip" "$TAG.zip.sha256" comparison.csv
+          mkdir check
+          gh release download "$TAG" -D check --pattern "*"
+          for f in "$TAG.zip" "$TAG.zip.sha256" comparison.csv; do cmp "$f" "check/$f"; done
+          test "$(gh api repos/$GH_REPO/branches/$GITHUB_REF_NAME --jq .commit.sha)" = "$GITHUB_SHA"
+          gh release edit "$TAG" --draft=false --latest=false
+          gh release view "$TAG" --json url,isDraft,isPrerelease,assets
