@@ -46,8 +46,8 @@ jp=json.load(open('jp.json'))
 pref={int(f['properties']['id']):shape(f['geometry']) for f in jp['features']}
 land=shapely.union_all([shapely.make_valid(pref[i]) for i in range(40,47)])
 D=D[shapely.contains_xy(land,D.lon.values,D.lat.values)].copy()
-for s in ['warm','cold']:
- with rasterio.open(next(Path('fog').rglob('*_'+s+'_500m.tif'))) as src:
+for s,label in [('warm','may-oct'),('cold','nov-apr')]:
+ with rasterio.open(next(Path('fog').rglob('*_'+label+'_500m.tif'))) as src:
   assert src.descriptions[1:]==('03 JST','09 JST','12 JST','15 JST','21 JST')
   v=np.stack(list(src.sample(zip(D.lon,D.lat))))
   D[s+'Day']=v[:,2:5].mean(1)

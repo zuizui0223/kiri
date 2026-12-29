@@ -28,6 +28,7 @@ jobs:
           gh run download 52466800269 -n lichenlight -D light
           gh run download 52468291527 -n realfog-kyushu-trial -D fog
           curl -fsSL --retry 3 https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson -o jp.json
+          test $(git hash-object jp.json) = 9c99104618a3f1718e493da163e487dbf2ef3c95
           mkdir env && cp panels/*/*.csv extras/*/*.csv env/
           test $(ls env/*.csv|wc -l) -eq 24
       - run: python -u scripts/kyfoghab.py
