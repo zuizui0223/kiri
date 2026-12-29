@@ -24,5 +24,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: 'cloudline-r-${{ matrix.no }}', path: rd, retention-days: 90, if-no-files-found: error}
       - run: |
-          cp sh/* out/ && cd out && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Sheets for reading, camera ${{ matrix.no }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
-# only the view of the pose
+          cp sh/* rd/* out/ && cd out && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Sheets for reading, camera ${{ matrix.no }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
+# features to the results branch

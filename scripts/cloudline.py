@@ -133,4 +133,34 @@ def read(no):
     Path("rd").mkdir(exist_ok=True); np.savez_compressed(f"rd/{no}.npz", t=T.to_numpy().astype("datetime64[m]"), ids=ids, npx=npx, rho=rho, amp=amp, bright=br, clear=clear, nref=nref); print("OUT read", no, "photographs", n, "patches", len(ids), "median rho", np.nanmedian(rho).round(3), "amp", np.nanmedian(amp).round(3), "bright<45", int((br < 45).sum()))
 
 
+
+def truth():
+    """Readings by eye -> hidden (1) or seen (0) per patch; 25 m around the cloud edge is left out."""
+    L = pd.read_csv("data/cloudline_labels.csv"); o = []
+    for r in L.itertuples():
+        for s, v in ((1, r.left), (2, r.middle), (3, r.right)):
+            if pd.notna(v): o.append((r.cam, r.id, pd.to_datetime(str(r.time), format="%Y%m%d%H%M"), s, float(v)))
+    return pd.DataFrame(o, columns=["cam", "id", "t", "sec", "base"])
+
+
+def long(no):
+    x = np.load(G1(f"**/{no}.npz")); n, m = x["rho"].shape; D = pd.DataFrame(dict(cam=no, t=np.repeat(x["t"], m), pid=np.tile(x["ids"], n), rho=x["rho"].ravel(), amp=x["amp"].ravel(), bright=np.repeat(x["bright"], m))); D["t"] = D.t.astype("datetime64[ns]"); D["sec"], D["h"] = D.pid // 100, (D.pid % 100) * 50 + 25; return D
+
+
+FEAT = ["rho", "lamp"]
+
+
+def calib(cams="60"):
+    """The rule for 'hidden' from the even-numbered readings, checked on the odd-numbered ones."""
+    import joblib
+    from sklearn.linear_model import LogisticRegression
+    Y = truth(); C = [int(c) for c in cams.split(",")]; D = pd.concat([long(c) for c in C], ignore_index=True); D["lamp"] = np.log(np.clip(D.amp, .02, 3)); M = D.merge(Y, on=["cam", "t", "sec"]); M["y"] = np.where(M.base == 0, 1, np.where(M.base == 9999, 0, (M.h > M.base).astype(int))); M["ok"] = (M.base.isin([0, 9999])) | (abs(M.h - M.base) > 25); M = M[M.rho.notna()]; tr = M[(M.id % 2 == 0) & M.ok]; f = LogisticRegression(C=10).fit(tr[FEAT], tr.y); print("OUT rule: hidden if", dict(zip(FEAT, f.coef_[0].round(2))), "constant %.2f" % f.intercept_[0], "patches", len(tr)); D["p"] = np.nan; k = D.rho.notna(); D.loc[k, "p"] = f.predict_proba(D.loc[k, FEAT])[:, 1]; M["p"] = f.predict_proba(M[FEAT])[:, 1]
+    def edge(g): h, q = g.h.to_numpy(), (g.p > .5).to_numpy(); c = np.r_[h - 25, h.max() + 25]; e = [((q & (h < a)) | (~q & (h > a))).sum() for a in c]; a = c[int(np.argmin(e))]; return 0. if a <= h.min() - 25 else 9999. if a >= h.max() + 25 else a
+    for c in C:
+        for nm, m in (("fitted half", M.id % 2 == 0), ("checked half", M.id % 2 == 1)):
+            g = M[m & M.ok & (M.cam == c)]; q = g.p > .5; a = (q == g.y).mean(); po = a; pe = q.mean() * g.y.mean() + (1 - q.mean()) * (1 - g.y.mean()); e = M[m & (M.cam == c)].groupby(["id", "sec"]).apply(lambda x: pd.Series(dict(auto=edge(x), eye=x.base.iloc[0], lo=x.h.min() - 25, hi=x.h.max() + 25))); cl = lambda v: np.clip(np.where(v == 0, e.lo, np.where(v == 9999, e.hi, v)), e.lo, e.hi); d = abs(cl(e.auto) - cl(e.eye)); part = (e.eye > e.lo) & (e.eye < e.hi); print("OUT", c, nm, "patches", len(g), "hidden by eye %.3f auto %.3f" % (g.y.mean(), q.mean()), "agreement %.3f kappa %.3f" % (a, (po - pe) / (1 - pe)), "| cloud edge: photographs x sectors", len(e), "median difference %.0f m, 90%% %.0f m" % (d.median(), d.quantile(.9)), "| where the edge is on the slope (n %d) median %.0f m" % (part.sum(), d[part].median() if part.any() else np.nan))
+        w = M[M.ok & (M.cam == c) & ((M.p > .5) != M.y)]; print("OUT wrong", c, w.groupby("id").size().to_dict())
+    Path("cb").mkdir(exist_ok=True); joblib.dump(f, "cb/rule.joblib"); D.to_pickle("cb/patches.pkl"); return D, M
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
