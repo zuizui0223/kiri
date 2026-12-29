@@ -46,9 +46,13 @@ idx=(T.hour==18)&T.month.isin(range(5,11))
 ts=T[idx]
 assert len(ts)==90
 fog=X[idx,0]
-def at(h):return X[T.get_indexer(ts+pd.Timedelta(hours=h-18))]
+def at(h):
+ ix=T.get_indexer(ts+pd.Timedelta(hours=h-18))
+ assert (ix>=0).all()
+ return X[ix]
 mid=(at(12)+at(15))/2
-temp,vpd=mid[1],mid[2]
+temp,vpd=mid[:,1],mid[:,2]
+assert temp.shape==vpd.shape==fog.shape==(90,len(g))
 high=np.zeros_like(temp,dtype=bool)
 for m in range(5,11):
  k=ts.month==m
@@ -64,9 +68,9 @@ def center(x):
 d['hotShare']=high.mean(0)
 d['warmT']=temp.mean(0)
 d['warmV']=vpd.mean(0)
-d['stressNight']=(high*at(21)[2]).mean(0)
+d['stressNight']=(high*at(21)[:,2]).mean(0)
 d['sameDay']=(center(high)*center(fog)).mean(0)
-d['relief']=(center(high)*center(fog)*np.maximum(vpd-at(21)[2],0)).mean(0)
+d['relief']=(center(high)*center(fog)*np.maximum(vpd-at(21)[:,2],0)).mean(0)
 d['joint']=(high*fog).mean(0)
 d['seasonOnly']=d.joint-d.sameDay
 assert np.isfinite(d.values).all()

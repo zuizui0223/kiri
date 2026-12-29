@@ -2,7 +2,7 @@ name: Same-day heat, evening fog and night VPD transfer
 on:
   push:
     branches: ['analysis/realfog-japan-hours']
-    paths: ['.github/workflows/fog6-event.yml']
+    paths: ['.github/workflows/fog6-event.yml','scripts/fog6event.py','scripts/fog6transfer.py']
 permissions: {contents: read, actions: read}
 concurrency: {group: fog6-event, cancel-in-progress: true}
 env:
