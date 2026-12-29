@@ -19,4 +19,14 @@ def probe():
     for n in CAM: r = get(f"view_new.php?no={n}"); r.encoding = r.apparent_encoding; t = strip(r.text); print("OUT cam", n, r.status_code, re.findall(r"camera_img/[^\"' ]+", t)[:2], re.findall(r"maps\.gsi\.go\.jp/[^\"' ]+", t)[:1], re.findall(r"画像取得日時[^<]{0,40}", t)[:1])
 
 
+def probe2():
+    """How the archive pages ask for past images."""
+    for v in ("day", "mon", "year"):
+        r = get(f"view_{v}.php?no=60"); r.encoding = "utf-8"; t = re.sub(r"(?s)<option.*?</option>|<head>.*?</head>", "", r.text); t = re.sub(r"\s+", " ", t); k = t.find("view_year.php"); print("OUT ==", v, len(t)); print("OUT", t[k:k + 5200]); print("OUT src", re.findall(r'<script[^>]*src="([^"]+)"', r.text))
+    r = get("view_day.php?no=60"); r.encoding = "utf-8"
+    for u in re.findall(r'<script[^>]*src="([^"]+)"', r.text):
+        if "jquery" in u.lower() or "bootstrap" in u.lower() or "google" in u: continue
+        q = get(u.lstrip("./") if not u.startswith("http") else u); print("OUT JS", u, len(q.text), re.sub(r"\s+", " ", q.text)[:2500])
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
