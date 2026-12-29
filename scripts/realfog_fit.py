@@ -91,4 +91,19 @@ def moisture(D, g):
         h = q[q.s.isin(F)]; print("OUT W", tgt, "correlation with low cloud share %.2f, with fog share %.2f (all); at foggy stations %.2f, %.2f" % (q.y.corr(q.low), q.y.corr(q.fog), h.y.corr(h.low), h.y.corr(h.fog)))
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(fit=fit)[c](*a)
+
+def cams():
+    """The models of `fit` on the summits seen by the cameras of Kyushu, 21-28 December 2026 (never used in the fit)."""
+    import joblib, camera as cm, contact_camera as cc
+    from sklearn.metrics import roc_auc_score as auc
+    g = pd.read_pickle(glob.glob("cs/**/st.pkl", recursive=True)[0]); g["s"] = g.s.astype(str); F = sorted(glob.glob("rc/**/x_*.npz", recursive=True)); L = [dict(np.load(f)) for f in F]; X = {k: np.concatenate([x[k] for x in L]) for k in L[0] if k != "s"}; D = features(X, g); g["elev"] = g.e / 1000; g["above"] = (g.e - g.zm) / 1000; g["pos"] = (g.e - g.zlo) / (g.zhi - g.zlo); D = D.merge(g[["s", "name", "elev", "above", "pos"]], on="s"); K = cm.table(); K["t"] = (pd.to_datetime([f"2026-12-{q:02d}" for q in K.day]) + pd.to_timedelta(K.hour - 9, unit="h")).astype("datetime64[ns]"); D["t"] = D.t.astype("datetime64[ns]"); W = K[K.state < 9].merge(D.rename(columns={"name": "m", "low": "lowx"}), on=["m", "t"], how="left", suffixes=("_c", "")); y = (W.state > 0).astype(int).to_numpy(); print("OUT camera hours", len(W), "mountains", W.m.nunique(), "in cloud %.3f" % y.mean(), "slots", len(X["t"]), "with satellite", int(W.e3.notna().sum()), "with ERA5", int(W.rh.notna().sum())); M = joblib.load(glob.glob("fo/**/models.joblib", recursive=True)[0]); rng = np.random.default_rng(0); dy = W.day.to_numpy(); ix = {d: np.flatnonzero(dy == d) for d in np.unique(dy)}; bs = [np.concatenate([ix[d] for d in rng.choice(list(ix), len(ix))]) for _ in range(2000)]; R = {}
+    def rep(n, p, w):
+        yy = y[w]; q = np.full(len(W), np.nan); q[w] = p; b = [auc(y[i][np.isfinite(q[i])], q[i][np.isfinite(q[i])]) for i in bs if 0 < y[i][np.isfinite(q[i])].mean() < 1]; h = pd.DataFrame(dict(m=W.m[w], y=yy, p=p)).groupby("m").agg(n=("y", "size"), y=("y", "mean"), p=("p", "mean")); late = w & (W.hour.to_numpy() >= 11); print("OUT cams", n, "n", int(w.sum()), "AUC %.3f (%.3f to %.3f)" % (auc(yy, p), *np.quantile(b, [.025, .975])), "11-15 h %.3f" % auc(y[late], q[late]), "mean %.3f against %.3f (fully hidden %.3f)" % (p.mean(), yy.mean(), (W.state[w] == 2).mean()), "mountains: rank r %.2f, r %.2f, mean abs difference %.3f" % (h.y.corr(h.p, method="spearman"), h.y.corr(h.p), abs(h.y - h.p).mean()), "kappa at .3 %.2f at .5 %.2f" % (cc.kap(yy, p >= .3), cc.kap(yy, p >= .5))); return h
+    for (n, k), m in M.items():
+        c = SETS[n]; w = W[c].notna().all(axis=1).to_numpy()
+        if w.sum() > 50: R[n, k] = rep(f"{n} {k}", m.predict_proba(W.loc[w, c].to_numpy(float))[:, 1], w)
+    w = W.e3.notna().to_numpy(); rep("kiri low cloud class", (W.sat[w] == 1).astype(float).to_numpy(), w)
+    for q in R: print("OUT by mountain", q); print(R[q].round(2).to_string())
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(fit=fit, cams=cams)[c](*a)
