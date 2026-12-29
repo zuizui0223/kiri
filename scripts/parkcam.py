@@ -2,7 +2,7 @@
 import re, sys, time
 from pathlib import Path
 import requests
-B = "https://www.sizenken.biodic.go.jp/"; H = {"User-Agent": "kiri research (github.com/zuizui0223/kiri; one connection, slow)"}; PAUSE = 3
+B = "https://www.sizenken.biodic.go.jp/"; H = {"User-Agent": "kiri research (github.com/zuizui0223/kiri; one connection, slow)"}; PAUSE = 1
 CAM = {58: "Nekodake", 59: "Kirishima", 60: "Yakushima", 101: "Mimata", 103: "Yakushima from Kuchinoerabu", 68: "Karasugasen", 85: "Norikura", 91: "Gassan", 80: "Bandai"}
 
 
@@ -54,6 +54,49 @@ def sample():
         for k, t in enumerate(T): S.paste(t, (k % 4 * w, k // 4 * h))
         S.save(f"pc/{no}.jpg", quality=80); print("OUT size", size, len(T), flush=True)
     Path("pc/SOURCE.txt").write_text("出典：「インターネット自然研究所 国立公園・野生生物ライブ映像」（環境省生物多様性センター）https://www.sizenken.biodic.go.jp/ を縮小・並べて作成（zuizui0223/kiri）\n")
+
+
+POS = {60: (30.304434, 130.57124), 58: (32.843614, 131.147853), 59: (31.946017, 130.844218), 101: (33.119797, 131.229501)}; YEARS = {60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
+
+
+def collect(no):
+    """Every third day at 9, 12, 15 h (and 6, 18 h in May-August), one connection (docs/CLOUDLINE_PLAN.md)."""
+    import io
+    from PIL import Image
+    no = int(no); P = Path(f"pc/{no}"); P.mkdir(parents=True, exist_ok=True); t0 = time.time(); bad = n = 0; log = []
+    for y in YEARS[no]:
+        for m in range(1, 13):
+            for h in ((6, 9, 12, 15, 18) if 5 <= m <= 8 else (9, 12, 15)):
+                try: U = month(no, y, m, h)
+                except requests.RequestException: bad += 1; time.sleep(20); continue
+                D = {}
+                for u in U:
+                    k = re.search(r"/(\d{4})/(\d\d)/(\d\d)/\D*(\d{12})", u)
+                    if k and int(k[1]) == y and int(k[2]) == m and int(k[3]) % 3 == 1 and int(k[4][8:10]) == h: D.setdefault(k[3], (k[4], u))
+                for d, (ts, u) in sorted(D.items()):
+                    if time.time() - t0 > 5.3 * 3600 or bad > 60: break
+                    try: r = get(u); im = Image.open(io.BytesIO(r.content)).convert("RGB")
+                    except Exception: bad += 1; time.sleep(5); continue
+                    log.append((ts, *im.size)); im = im.resize((960, round(960 * im.size[1] / im.size[0])), Image.LANCZOS); im.save(P / f"{ts}.jpg", quality=88); n += 1
+        print("OUT", no, y, "images", n, "failed", bad, "minutes %.0f" % ((time.time() - t0) / 60), flush=True)
+    import collections; print("OUT sizes", collections.Counter((a[0][:4], a[1], a[2]) for a in log)); (P / "sizes.txt").write_text("\n".join(",".join(map(str, a)) for a in log))
+
+
+def dem():
+    """10 m elevation (GSI tiles, zoom 14) within about 9 km of each camera."""
+    import io, math
+    import numpy as np
+    from PIL import Image
+    Path("pd").mkdir(exist_ok=True)
+    for no, (la, lo) in POS.items():
+        f = lambda a, o: ((o + 180) / 360 * 2 ** 14, (1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * 2 ** 14); d = .085; x0, y0 = map(int, f(la + d, lo - d / .85)); x1, y1 = map(int, f(la - d, lo + d / .85)); Z = np.full(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.nan, np.float32)  # noqa: E731
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                r = requests.get(f"https://cyberjapandata.gsi.go.jp/xyz/dem_png/14/{x}/{y}.png", timeout=60); time.sleep(.2)
+                if r.status_code != 200: continue
+                a = np.asarray(Image.open(io.BytesIO(r.content)).convert("RGB")).astype(np.int64); v = a[..., 0] * 65536 + a[..., 1] * 256 + a[..., 2]; Z[(y - y0) * 256:(y - y0 + 1) * 256, (x - x0) * 256:(x - x0 + 1) * 256] = np.where(v == 2 ** 23, np.nan, np.where(v < 2 ** 23, v, v - 2 ** 24) * .01)
+        np.savez_compressed(f"pd/dem{no}.npz", z=np.nan_to_num(Z * 10, nan=-9999).astype(np.int16), x0=x0, y0=y0); print("OUT dem", no, Z.shape, "max %.0f" % np.nanmax(Z), "missing %.3f" % np.isnan(Z).mean(), flush=True)
+    Path("pd/DEM_SOURCE.txt").write_text("国土地理院 標高タイル（基盤地図情報数値標高モデル10 m）を加工して作成（zuizui0223/kiri）\n")
 
 
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
