@@ -1,0 +1,57 @@
+name: Wet morning light after rehydration in 100 to 500 m fern pairs
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/wetlightcompare.yml','scripts/wetlightbudget.py','scripts/wetlightprep.py','scripts/wetlightscore.py','scripts/wetlightcheck.py']
+permissions: {contents: read, actions: read}
+concurrency: {group: wetlightcompare, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: ${{ github.token }}
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '3'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numba numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib shapely
+      - run: python scripts/wetlightcheck.py
+      - run: |
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52466712409 -n realfog-fit3 -D f2
+          gh run download 52466712409 -n realfog-p3 -D p3
+          gh run download 52466460600 -n scalepairs -D match
+          gh run download 52466693123 -n lichenbands -D both
+          gh run download 52466693123 -n lichenwarm -D summer
+          gh run download 52466626124 -p 'scalegeo-*' -D panels
+          gh run download 52466800269 -p 'lichenscale-*' -D extras
+          gh run download 52466800269 -n lichenlight -D light
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson -o jp.json
+          test $(git hash-object jp.json) = 9c99104618a3f1718e493da163e487dbf2ef3c95
+          mkdir env && cp panels/*/*.csv extras/*/*.csv env/
+          test $(ls env/*.csv|wc -l) -eq 24
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52479455057, pattern: 'jp6-e-*', merge-multiple: true, path: ex}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52501248053, pattern: 'lwd-*', merge-multiple: true, path: leaf}
+      - run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52502589833 --jq .status)" = completed ]; do sleep 20; done
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52502589833 --jq .conclusion)" = success
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52502589833, pattern: 'dryyear-*', merge-multiple: true, path: year}
+      - run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52504729767 --jq .status)" = completed ]; do sleep 30; done
+          gh run download 52504729767 -n microterrain -D .
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52504399555 --jq .status)" = completed ]; do sleep 30; done
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52504399555 --jq .conclusion)" = success
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52504399555, pattern: 'microera-*', merge-multiple: true, path: multi}
+      - run: python -u scripts/wetlightprep.py
+      - run: python -u scripts/wetlightscore.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: wetlightcompare, path: out, retention-days: 90, if-no-files-found: error}
