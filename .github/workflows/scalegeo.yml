@@ -1,0 +1,24 @@
+name: Local forest structure and terrain across distance bands
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/scalegeo.py','.github/workflows/scalegeo.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  geo:
+    strategy: {fail-fast: false, matrix: {part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests numpy pandas rasterio pyproj scipy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52466460600 --jq .status)" = completed ]; do sleep 10; done
+          gh run download 52466460600 -n scalepairs -D match
+      - run: python -u scripts/scalegeo.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'scalegeo-${{ matrix.part }}', path: env, retention-days: 3, if-no-files-found: error}
