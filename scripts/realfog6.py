@@ -85,4 +85,14 @@ def lomo():
     A, _ = r2.table(); A = A[(A.set == "train") & ~A.s.isin(r2.KY)].reset_index(drop=True); f = A.groupby("s").fog.mean(); S = sorted(set(f.index[f >= .03]) | {s for s in f.index if s.startswith("47") and len(s) > 6 and s[:3] in ("474", "475", "476", "477", "478", "479")}); print("OUT left-out models for", len(S), A.groupby("s").name.first()[S].tolist()); tw = {"466910", "466930"}; M = Parallel(n_jobs=4)(delayed(r2.train)(A[~A.s.isin(tw if s in tw else {s})]) for s in S); Path("f8").mkdir(exist_ok=True); joblib.dump(dict(zip(S, M)), "f8/lomo.joblib")
 
 
+
+def cap():
+    """A2: the direct fit for fog without rain, never above the fog itself (with the offset in Japan, estimated without the mountain tested)."""
+    from realfog5 import JP
+    from scipy.optimize import brentq
+    A = pd.read_pickle(G1("f6/**/any_pred.pkl")).rename(columns={"p0": "a0"}); A = A.merge(pd.read_pickle(G1("f6/**/dry_pred.pkl"))[["s", "t", "p0"]].rename(columns={"p0": "d0"}), on=["s", "t"]).reset_index(drop=True); J = A.s.isin(JP); A["top"] = A.a0; w = 1 / A.groupby("s")["any"].transform("size")
+    for s in JP: k = J & (A.s != s); o = brentq(lambda c: float((w[k] * (si(lo(A.a0[k]) + c) - A["any"][k])).sum()), -3, 3); x = A.s == s; A.loc[x, "top"] = si(lo(A.a0[x]) + o)
+    A["c"] = np.minimum(A.d0, A.top); print("OUT A2 direct above fog: all %.3f, Japan without the offset %.3f, with it %.3f" % ((A.d0 > A.a0).mean(), (A.d0 > A.a0)[J].mean(), (A.d0 > A.top)[J].mean()), "| mean amount taken away where capped %.4f" % (A.d0 - A.c)[A.d0 > A.top].mean()); ll = lambda p: -(A.dry * np.log(np.clip(p, 1e-4, 1)) + (1 - A.dry) * np.log(np.clip(1 - p, 1e-4, 1))); m = pd.DataFrame(dict(s=A.s, f=A["any"], d=ll(A.c) - ll(A.d0))).groupby("s").agg(f=("f", "mean"), n=("f", "size"), d=("d", "mean")); F = m.index[(m.f >= .03) & (m.n >= 300)]; d = m.d[F]; rng = np.random.default_rng(8); ci = np.quantile([rng.choice(d, len(d)).mean() for _ in range(5000)], [.025, .975]); H = A.groupby(["s", "name", "warm"]).agg(o=("dry", "mean"), a=("d0", "mean"), b=("c", "mean"), n=("dry", "size")).reset_index(); h = H[H.s.isin(F) & (H.n >= 150)]; j = H[H.s.isin(JP)]; e = [abs(h.a - h.o).mean(), abs(h.b - h.o).mean(), abs(j.a - j.o).mean(), abs(j.b - j.o).mean()]; print("OUT A2 log loss capped minus direct %+.5f (%+.5f to %+.5f)" % (d.mean(), *ci), "mean abs difference direct %.4f capped %.4f; Japan %.4f %.4f" % tuple(e)); print(j.round(3).to_string()); print("OUT ADOPT A2", bool(ci[1] <= .003 and e[1] <= e[0] + .005 and e[3] <= e[2] + .005))
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
