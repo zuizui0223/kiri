@@ -1,0 +1,59 @@
+name: Japan v1.0 calibration in matched leaf water budgets and morning light
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/jpleaf.yml','scripts/jpleafprep.py','scripts/jpleafscore.py']
+permissions: {contents: read, actions: read}
+concurrency: {group: jpleaf, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: ${{ github.token }}
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '3'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numba numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib shapely
+      - run: python scripts/wetlightcheck.py
+      - run: |
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52466712409 -n realfog-fit3 -D f2
+          gh run download 52466712409 -n realfog-p3 -D p3
+          gh run download 52466460600 -n scalepairs -D match
+          gh run download 52466693123 -n lichenbands -D both
+          gh run download 52466693123 -n lichenwarm -D summer
+          gh run download 52466626124 -p 'scalegeo-*' -D panels
+          gh run download 52466800269 -p 'lichenscale-*' -D extras
+          gh run download 52466800269 -n lichenlight -D light
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson -o jp.json
+          test $(git hash-object jp.json) = 9c99104618a3f1718e493da163e487dbf2ef3c95
+          mkdir env && cp panels/*/*.csv extras/*/*.csv env/
+          test $(ls env/*.csv|wc -l) -eq 24
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52479455057, pattern: 'jp6-e-*', merge-multiple: true, path: ex}
+      - run: |
+          gh release download realfog-japan-v1.0 -p realfog-japan-v1.0.zip
+          echo 'e05f7bc9781eb555f3f3a9c5a9a2fbdf9b7b081cdaef5d60af3283bceaa24dc3  realfog-japan-v1.0.zip' | sha256sum -c -
+          unzip -q realfog-japan-v1.0.zip
+      - run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52502589833 --jq .status)" = completed ]; do sleep 20; done
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52502589833 --jq .conclusion)" = success
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52502589833, pattern: 'dryyear-*', merge-multiple: true, path: year}
+      - run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52504729767 --jq .status)" = completed ]; do sleep 30; done
+          gh run download 52504729767 -n microterrain -D .
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52504399555 --jq .status)" = completed ]; do sleep 30; done
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52504399555 --jq .conclusion)" = success
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52504399555, pattern: 'microera-*', merge-multiple: true, path: multi}
+      - run: python -u scripts/jpleafprep.py
+      - run: python -u scripts/jpleafscore.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: jpleaf, path: out, retention-days: 90, if-no-files-found: error}
