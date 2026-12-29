@@ -185,4 +185,82 @@ def natmap(part, n):
     Path("n7").mkdir(exist_ok=True); np.savez_compressed(f"n7/n7_{int(part):02d}.npz", nm=nm, nh=nh, px=k, **{"S_" + q: v for q, v in S.items()}, **{"U_" + q: v for q, v in U.items()}); print("OUT part", part, "times", int(nm.sum()), "of", len(T), "%.0f s" % (time.time() - t0), "mean fog %.4f dry %.4f" % tuple(S[q].sum() / nm.sum() / N for q in ("fog", "dry")))
 
 
+
+SAT7 = ["nl", "nl_an", "m8", "m8_an", "m8d"]; LAND7 = ["built2", "built10", "water2", "water10", "crop5"]; COL2 = lambda: cols() + SAT7 + LAND7 + ["v11l"]  # noqa: E731
+
+
+def extra():
+    """Night and morning low cloud of kiri V2.2 and land cover (ESA WorldCover 2021) around every land pixel (docs/REALFOG7_PLAN.md, second part)."""
+    import rasterio as rio
+    from scipy.ndimage import uniform_filter
+    from scipy.signal import fftconvolve
+    G = pd.read_pickle(G1("land/**/jp.pkl")).reset_index(drop=True); i, j = G.i.to_numpy().astype(int), G.j.to_numpy().astype(int); land = np.zeros((4400, 5000), np.float32); land[i, j] = 1; o = {}
+    with rio.open(G1("v22/**/kiri_slope_cloud_500m_night.tif")) as f: n = f.read(1).astype(np.float32); n[n == 65535] = np.nan
+    with rio.open(G1("v22/**/kiri_slope_cloud_hourly_500m.tif")) as f: h = f.read([1, 5]).astype(np.float32); h[h == -32768] = np.nan
+    def disk(v, w, km, la):                                                                # weighted mean within km, by bands of latitude
+        r = np.full((4400, 5000), np.nan, np.float32)
+        for b in range(0, 4400, 400): k = np.cos(np.radians(46 - (b + 200) * .005)); ny, nx = int(km / .556) + 1, int(km / (.556 * k)) + 1; y, x = np.mgrid[-ny:ny + 1, -nx:nx + 1]; K = (np.hypot(y * .556, x * .556 * k) <= km).astype(np.float32); a0, a1 = max(b - ny - 1, 0), min(b + 400 + ny + 1, 4400); s = fftconvolve(v[a0:a1] * w[a0:a1], K, mode="same"); c = fftconvolve(w[a0:a1], K, mode="same"); r[b:b + 400] = (s / np.maximum(c, 1e-3))[b - a0:b - a0 + 400]
+        return r
+    def near(v): ok = np.isfinite(v).astype(np.float32); z = np.nan_to_num(v); m = uniform_filter(z, 3) / np.maximum(uniform_filter(ok, 3), 1e-6); return np.where(uniform_filter(ok, 3) > .1, m, np.nan), z, ok
+    for k, v in (("nl", n / 1e4), ("m8", h[0] / 1e4)): m, z, ok = near(v); w = disk(z, ok, 25, None); o[k] = m[i, j]; o[k + "_an"] = (m - w)[i, j]
+    o["m8d"] = o["m8"] - near(h[1] / 1e4)[0][i, j]; C = {c: np.zeros((4400, 5000), np.float32) for c in (40, 50, 80)}; W = np.zeros((4400, 5000), np.float32)
+    def tile(a):
+        la, lo = a; u = f"https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N{la:02d}E{lo:03d}_Map.tif"
+        for q in range(4):
+            try:
+                with rio.open(u) as f: return a, f.read(1, out_shape=(2400, 2400))
+            except rio.errors.RasterioIOError as e:
+                if "404" in str(e) or "not recognized" in str(e) or "does not exist" in str(e): return a, None
+                time.sleep(3)
+        return a, None
+    T = sorted({(int(la // 3 * 3), int(lo // 3 * 3)) for la, lo in zip(G.la[::50], G.lo[::50])}); got = 0
+    with ThreadPoolExecutor(4) as ex:
+        for (la, lo), t in ex.map(tile, T):
+            if t is None: continue
+            got += 1; r0, c0 = int(round((46 - (la + 3)) * 200)), int(round((lo - 122) * 200)); B = {c: (t == c).reshape(600, 4, 600, 4).mean((1, 3)).astype(np.float32) for c in C}; a0, a1, b0, b1 = max(r0, 0), min(r0 + 600, 4400), max(c0, 0), min(c0 + 600, 5000)
+            for c in C: C[c][a0:a1, b0:b1] = B[c][a0 - r0:a1 - r0, b0 - c0:b1 - c0]
+            W[a0:a1, b0:b1] = 1
+    print("OUT land cover tiles", got, "of", len(T), "pixels covered %.4f" % W[i, j].mean())
+    for k, c, km, w in (("built2", 50, 2, land), ("built10", 50, 10, land), ("water2", 80, 2, land), ("water10", 80, 10, land), ("crop5", 40, 5, land)): o[k] = disk(C[c], w, km, None)[i, j]
+    E = pd.DataFrame(o).astype(np.float32); print("OUT missing", E.isna().mean().round(4).to_dict()); print(E.describe().loc[["mean", "min", "max"]].round(3).to_string()); E = E.fillna(E.median()); Path("x7").mkdir(exist_ok=True); E.to_pickle("x7/extra.pkl")
+
+
+def stationpixel(g):
+    """The land pixel used for each station (the same rule as in terr)."""
+    from scipy.spatial import cKDTree
+    G = pd.read_pickle(G1("land/**/jp.pkl")).reset_index(drop=True); d, n = cKDTree(np.c_[G.la * 111.2, G.lo * 91]).query(np.c_[g.lat * 111.2, g.lon * 91], k=20); return n[np.arange(len(g)), np.argmin(abs(G.z.to_numpy()[n] - g.e.to_numpy()[:, None]) + 40 * d, 1)]
+
+
+def table2():
+    """The table of the first part with the added variables and the v1.1 model left out for the stations it was trained on."""
+    import joblib, realfog_fit2 as r2
+    from realfog6 import ramp, lo, si
+    D, g = table(); D = D[D[cols()].notna().all(axis=1)].reset_index(drop=True); E = pd.read_pickle(G1("x7/**/extra.pkl")).iloc[stationpixel(g)].reset_index(drop=True); E["s"] = g.s.to_numpy(); D = D.merge(E, on="s"); p = r2.ens(joblib.load("frozen/models.joblib"), D); L = joblib.load(G1("f8/**/lomo.joblib"))
+    for s, m in L.items():
+        k = (D.s == s).to_numpy()
+        if k.any(): p[k] = r2.ens(m, D[k])
+    D["v11"] = si(lo(p) + ramp(1000 * D.elev.to_numpy(float), "c")); D["v11l"] = lo(D.v11).astype(np.float32); return D, g
+
+
+def fit2(tag="second"):
+    """The locked evaluation once more with the added variables: same learner, blocks, hold-out and gates."""
+    import joblib
+    from scipy.stats import spearmanr
+    from sklearn.metrics import roc_auc_score as auc
+    global cols
+    D, g = table2(); base = cols; new = COL2(); cols = lambda: new; print("OUT rows", len(D), "stations", D.s.nunique(), "variables", len(new), flush=True); st = D.drop_duplicates("s")[["s", "lat", "lon"]].copy(); st["b"] = (st.lat * 111.2 // 100).astype(int) * 1000 + (st.lon * 91 // 100).astype(int); B = np.sort(st.b.unique()); rng = np.random.default_rng(2026); hold = set(rng.choice(B, round(.2 * len(B)), replace=False)); rest = rng.permutation([b for b in B if b not in hold]); fold = {b: k % 5 for k, b in enumerate(rest)}; D["b"] = D.s.map(st.set_index("s").b); H = D.b.isin(hold).to_numpy(); f = D.b.map(fold).to_numpy(); D["p"] = np.nan; print("OUT blocks", len(B), "held out", len(hold), "stations held out", D.s[H].nunique(), flush=True)
+    for k in range(5): te = (f == k) & ~H; M = train(D[~te & ~H]); D.loc[te, "p"] = prob(M, D[te]); print("OUT fold", k, flush=True)
+    def rep(E, tag):
+        S = shares(E, ["fog", "p", "v11"]).merge(E[["s", "b", "coast"]].drop_duplicates(), on="s"); low, basin, sea = S.e < 600, S.pos < .35, np.expm1(S.coast) <= 5; o = {}
+        for nm, m in (("all", S.e > -1), ("below600", low), ("below200", S.e < 200), ("200to600", low & (S.e >= 200)), ("G2", (low & (S.e >= 200)) | (~low & basin)), ("coastal", low & sea), ("inland basin", low & ~sea & basin), ("inland other", low & ~sea & ~basin)):
+            x = S[m]
+            if len(x) < 4: continue
+            o[nm] = dict(n=len(x), mae=abs(x.p - x.fog).mean(), mae11=abs(x.v11 - x.fog).mean(), rho=spearmanr(x.fog, x.p)[0], rho11=spearmanr(x.fog, x.v11)[0], r=x.fog.corr(x.p), r11=x.fog.corr(x.v11), obs=x.fog.mean(), pred=x.p.mean()); print("OUT", tag, nm, {k: round(float(v), 4) for k, v in o[nm].items()})
+        A = np.array([(auc(x.fog, x.p), auc(x.fog, x.v11)) for _, x in E.groupby("s") if x.fog.sum() >= 10]); o["auc"] = A.mean(0); print("OUT", tag, "AUC within a station new %.3f v1.1 %.3f n %d" % (*o["auc"], len(A))); return o, S
+    o, S = rep(D[~H], "CV"); null = abs(S.fog[S.e < 200] - S.fog.median()).mean(); a, b = o["below200"], o["G2"]; g1 = a["r"] >= .6 and a["rho"] >= .6 and a["mae"] <= .75 * null; g2 = b["rho"] >= .5 and b["mae"] < b["mae11"]; g3 = o["auc"][0] > o["auc"][1]; print("OUT GATES G1", bool(g1), "(needs r, rho 0.6 and mean abs difference %.5f)" % (.75 * null), "G2", bool(g2), "G3", bool(g3)); fm = lambda q: [(n_, round(100 * a_, 1), round(100 * b_, 1)) for n_, a_, b_ in zip(q.name, q.fog, q.p)]; x = S.assign(d=S.p - S.fog)  # noqa: E731
+    print("OUT foggiest (observed, new; %)", fm(x.sort_values("fog", ascending=False).head(16))); print("OUT most missed", fm(x.sort_values("d").head(8)), "most false", fm(x.sort_values("d").tail(8))); y = D[~H].groupby("jst")[["fog", "p"]].mean(); print("OUT by hour", (100 * y).round(2).to_dict("index")); z = D[~H].groupby(["s", "mon"])[["fog", "p", "v11"]].mean().reset_index(); q = z.groupby("s").filter(lambda v: v.fog.mean() > .01).groupby("s"); print("OUT months within a foggy station: r new %.2f, v1.1 %.2f" % (q.apply(lambda v: v.fog.corr(v.p)).mean(), q.apply(lambda v: v.fog.corr(v.v11)).mean())); Path("g9").mkdir(exist_ok=True)
+    if g1 and g2 and g3: M = train(D[~H]); D.loc[H, "p"] = prob(M, D[H]); h, Sh = rep(D[H], "HELD OUT"); r = Sh.fog.corr(Sh.p); md = S.fog.median(); print("OUT HELD OUT all: r %.3f rho %.3f mean abs difference %.5f median only %.5f ->" % (r, spearmanr(Sh.fog, Sh.p)[0], abs(Sh.p - Sh.fog).mean(), abs(Sh.fog - md).mean()), bool(r >= .5 and abs(Sh.p - Sh.fog).mean() < abs(Sh.fog - md).mean())); print("OUT held out stations", fm(Sh.sort_values("fog", ascending=False).head(12)))
+    D.loc[:, ["s", "t", "name", "e", "pos", "jst", "mon", "fog", "dry", "p", "v11", "b"]].assign(hold=H).to_pickle("g9/pred.pkl"); joblib.dump(dict(fog=train(D), dry=train(D, "dry"), cols=new), "g9/low2.joblib"); cols = base
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
