@@ -159,7 +159,7 @@ def prep2():
 
 
 def slots(part, n):
-    a = [d + pd.Timedelta(hours=h) for d in pd.date_range("2023-08-01", "2025-08-31", freq="4D") for h in (0, 12, 18)]; b = [d + pd.Timedelta(hours=h) for d in pd.date_range("1991-01-01", "2022-12-31", freq="12D") for h in H5]; return sorted(a + b)[int(part)::int(n)]
+    a = [d + pd.Timedelta(hours=h) for d in pd.date_range("2023-08-01", "2025-08-31", freq="4D") for h in (0, 12, 18)]; b = [d + pd.Timedelta(hours=h) for d in pd.date_range("1991-01-01", "2022-12-31", freq="4D") for h in H5]; return sorted(a + b)[int(part)::int(n)]
 
 
 def columns(part, n):
@@ -169,7 +169,7 @@ def columns(part, n):
     def one(a):
         t, (k, v, pl) = a
         for r in range(4):
-            try: x = np.asarray(ds[v].sel(time=np.datetime64(t)).values, np.float32); return (x[lv][:, ei, ej].T, x[lv][:, bi, bj]) if pl else (x[ei, ej], x[bi, bj])
+            try: x = np.asarray(ds[v].sel(time=np.datetime64(t)).values, np.float32); return (x[lv][:, ei, ej].T.copy(), x[lv][:, bi, bj].copy()) if pl else (x[ei, ej].copy(), x[bi, bj].copy())
             except Exception as e: err = e; time.sleep(3)  # noqa: BLE001
         print("OUT ERAFAIL", t, k, str(err)[:60], flush=True); return None
     S, B, K = {k: [] for k, _, _ in V}, {k: [] for k, _, _ in V}, []
