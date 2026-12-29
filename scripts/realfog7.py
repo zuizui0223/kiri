@@ -138,4 +138,51 @@ def fit():
     joblib.dump(train(D), "f9/low.joblib"); joblib.dump(train(D, "dry"), "f9/lowdry.joblib"); D[["s", "t", "name", "e", "pos", "jst", "mon", "fog", "dry", "p", "v11", "b"]].assign(hold=H).to_pickle("f9/pred.pkl")
 
 
+
+def final():
+    """The fixed specification on every row, for the maps. No score is computed here: the locked evaluation is scripts/rf7validate.py."""
+    import joblib
+    D, _ = table(); D = D[D[cols()].notna().all(axis=1)].reset_index(drop=True); print("OUT rows", len(D), "stations", D.s.nunique(), flush=True); Path("f9").mkdir(exist_ok=True); joblib.dump(dict(fog=train(D), dry=train(D, "dry")), "f9/low.joblib"); print("OUT trained")
+
+
+def blend(z, pos):
+    """Share of the lowland and basin model: 1 below 500 m or deep in a basin, 0 above 700 m on slopes and tops, linear between (docs/REALFOG7_PLAN.md)."""
+    return np.clip(np.maximum((700 - z) / 200, (.45 - pos) / .2), 0, 1)
+
+
+def natmap(part, n):
+    """Fog and fog without rain on all land pixels where the lowland model has a share, sums by month and by half-year and hour (same days as v1.1, first set)."""
+    import joblib, realfog as r, realfog6 as r6, realfog_fit2 as r2, xarray as xr
+    G = pd.read_pickle(G1("land/**/jp.pkl")).reset_index(drop=True); T7 = pd.read_pickle(G1("t7/**/land7.pkl")).reset_index(drop=True); k = np.flatnonzero(blend(G.z.to_numpy(float), G.pos.to_numpy(float)) > 0); G, T7 = G.iloc[k].reset_index(drop=True), T7.iloc[k].reset_index(drop=True); M = joblib.load("f9/low.joblib"); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lo = ds.latitude.values, ds.longitude.values; lv = [list(ds.level.values).index(v) for v in r.LV]; I, J = np.flatnonzero((la >= 23.75) & (la <= 46.5)), np.flatnonzero((lo >= 121.5) & (lo <= 147.5)); bi, bj = slice(I[0], I[-1] + 1), slice(J[0], J[-1] + 1); la, lo = la[bi], lo[bj]; y, x = (la[0] - G.la.to_numpy()) * 4, (G.lo.to_numpy() - lo[0]) * 4; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = (y - i).astype(np.float32), (x - j).astype(np.float32); nc = len(lo); ix = [i * nc + j, i * nc + j + 1, (i + 1) * nc + j, (i + 1) * nc + j + 1]; W = [(1 - fy) * (1 - fx), (1 - fy) * fx, fy * (1 - fx), fy * fx]; z = G.z.to_numpy(float); K = G[[f"k{v}" for v in range(18)]].to_numpy(np.float32); H = {q: np.asarray(v, np.float32) for q, v in shape(T7, z).items()}; plat, plon = G.la.to_numpy(float), G.lo.to_numpy(float); T = r6.mapslots()[int(part)::int(n)]; V = [*((q, v, 0, 0) for q, v in r.SL.items()), *((q, v, 1, 0) for q, v in r.PL.items()), *((q, v, 0, h) for q, (v, h) in EXTRA.items())]; pool = ThreadPoolExecutor(10); N = len(G); S = {q: np.zeros((12, N), np.float32) for q in ("fog", "dry")}; U = {q: np.zeros((2, 8, N), np.float32) for q in ("fog", "dry")}; nm, nh = np.zeros(12), np.zeros((2, 8)); t0 = time.time(); print("OUT pixels", N, flush=True)
+    def rd(a):
+        t, (q, v, pl, h) = a
+        for u in range(4):
+            try:
+                d = np.asarray(ds[v].sel(time=np.datetime64(t - pd.Timedelta(hours=h))).values, np.float32); d = d[lv][:, bi, bj].copy() if pl else d[bi, bj].copy()
+                if q == "sst":                                                             # nearest sea cell within 3 cells, as at the stations
+                    o = d.copy()
+                    for a_ in range(1, 4):
+                        for y_ in range(-a_, a_ + 1):
+                            for x_ in range(-a_, a_ + 1): m = ~np.isfinite(o); o[m] = np.roll(d, (-y_, -x_), (0, 1))[m]
+                    d = o
+                return d
+            except Exception as e: err = e; time.sleep(3)  # noqa: BLE001
+        print("OUT ERAFAIL", t, q, str(err)[:60], flush=True); return None
+    for c, t in enumerate(T):
+        R = list(pool.map(rd, [(t, v) for v in V]))
+        if any(q is None for q in R): continue
+        X = {}
+        for (q, *_), d in zip(V, R): X["e_" + q] = np.nan_to_num(d, nan=9e3) if q == "cbh" else np.where(np.isfinite(d), d, R[0]) if q == "sst" else d
+        P = {"fog": np.empty(N, np.float32), "dry": np.empty(N, np.float32)}
+        for a in range(0, N, 200000):
+            s_ = slice(a, a + 200000); ii, ww = [v[s_] for v in ix], [v[s_] for v in W]; Y = {}
+            for q, d in X.items(): d = d.reshape(-1, d.shape[-2] * d.shape[-1]); o = sum(d[:, b_] * w for b_, w in zip(ii, ww)); Y[q] = o.T if o.shape[0] > 1 else o[0]
+            f = r2.era(Y, z[s_]); f["zs"] = zsurf(Y); m = met({q: v[None] for q, v in Y.items()}, {"zs": f["zs"][None]}, z[s_], plat[s_], plon[s_], [t]); D = pd.DataFrame({**{q: np.asarray(v, np.float32) for q, v in f.items() if q != "zs"}, **{q: np.asarray(v, np.float32)[0] for q, v in m.items()}, **{q: v[s_] for q, v in H.items()}}); D["elev"], D["above"], D["pos"] = G.elev.to_numpy()[s_], G.above.to_numpy()[s_], G.pos.to_numpy()[s_]; D["lift"], D["rise"] = r2.wind(D.u.to_numpy(float), D.v.to_numpy(float), K[s_][:, :16], K[s_][:, 16], K[s_][:, 17], z[s_])
+            for q in P: P[q][s_] = prob(M[q], D)
+        P["dry"] = np.minimum(P["dry"], P["fog"]); jst = t + pd.Timedelta("9h"); mo, se, h = jst.month - 1, int(5 <= jst.month <= 10), H8.index(t.hour); nm[mo] += 1; nh[se, h] += 1
+        for q in P: S[q][mo] += P[q]; U[q][se, h] += P[q]
+        if c % 10 == 0: print("TIME", c, "of", len(T), "%.0f s" % (time.time() - t0), "bad", int((~np.isfinite(P["fog"])).sum()), flush=True)
+    Path("n7").mkdir(exist_ok=True); np.savez_compressed(f"n7/n7_{int(part):02d}.npz", nm=nm, nh=nh, px=k, **{"S_" + q: v for q, v in S.items()}, **{"U_" + q: v for q, v in U.items()}); print("OUT part", part, "times", int(nm.sum()), "of", len(T), "%.0f s" % (time.time() - t0), "mean fog %.4f dry %.4f" % tuple(S[q].sum() / nm.sum() / N for q in ("fog", "dry")))
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
