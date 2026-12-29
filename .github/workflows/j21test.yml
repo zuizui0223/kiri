@@ -1,0 +1,50 @@
+name: National V2.1 paired evaluation - summer winter
+on:
+  push:
+    branches: ['analysis/japan-v21-validation']
+    paths: ['.github/workflows/j21test.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: j21test, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  GH_REPO: '${{ github.repository }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  GDAL_CACHEMAX: '400'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - name: Await paired inputs
+        run: |
+          for i in $(seq 1 80); do
+            ready=1
+            for line in '52425223148 j21-winter 1' '52424622625 ref- 16' '52425553813 height- 16'; do
+              read id pre n <<< "$line"
+              count=$(gh api "repos/$GH_REPO/actions/runs/$id/artifacts?per_page=100" --jq "[.artifacts[] | select(.name|startswith(\"$pre\"))]|length")
+              echo "$pre $count of $n"
+              if [ "$count" -ne "$n" ]; then ready=0; fi
+            done
+            if [ "$ready" -eq 1 ]; then exit 0; fi
+            sleep 20
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52335208188, name: 'slope-cloud-v2.1', path: z20, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52424987055, name: 'j21-summer', path: maps, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52425223148, name: 'j21-winter', path: maps, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52424622625, pattern: 'ref-*', path: ref, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52425553813, pattern: 'height-*', path: height, merge-multiple: true}
+      - run: python -u -W ignore scripts/j21score.py summer winter
+      - uses: actions/upload-artifact@v4
+        with: {name: 'j21test', path: eval, if-no-files-found: error, retention-days: 90}
