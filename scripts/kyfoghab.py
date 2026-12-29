@@ -138,8 +138,56 @@ for (tax,season,setting),p in P.groupby(['taxon','season','setting']):
              same=sum(a.parent.values==b.parent.values),dz=h.dz.median())
    counts.append(info)
    if len(h)>=6 and h.block.nunique()>=3:score(h,info,a,b,fog,cloud)
+# Post hoc sensitivity at 500 m to 2 km.
+p=P.query("taxon=='fern' and setting=='forest' and band==1")
+v=D.dropna(subset=C+['warmDay','coldDay','warmNight','coldNight']+sum(groups,[]))
+p=p[p.case.isin(v.index)&p.control.isin(v.index)]
+for k,q in enumerate(sorted(p.block.unique())):
+ h=p[p.block!=q]
+ score(h,dict(taxon='fern',season='both',setting='forest',variant='omit'+str(k),band=1,n=len(h),blocks=h.block.nunique(),same=0,dz=h.dz.median()),D.loc[h.case],D.loc[h.control],['warmDay','warmNight','coldDay','coldNight'],['S','W'])
 for key,rows in [('coverage',counts),('models',results),('delta',deltas)]:
  t=pd.DataFrame(rows)
  t.to_csv(out/(key+'.csv'),index=False,float_format='%.8g')
  if rows and key!='models':
   print(t.query("variant=='all'"+(" and model=='Full' and ref=='V22'" if key=='delta' else '')).round(4).to_string(index=False))
+
+# Recheck public Usnea records, retaining only aggregate counts.
+import requests,time
+def query(url,**params):
+ for delay in [1,3,10]:
+  time.sleep(delay)
+  try:
+   r=requests.get(url,params=params,timeout=35)
+   r.raise_for_status()
+   return r.json()
+  except requests.RequestException:pass
+ raise RuntimeError(url)
+rows=[]
+for source in ['GBIF','iNat']:
+ n=0
+ for page in range(1,51):
+  if source=='GBIF':
+   j=query('https://api.gbif.org/v1/occurrence/search',country='JP',taxonKey=2605982,hasCoordinate='true',hasGeospatialIssue='false',decimalLatitude='30.1,34.4',decimalLongitude='128.9,132.4',limit=300,offset=n)
+  else:
+   j=query('https://api.inaturalist.org/v1/observations',taxon_id=67747,swlat=30.1,swlng=128.9,nelat=34.4,nelng=132.4,geo='true',quality_grade='research,needs_id',captive='false',per_page=200,page=page)
+  for item in j['results']:
+   if source=='GBIF':
+    if item.get('genus')!='Usnea' or item.get('informationWithheld') or item.get('dataGeneralizations'):continue
+    lat,lon,u=item['decimalLatitude'],item['decimalLongitude'],item.get('coordinateUncertaintyInMeters')
+   else:
+    if item.get('obscured') or item.get('geoprivacy') in ['private','obscured'] or not item.get('location'):continue
+    lat,lon=map(float,item['location'].split(','))
+    u=item.get('positional_accuracy')
+   if shapely.contains_xy(land,lon,lat):rows.append((source,lat,lon,u or 0))
+  n+=len(j['results'])
+  if n>=j.get('count',j.get('total_results',0)) or not j['results']:break
+ print('QUERY',source,n)
+u=pd.DataFrame(rows,columns=['source','lat','lon','unc'])
+u['fine']=np.floor((46-u.lat)*1000)*30000+np.floor((u.lon-122)*1000)
+u['block']=np.floor(u.lat*2)*1000+np.floor(u.lon*2)
+summ=[]
+for name,h in [('GBIF',u[u.source=='GBIF']),('iNat',u[u.source=='iNat']),('pooled',u)]:
+ v=h[h.unc.gt(0)&h.unc.le(100)]
+ summ.append(dict(source=name,public_rows=len(h),precise_rows=len(v),unique_fine=v.fine.nunique(),half_degree=v.block.nunique()))
+print('AUDIT',summ)
+pd.DataFrame(summ).to_csv(out/'audit.csv',index=False)
