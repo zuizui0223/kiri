@@ -37,7 +37,8 @@ jobs:
             until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq .status)" = completed ]; do sleep 20; done
           done
           gh run download 52451583542 -n wetcontrols -D precision
-          gh run download 52451666020 -p 'wetera-*' -D met --merge
+          gh run download 52451666020 -p 'wetera-*' -D downloads
+          mkdir met && cp downloads/*/m*.npz met/
           test $(ls met/m*.npz | wc -l) -eq 12
       - run: python -u scripts/wettest.py
       - uses: actions/upload-artifact@v4

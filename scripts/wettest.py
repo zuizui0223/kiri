@@ -137,6 +137,10 @@ for season,cols in [('both',['S','W']),('summer',['S']),('winter',['W'])]:
    K=['gap','contact','spell','dry']
    base=low+cols
    M={'V22':base,'joint':base+feat(K),'physical':low+feat(K),'flat':base+feat(K[:3]+['flat'])}
+   # Gap differences duplicate elevation within a parent. Check dropping this column
+   # and compare slope drying with forcing at the exact parent-cell mean height.
+   M['unique']=base+feat(K[1:])
+   M['iso_dry']=base+feat(['iso'])
    for k in K:M[k]=base+feat([k])
    for yr in ['23','24']:M['joint'+yr]=base+feat(K,yr)
    if tol==10 and setting in ['observed','forest']:
