@@ -42,4 +42,27 @@ def test():
     Path("t5").mkdir(exist_ok=True); N.assign(p=r2.ens(MF, N), pd_=r2.ens(MD, N)).to_pickle("t5/new.pkl")
 
 
+
+def train5(A):
+    """The four models of the third stage; every station has the same weight, and every hour of the day the same weight within a station."""
+    import realfog_fit as rf, realfog_fit2 as r2
+    h = A.t.dt.hour; w = 1 / A.groupby([A.s, h]).fog.transform("size").to_numpy() / h.groupby(A.s).transform("nunique").to_numpy(); w *= len(A) / w.sum(); return {(n, k): rf.fitp(k, A[r2.COL[n]].to_numpy(float), w, A.fog.to_numpy(), A[r2.COL[n]].to_numpy(float)[:5])[0] for n, k in r2.MODELS}
+
+
+def refit(y):
+    """New fit with the unused and the older Japanese stations against the frozen way of fitting, both out of sample (y: any | dry)."""
+    import joblib, realfog4 as r4, realfog_fit as rf, realfog_fit2 as r2
+    from joblib import Parallel, delayed
+    from sklearn.metrics import roc_auc_score as auc
+    O, _ = r2.table(); O = r4.wx(O); O = O[(O.set == "train") & ~O.s.isin(r2.KY)]; O["any"] = (O.vis < 1000).astype(int); O["dry"] = ((O.vis < 1000) & ~O.wet).astype(int); E, g = table(); c = ["s", "t", "name", "warm", "mon", "jst", "any", "dry", *r2.COL["ET"]]; A = pd.concat([O[c].assign(src="a"), E[c].assign(src="b")], ignore_index=True).drop_duplicates(["s", "t"]).reset_index(drop=True); A["fog"] = A[y]; A["src"] = np.where(A.s.isin(O.s.unique()) & (A.src == "a"), "a", "b"); grp = A.s.replace("466930", "466910").to_numpy(); old = (A.src == "a").to_numpy(); print("OUT rows", len(A), "stations", A.s.nunique(), "from the third stage", int(old.sum()), "share", round(A.fog.mean(), 4), flush=True)
+    def one(s): te = grp == s; return s, r2.ens(r2.train(A[old & ~te]), A[te]), r2.ens(train5(A[~te]), A[te])
+    R = Parallel(n_jobs=4)(delayed(one)(s) for s in np.unique(grp)); p0, p1 = np.zeros(len(A)), np.zeros(len(A))
+    for s, u, v in R: p0[grp == s], p1[grp == s] = u, v
+    A["p0"], A["p1"] = p0, p1; ll = lambda p: -(A.fog * np.log(np.clip(p, 1e-4, 1)) + (1 - A.fog) * np.log(np.clip(1 - p, 1e-4, 1))); A["l0"], A["l1"] = ll(p0), ll(p1); m = A.groupby("s").agg(name=("name", "first"), fog=("any", "mean"), n=("fog", "size"), l0=("l0", "mean"), l1=("l1", "mean")); F = m.index[(m.fog >= .03) & (m.n >= 300)]; d = (m.l1 - m.l0)[F]; rng = np.random.default_rng(6); q = np.quantile([rng.choice(d, len(d)).mean() for _ in range(5000)], [.025, .975]); print("OUT", y, "foggy stations", len(F), "log loss new minus frozen %+.4f (%+.4f to %+.4f), better at %d" % (d.mean(), *q, int((d < 0).sum())), "| all stations %+.4f" % (m.l1 - m.l0).mean()); c1 = q[1] < 0; H = A.groupby(["s", "name", "warm"]).agg(o=("fog", "mean"), p0=("p0", "mean"), p1=("p1", "mean"), n=("fog", "size")).reset_index(); j = H[H.s.isin(JP) & (H.n >= 150)]; e0, e1 = abs(j.p0 - j.o).mean(), abs(j.p1 - j.o).mean(); print("OUT", y, "Japan, mean abs difference frozen %.3f new %.3f" % (e0, e1)); print(j.round(3).to_string()); k = H[H.s.isin(F) & (H.n >= 150)]; AU = {t: np.mean([auc(A.fog[A.s == s], A[t][A.s == s]) for s in F]) for t in ("p0", "p1")}
+    for t in ("p0", "p1"): w = (abs(k[t] - k.o) <= .03) | (k[t] / k.o.clip(lower=1e-6)).between(1 / 1.5, 1.5); print("OUT", y, dict(p0="frozen way", p1="new")[t], "AUC %.3f r %.3f mean abs difference %.3f bias %+.3f within %.3f n %d" % (AU[t], k.o.corr(k[t]), abs(k[t] - k.o).mean(), (k[t] - k.o).mean(), w.mean(), len(k)))
+    B = A[old].reset_index(drop=True); fs = B.groupby("s")["any"].mean(); r, _, _ = rf.score(B, B.p1.to_numpy(), list(fs.index[fs >= .03])); lim = (.08, .85) if y == "any" else (.05, .85); r1 = r["auc"] >= lim[1] and r["r_fog"] >= .8 and r["mae"] <= lim[0] and (r["within"] >= .75 or y == "dry"); print("OUT", y, "R1 with the new fit", {a_: round(float(v), 3) for a_, v in r.items()}, bool(r1)); ok = []
+    for s in r2.KY: x = A[A.s == s]; v = x.groupby("warm")[["fog", "p1"]].mean(); mm = x.groupby("mon")[["fog", "p1"]].mean(); au = auc(x.fog, x.p1); rc = mm.fog.corr(mm.p1); g2 = (abs(v.p1 - v.fog) <= (.05 if y == "any" else .03)).all() and au >= (.85 if y == "any" else .8) and (rc >= .8 or y == "dry"); ok.append(bool(g2)); print("OUT", y, x.name.iloc[0], "hours", len(x), "AUC %.3f months r %.2f" % (au, rc), v.round(3).to_dict("index"), "by hour", x.groupby("jst")[["fog", "p1"]].mean().round(3).to_dict("index"), ok[-1])
+    print("OUT ADOPT", y, "loss", bool(c1), "Japan", bool(e1 < e0), "R1-R3", bool(r1), ok, "->", bool(c1 and e1 < e0 and r1 and all(ok))); Path("f6").mkdir(exist_ok=True); joblib.dump(train5(A), f"f6/{y}.joblib"); A.drop(columns=r2.COL["ET"]).to_pickle(f"f6/{y}_pred.pkl")
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
