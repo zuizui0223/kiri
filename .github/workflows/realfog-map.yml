@@ -1,0 +1,63 @@
+name: Real fog, trial map of Kyushu 1991-2020
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog-map.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: realfog-map, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  pix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 51727407577, name: sj-px, path: p}
+      - run: python -u -W ignore scripts/realfog_fit2.py pix
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-k2, path: k2, retention-days: 90, if-no-files-found: error}
+  map:
+    needs: pix
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-k2, path: k2}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52459797027, name: 'realfog-e-${{ matrix.p }}', path: ex}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52466712409, name: realfog-fit3, path: f2}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52466712409, name: realfog-p3, path: p3}
+      - run: python -u -W ignore scripts/realfog_fit2.py kymap ${{ matrix.p }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-km-${{ matrix.p }}', path: km, retention-days: 90, if-no-files-found: error}
+  merge:
+    needs: map
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-k2, path: k2}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog-km-*', path: km}
+      - run: python -u -W ignore scripts/realfog_fit2.py kymerge
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-kyushu-trial, path: out, retention-days: 90, if-no-files-found: error}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/kyushu_real_fog_trial.png /tmp/o/ && git checkout --orphan results/realfog-trial && git rm -rfq . && cp /tmp/o/* . && git add kyushu_real_fog_trial.png && git commit -qm "Trial picture of real fog in Kyushu (not confirmed by independent data)" && git push -qf origin results/realfog-trial
