@@ -1,0 +1,35 @@
+name: Kyushu fog by day and night vs Kiri V2.2
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/kyfoghab.py','.github/workflows/kyfoghab.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy pyproj rasterio shapely
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 52466626124 52466800269; do
+            until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$id --jq .status)" = completed ]; do sleep 15; done
+          done
+          gh run download 52466460600 -n scalepairs -D match
+          gh run download 52466693123 -n lichenbands -D both
+          gh run download 52466693123 -n lichenwarm -D summer
+          gh run download 52466626124 -p 'scalegeo-*' -D panels
+          gh run download 52466800269 -p 'lichenscale-*' -D extras
+          gh run download 52466800269 -n lichenlight -D light
+          gh run download 52468291527 -n realfog-kyushu-trial -D fog
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson -o jp.json
+          mkdir env && cp panels/*/*.csv extras/*/*.csv env/
+          test $(ls env/*.csv|wc -l) -eq 24
+      - run: python -u scripts/kyfoghab.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyfoghab, path: out, if-no-files-found: error}
