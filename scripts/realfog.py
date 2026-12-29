@@ -48,4 +48,81 @@ def inventory():
     g[["z", "zm", "zlo", "zhi", "z1"]] = T; g["above"] = g.e - g.zm; g["pos"] = (g.e - g.zlo) / (g.zhi - g.zlo).clip(lower=1); g.to_pickle("rf/st.pkl"); k = g[(g.zhi - g.zlo >= 300) & ((g.above >= 100) | (g.fog >= .05))].sort_values("fog", ascending=False); print("OUT hill or foggy", len(k)); print(k.drop(columns=["last"]).round(2).to_string()); a = g[g.above >= 150]; print("OUT well above surroundings", len(a), "with fog >= 3 %", int((a.fog >= .03).sum()), a.CTRY.value_counts().to_dict())
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory)[c](*a)
+
+TW = {"466910": (25.1826, 121.5297, 837.6), "466930": (25.1621, 121.5445, 607.1), "467530": (23.5082, 120.8132, 2413.4), "467550": (23.4876, 120.9595, 3844.8), "467650": (23.8813, 120.9081, 1017.5)}
+LV = (500, 550, 600, 650, 700, 750, 800, 850, 875, 900, 925, 950, 975, 1000)
+SL = {"t2m": "2m_temperature", "d2m": "2m_dewpoint_temperature", "lcc": "low_cloud_cover", "cbh": "cloud_base_height", "blh": "boundary_layer_height", "sp": "surface_pressure", "tp": "total_precipitation", "u10": "10m_u_component_of_wind", "v10": "10m_v_component_of_wind", "mcc": "medium_cloud_cover", "hcc": "high_cloud_cover"}
+PL = {"t": "temperature", "q": "specific_humidity", "z": "geopotential", "cc": "fraction_of_cloud_cover", "lw": "specific_cloud_liquid_water_content"}
+
+
+def place(lat, lon, e):
+    """The published position moved to the nearest DEM cell within 3 km that has the station's elevation (or the highest cell when the DEM is lower)."""
+    import rasterio as rio, stewartia_species as ss
+    from rasterio.windows import from_bounds
+    r = .03; k = np.cos(np.radians(lat)); L = []
+    for la in {int(np.floor(lat - r)), int(np.floor(lat + r))}:
+        for lo in {int(np.floor(lon - r / k)), int(np.floor(lon + r / k))}:
+            try:
+                with rio.open(ss.glo90(lo, la)) as f: w = from_bounds(max(lon - r / k, lo), max(lat - r, la), min(lon + r / k, lo + 1), min(lat + r, la + 1), f.transform); z = f.read(1, window=w); tr = f.window_transform(w)
+            except Exception: continue  # noqa: BLE001
+            i, j = np.indices(z.shape); L.append(np.stack([z.ravel(), tr.f + (i.ravel() + .5) * tr.e, tr.c + (j.ravel() + .5) * tr.a]))
+    z, y, x = np.concatenate(L, 1); d = np.hypot((y - lat) * 111.2, (x - lon) * 111.2 * k); g = d <= 3; z, y, x, d = z[g], y[g], x[g], d[g]; c = abs(z - e) <= 15; n = np.flatnonzero(c)[np.argmin(d[c])] if c.any() else np.argmax(z) if e > z.max() else np.argmin(abs(z - e)); return float(y[n]), float(x[n]), float(z[n]), float(d[n])
+
+
+def prep():
+    from mountain_truth import CODIS, codis_block, _val
+    import requests
+    g = pd.read_pickle(glob.glob("rf/**/st.pkl", recursive=True)[0]); o = pd.read_pickle(glob.glob("rf/**/obs.pkl", recursive=True)[0]); g = g[(g.la.between(21.9, 41)) & (g.lo >= 102) & (g.zhi - g.zlo >= 300)].reset_index()[["s", "STATION NAME", "CTRY", "la", "lo", "e"]].rename(columns={"STATION NAME": "name"}); g = pd.concat([g, pd.DataFrame([dict(s=k, name="TW" + k, CTRY="TW", la=v[0], lo=v[1], e=v[2]) for k, v in TW.items()])], ignore_index=True); P = [place(r.la, r.lo, r.e) for r in g.itertuples()]; g[["lat", "lon", "zd", "moved"]] = P; T = [terrain(r.lat, r.lon) for r in g.itertuples()]; g[["z", "zm", "zlo", "zhi", "z1"]] = T
+    def month(a):
+        s, p = a; ses = requests.Session(); ses.headers.update({"Referer": CODIS + "/StationData", "Origin": CODIS}); return [dict(s=s, t0=b.get("DataTime"), vis=1000 * _val(b, "Visibility", "Instantaneous"), rh=_val(b, "RelativeHumidity", "Instantaneous"), rain=_val(b, "Precipitation", "Accumulation")) for b in codis_block(ses, s, p.year, p.month, 1)]
+    with ThreadPoolExecutor(3) as ex: C = pd.DataFrame([r for x in ex.map(month, [(s, p) for s in TW for p in pd.period_range("2023-08", "2025-08", freq="M")]) for r in x])
+    print("OUT Taiwan reports", len(C), "example time", C.t0.iloc[:2].tolist()); tt = pd.to_datetime(C.t0, errors="coerce"); C["t"] = (tt.dt.tz_convert("UTC").dt.tz_localize(None) if tt.dt.tz is not None else tt - pd.Timedelta("8h")); C["tt"] = np.nan
+    o = pd.concat([o[o.s.isin(g.s)][["s", "t", "vis", "ww", "aw", "tt", "td"]], C[["s", "t", "vis", "rh", "rain"]]], ignore_index=True); w = o[o.vis.notna() & o.t.dt.hour.isin([3, 6]) & (o.t >= "2023-08-01") & (o.t < "2025-09-01")].drop_duplicates(["s", "t"]); f = w.assign(fog=w.vis < 1000, warm=(w.t + pd.Timedelta("8h")).dt.month.between(5, 10)).groupby(["s", "warm"]).fog.agg(["size", "mean"]).unstack(); g = g.set_index("s"); g["n"] = w.groupby("s").size(); g["fog_c"], g["fog_w"] = f[("mean", False)], f[("mean", True)]; g = g[g.n >= 250].reset_index(); Path("ps").mkdir(exist_ok=True); g.to_pickle("ps/st.pkl"); w[w.s.isin(g.s)].to_pickle("ps/obs.pkl"); print("OUT stations", len(g), "hours", len(w)); print(g.assign(rel=g.zhi - g.zlo, pos=(g.e - g.zlo) / (g.zhi - g.zlo), above=g.e - g.zm)[["name", "CTRY", "e", "zd", "moved", "rel", "pos", "above", "n", "fog_c", "fog_w"]].sort_values("fog_w", ascending=False).round(2).to_string())
+
+
+def extract(month, hours="3,6"):
+    """Himawari-9 patches and ERA5 columns at the stations, one month."""
+    import re, xarray as xr, sat_contact as sc, slope_japan as sj, slope_v1 as sv
+    from satpy import Scene
+    from datetime import datetime, timezone
+    g = pd.read_pickle(glob.glob("ps/**/st.pkl", recursive=True)[0]); sc.H9 = sv.B[9]; R0, C0 = sj.nav(g.lat.to_numpy(), g.lon.to_numpy(), g.e.to_numpy()); T_ = pd.read_csv(next(Path("geo").rglob("geo_offsets.csv"))); T_ = T_[T_.sat == 9]; T_["m"] = T_.month.str[5:].astype(int); p = pd.Period(month, "M"); T = [datetime(p.year, p.month, d, h, tzinfo=timezone.utc) for d in range(1, p.days_in_month + 1) for h in map(int, hours.split(","))]; ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); ei = [abs(ds.latitude.values - y).argmin() for y in g.lat]; ej = [abs(ds.longitude.values - x).argmin() for x in g.lon]; lv = [list(ds.level.values).index(v) for v in LV]; tmp = Path("tmp"); tmp.mkdir(exist_ok=True); X = []
+    k3, k2 = np.arange(-7, 8), np.arange(-2, 3)
+    def sat(t):
+        x = T_[(T_.hour == t.hour) & (T_.m == t.month)]; dr, dc = (x.drow.mean() / 4, x.dcol.mean() / 4) if len(x) else (0, 0); R, C = R0 + dr, C0 + dc; ks = [k for k in sc.s3_keys(f"AHI-L1b-FLDK/{t:%Y/%m/%d/%H%M}/") if re.search(r"_B0(3_FLDK_R05|5_FLDK_R20|7_FLDK_R20)_S0(2|3)10\.DAT|_B1(3|5)_FLDK_R20_S0(2|3)10\.DAT", k)]
+        if len(ks) != 10: raise IOError(f"L1b files {len(ks)}")
+        def dl(k): r = sc.get(f"{sc.H9}/{k}"); q = tmp / Path(k).name; q.write_bytes(r.content); return str(q)
+        with ThreadPoolExecutor(5) as ex: fs = list(ex.map(dl, ks))
+        s = Scene(reader="ahi_hsd", filenames=fs); s.load(["B03", "B05", "B07", "B13", "B15"]); r0, r1, c0, c1 = int(R.min()) - 5, int(R.max()) + 6, int(C.min()) - 5, int(C.max()) + 6; o = {}; mu = np.maximum(sj.cosz(t, g.lat.to_numpy(), g.lon.to_numpy()), .1); o["mu"] = mu.astype(np.float32)
+        for b in ("B03", "B05", "B07", "B13", "B15"):
+            f = 4 if b == "B03" else 1; q = s[b]; y0 = 0 if q.shape[0] == 5500 * f else 550 * f; a = np.asarray(q[r0 * f - y0:r1 * f - y0, c0 * f:c1 * f].values, np.float32)
+            i, j = (np.round((v + .5) * f - .5).astype(int) for v in (R, C)); k = k3 if f == 4 else k2; o[b] = a[(i[:, None, None] + k[None, :, None]) - r0 * f, (j[:, None, None] + k[None, None, :]) - c0 * f]
+        for q in fs: Path(q).unlink()
+        import fsspec, h5py
+        keys = sc.s3_keys(f"AHI-L2-FLDK-Clouds/{t:%Y/%m/%d/%H%M}/"); i, j = np.round(R).astype(int), np.round(C).astype(int)
+        for prod, vs in {"CMSK": ["CloudMask"], "CPHS": ["CloudPhase"], "CHGT": ["CldTopHght", "CldTopTemp"]}.items():
+            kk = [x for x in keys if f"AHI-{prod}_" in x or dict(CMSK="CLOUD_MASK", CPHS="CLOUD_PHASE", CHGT="CLOUD_HEIGHT")[prod] in x]
+            if not kk: continue
+            with fsspec.filesystem("http", block_size=2 ** 20, skip_instance_cache=True).open(f"{sc.H9}/{kk[0]}") as fh, h5py.File(fh) as f:
+                for v in vs:
+                    if v in f: a = np.asarray(f[v][r0:r1, c0:c1], np.float32); o[v] = a[(i[:, None, None] + k2[None, :, None]) - r0, (j[:, None, None] + k2[None, None, :]) - c0]
+        return o
+    def era(t):
+        o = {}
+        def f(a):
+            n, v, pl = a
+            for k in range(4):
+                try: x = ds[v].sel(time=np.datetime64(t.replace(tzinfo=None))); return n, (np.asarray(x.values, np.float32)[lv][:, ei, ej].T if pl else np.asarray(x.values, np.float32)[ei, ej])
+                except Exception as e: err = e; time.sleep(3)  # noqa: BLE001
+            print("OUT ERAFAIL", t, n, str(err)[:60]); return n, np.full((len(g), len(LV)) if pl else len(g), np.nan, np.float32)
+        with ThreadPoolExecutor(3) as ex: o = dict(ex.map(f, [*((n, v, 0) for n, v in SL.items()), *((n, v, 1) for n, v in PL.items())]))
+        return o
+    K = None; t0 = time.time()
+    for t in T:
+        try:
+            with ThreadPoolExecutor(2) as ex: a, b = ex.submit(sat, t), ex.submit(era, t); o = {**a.result(), **{"e_" + k: v for k, v in b.result().items()}}
+        except Exception as e: print("OUT FAIL", t, type(e).__name__, str(e)[:100], flush=True); continue  # noqa: BLE001
+        o["t"] = t.replace(tzinfo=None); X.append(o); print("TIME", t, "%.0f" % (time.time() - t0), flush=True)
+    N = sorted(set().union(*(x.keys() for x in X)) - {"t"}); ref = {n: next(x[n] for x in X if n in x) for n in N}; Path("rx").mkdir(exist_ok=True); np.savez_compressed(f"rx/x_{month}.npz", t=np.array([x["t"] for x in X], "datetime64[s]"), s=g.s.to_numpy().astype(str), **{n: np.stack([x.get(n, np.full_like(ref[n], np.nan)) for x in X]).astype(np.float32) for n in N}); print("OUT", month, len(X), "of", len(T), {n: ref[n].shape for n in N})
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract)[c](*a)
