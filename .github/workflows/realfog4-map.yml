@@ -1,0 +1,59 @@
+name: Daytime fog with the satellite, trial map of Kyushu 2020-2026
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog4-map.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: realfog4-map, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download 52437077734 -p 'kb-*' -D kb
+      - run: python -u -W ignore scripts/realfog4.py clear
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-clear, path: ck, retention-days: 90, if-no-files-found: error}
+  map:
+    needs: clear
+    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026], p: [0, 1, 2]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: realfog-clear, path: ck}
+      - run: |
+          gh run download 52468291527 -n realfog-k2 -D k2; gh run download 52481643329 -n realfog-day -D f5; gh run download 52466712409 -n realfog-p3 -D p3
+          gh run download 52478794484 -p 'realfog-ed-*' -D ed; gh run download 51727407577 -n sj-px -D p; gh run download 52437077734 -n kb-${{ matrix.y }} -D kb; gh run download 51883493812 -n hh-${{ matrix.y }} -D hh
+      - run: python -u -W ignore scripts/realfog4.py daymap ${{ matrix.y }} ${{ matrix.p }} 3
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog-day-${{ matrix.y }}-${{ matrix.p }}', path: dm, retention-days: 90, if-no-files-found: error}
+  merge:
+    needs: map
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download 52468291527 -n realfog-k2 -D k2
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog-day-*', path: dm}
+      - run: python -u -W ignore scripts/realfog4.py daymerge
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-kyushu-daytime-trial, path: out, retention-days: 90, if-no-files-found: error}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/*.png /tmp/o/ && git fetch -q origin results/realfog-trial && git checkout -q -f -B results/realfog-trial FETCH_HEAD && cp /tmp/o/*.png . && git add *.png && git commit -qm "Trial picture of daytime fog with the satellite in Kyushu (not confirmed by independent data)" && git push -q origin results/realfog-trial

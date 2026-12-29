@@ -137,4 +137,29 @@ def daymap(year, part, n):
     Path("dm").mkdir(exist_ok=True); np.savez_compressed(f"dm/dm_{year}_{part}.npz", S=S.astype(np.float32), N=N.astype(np.int16), i=G.i.to_numpy(), j=G.j.to_numpy()); print("OUT", year, part, "slots", used, "of", len(sel), "mean without %.4f with %.4f" % tuple(S.sum((1, 2, 3, 4)) / N.sum()))
 
 
+
+REG = {"Yakushima": (30.2, 30.48, 130.35, 130.72), "Kirishima": (31.8, 32.0, 130.75, 131.0), "Aso-Kuju": (32.75, 33.2, 130.95, 131.4), "Unzen": (32.68, 32.85, 130.15, 130.4), "Kyushu mountains": (32.1, 32.75, 130.9, 131.4), "Sobo-Okue": (32.6, 32.95, 131.25, 131.65), "Hiko": (33.4, 33.6, 130.8, 131.0), "Sefuri": (33.35, 33.5, 130.2, 130.5), "Tara": (32.9, 33.05, 130.0, 130.2), "Osumi": (31.0, 31.5, 130.7, 131.1)}
+
+
+def daymerge():
+    """Trial daytime map with the satellite; how much of the difference between slopes of one height comes back on other days."""
+    import rasterio as rio, slope_japan as sj, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    from rasterio.transform import from_origin
+    from scipy.stats import spearmanr
+    L = [np.load(f) for f in sorted(glob.glob("dm/**/dm_*.npz", recursive=True))]; S, N = sum(x["S"].astype(float) for x in L), sum(x["N"].astype(int) for x in L); G = pd.read_pickle(G1("k2/**/pix.pkl")); G = G.set_index(G.i.astype(int) * 10000 + G.j.astype(int)).loc[L[0]["i"].astype(int) * 10000 + L[0]["j"].astype(int)].reset_index(drop=True); P = S / np.maximum(N, 1)[None]; P = np.where((N >= 60)[None], P, np.nan); H = P.mean(3); T = S.sum(1) / np.maximum(N.sum(0), 1)[None]; T = np.where((N.sum(0) >= 120)[None], T, np.nan).mean(2); print("OUT files", len(L), "hours by season and hour (median pixel)", np.median(N.sum(0), -1).tolist(), "missing pixels %.4f" % np.isnan(T[1]).any(0).mean()); z = G.z.to_numpy(); b = pd.cut(G.z, [-10, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 2000]); q = pd.DataFrame(dict(z=b, cold0=T[0, 0], cold=T[1, 0], warm0=T[0, 1], warm=T[1, 1])); print("OUT by elevation (0 = without satellite)"); print(q.groupby("z").mean().round(3).to_string())
+    print("OUT differences between slopes of one height, points (after a smooth function of elevation and position); r = odd against even days")
+    for nm, (s0, n0, w0, e0) in REG.items():
+        k = np.flatnonzero(G.la.between(s0, n0) & G.lo.between(w0, e0) & (G.z >= 300) & np.isfinite(T[1]).all(0) & np.isfinite(H[1]).all((0, 1))); u = np.stack([np.ones(len(k)), *(z[k] / 1000) ** np.arange(1, 4)[:, None], G.la.to_numpy()[k] - s0, G.lo.to_numpy()[k] - w0], 1); rs = lambda v: v[k] - u @ np.linalg.lstsq(u, v[k], rcond=None)[0]; o = []  # noqa: E731
+        for se, sn in ((1, "warm"), (0, "cold")): r1, r2_ = rs(H[1, 0, se]), rs(H[1, 1, se]); a_, c_ = rs(T[1, se]), rs(T[0, se]); o.append(f"{sn}: sd with {100 * a_.std():.1f} without {100 * c_.std():.1f}, r odd-even {np.corrcoef(r1, r2_)[0, 1]:.2f}, r with-without {np.corrcoef(a_, c_)[0, 1]:.2f}, part from satellite sd {100 * (a_ - c_).std():.1f} r odd-even {np.corrcoef(rs(H[1, 0, se] - H[0, 0, se]), rs(H[1, 1, se] - H[0, 1, se]))[0, 1]:.2f}, rank r with elevation {spearmanr(z[k], T[1, se][k])[0]:.2f}")
+        print("OUT", nm, len(k), "|", " | ".join(o))
+    d = np.hypot((G.la - 32.737) * 111.2, (G.lo - 130.262) * 93.5) + abs(z - 678) / 200; k = int(np.argmin(d)); print("OUT Unzendake cell", round(z[k]), "cold %.3f warm %.3f, without satellite %.3f %.3f" % (T[1, 0, k], T[1, 1, k], T[0, 0, k], T[0, 1, k])); i, j = G.i.to_numpy().astype(int), G.j.to_numpy().astype(int); r0, r1, c0, c1 = i.min(), i.max() + 1, j.min(), j.max() + 1; tr = from_origin(sj.lonc(c0) - sj.D / 2, sj.latc(r0) + sj.D / 2, sj.D, sj.D); Path("out").mkdir(exist_ok=True)
+    def grid(v): o = np.full((r1 - r0, c1 - c0), np.nan, np.float32); o[i - r0, j - c0] = v; return o
+    for se, nm in ((0, "nov-apr"), (1, "may-oct")):
+        with rio.open(f"out/kyushu_daytime_fog_satellite_trial_{nm}_500m.tif", "w", driver="GTiff", width=c1 - c0, height=r1 - r0, count=3, dtype="float32", crs="EPSG:4326", transform=tr, nodata=np.nan, compress="deflate") as f:
+            for n, (v, t) in enumerate([(T[1, se], "with satellite, noon and 3 p.m."), (T[0, se], "ERA5 and terrain only"), (np.minimum(N.sum(0)[se].sum(0), 1e6), "hours used")], 1): f.write(grid(v), n); f.set_band_description(n, t)
+    ext = (sj.lonc(c0) - sj.D / 2, sj.lonc(c1 - 1) + sj.D / 2, sj.latc(r1 - 1) - sj.D / 2, sj.latc(r0) + sj.D / 2); f, ax = plt.subplots(1, 3, figsize=(13.8, 6.6), dpi=130, constrained_layout=True)
+    for x, v, t, c, lo_, hi in ((ax[0], T[1, 1], "May-Oct", "Blues", 0, 40), (ax[1], T[1, 0], "Nov-Apr", "Blues", 0, 40), (ax[2], T[1, 1] - T[0, 1], "May-Oct: added by the satellite", "PuOr", -8, 8)): im = x.imshow(grid(v * 100), extent=ext, cmap=c, vmin=lo_, vmax=hi, aspect=1 / np.cos(np.radians(32.3)), interpolation="nearest"); x.set_title(t, loc="left", fontsize=12); x.set_facecolor("#e9e9e6"); x.tick_params(labelsize=8, color="#999", labelcolor="#555"); [s_.set_visible(False) for s_ in x.spines.values()]; cb = f.colorbar(im, ax=x, shrink=.5, pad=.01, orientation="horizontal"); cb.set_label("Share of hours in fog (%)" if c == "Blues" else "Points", fontsize=9); cb.outline.set_visible(False)
+    f.suptitle("Kyushu: daytime fog (noon and 3 p.m.) with the 500 m satellite brightness, 2020-2026, TRIAL", x=.01, ha="left", fontsize=13); f.savefig("out/kyushu_daytime_fog_satellite_trial.png")
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
