@@ -8,19 +8,7 @@ concurrency: {group: incloud-fit, cancel-in-progress: true}
 env:
   PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
 jobs:
-  fetch:
-    runs-on: ubuntu-latest
-    timeout-minutes: 80
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: pip install -q numpy pandas requests
-      - run: python -u -W ignore scripts/incloud.py fetch
-      - uses: actions/upload-artifact@v4
-        with: {name: airports, path: ap, retention-days: 90, if-no-files-found: error}
   fit:
-    needs: fetch
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -29,7 +17,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
       - uses: actions/download-artifact@v4
-        with: {name: airports, path: ap}
+        with: {github-token: '${{ github.token }}', run-id: 52432216767, name: airports, path: ap}
       - uses: actions/download-artifact@v4
         with: {github-token: '${{ github.token }}', run-id: 52428716921, name: contact-hill, path: ch}
       - uses: actions/download-artifact@v4
