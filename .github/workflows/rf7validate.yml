@@ -1,0 +1,51 @@
+name: Japan fog below 600 m with recovered observations and locked regional validation
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/rf7validate.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: rf7validate, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - name: Wait only for the needed inputs from the original run and observation repair
+        run: |
+          python -u - <<'PY'
+          import subprocess,time,json
+          for run,count in [(52545078862,1),(52542947298,14)]:
+            while True:
+              q=subprocess.run(['gh','api',f'repos/zuizui0223/kiri/actions/runs/{run}/jobs?per_page=100'],capture_output=True)
+              if q.returncode:
+                time.sleep(60)
+                continue
+              jobs=[j for j in json.loads(q.stdout)['jobs'] if count==1 or j['name'].startswith('columns (')]
+              print(run,sum(j['conclusion']=='success' for j in jobs),'of',count)
+              assert all(j['conclusion'] in (None,'success') for j in jobs)
+              if len(jobs)==count and all(j['conclusion']=='success' for j in jobs):break
+              time.sleep(60)
+          PY
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52542947298, name: realfog-t7, path: t7}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52542947298, pattern: 'realfog-o7-*', path: o7}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52545078862, name: realfog-o7-0, path: o7/realfog-o7-0}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52542947298, pattern: 'realfog-e7-*', path: e7}
+      - run: |
+          gh run download 52466712409 -n realfog-fit3 -D frozen
+          gh run download 52466712409 -n realfog-p3 -D p3
+      - run: python -u scripts/rf7validate.py
+      - uses: actions/upload-artifact@v4
+        with: {name: rf7-regional-test, path: report, retention-days: 90, if-no-files-found: error}
