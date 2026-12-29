@@ -96,7 +96,7 @@ def drift(A, T, no):
     def pc(a, b):
         w = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1])); X = np.fft.rfft2((a - a.mean()) * w) * np.conj(np.fft.rfft2((b - b.mean()) * w)); c = np.fft.irfft2(X, a.shape); y, x = np.unravel_index(c.argmax(), c.shape); H, W = a.shape; return (y + H // 2) % H - H // 2, (x + W // 2) % W - W // 2, float(c.max() / np.sqrt(((a - a.mean()) ** 2 * w ** 2).sum() * ((b - b.mean()) ** 2 * w ** 2).sum()))
     U = sorted(E); r = pd.Period(REF[no]); r = r if r in E else U[-1]; S = {u: pc(E[u], E[r]) for u in U}; print("OUT", no, "monthly shift (rows, columns, likeness)", {str(u): (int(v[0]), int(v[1]), round(v[2], 2)) for u, v in S.items()}); good = {u: v for u, v in S.items() if v[2] > .35}
-    return {u: good[min(good, key=lambda g: abs((g - u).n))][:2] for u in M.unique()}
+    k = np.flatnonzero([u in good for u in M]); print("OUT", no, "kept", len(k), "of", len(T), "photographs with the view of the pose:", str(min(good)), "to", str(max(good))); return {u: v[:2] for u, v in good.items()}, k
 
 
 def moved(a, s):
@@ -107,7 +107,7 @@ def moved(a, s):
 def sheets(no):
     """A random 60 photographs of one camera for reading by eye, with small elevation marks and no automatic result."""
     from PIL import Image, ImageDraw
-    no = int(no); F, T, A = load(no); S = drift(A, T, no); ok = np.flatnonzero(A[:, ::8, ::8].mean((1, 2)) > 45); W, H = A.shape[2], A.shape[1]; rng = np.random.default_rng(1000 + no); k = rng.permutation(ok)[:60]; L, z = patches(no, W, H); q = W / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]; w = 640; h = round(w * (y1 - y0) / (x1 - x0)); c = w / (x1 - x0); Path("sh").mkdir(exist_ok=True); X = [int((SEC[no][i] + SEC[no][i + 1]) / 2 * q) for i in range(3)]; G = []
+    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); F, T, A = [F[i] for i in k], T[k], A[k]; ok = np.flatnonzero(A[:, ::8, ::8].mean((1, 2)) > 45); W, H = A.shape[2], A.shape[1]; rng = np.random.default_rng(1000 + no); k = rng.permutation(ok)[:60]; L, z = patches(no, W, H); q = W / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]; w = 640; h = round(w * (y1 - y0) / (x1 - x0)); c = w / (x1 - x0); Path("sh").mkdir(exist_ok=True); X = [int((SEC[no][i] + SEC[no][i + 1]) / 2 * q) for i in range(3)]; G = []
     for v in X:
         col = np.where(L[:, v] > 0, z[:, v], np.nan); G.append([(e, int(np.nanargmin(abs(col - e)))) for e in range(700, 1800, 100) if np.isfinite(col).any() and np.nanmin(abs(col - e)) < 15])
     for p in range(0, 60, 12):
@@ -123,7 +123,7 @@ def sheets(no):
 
 def read(no):
     """Likeness (rho) and strength (amp) of the fine detail in every patch against clear photographs of the same season and hour."""
-    no = int(no); F, T, A = load(no); S = drift(A, T, no); n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
+    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); T, A = T[k], A[k]; n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
     for i in range(n): Q[i] = hp(moved(A[i], S[T[i].to_period("M")]).astype(np.float32)).ravel()[al]
     E = np.sqrt(np.maximum(np.add.reduceat(Q ** 2, sp, 1), 1e-6)); npx = np.array([len(p) for p in pix]); br = A[:, ::8, ::8].mean((1, 2)); r = E / np.sqrt(npx); full = np.nanpercentile(r[br > 60], 85, axis=0); clear = np.minimum(r / full, 1).mean(1); mon, hr = T.month.to_numpy(), T.hour.to_numpy(); rho, amp = np.zeros((n, len(ids)), np.float32), np.zeros((n, len(ids)), np.float32); nref = np.zeros(n, int)
     for i in range(n):
