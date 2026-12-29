@@ -1,0 +1,24 @@
+name: Japan six-hour samples including 18 JST
+on:
+  push:
+    branches: ['analysis/realfog-japan-hours']
+    paths: ['.github/workflows/fog6-era.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: fog6-era, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  columns:
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52455384753, name: realfog-p2, path: p2}
+      - run: python -u -W ignore scripts/fog6era.py ${{ matrix.p }} 18
+      - uses: actions/upload-artifact@v4
+        with: {name: 'jp6-e-${{ matrix.p }}', path: ex, retention-days: 90, if-no-files-found: error}
