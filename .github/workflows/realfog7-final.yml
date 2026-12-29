@@ -1,0 +1,24 @@
+name: Real fog seventh stage, fixed specification on every row (for maps, no score)
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog7-final.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog7-final, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs
+      - run: |
+          gh run download 52542947298 -n realfog-t7 -D t7; gh run download 52542947298 -p 'realfog-o7-*' -D o7; gh run download 52545078862 -n realfog-o7-0 -D o7/z; gh run download 52542947298 -p 'realfog-e7-*' -D e7
+          gh run download 52466712409 -n realfog-p3 -D p3; ls o7 e7 | head -40
+      - run: python -u -W ignore scripts/realfog7.py final
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-low, path: f9, retention-days: 90, if-no-files-found: error}
