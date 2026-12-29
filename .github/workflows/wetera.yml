@@ -1,0 +1,19 @@
+name: Hourly moisture and cloud base for local V2.2 comparisons
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['.github/workflows/wetera.yml','scripts/wetera.py']
+permissions: {contents: read}
+jobs:
+  met:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {m: [1,2,3,4,5,6,7,8,9,10,11,12]}}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas xarray 'zarr>=3' gcsfs
+      - run: python -u scripts/wetera.py ${{ matrix.m }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'wetera-${{ matrix.m }}', path: met, retention-days: 30, if-no-files-found: error}
