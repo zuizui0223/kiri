@@ -85,18 +85,26 @@ def load(no):
 REF = {60: "2026-11", 58: "2026-11", 59: "2026-11", 101: "2018-11"}; BOX = {60: (0, 30, 480, 200), 58: (0, 40, 480, 160), 59: (0, 90, 480, 200), 101: (0, 20, 420, 170)}
 
 
+def likeness(a, FB):
+    """Best shift (rows, columns) of picture a against a template given as (conjugate spectrum, window, norm), and its likeness."""
+    F, w, nb = FB; x = (a - a.mean()) * w; c = np.fft.irfft2(np.fft.rfft2(x) * F, a.shape); H, W = a.shape; m = 95; c = np.roll(np.roll(c, H // 2, 0), W // 2, 1); q = c[max(H // 2 - m, 0):H // 2 + m, W // 2 - m:W // 2 + m]; y, k = np.unravel_index(q.argmax(), q.shape); return y + max(H // 2 - m, 0) - H // 2, k + W // 2 - m - W // 2, float(q.max() / (np.sqrt((x ** 2).sum()) * nb))
+
+
 def drift(A, T, no):
-    """Shift (rows, columns) of every month against the month of the pose, from the edges around the slope."""
+    """Shift of every photograph against the pose: first against the month of the pose, then against a template of its calendar month; photographs with little detail take the shift of their neighbours in time."""
     from scipy.ndimage import gaussian_filter
-    M = T.to_period("M"); E = {}; q = A.shape[2] / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]
-    for u in sorted(M.unique()):
-        k = np.flatnonzero((M == u) & (A[:, ::8, ::8].mean((1, 2)) > 60))
-        if len(k) < 5: continue
-        h = np.stack([np.minimum(abs(hp(A[i, y0:y1, x0:x1].astype(np.float32))), 15) for i in k]); e = h.mean((1, 2)); E[u] = gaussian_filter(h[np.argsort(-e)[:max(4, len(k) // 3)]].mean(0), 1)
-    def pc(a, b):
-        w = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1])); X = np.fft.rfft2((a - a.mean()) * w) * np.conj(np.fft.rfft2((b - b.mean()) * w)); c = np.fft.irfft2(X, a.shape); y, x = np.unravel_index(c.argmax(), c.shape); H, W = a.shape; return (y + H // 2) % H - H // 2, (x + W // 2) % W - W // 2, float(c.max() / np.sqrt(((a - a.mean()) ** 2 * w ** 2).sum() * ((b - b.mean()) ** 2 * w ** 2).sum()))
-    U = sorted(E); r = pd.Period(REF[no]); r = r if r in E else U[-1]; S = {u: pc(E[u], E[r]) for u in U}; print("OUT", no, "monthly shift (rows, columns, likeness)", {str(u): (int(v[0]), int(v[1]), round(v[2], 2)) for u, v in S.items()}); good = {u: v for u, v in S.items() if v[2] > .35}
-    k = np.flatnonzero([u in good for u in M]); print("OUT", no, "kept", len(k), "of", len(T), "photographs with the view of the pose:", str(min(good)), "to", str(max(good))); return {u: v[:2] for u, v in good.items()}, k
+    q = A.shape[2] / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]; n = len(A); g = lambda i, s=(0, 0): gaussian_filter(np.minimum(abs(hp(moved(A[i], s)[y0:y1, x0:x1].astype(np.float32))), 15), 1); w = np.outer(np.hanning(y1 - y0), np.hanning(x1 - x0))  # noqa: E731
+    def tem(b): b = (b - b.mean()) * w; return np.conj(np.fft.rfft2(b)), w, np.sqrt((b ** 2).sum())
+    M = T.to_period("M"); k = np.flatnonzero(M == pd.Period(REF[no])); e = np.array([g(i).mean() for i in k]); r = tem(np.mean([g(i) for i in k[np.argsort(-e)[:max(4, len(k) // 3)]]], 0)); X = np.array([likeness(g(i), r) for i in range(n)]); first = X.copy(); mon = T.month.to_numpy()
+    for m in range(1, 13):
+        j = np.flatnonzero(mon == m); c = j[np.argsort(-X[j, 2])[:12]]; c = c[X[c, 2] > .3]
+        if len(c) < 4: continue
+        t = tem(np.mean([g(i, first[i, :2].astype(int)) for i in c], 0)); X[j] = [likeness(g(i), t) for i in j]
+    good = X[:, 2] > .5; S = np.zeros((n, 2), int); o = np.argsort(T.to_numpy()); ga = o[good[o]]; pos = np.searchsorted(T[ga].to_numpy(), T.to_numpy()); far = np.zeros(n, bool)
+    for i in range(n):
+        if good[i]: S[i] = X[i, :2]; continue
+        c = [ga[p] for p in (pos[i] - 1, pos[i]) if 0 <= p < len(ga)]; S[i] = X[min(c, key=lambda v: abs((T[v] - T[i]).total_seconds())), :2]; far[i] = min(abs((T[v] - T[i]).days) for v in c) > 45
+    keep = np.flatnonzero(~far & (abs(S).max(1) < 80)); print("OUT", no, "shift from the photograph itself %d, from neighbours %d, dropped %d; rows %d to %d, columns %d to %d; moved more than 4 pixels %d" % (good.sum(), (~good).sum(), n - len(keep), *np.quantile(S[keep, 0], [0, 1]), *np.quantile(S[keep, 1], [0, 1]), (abs(S[keep]).max(1) > 4).sum()), "kept", str(T[keep].min())[:10], "to", str(T[keep].max())[:10]); return S, keep
 
 
 def moved(a, s):
@@ -107,13 +115,13 @@ def moved(a, s):
 def sheets(no):
     """A random 60 photographs of one camera for reading by eye, with small elevation marks and no automatic result."""
     from PIL import Image, ImageDraw
-    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); F, T, A = [F[i] for i in k], T[k], A[k]; ok = np.flatnonzero(A[:, ::8, ::8].mean((1, 2)) > 45); W, H = A.shape[2], A.shape[1]; rng = np.random.default_rng(1000 + no); k = rng.permutation(ok)[:60]; L, z = patches(no, W, H); q = W / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]; w = 640; h = round(w * (y1 - y0) / (x1 - x0)); c = w / (x1 - x0); Path("sh").mkdir(exist_ok=True); X = [int((SEC[no][i] + SEC[no][i + 1]) / 2 * q) for i in range(3)]; G = []
+    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); F, T, A, S = [F[i] for i in k], T[k], A[k], S[k]; ok = np.flatnonzero(A[:, ::8, ::8].mean((1, 2)) > 45); W, H = A.shape[2], A.shape[1]; rng = np.random.default_rng(1000 + no); k = rng.permutation(ok)[:60]; L, z = patches(no, W, H); q = W / 480; x0, y0, x1, y1 = [int(v * q) for v in BOX[no]]; w = 640; h = round(w * (y1 - y0) / (x1 - x0)); c = w / (x1 - x0); Path("sh").mkdir(exist_ok=True); X = [int((SEC[no][i] + SEC[no][i + 1]) / 2 * q) for i in range(3)]; G = []
     for v in X:
         col = np.where(L[:, v] > 0, z[:, v], np.nan); G.append([(e, int(np.nanargmin(abs(col - e)))) for e in range(700, 1800, 100) if np.isfinite(col).any() and np.nanmin(abs(col - e)) < 15])
     for p in range(0, 60, 12):
         im = Image.new("RGB", (3 * w, 4 * (h + 4)))
         for j, i in enumerate(k[p:p + 12]):
-            t = Image.open(F[i]).convert("RGB"); t = Image.fromarray(moved(np.asarray(t), S[T[i].to_period("M")])).crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS); d = ImageDraw.Draw(t)
+            t = Image.open(F[i]).convert("RGB"); t = Image.fromarray(moved(np.asarray(t), S[i])).crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS); d = ImageDraw.Draw(t)
             for v, g in zip(X, G):
                 for e, y in g: xx, yy = (v - x0) * c, (y - y0) * c; d.line((xx - 5, yy, xx + 5, yy), fill=(255, 255, 0)); d.text((xx + 8, yy - 5), str(e), fill=(255, 255, 0))
             d.text((4, 3), f"#{p + j}", fill=(255, 0, 0)); im.paste(t, (j % 3 * w, j // 3 * (h + 4)))
@@ -123,8 +131,8 @@ def sheets(no):
 
 def read(no):
     """Likeness (rho) and strength (amp) of the fine detail in every patch against clear photographs of the same season and hour."""
-    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); T, A = T[k], A[k]; n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
-    for i in range(n): Q[i] = hp(moved(A[i], S[T[i].to_period("M")]).astype(np.float32)).ravel()[al]
+    no = int(no); F, T, A = load(no); S, k = drift(A, T, no); T, A, S = T[k], A[k], S[k]; n, H, W = A.shape; L, z = patches(no, W, H); ids = np.unique(L[L > 0]); pix = [np.flatnonzero(L.ravel() == u) for u in ids]; al = np.concatenate(pix); sp = np.cumsum([0, *map(len, pix)])[:-1]; Q = np.empty((n, len(al)), np.float32)
+    for i in range(n): Q[i] = hp(moved(A[i], S[i]).astype(np.float32)).ravel()[al]
     E = np.sqrt(np.maximum(np.add.reduceat(Q ** 2, sp, 1), 1e-6)); npx = np.array([len(p) for p in pix]); br = A[:, ::8, ::8].mean((1, 2)); r = E / np.sqrt(npx); full = np.nanpercentile(r[br > 60], 85, axis=0); clear = np.minimum(r / full, 1).mean(1); mon, hr = T.month.to_numpy(), T.hour.to_numpy(); rho, amp = np.zeros((n, len(ids)), np.float32), np.zeros((n, len(ids)), np.float32); nref = np.zeros(n, int)
     for i in range(n):
         dm = abs((mon - mon[i] + 6) % 12 - 6); c = np.flatnonzero((dm <= 1) & (abs(hr - hr[i]) <= 3) & (np.arange(n) != i) & (abs((T - T[i]).days.to_numpy()) >= 1)); c = c[np.argsort(-clear[c])[:14]]; nref[i] = len(c)
