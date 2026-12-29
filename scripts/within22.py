@@ -43,6 +43,8 @@ count(old,'previous');count(new,'retrieved_before_cross_source_dedup')
 T=pd.concat([old,new],ignore_index=True)
 assert (T.unc.gt(0)&T.unc.le(100)).all()
 T=T[T.i.between(0,4399)&T.j.between(0,4999)].sort_values('unc',kind='stable')
+T['provisional']=T.basis.eq('needs_id')
+T=T.sort_values(['provisional','unc'],kind='stable')
 T=T.drop_duplicates(['pair','g','fine'])
 count(T,'pooled_unique')
 T=T[idx[T.i,T.j]>=0].copy()
@@ -93,13 +95,15 @@ def match(tax,setting,tol):
  t=d[d.pair==tax]
  a=t[t.g==1]
  b=d[d.pair=='available'] if setting.startswith('forest') else t[t.g==0]
+ if setting.endswith('confirmed'):
+  a=a[a.basis!='needs_id'];b=b[b.basis!='needs_id']
  if setting.endswith('30'):
   a=a[a.unc<=30];b=b[b.unc<=30]
  b=b[~b.fine.isin(occupied[tax])]
  p=a.reset_index().merge(b.reset_index(),on='parent',suffixes=('_a','_b'))
  p['dz']=abs(p.z_a-p.z_b)
  p['dist']=np.hypot(p.x_a-p.x_b,p.y_a-p.y_b)
- p=p[(p.dz<=tol)&(p.dist>=np.maximum(100,p.unc_a+p.unc_b))].copy()
+ p=p[(p.dz<=(1 if tol==.99 else tol))&(p.dist>=np.maximum(100,p.unc_a+p.unc_b))].copy()
  if tol==0.99:p=p[np.rint(p.z_a)==np.rint(p.z_b)]
  if setting=='same_source':p=p[p.dataset_a==p.dataset_b]
  if not len(p):return None
@@ -117,7 +121,7 @@ for season,cols in [('both',['S','W']),('summer',['S']),('winter',['W'])]:
  for k in low:d=d[d[k+'q']==1]
  count(d[d.pair!='available'],season)
  for tax in ['fern','lichen']:
-  for setting,tol in [(k,v) for k in ['observed','forest','observed30','forest30','same_source'] for v in [0,.99,1,5,10,25]]:
+  for setting,tol in [(k,v) for k in ['observed','forest','observed30','forest30','same_source','confirmed','forest_confirmed'] for v in [0,.99,1,5,10,25]]:
    p=match(tax,setting,tol)
    meta=dict(season=season,taxon=tax,setting=setting,metres='rounded' if tol==.99 else str(tol))
    if p is None:

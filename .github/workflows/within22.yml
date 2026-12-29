@@ -2,7 +2,7 @@ name: V2.2 within 500 m cells at matched height
 on:
   push:
     branches: ['analysis/v22-local-habitat']
-    paths: ['scripts/within22.py','.github/workflows/within22.yml']
+    paths: ['scripts/near22.py','scripts/within22.py','.github/workflows/within22.yml']
 permissions: {contents: read, actions: read}
 jobs:
   compare:
@@ -35,6 +35,8 @@ jobs:
         run: |
           while [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52444916799 --jq .status)" != completed ]; do sleep 20; done
           gh run download 52444916799 -n precision22 -D precision
+      - run: pip install -q requests
+      - run: python -u scripts/near22.py
       - run: python -u scripts/within22.py
       - uses: actions/upload-artifact@v4
         with: {name: within22, path: out, if-no-files-found: error}
