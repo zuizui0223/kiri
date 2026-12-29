@@ -95,4 +95,68 @@ def cap():
     A["c"] = np.minimum(A.d0, A.top); print("OUT A2 direct above fog: all %.3f, Japan without the offset %.3f, with it %.3f" % ((A.d0 > A.a0).mean(), (A.d0 > A.a0)[J].mean(), (A.d0 > A.top)[J].mean()), "| mean amount taken away where capped %.4f" % (A.d0 - A.c)[A.d0 > A.top].mean()); ll = lambda p: -(A.dry * np.log(np.clip(p, 1e-4, 1)) + (1 - A.dry) * np.log(np.clip(1 - p, 1e-4, 1))); m = pd.DataFrame(dict(s=A.s, f=A["any"], d=ll(A.c) - ll(A.d0))).groupby("s").agg(f=("f", "mean"), n=("f", "size"), d=("d", "mean")); F = m.index[(m.f >= .03) & (m.n >= 300)]; d = m.d[F]; rng = np.random.default_rng(8); ci = np.quantile([rng.choice(d, len(d)).mean() for _ in range(5000)], [.025, .975]); H = A.groupby(["s", "name", "warm"]).agg(o=("dry", "mean"), a=("d0", "mean"), b=("c", "mean"), n=("dry", "size")).reset_index(); h = H[H.s.isin(F) & (H.n >= 150)]; j = H[H.s.isin(JP)]; e = [abs(h.a - h.o).mean(), abs(h.b - h.o).mean(), abs(j.a - j.o).mean(), abs(j.b - j.o).mean()]; print("OUT A2 log loss capped minus direct %+.5f (%+.5f to %+.5f)" % (d.mean(), *ci), "mean abs difference direct %.4f capped %.4f; Japan %.4f %.4f" % tuple(e)); print(j.round(3).to_string()); print("OUT ADOPT A2", bool(ci[1] <= .003 and e[1] <= e[0] + .005 and e[3] <= e[2] + .005))
 
 
+
+def mapslots(per=1):
+    """One day in every month of 1991-2020 for each of the eight hours, spread over the days of the month by a fixed rule."""
+    o = []
+    for y in range(1991, 2021):
+        for m in range(1, 13):
+            n = pd.Period(f"{y}-{m:02d}").days_in_month
+            for k, h in enumerate(H8):
+                for r in range(per): o.append(pd.Timestamp(y, m, 1 + (y * 7 + m * 11 + k * 13 + r * 17) % n) + pd.Timedelta(hours=h))        # UTC
+    return o
+
+
+def natmap(part, n, kind, step=1):
+    """Fog and fog without rain on the 500 m land pixels of Japan: sums by month (all hours) and by half-year and hour. ERA5 columns are interpolated between the cells before the models."""
+    import time, joblib, realfog as r, realfog_fit2 as r2, xarray as xr
+    G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[G.z >= 300].iloc[::int(step)].reset_index(drop=True); M, Q = joblib.load("frozen/models.joblib"), joblib.load("frozen/dry.joblib"); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lo_ = ds.latitude.values, ds.longitude.values; lv = [list(ds.level.values).index(v) for v in r.LV]; I, J = np.flatnonzero((la >= 23.75) & (la <= 46.5)), np.flatnonzero((lo_ >= 121.5) & (lo_ <= 147.5)); bi, bj = slice(I[0], I[-1] + 1), slice(J[0], J[-1] + 1); la, lo_ = la[bi], lo_[bj]; y, x = (la[0] - G.la.to_numpy()) * 4, (G.lo.to_numpy() - lo_[0]) * 4; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = (y - i).astype(np.float32), (x - j).astype(np.float32); nc = len(lo_); ix = [i * nc + j, i * nc + j + 1, (i + 1) * nc + j, (i + 1) * nc + j + 1]; W = [(1 - fy) * (1 - fx), (1 - fy) * fx, fy * (1 - fx), fy * fx]; z = G.z.to_numpy(float); K = G[[f"k{v}" for v in range(18)]].to_numpy(np.float32); off = ramp(z, kind).astype(np.float32); T = mapslots()[int(part)::int(n)]; V = [*((k, v, 0) for k, v in r.SL.items()), *((k, v, 1) for k, v in r.PL.items())]; pool = ThreadPoolExecutor(8); N = len(G); S = {k: np.zeros((12, N), np.float32) for k in ("raw", "fog", "dry")}; U = {k: np.zeros((2, 8, N), np.float32) for k in ("fog", "dry")}; nm, nh = np.zeros(12), np.zeros((2, 8)); t0 = time.time()
+    def rd(a):
+        t, (k, v, pl) = a
+        for u in range(4):
+            try: q = np.asarray(ds[v].sel(time=np.datetime64(t)).values, np.float32); return (q[lv][:, bi, bj].copy() if pl else q[bi, bj].copy())
+            except Exception as e: err = e; time.sleep(3)  # noqa: BLE001
+        print("OUT ERAFAIL", t, k, str(err)[:60]); return None
+    def itp(q): q = q.reshape(-1, q.shape[-2] * q.shape[-1]); o = sum(q[:, a] * w for a, w in zip(ix, W)); return o
+    nxt = pool.submit(lambda: None)
+    for c, t in enumerate(T):
+        R = list(pool.map(rd, [(t, v) for v in V]))
+        if any(q is None for q in R): continue
+        X = {}
+        for (k, _, pl), q in zip(V, R): X["e_" + k] = np.nan_to_num(q, nan=9e3 if k == "cbh" else 0) if k == "cbh" else q
+        P1, P2 = np.empty(N, np.float32), np.empty(N, np.float32)
+        for a in range(0, N, 200000):
+            s_ = slice(a, a + 200000); ii, ww = [v[s_] for v in ix], [v[s_] for v in W]; Y = {}
+            for k, q in X.items(): q = q.reshape(-1, q.shape[-2] * q.shape[-1]); o = sum(q[:, b_] * w for b_, w in zip(ii, ww)); Y[k] = o.T if o.shape[0] > 1 else o[0]
+            f = r2.era(Y, z[s_]); D = pd.DataFrame({k: np.asarray(v, np.float32) for k, v in f.items()}); D["elev"], D["above"], D["pos"] = G.elev.to_numpy()[s_], G.above.to_numpy()[s_], G.pos.to_numpy()[s_]; D["lift"], D["rise"] = r2.wind(D.u.to_numpy(float), D.v.to_numpy(float), K[s_][:, :16], K[s_][:, 16], K[s_][:, 17], z[s_]); P1[s_], P2[s_] = r2.ens(M, D), r2.ens(Q, D)
+        g = si(lo(P1) + off).astype(np.float32); d = np.minimum(P2, g); jst = t + pd.Timedelta("9h"); m, se, h = jst.month - 1, int(5 <= jst.month <= 10), H8.index(t.hour); S["raw"][m] += P1; S["fog"][m] += g; S["dry"][m] += d; U["fog"][se, h] += g; U["dry"][se, h] += d; nm[m] += 1; nh[se, h] += 1
+        if c % 10 == 0: print("TIME", c, "of", len(T), "%.0f s" % (time.time() - t0), "bad", int((~np.isfinite(P1)).sum()), flush=True)
+    Path("nm").mkdir(exist_ok=True); np.savez_compressed(f"nm/nm_{int(part):02d}.npz", nm=nm, nh=nh, **{"S_" + k: v for k, v in S.items()}, **{"U_" + k: v for k, v in U.items()}); print("OUT part", part, "times", int(nm.sum()), "of", len(T), "%.0f s" % (time.time() - t0), "mean fog raw %.4f level %.4f dry %.4f" % tuple(S[k].sum() / nm.sum() / N for k in ("raw", "fog", "dry")))
+
+
+
+def natmerge():
+    """The monthly and hourly layers of Japan above 300 m, with a flag for what has been checked, and comparisons at the mountain stations."""
+    import rasterio as rio, slope_japan as sj, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    from rasterio.transform import from_origin
+    G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[G.z >= 300].reset_index(drop=True); L = [np.load(f) for f in sorted(glob.glob("nm/**/nm_*.npz", recursive=True))]; nm, nh = sum(x["nm"] for x in L), sum(x["nh"] for x in L); S = {k: sum(x["S_" + k].astype(np.float64) for x in L) / nm[:, None] for k in ("raw", "fog", "dry")}; U = {k: sum(x["U_" + k].astype(np.float64) for x in L) / nh[..., None] for k in ("fog", "dry")}; print("OUT parts", len(L), "times by month", nm.tolist(), "by half-year and hour", nh.min(), nh.max()); z = G.z.to_numpy(); flag = np.where(z < 600, 3, np.where(z <= 2000, 1, 2)).astype(np.uint8); print("OUT pixels", len(G), "by flag", {k: int((flag == k).sum()) for k in (1, 2, 3)}); order = [H8.index((h - 9) % 24) for h in (0, 3, 6, 9, 12, 15, 18, 21)]; Path("out").mkdir(exist_ok=True); tr = from_origin(sj.W, sj.N, sj.D, sj.D)
+    def grid(v, t, nod): o = np.full((sj.NR, sj.NC), nod, t); o[G.i.to_numpy().astype(int), G.j.to_numpy().astype(int)] = v; return o
+    def save(name, V, bands, unit=True):
+        with rio.open(f"out/{name}.tif", "w", driver="GTiff", width=sj.NC, height=sj.NR, count=len(V), dtype="uint16" if unit else "uint8", crs="EPSG:4326", transform=tr, nodata=65535 if unit else 0, compress="deflate", predictor=2, tiled=True) as f:
+            for k, (v, t) in enumerate(zip(V, bands), 1): f.write(grid(np.round(np.clip(v, 0, 1) * 10000) if unit else v, "uint16" if unit else "uint8", 65535 if unit else 0), k); f.set_band_description(k, t)
+            if unit: f.scales = [1e-4] * len(V)
+    MN = [pd.Timestamp(2001, m, 1).strftime("%b") for m in range(1, 13)]; HN = [f"{h:02d} JST" for h in (0, 3, 6, 9, 12, 15, 18, 21)]; w, c = np.arange(4, 10), np.r_[0:4, 10:12]
+    for k, n in (("fog", "real_fog"), ("dry", "fog_without_rain")): save(f"kiri_{n}_500m_by_month", S[k], MN); save(f"kiri_{n}_500m_by_hour_may_oct", U[k][1][order], HN); save(f"kiri_{n}_500m_by_hour_nov_apr", U[k][0][order], HN); save(f"kiri_{n}_500m", [S[k][w].mean(0), S[k][c].mean(0), S[k].mean(0)], ["May-Oct", "Nov-Apr", "Year"])
+    save("kiri_real_fog_500m_without_level", [S["raw"][w].mean(0), S["raw"][c].mean(0)], ["May-Oct", "Nov-Apr"]); save("kiri_real_fog_500m_flag", [flag], ["1: 600-2000 m, 2: above 2000 m, 3: 300-600 m"], False); q = pd.cut(z, [299, 600, 800, 1000, 1200, 1500, 2000, 4000]); T = pd.DataFrame(dict(z=q, warm=S["fog"][w].mean(0), cold=S["fog"][c].mean(0), drywarm=S["dry"][w].mean(0), drycold=S["dry"][c].mean(0))); print("OUT by elevation"); print(T.groupby("z").mean().round(3).assign(n=T.groupby("z").size()).to_string()); print("OUT dry above fog", int((S["dry"] > S["fog"] + 1e-6).sum()), "not finite", int((~np.isfinite(S["fog"])).sum()))
+    st = pd.read_pickle(G1("p6/**/st.pkl")); o = pd.concat([pd.read_pickle(G1("t5/**/new.pkl"))[["s", "t", "any", "dry"]], pd.read_pickle(G1("f6/**/any_pred.pkl"))[["s", "t", "any", "dry"]]]).drop_duplicates(["s", "t"]); o["mon"] = (o.t + pd.Timedelta("9h")).dt.month
+    for s in ("47821099999", "47818099999", "47690099999", "47751099999", "47894099999", "47622099999"):
+        v = st[st.s == s].iloc[0]; d = np.hypot((G.la - v.lat) * 111.2, (G.lo - v.lon) * 91); k = np.flatnonzero(d <= 2.5); k = k[np.argmin(abs(z[k] - v.e) + 60 * d.to_numpy()[k])]; m = o[o.s == s].groupby("mon")[["any", "dry"]].mean(); print("OUT at", v["name"], "station %.0f m, pixel %.0f m" % (v.e, z[k]), "fog obs %.3f map %.3f, months r %.2f; without rain obs %.3f map %.3f, r %.2f" % (m["any"].mean(), S["fog"][:, k].mean(), np.corrcoef(m["any"], S["fog"][m.index - 1, k])[0, 1], m["dry"].mean(), S["dry"][:, k].mean(), np.corrcoef(m["dry"], S["dry"][m.index - 1, k])[0, 1]), "| obs", (100 * m["any"]).round(0).astype(int).tolist(), "map", (100 * S["fog"][:, k]).round(0).astype(int).tolist())
+    R = {"大雪山": (142.4, 143.3, 43.2, 43.9), "日高": (142.5, 143.0, 42.3, 42.9), "早池峰": (141.3, 141.7, 39.4, 39.7), "飯豊・朝日": (139.5, 140.1, 37.7, 38.4), "日光・尾瀬": (139.1, 139.8, 36.55, 37.1), "北アルプス": (137.3, 138.0, 36.0, 36.8), "南アルプス": (138.0, 138.5, 35.3, 35.9), "白山": (136.6, 137.0, 36.0, 36.3), "大台ヶ原・大峰": (135.8, 136.2, 34.0, 34.4), "大山": (133.4, 133.7, 35.3, 35.45), "剣山": (133.9, 134.4, 33.7, 34.0), "石鎚": (133.0, 133.5, 33.6, 33.95), "祖母・大崩": (131.25, 131.65, 32.6, 32.95), "九州山地": (130.9, 131.4, 32.1, 32.75), "霧島": (130.75, 131.0, 31.8, 32.0), "屋久島": (130.35, 130.72, 30.2, 30.48)}; mean = {k: v.mean(0) for k, v in S.items()}
+    for n, (a_, b_, c_, d_) in R.items(): k = np.flatnonzero(G.lo.between(a_, b_) & G.la.between(c_, d_)); h = k[z[k] >= z[k].max() - 300]; p = S["fog"][:, h].mean(1); print("OUT", n, "top %.0f m" % z[k].max(), "upper 300 m: warm %.2f cold %.2f, without rain %.2f %.2f, foggiest month %s" % (p[w].mean(), p[c].mean(), S["dry"][:, h].mean(1)[w].mean(), S["dry"][:, h].mean(1)[c].mean(), MN[int(np.argmax(p))]))
+    f, ax = plt.subplots(1, 3, figsize=(15, 6.4), dpi=130, constrained_layout=True); ext = (sj.W, sj.W + sj.NC * sj.D, sj.N - sj.NR * sj.D, sj.N); show = lambda v: grid(np.where(z >= 600, v, np.nan), "float32", np.nan)  # noqa: E731
+    lm = np.full((sj.NR, sj.NC), np.nan, np.float32); LA = pd.read_pickle(G1("land/**/jp.pkl")); lm[LA.i.to_numpy().astype(int), LA.j.to_numpy().astype(int)] = 1
+    for x, v, t in ((ax[0], S["fog"][w].mean(0), "Fog, May-Oct"), (ax[1], S["fog"][c].mean(0), "Fog, Nov-Apr"), (ax[2], S["dry"][w].mean(0), "Fog without rain, May-Oct")): x.imshow(lm, extent=ext, cmap="Greys", vmin=0, vmax=6, interpolation="nearest"); im = x.imshow(show(100 * v), extent=ext, cmap="Blues", vmin=0, vmax=50, interpolation="nearest", aspect=1 / np.cos(np.radians(36))); x.set_xlim(128.5, 146); x.set_ylim(30, 45.7); x.set_title(t, loc="left", fontsize=12); x.tick_params(labelsize=8, color="#999", labelcolor="#555"); [q_.set_visible(False) for q_ in x.spines.values()]
+    cb = f.colorbar(im, ax=ax, shrink=.6, pad=.01); cb.set_label("Share of hours (%)", fontsize=10); cb.outline.set_visible(False); f.suptitle("Mountains of Japan above 600 m: real fog (visibility below 1 km), 1991-2020, all hours, TRIAL", x=.01, ha="left", fontsize=13); f.savefig("out/japan_real_fog_trial.png")
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
