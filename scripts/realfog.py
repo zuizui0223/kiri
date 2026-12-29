@@ -223,4 +223,15 @@ def sector(g):
     R = np.array(R); return R[:, :16], R[:, 16], R[:, 17]
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan, prep2=prep2, columns=columns, prep3=prep3)[c](*a)
+
+def oldlist():
+    """Mountain stations of East Asia that no fit has used: high above their surroundings, with visibility reports in 1979-2022 (sample years only)."""
+    import requests
+    h = pd.read_csv(io.StringIO(requests.get("https://noaa-isd-pds.s3.amazonaws.com/isd-history.csv", timeout=120).text), dtype=str); h.columns = [c.strip() for c in h.columns]; h["e"], h["la"], h["lo"] = (pd.to_numeric(h[c], errors="coerce") for c in ("ELEV(M)", "LAT", "LON")); h["id"] = h.USAF + h.WBAN; h = h[h.la.between(20, 46) & h.lo.between(100, 146) & (h.e >= 400) & (h.END >= "19800101")]; g = h.groupby("id").agg(name=("STATION NAME", "first"), CTRY=("CTRY", "first"), la=("la", "last"), lo=("lo", "last"), e=("e", "last"), b=("BEGIN", "min"), en=("END", "max")).reset_index(); u = set(pd.read_pickle(glob.glob("ps/**/st.pkl", recursive=True)[0]).s.astype(str)); print("OUT candidates", len(g), g.CTRY.value_counts().to_dict(), flush=True)
+    with ThreadPoolExecutor(10) as ex: T = list(ex.map(lambda r: terrain(r.la, r.lo), g.itertuples()))
+    g[["z", "zm", "zlo", "zhi", "z1"]] = T; g["above"], g["pos"] = g.e - g.zm, (g.e - g.zlo) / (g.zhi - g.zlo).clip(lower=1); g = g[(g.above >= 200) & (g.pos >= .4) & (g.zhi - g.zlo >= 300)]; print("OUT high above the surroundings", len(g), flush=True); Y = [1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020]
+    with ThreadPoolExecutor(16) as ex: D = [x for x in ex.map(isd, [(y, r.id) for r in g.itertuples() for y in Y if int(r.b[:4]) <= y <= int(r.en[:4])]) if x is not None and len(x)]
+    d = pd.concat(D, ignore_index=True); d = d[d.vis.notna()].drop_duplicates(["s", "t"]); d["y"] = d.t.dt.year; d["h"] = d.t.dt.hour; q = d.groupby("s").agg(n=("vis", "size"), fog=("vis", lambda v: (v < 1000).mean())); q["years"] = d.groupby("s").y.agg(lambda v: ",".join(f"{k % 100:02d}:{n}" for k, n in v.value_counts().sort_index().items())); q["hours"] = d.groupby("s").h.agg(lambda v: len(v.value_counts()[lambda c: c > len(v) / 30])); q["wx"] = d.assign(w=d.ww.notna() | d.aw.notna()).groupby("s").w.mean(); g = g.set_index("id").join(q, how="inner"); g["used"] = g.index.isin(u); Path("ol").mkdir(exist_ok=True); g.to_pickle("ol/st.pkl"); print("OUT list"); print(g[g.n >= 100].sort_values(["CTRY", "fog"], ascending=False)[["name", "CTRY", "la", "lo", "e", "above", "pos", "n", "fog", "hours", "wx", "used", "years"]].round(2).to_string())
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; dict(inventory=inventory, prep=prep, extract=extract, sites=sites, japan=japan, prep2=prep2, columns=columns, prep3=prep3, oldlist=oldlist)[c](*a)
