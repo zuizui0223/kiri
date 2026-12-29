@@ -1,0 +1,23 @@
+name: Real fog, leave one mountain out
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog-fit.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog-fit, cancel-in-progress: true}
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2 joblib
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52446085116, pattern: 'realfog-x-*', path: rx}
+      - uses: actions/download-artifact@v4
+        with: {github-token: '${{ github.token }}', run-id: 52446085116, name: realfog-stations, path: ps}
+      - run: python -u -W ignore scripts/realfog_fit.py fit
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-fit, path: fo, retention-days: 90, if-no-files-found: error}
