@@ -1,0 +1,24 @@
+name: Summer direct radiation across distance bands
+on:
+  push:
+    branches: ['analysis/v22-local-habitat']
+    paths: ['scripts/scalelight.py','.github/workflows/scalelight.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  light:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests numpy pandas
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52466460600 --jq .status)" = completed ]; do sleep 10; done
+          gh run download 52466460600 -n scalepairs -D match
+          gh run download 52457913660 -n sunchour -D jja
+      - run: python -u scripts/scalelight.py
+      - uses: actions/upload-artifact@v4
+        with: {name: scalelight, path: light, retention-days: 7, if-no-files-found: error}
