@@ -116,7 +116,8 @@ def diag():
 
 def kymerge():
     """The trial map: shares by half-year and hour, checks, table by elevation, picture."""
-    import rasterio as rio, slope_japan as sj, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    import os
+    NAME, LAB, VM = os.environ.get("RF_NAME", "kyushu_real_fog_trial"), os.environ.get("RF_LABEL", "real fog"), float(os.environ.get("RF_MAX", 40)); import rasterio as rio, slope_japan as sj, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     from rasterio.transform import from_origin
     from scipy.stats import spearmanr
     G = pd.read_pickle(glob.glob("k2/**/pix.pkl", recursive=True)[0]); F = sorted(glob.glob("km/**/km_*.npz", recursive=True)); L = [np.load(f) for f in F]; S, n = sum(x["S"].astype(float) for x in L), sum(x["n"] for x in L); print("OUT parts", len(F), "times by half-year and hour", n.sum(0).tolist()); P = S.sum(0) / n.sum(0)[..., None]; H = S / n[..., None]; JST = [9, 12, 15, 21, 3]; m5, day = P.mean(1), P[:, :3].mean(1)
@@ -127,12 +128,12 @@ def kymerge():
     r0, r1, c0, c1 = G.i.min(), G.i.max() + 1, G.j.min(), G.j.max() + 1; tr = from_origin(sj.lonc(c0) - sj.D / 2, sj.latc(r0) + sj.D / 2, sj.D, sj.D); Path("out").mkdir(exist_ok=True); ext = (sj.lonc(c0) - sj.D / 2, sj.lonc(c1 - 1) + sj.D / 2, sj.latc(r1 - 1) - sj.D / 2, sj.latc(r0) + sj.D / 2)
     def grid(v): o = np.full((r1 - r0, c1 - c0), np.nan, np.float32); o[G.i - r0, G.j - c0] = v; return o
     for k, nm in ((0, "nov-apr"), (1, "may-oct")):
-        with rio.open(f"out/kyushu_real_fog_trial_{nm}_500m.tif", "w", driver="GTiff", width=c1 - c0, height=r1 - r0, count=6, dtype="float32", crs="EPSG:4326", transform=tr, nodata=np.nan, compress="deflate") as f:
+        with rio.open(f"out/{NAME}_{nm}_500m.tif", "w", driver="GTiff", width=c1 - c0, height=r1 - r0, count=6, dtype="float32", crs="EPSG:4326", transform=tr, nodata=np.nan, compress="deflate") as f:
             for q, (v, t) in enumerate([(m5[k], "mean of the five hours"), *((P[k, h], f"{JST[h]:02d} JST") for h in (4, 0, 1, 2, 3))], 1): f.write(grid(v), q); f.set_band_description(q, t)
     np.savez_compressed("out/trial.npz", P=P.astype(np.float32), H=H.mean(2).astype(np.float32), **{c: G[c].to_numpy() for c in ("i", "j", "z")})
     f, ax = plt.subplots(1, 3, figsize=(13.5, 6.6), dpi=130, constrained_layout=True)
-    for x, v, t in ((ax[0], m5[1], "May-Oct"), (ax[1], m5[0], "Nov-Apr"), (ax[2], P[1, 4], "May-Oct, 3 a.m.")): im = x.imshow(grid(v * 100), extent=ext, cmap="Blues", vmin=0, vmax=40, aspect=1 / np.cos(np.radians(32.3)), interpolation="nearest"); x.set_title(t, loc="left", fontsize=12); x.set_facecolor("#e9e9e6"); x.tick_params(labelsize=8, color="#999", labelcolor="#555"); [q.set_visible(False) for q in x.spines.values()]
-    cb = f.colorbar(im, ax=ax, shrink=.6, pad=.01); cb.set_label("Share of hours in fog, visibility below 1 km (%)", fontsize=10); cb.outline.set_visible(False); f.suptitle("Kyushu: real fog, 1991-2020, TRIAL (not yet confirmed by independent data)", x=.01, ha="left", fontsize=13); f.savefig("out/kyushu_real_fog_trial.png")
+    for x, v, t in ((ax[0], m5[1], "May-Oct"), (ax[1], m5[0], "Nov-Apr"), (ax[2], P[1, 4], "May-Oct, 3 a.m.")): im = x.imshow(grid(v * 100), extent=ext, cmap="Blues", vmin=0, vmax=VM, aspect=1 / np.cos(np.radians(32.3)), interpolation="nearest"); x.set_title(t, loc="left", fontsize=12); x.set_facecolor("#e9e9e6"); x.tick_params(labelsize=8, color="#999", labelcolor="#555"); [q.set_visible(False) for q in x.spines.values()]
+    cb = f.colorbar(im, ax=ax, shrink=.6, pad=.01); cb.set_label(f"Share of hours with {LAB} (%)", fontsize=10); cb.outline.set_visible(False); f.suptitle(f"Kyushu: {LAB}, 1991-2020, TRIAL (not yet confirmed by independent data)", x=.01, ha="left", fontsize=13); f.savefig(f"out/{NAME}.png")
 
 
 

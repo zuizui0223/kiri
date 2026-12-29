@@ -101,4 +101,40 @@ def day():
     ME, MS = trainS(A, []), trainS(A, SAT); Path("f5").mkdir(exist_ok=True); joblib.dump(dict(ET=ME, ETS=MS), "f5/day.joblib"); U = unzen(g); q = [dict(np.load(f)) for f in sorted(glob.glob("ed/**/st_*.npz", recursive=True))]; n = np.flatnonzero(q[0]["s"] == KY[1])[0]; X = {k: np.concatenate([x[k][:, n] for x in q]) for k in q[0] if k.startswith("e_")}; u = g[g.s == KY[1]].iloc[0]; f = r2.era(X, np.full(len(X["e_t2m"]), float(u.e))); V = pd.DataFrame({k: np.asarray(v, float) for k, v in f.items()}); V["t"] = np.concatenate([x["t"] for x in q]).astype("datetime64[ns]"); V["s"] = KY[1]; V = V.merge(U, on=["s", "t"]); c = pd.read_pickle(G1("ch/**/hill.pkl")); c = c[(c.s.astype(str).str[:5] == "47818") & c.vis.notna() & (c.t.dt.minute == 0)]; c = pd.DataFrame(dict(t=c.t.astype("datetime64[ns]"), vis=c.vis.astype(float))).drop_duplicates("t"); V = V.merge(c, on="t"); V["elev"], V["above"], V["pos"] = u.elev, u.above, u.pos; Q = np.load(G1("p3/**/sec.npz")); ix = np.full(len(V), np.flatnonzero(Q["s"] == KY[1])[0]); V["lift"], V["rise"] = r2.wind(V.u.to_numpy(), V.v.to_numpy(), Q["sec"][ix], Q["gx"][ix], Q["gy"][ix], np.full(len(V), float(u.e))); V = wx(V); V["fog"] = (V.vis < 1000).astype(int); V["warm"] = (V.t + pd.Timedelta("9h")).dt.month.between(5, 10); V["pE"], V["pS"] = ensS(ME, V, []), ensS(MS, V, SAT); v = V.groupby("warm")[["fog", "pE", "pS"]].mean(); aE, aS = auc(V.fog, V.pE), auc(V.fog, V.pS); print("OUT B3 Unzendake", V.t.min(), V.t.max(), "hours", len(V), v.round(3).to_dict("index"), "AUC without satellite %.3f with %.3f" % (aE, aS)); print("OUT    by satellite", V.groupby(["sat", "warm"])[["fog", "pE", "pS"]].mean().round(3).to_dict("index")); b3 = bool((abs(v.pS - v.fog) <= .05).all() and aS >= aE); print("OUT GATES B1", b1, "B2", b2, "B3", b3)
 
 
+
+# ---------------------------------------------------------------- daytime map with the satellite
+def clear():
+    """Clear-sky code of every stored Kyushu pixel by satellite, hour and calendar month (12th percentile of months m-1..m+1, as in `excess`); 255 = too few."""
+    A, T, S = [], [], []
+    for f in sorted(glob.glob("kb/**/kb_*.npz", recursive=True)): x = np.load(f); t = ns(x["t"]); k = np.isin(t.hour, (3, 6)); A.append(x["a"][k]); T.append(t[k]); S.append(x["s"][k]); print("OUT read", f, A[-1].shape, flush=True)
+    N = A[0].shape[1]; hod = [np.asarray(t.hour) for t in T]; mon = [np.asarray((t + pd.Timedelta("9h")).month) for t in T]; C = np.full((2, 2, 12, N), 255, np.uint8)
+    for si, s in enumerate((8, 9)):
+        for hi, h in enumerate((3, 6)):
+            for m in range(1, 13):
+                w = [np.flatnonzero((S[y] == s) & (hod[y] == h) & np.isin(mon[y], [(m - 2) % 12 + 1, m, m % 12 + 1])) for y in range(len(A))]
+                if sum(map(len, w)) < 25: continue
+                q = np.concatenate([A[y][w[y]] for y in range(len(A)) if len(w[y])]); q[q >= 251] = 255; n = (q < 255).sum(0); q = np.sort(q, 0); v = q[np.floor(.12 * np.maximum(n - 1, 0)).astype(int), np.arange(N)]; C[si, hi, m - 1] = np.where(n >= 25, v, 255)
+    Path("ck").mkdir(exist_ok=True); np.savez_compressed("ck/clear.npz", c=C); print("OUT clear", C.shape, "missing by satellite and hour", (C == 255).mean((2, 3)).round(3).tolist())
+
+
+def daymap(year, part, n):
+    """Daytime share of real fog at 500 m for one share of one year, with and without the satellite, split into odd and even days."""
+    import joblib, slope_japan as sj
+    from scipy.ndimage import uniform_filter, convolve
+    G = pd.read_pickle(G1("k2/**/pix.pkl")); Q = dict(np.load(G1("k2/**/sec.npz"))); M = joblib.load(G1("f5/**/day.joblib")); i, j, la, lo, z0, _ = pix(); C = np.load(G1("ck/**/clear.npz"))["c"]; ix = pd.Series(np.arange(len(i)), index=i * 10000 + j).reindex(G.i.to_numpy().astype(int) * 10000 + G.j.to_numpy().astype(int)); G = G[ix.notna().to_numpy()].reset_index(drop=True); Q = {k: v[ix.notna().to_numpy()] for k, v in Q.items()}; ix = ix.dropna().to_numpy().astype(int); r0, c0 = i.min() - 8, j.min() - 8; shp = (i.max() - r0 + 9, j.max() - c0 + 9); ri, ci = i - r0, j - c0; gi, gj = ri[ix], ci[ix]; z = G.z.to_numpy(); x = np.load(G1(f"kb/**/kb_{year}.npz")); t = ns(x["t"]); sel = np.flatnonzero(np.isin(t.hour, (3, 6)))[int(part)::int(n)]; A = x["a"]; sat = x["s"]; R, CC = sj.nav(G.la.to_numpy(), G.lo.to_numpy(), z); ht, H = tops(year, R, CC); hx = pd.Series(np.arange(len(ht)), index=ht); hx = hx[~hx.index.duplicated()]; E = [dict(np.load(f)) for f in sorted(glob.glob("ed/**/box_*.npz", recursive=True))]; et = {np.datetime64(v, "ns"): (a, k) for a, e in enumerate(E) for k, v in enumerate(e["t"])}; la1, lo1 = E[0]["la"], E[0]["lo"]; y, xx = (la1[0] - G.la.to_numpy()) / .25, (G.lo.to_numpy() - lo1[0]) / .25; y0, x0 = np.floor(y).astype(int), np.floor(xx).astype(int); fy, fx = y - y0, xx - x0; K = [(y0, x0, (1 - fy) * (1 - fx)), (y0, x0 + 1, (1 - fy) * fx), (y0 + 1, x0, fy * (1 - fx)), (y0 + 1, x0 + 1, fy * fx)]; S = np.zeros((2, 2, 2, 2, len(G))); N = np.zeros((2, 2, 2, len(G))); used = 0
+    def box(v, k): return uniform_filter(v, k, mode="constant")
+    for q in sel:
+        key = np.datetime64(t[q], "ns")
+        if key not in et: continue
+        a = A[q].astype(np.float32); s = 0 if sat[q] == 8 else 1; h = 0 if t[q].hour == 3 else 1; jst = t[q] + pd.Timedelta("9h"); c = C[s, h, jst.month - 1].astype(np.float32); ok = (a < 251) & (c < 255); g = np.zeros(shp, np.float32); w = np.zeros(shp, np.float32); snow = np.zeros(shp, np.float32); miss = np.zeros(shp, np.float32); land = np.zeros(shp, np.float32); land[ri, ci] = 1; g[ri[ok], ci[ok]] = (a - c)[ok] * .005; w[ri[ok], ci[ok]] = 1; snow[ri, ci] = a == 253; miss[ri, ci] = a == 255; L3 = box(land, 3)[gi, gj]; ice = box(snow, 3)[gi, gj] / L3 >= .5; bad = box(miss, 3)[gi, gj] / L3 >= .5
+        def mean(k): return box(g, k)[gi, gj] / np.maximum(box(w, k)[gi, gj], 1e-6)
+        m7 = mean(7); f = {"e3": mean(3), "e15": mean(15), "sd": np.sqrt(np.maximum(box(g * g, 7)[gi, gj] / np.maximum(box(w, 7)[gi, gj], 1e-6) - m7 ** 2, 0))}; e = E[et[key][0]]; k = et[key][1]; era = {}
+        for aa, bb, ww in K:
+            for v, u in r2.era({v: (e[v][k][:, aa, bb].T if e[v][k].ndim == 3 else e[v][k][aa, bb]) for v in e if v.startswith("e_")}, z).items(): era[v] = era.get(v, 0) + ww * u
+        D = pd.DataFrame(era); D[["elev", "above", "pos"]] = G[["elev", "above", "pos"]].to_numpy(); D["lift"], D["rise"] = r2.wind(D.u.to_numpy(float), D.v.to_numpy(float), Q["sec"], Q["gx"], Q["gy"], z); hq = hx.get(t[q]); top = H[int(hq)] if hq is not None else np.full(len(G), np.nan)
+        for v in ("e3", "e15", "sd"): D[v] = np.where(ice, 0, np.nan_to_num(f[v]))
+        D["ice"] = ice.astype(float); D["notop"] = np.isnan(top).astype(float); D["top"] = np.clip(np.nan_to_num((top - z) / 1000, nan=-1.5), -1.5, 8); good = ~bad & D.notna().all(axis=1).to_numpy(); D = D[good]; d, se = int(jst.dayofyear % 2), int(5 <= jst.month <= 10); S[0, d, se, h][good] += ensS(M["ET"], D, []); S[1, d, se, h][good] += ensS(M["ETS"], D, SAT); N[d, se, h][good] += 1; used += 1
+    Path("dm").mkdir(exist_ok=True); np.savez_compressed(f"dm/dm_{year}_{part}.npz", S=S.astype(np.float32), N=N.astype(np.int16), i=G.i.to_numpy(), j=G.j.to_numpy()); print("OUT", year, part, "slots", used, "of", len(sel), "mean without %.4f with %.4f" % tuple(S.sum((1, 2, 3, 4)) / N.sum()))
+
+
 if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; globals()[c](*a)
