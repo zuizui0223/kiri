@@ -103,12 +103,12 @@ def drift(A, T, no):
     d = np.array([g(i, X[i, :2].astype(int)).mean() for i in range(n)]); good = (X[:, 2] > .55) & (d > .5 * np.quantile(d, .8)) & (abs(X[:, :2]).max(1) < 80); u = np.argsort(T.to_numpy()); u = u[good[u]]
     for a in range(len(u)):                                                                       # a shift that no clear neighbour shares is not believed
         b = [c for c in range(max(a - 3, 0), min(a + 4, len(u))) if c != a]
-        if min(abs(X[u[a], :2] - X[u[c], :2]).max() for c in b) > 3: good[u[a]] = False
+        if X[u[a], 2] < .7 and min(abs(X[u[a], :2] - X[u[c], :2]).max() for c in b) > 3: good[u[a]] = False
     S = np.zeros((n, 2), int); o = np.argsort(T.to_numpy()); ga = o[good[o]]; pos = np.searchsorted(T[ga].to_numpy(), T.to_numpy()); far = np.zeros(n, bool)
     for i in range(n):
         if good[i]: S[i] = X[i, :2]; continue
         c = [ga[p] for p in (pos[i] - 1, pos[i]) if 0 <= p < len(ga)]; S[i] = X[min(c, key=lambda v: abs((T[v] - T[i]).total_seconds())), :2]; far[i] = min(abs((T[v] - T[i]).days) for v in c) > 45
-    keep = np.flatnonzero(~far); z = o[good[o]]; j = np.flatnonzero(np.abs(np.diff(X[z, :2], axis=0)).max(1) > 6); print("OUT jumps", no, [(str(T[z[a + 1]])[:10], *X[z[a + 1], :2].astype(int).tolist()) for a in j][:40]); print("OUT dropped by month", no, pd.Series(T[far].to_period("M").astype(str)).value_counts().sort_index().to_dict()); print("OUT", no, "shift from the photograph itself %d, from neighbours %d, dropped %d; rows %d to %d, columns %d to %d; moved more than 4 pixels %d" % (good.sum(), (~good).sum(), n - len(keep), *np.quantile(S[keep, 0], [0, 1]), *np.quantile(S[keep, 1], [0, 1]), (abs(S[keep]).max(1) > 4).sum()), "kept", str(T[keep].min())[:10], "to", str(T[keep].max())[:10]); drift.flag = good; return S, keep
+    keep = np.flatnonzero(~far); z = o[good[o]]; j = np.flatnonzero(np.abs(np.diff(X[z, :2], axis=0)).max(1) > 6); print("OUT jumps", no, [(str(T[z[a + 1]])[:10], *X[z[a + 1], :2].astype(int).tolist()) for a in j][:40]); print("OUT dropped by month", no, pd.Series(T[far].to_period("M").astype(str)).value_counts().sort_index().to_dict()); print("OUT", no, "shift from the photograph itself %d, from neighbours %d, dropped %d; rows %d to %d, columns %d to %d; moved more than 4 pixels %d" % (good.sum(), (~good).sum(), n - len(keep), *np.quantile(S[keep, 0], [0, 1]), *np.quantile(S[keep, 1], [0, 1]), (abs(S[keep]).max(1) > 4).sum()), "kept", str(T[keep].min())[:10], "to", str(T[keep].max())[:10]); drift.flag = good; print('OUT likeness of clear photographs', np.quantile(X[good, 2], [.05, .5, .95]).round(2)); return S, keep
 
 
 def moved(a, s):
