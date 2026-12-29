@@ -37,4 +37,84 @@ def airports():
     print("OUT\n" + S.round(2).to_string()); print("OUT\n" + pd.DataFrame(R).to_string())
 
 
-if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"ky": lambda: ky(a[0]), "airports": airports}[c]()
+
+AP = ("RJFF", "RJFK", "RJFM", "RJFO", "RJFR", "RJFS", "RJFT", "RJFU", "RJFY", "RJFG", "RJFC", "RJFE", "RJDT", "RJDB", "RJDC", "RJOM", "RJKA", "RJKI", "RJOW"); ELEV = {"RJFG": 234.0}
+XN = ["c+100", "c-200", "c-500", "lcl", "rain"]
+
+
+def iem(s, d0, d1):
+    import requests
+    p = [("station", s), *[("data", f) for f in ("metar", "skyc1", "skyc2", "skyc3", "skyc4", "skyl1", "skyl2", "skyl3", "skyl4")], ("year1", d0.year), ("month1", d0.month), ("day1", d0.day), ("year2", d1.year), ("month2", d1.month), ("day2", d1.day), ("tz", "UTC"), ("format", "onlycomma"), ("latlon", "no"), ("missing", "M"), ("trace", "T"), ("direct", "no"), ("report_type", 3), ("report_type", 4)]
+    for k in range(7):
+        try: r = requests.get(H[k % 2] + "/cgi-bin/request/asos.py", params=p, timeout=300); r.raise_for_status(); a = pd.read_csv(io.StringIO(r.text), comment="#", dtype=str); break
+        except Exception as x: print("OUT retry", s, d0.date(), str(x)[:80], flush=True); time.sleep(15 * (k + 1))  # noqa: BLE001
+    else: raise SystemExit("no METAR " + s)
+    if len(a): a["t"] = pd.to_datetime(a.valid, errors="coerce"); a = a[a.t.dt.hour.isin([22, 23, 0, 1, 2, 3, 4, 5, 6, 7])]
+    time.sleep(3); return a
+
+
+def fetch():
+    import requests
+    Path("ap").mkdir(exist_ok=True); r = next(x for x in (requests.get(h + "/geojson/network/JP__ASOS.geojson", timeout=60) for h in H) if x.ok); S = pd.DataFrame([dict(station=str(f["properties"].get("sid", f.get("id"))), lon=f["geometry"]["coordinates"][0], lat=f["geometry"]["coordinates"][1], elev=f["properties"].get("elevation")) for f in r.json()["features"]]); S = S[S.station.isin(AP)].copy(); S["elev"] = pd.to_numeric(S.elev); S["elev"] = S.station.map(ELEV).fillna(S.elev); S.to_pickle("ap/st.pkl"); L = []
+    for s in AP:
+        for y in range(2020, 2027): d0, d1 = pd.Timestamp(y, 7, 31) if y == 2020 else pd.Timestamp(y, 1, 1), pd.Timestamp(y + 1, 1, 1) if y < 2026 else pd.Timestamp(2026, 12, 29); L.append(iem(s, d0, d1))
+    a = pd.concat([x for x in L if len(x)], ignore_index=True); a.to_pickle("ap/metar.pkl"); print("OUT airport reports", len(a)); print("OUT\n" + a.groupby(["station", a.t.dt.year]).size().unstack().to_string())
+
+
+def tables(a, S, times, tol="30min"):
+    """For every airport and time: cover and height above sea level of up to four layers, condensation height, rain, valid."""
+    clr = a.metar.str.contains(r"\b(?:CAVOK|SKC|NCD|CLR|NSC)\b", na=False); C, Z = [], []; el = a.station.map(S.set_index("station").elev).to_numpy(float)
+    for i in range(1, 5): c = a[f"skyc{i}"].map(dict(FEW=1.5, SCT=3.5, BKN=6, OVC=8, VV=8)); h = pd.to_numeric(a[f"skyl{i}"], errors="coerce") * .3048; g = c.notna() & h.notna(); C.append(np.where(g, c, 0) / 8); Z.append(np.where(g, h + el, 1e5))
+    C, Z = np.stack(C, 1), np.stack(Z, 1); td = a.metar.str.extract(r"\s(M?\d{2})/(M?\d{2})\s"); T, D = (pd.to_numeric(td[k].str.replace("M", "-"), errors="coerce").to_numpy() for k in (0, 1)); lcl = el + 125 * np.maximum(T - D, 0); body = a.metar.str.split(r"\b(?:BECMG|TEMPO|RMK|NOSIG)\b", regex=True).str[0]; rain = body.str.contains(r"\s[-+]?(?:VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GS|GR)[A-Z]*\s", na=False).to_numpy(); ok = clr.to_numpy() | (C.max(1) > 0) | a.skyc1.isin(["CLR", "SKC", "NSC", "NCD"]).to_numpy(); O = {}
+    times, ta, st = np.asarray(times).astype("datetime64[ns]"), a.t.to_numpy().astype("datetime64[ns]"), a.station.to_numpy()
+    for s in np.unique(st):
+        m = np.flatnonzero((st == s) & ok & np.isfinite(lcl)); t = ta[m]; o = np.argsort(t); m, t = m[o], t[o]
+        if not len(m): continue
+        j = np.searchsorted(t, times); j = np.where((j == len(t)) | ((j > 0) & (np.abs(times - t[np.maximum(j - 1, 0)]) <= np.abs(t[np.minimum(j, len(t) - 1)] - times))), j - 1, j); v = np.abs(t[j] - times) <= np.timedelta64(pd.Timedelta(tol)); O[s] = dict(v=v, C=C[m[j]], Z=Z[m[j]], lcl=lcl[m[j]], rain=rain[m[j]].astype(float))
+    return O
+
+
+def weights(S, la, lo): q = np.hypot((S.lat - la) * 111.2, (S.lon - lo) * 111.2 * np.cos(np.radians(la))).to_numpy(); return pd.Series(np.where(q <= 120, 1 / np.maximum(q, 5) ** 2, 0), index=S.station)
+
+
+def feats(O, w, z, need=.5):
+    """The five variables of the plan and the share of airports with 3/8 or more at or below z (rule B)."""
+    n = len(next(iter(O.values()))["v"]); X, V, B = np.zeros((n, 5)), np.zeros(n), np.zeros(n)
+    for s, o in O.items():
+        k = float(w.get(s, 0))
+        if k == 0: continue
+        u = k * o["v"]; V += u
+        for i, d in enumerate((100, -200, -500)): X[:, i] += u * np.where(o["Z"] <= z + d, o["C"], 0).max(1)
+        X[:, 3] += u * np.clip((z - np.nan_to_num(o["lcl"], nan=z)) / 1000, -2, 1.5); X[:, 4] += u * o["rain"]; B += u * ((o["C"] >= .43) & (o["Z"] <= z)).any(1)
+    ok = V > need * w.sum(); return np.where(ok[:, None], X / np.maximum(V, 1e-12)[:, None], np.nan), np.where(ok, B / np.maximum(V, 1e-12), np.nan)
+
+
+def model():
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.pipeline import make_pipeline
+    return make_pipeline(StandardScaler(), LogisticRegression(C=1, max_iter=1000))
+
+
+def fit():
+    import pickle, contact_camera as cc, camera as cm
+    from sklearn.metrics import roc_auc_score as auc, log_loss as ll
+    a = pd.read_pickle("ch/metar.pkl"); S = pd.read_pickle("ap/st.pkl"); a = a[a.station.isin(S.station)].reset_index(drop=True); d = pd.read_pickle("ch/hill.pkl"); D = {}; rng = np.random.default_rng(0)
+    for n, s in {"阿蘇山": 47821, "雲仙岳": 47818}.items():
+        g = d[(d.s == s) & d.vis.notna() & (d.t.dt.minute == 0) & d.t.dt.hour.isin([0, 3, 6])].drop_duplicates("t").sort_values("t"); la, lo, z = float(g.LATITUDE.iloc[-1]), float(g.LONGITUDE.iloc[-1]), float(g.ELEVATION.astype(float).median()); w = weights(S, la, lo); X, B = feats(tables(a, S, g.t.to_numpy()), w, z); k = np.isfinite(B); j = g.t + pd.Timedelta("9h"); D[n] = dict(X=X[k], B=B[k], y=(g.vis.to_numpy() < 1000).astype(int)[k], mo=j.dt.month.to_numpy()[k], h=j.dt.hour.to_numpy()[k], yr=j.dt.year.to_numpy()[k], t=g.t.to_numpy()[k], la=la, lo=lo, z=z); print("OUT", n, "hours", int(k.sum()), "elevation %.0f" % z, "airports", {x: round(float(v / w.sum()), 2) for x, v in w[w > 0].items()})
+    ok = {}
+    for tr, te in (("雲仙岳", "阿蘇山"), ("阿蘇山", "雲仙岳")):
+        A, E = D[tr], D[te]; p = model().fit(A["X"], A["y"]).predict_proba(E["X"])[:, 1]; b = model().fit(A["B"][:, None], A["y"]).predict_proba(E["B"][:, None])[:, 1]; f = pd.DataFrame(dict(y=E["y"], p=p, b=b, r=(E["B"] >= .5) * 1, mo=E["mo"], h=E["h"])); c = f.groupby(["mo", "h"]).mean(); r = {x: float(c.y.corr(c[x])) for x in ("p", "b", "r")}; bi = {x: float((c[x] - c.y).mean()) for x in ("p", "b", "r")}; u = pd.Series(E["t"]).dt.to_period("M"); ix = {q: np.flatnonzero(u == q) for q in u.unique()}; e = lambda q, i=slice(None): -(E["y"][i] * np.log(np.clip(q[i], 1e-5, 1)) + (1 - E["y"][i]) * np.log(np.clip(1 - q[i], 1e-5, 1))); dl = e(p) - e(b); bs = [np.concatenate([dl[ix[q]] for q in rng.choice(list(ix), len(ix))]).mean() for _ in range(1000)]  # noqa: E731
+        print("OUT D1 fitted on", tr, "tested on", te, "n", len(p), "in cloud %.3f, probability %.3f, share formula %.3f, rule %.3f" % (f.y.mean(), p.mean(), b.mean(), f.r.mean()), "log loss %.4f / %.4f, difference %.4f (%.4f to %.4f)" % (ll(E["y"], p), ll(E["y"], b), dl.mean(), *np.quantile(bs, [.025, .975])), "AUC %.3f / %.3f" % (auc(E["y"], p), auc(E["y"], b)), "month x hour correlation", {k_: round(v, 2) for k_, v in r.items()}, "bias", {k_: round(v, 3) for k_, v in bi.items()}); m = f.groupby("mo")[["y", "p", "r"]].mean(); print("OUT   by month correlation %.2f" % m.y.corr(m.p), (100 * m).round(0).astype(int).T.to_dict("list")); ok["D1 " + te] = r["p"] >= .8 and abs(bi["p"]) <= .05 and dl.mean() < 0; hh = f.groupby(["h"])[["y", "p"]].mean(); print("OUT   by hour", hh.round(3).T.to_dict("list")); se = f.assign(w=f.mo.between(5, 10)).groupby("w")[["y", "p"]].mean(); print("OUT   cold, warm", se.round(3).T.to_dict("list"))
+    X, y = np.concatenate([D[n]["X"] for n in D]), np.concatenate([D[n]["y"] for n in D]); wt = np.concatenate([np.full(len(D[n]["y"]), 1 / len(D[n]["y"])) for n in D]); M = model(); M.fit(X, y, logisticregression__sample_weight=wt / wt.mean()); print("OUT coefficients", dict(zip(XN, M[-1].coef_[0].round(2))), "intercept %.2f" % M[-1].intercept_[0]); T = cm.table(); T["t"] = pd.to_datetime([f"2026-12-{q:02d}" for q in T.day]) + pd.to_timedelta(T.hour - 9, unit="h"); c = pd.read_pickle("ap/metar.pkl"); c = c[c.t >= "2026-12-20"].reset_index(drop=True); T["t"] = T.t.astype("datetime64[ns]"); U = np.unique(T.t.to_numpy()); O = tables(c, S, U); T["p"], T["b"] = np.nan, np.nan
+    for m, (la, lo) in cc.LP.items(): X, B = feats(O, weights(S, la, lo), cc.ZS[m]); q = T.m == m; i = np.searchsorted(U, T.t[q].to_numpy()); T.loc[q, "b"] = B[i]; pp = np.full(len(B), np.nan); g = np.isfinite(B); pp[g] = M.predict_proba(X[g])[:, 1]; T.loc[q, "p"] = pp[i]
+    K = T[(T.state < 9) & T.p.notna()].copy(); K["y"] = (K.state > 0) * 1; print("OUT D2 cameras n", len(K), "mountains", K.m.nunique(), "AUC probability %.3f, rule share %.3f" % (auc(K.y, K.p), auc(K.y, K.b)), "in cloud %.3f, fully hidden %.3f, mean probability %.3f" % (K.y.mean(), (K.state == 2).mean(), K.p.mean())); g = K.groupby("m").agg(n=("y", "size"), y=("y", "mean"), p=("p", "mean"), b=("b", lambda v: (v >= .5).mean()), z=("z", "first")); print(g.round(2).to_string()); rc = float(g.y.corr(g.p, method="spearman")); print("OUT   mountains rank correlation %.2f" % rc, "by probability", K.groupby(pd.cut(K.p, [0, .05, .1, .2, .3, .5, .7, 1])).y.agg(["size", "mean"]).round(2).to_dict("list")); K["q"] = K.p * (K.sat > 0); print("OUT   with kiri not clear: AUC %.3f" % auc(K.y, K.q)); ok["D2"] = auc(K.y, K.p) >= .834 and rc >= .6
+    for th in (.2, .3, .4, .5): x = ((K.p >= th) & (K.sat > 0)).to_numpy(); print("OUT   threshold", th, "kappa %.3f hit %.2f false %.2f" % (cc.kap(K.y.to_numpy(), x), x[K.y == 1].mean(), 1 - K.y[x].mean()))
+    q, k, la, lo = pixels(); E = D["雲仙岳"]; P = M.predict_proba(E["X"])[:, 1]; n0 = np.argsort(np.hypot(la[k] - E["la"], (lo[k] - E["lo"]) * .84))[:9]; print("OUT pixels at 雲仙岳, elevation", q["z"][k][n0].round(0).tolist()); Y, TT = [], []
+    for f in sorted(glob.glob("ky/**/ky_*.npz", recursive=True)): r = np.load(f); Y.append(r["y"][:, n0]); TT.append(pd.to_datetime(r["t"], format="ISO8601").tz_localize(None).to_numpy().astype("datetime64[ns]"))
+    Y, TT = np.concatenate(Y), np.concatenate(TT); s = pd.DataFrame(dict(t=TT, low=(Y == 1).mean(1), hid=(Y == 2).mean(1), un=(Y == 255).mean(1))).set_index("t"); f = pd.DataFrame(dict(t=E["t"].astype("datetime64[ns]"), y=E["y"], p=P, b=E["B"], yr=E["yr"])).set_index("t").join(s, how="inner"); f = f[f.un < .5].reset_index(); f["lp"] = np.log(np.clip(f.p, 1e-4, .9999) / np.clip(1 - f.p, 1e-4, .9999)); f["clear"] = 1 - f.low - f.hid; print("OUT D3 hours at 雲仙岳 with kiri", len(f), "years", sorted(f.yr.unique()), "in cloud %.3f" % f.y.mean(), "when kiri low %.3f (n %d), hidden %.3f (n %d), clear %.3f (n %d)" % tuple(v for q_ in (f.low >= .5, f.hid >= .5, f.clear >= .5) for v in (f.y[q_].mean(), q_.sum()))); p0, p1 = np.zeros(len(f)), np.zeros(len(f))
+    for u in f.yr.unique(): tr = f.yr != u; p0[~tr] = model().fit(f.loc[tr, ["lp"]], f.y[tr]).predict_proba(f.loc[~tr, ["lp"]])[:, 1]; p1[~tr] = model().fit(f.loc[tr, ["lp", "low", "hid"]], f.y[tr]).predict_proba(f.loc[~tr, ["lp", "low", "hid"]])[:, 1]
+    e = lambda q: -(f.y * np.log(np.clip(q, 1e-5, 1)) + (1 - f.y) * np.log(np.clip(1 - q, 1e-5, 1))).to_numpy(); dl = e(p1) - e(p0); u = f.t.dt.to_period("M"); ix = {q_: np.flatnonzero(u == q_) for q_ in u.unique()}; bs = [np.concatenate([dl[ix[q_]] for q_ in rng.choice(list(ix), len(ix))]).mean() for _ in range(2000)]; lo_, hi_ = np.quantile(bs, [.025, .975]); print("OUT D3 log loss %.4f -> %.4f, difference %.4f (%.4f to %.4f)" % (e(p0).mean(), e(p1).mean(), dl.mean(), lo_, hi_), "AUC %.3f -> %.3f" % (auc(f.y, p0), auc(f.y, p1))); ok["D3"] = hi_ < 0; M2 = model().fit(f[["lp", "low", "hid"]], f.y); print("OUT D3 coefficients", dict(zip(("logit p", "low", "hidden"), (M2[-1].coef_[0] / M2[0].scale_).round(2)))); print("OUT gate", {k_: bool(v) for k_, v in ok.items()}); Path("md").mkdir(exist_ok=True); pickle.dump(dict(M=M, M2=M2, ok=ok), open("md/model.pkl", "wb"))
+
+
+if __name__ == "__main__": c, a = sys.argv[1], sys.argv[2:]; {"ky": lambda: ky(a[0]), "airports": airports, "fetch": fetch, "fit": fit}[c]()
