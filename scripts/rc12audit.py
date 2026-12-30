@@ -47,7 +47,7 @@ def stations():
         & (h.e>=600) & (h.END>="19910101") & (h.BEGIN<="20201231")].copy()
     h["id"]=h.USAF+h.WBAN
     h.to_csv(out/"inventory.csv",index=False)
-    tasks=sorted({(y,row.id) for row in h.itertuples() for y in range(max(1991,int(row.BEGIN[:4])),min(2020,int(row.END[:4]))+1)})
+    tasks=sorted({(y,row.id) for row in h.itertuples() for y in range(1991,2021)})
     print("DATA stations",h.id.tolist(),len(tasks))
     with ThreadPoolExecutor(5) as ex:
         chunks=list(ex.map(isd,tasks))
@@ -55,14 +55,17 @@ def stations():
     d=pd.concat([x for x in chunks if x is not None]).dropna(subset=["vis"]).copy()
     d["t"]+=pd.Timedelta(hours=9)
     d=d[d.t.dt.hour.isin(hours)].drop_duplicates(["s","t"])
+    for col in ["LATITUDE","LONGITUDE","ELEVATION"]:
+        d[col]=pd.to_numeric(d[col],errors="coerce")
+    d.groupby(["s","LATITUDE","LONGITUDE","ELEVATION"],dropna=False).t.agg(["min","max","size"]).to_csv(out/"locations.csv")
+    d=d[d.LATITUDE.between(29,34) & d.LONGITUDE.between(128.5,132.05) & d.ELEVATION.between(600,2000)]
     d["y"]=(d.vis<1000).astype(int)
     d["warm"]=d.t.dt.month.between(5,10)
     d["year"]=d.t.dt.year
     d.groupby(["s","year","warm"]).y.agg(["size","sum"]).to_csv(out/"visibility_years.csv")
     rows=[]
-    for (s,w),g in d.groupby(["s","warm"]):
-        p=h[h.id==s].iloc[-1]
-        rows.append(dict(site=s,warm=w,e=p.e,**score(g,p.la,p.lo,w)))
+    for (s,w,lat,lon,e),g in d.groupby(["s","warm","LATITUDE","LONGITUDE","ELEVATION"]):
+        rows.append(dict(site=s,warm=w,e=e,lat=lat,lon=lon,**score(g,lat,lon,w)))
     pd.DataFrame(rows).to_csv(out/"visibility.csv",index=False)
     print("RESULT visibility",rows)
 
