@@ -68,7 +68,7 @@ def collect(no, old=""):
     from PIL import Image
     no = int(no); P = Path(f"pc/{no}"); P.mkdir(parents=True, exist_ok=True); t0 = time.time(); bad = n = 0; log = []
     for y in (OLD if old else YEARS)[no]:
-        for m in (range(5, 11) if no in (74, 93, 117, 126, 100, 99, 98, 97, 92) else range(1, 13)):
+        for m in (range(5, 11) if no in (74, 93, 117, 126, 100, 99, 98, 97, 92, 83) else range(1, 13)):
             for h in ((6, 9, 12, 15, 18) if 5 <= m <= 8 else (9, 12, 15)):
                 try: U = month(no, y, m, h)
                 except requests.RequestException: bad += 1; time.sleep(20); continue
