@@ -180,7 +180,7 @@ def fit(exclude):
     w*=70
     def objective(a):
         f=expit(b@a[:5])
-        loss=expit(-b@a[5:]-a[10]*h)
+        loss=expit(-b@a[5:10]-a[10]*h)
         pred=(1-p)*f+p*(1-loss)
         return -w@(y*np.log(pred+1e-12)+(1-y)*np.log(1-pred+1e-12))+.5*(a@a)
     bounds=([(None,None)]+[(0,None)]*4)*2+[(0,None)]
@@ -206,7 +206,7 @@ for cam,(ids,B,W,H,Y,Z) in D.items():
     coefs.append([cam,*a])
     f=expit(B@a[:5])
     for name in variants:
-        loss=expit(-B@a[5:]-a[10]*H*(name in ('state','no_flow')))
+        loss=expit(-B@a[5:10]-a[10]*H*(name in ('state','no_flow')))
         # Daily 09 JST start from weather-dependent equilibrium, never from photos.
         z=f/(f+loss)
         if name!='static':
