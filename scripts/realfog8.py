@@ -49,4 +49,26 @@ def cameras(first="21", last="31"):
     y = W["any"].astype(int); print("OUT AUC", {c: round(float(auc(y, W[c])), 3) for c in ("p0", "v11", "rule")}, "sea", {c: round(float(auc(y[W.m.isin(SEA)], W[c][W.m.isin(SEA)])), 3) for c in ("p0", "v11", "rule")}); Path("r8").mkdir(exist_ok=True); W.to_pickle("r8/cameras.pkl")
 
 
+
+def honshu():
+    """S2-S4 at Daisen (automatic reading), and the photographs read by eye at Daisen, Bandai, Hotaka and Rausu for reference."""
+    import cloudline as c
+    from realfog6 import ramp
+    from sklearn.metrics import roc_auc_score as auc
+    H = {68: 540, 80: 540, 93: 540, 74: 720}; NM = {68: "Daisen", 80: "Bandai", 93: "Hotaka", 74: "Rausu"}; X = [dict(np.load(f)) for f in sorted(glob.glob("cm/**/m_*.npz", recursive=True))]; t = pd.DatetimeIndex(np.concatenate([x["t"] for x in X])) + pd.Timedelta("9h"); fog, met = (np.concatenate([x[k] for x in X]) for k in ("fog", "met")); no, z, la, lo_ = (X[0][k] for k in ("no", "z", "la", "lo")); R = [c.ratio("47821099999", range(2005, 2015)), c.ratio("47818099999", range(2013, 2023)), c.ratio("47690099999", range(2013, 2023))]; r3 = lambda d: np.mean([f(np.asarray(d, float), True) for f in R], 0)  # noqa: E731
+    S = {k: float(sea(la[no == k][::7], lo_[no == k][::7]).mean()) for k in H}; print("OUT sea share within 15 km", {NM[k]: (round(v, 2), round(float(weight(v)), 2)) for k, v in S.items()}); dist = {}
+    for k in H: L, _ = c.patches(k, 960, H[k]); d = c.elevation(k, 960, H[k])[1]; dist[k] = {u: float(np.median(d[L == u])) / 1000 for u in np.unique(L[L > 0])}
+    def at(k, h):
+        q = np.flatnonzero(no == k); w = np.exp(-.5 * ((z[q] - h) / 50) ** 2); w /= w.sum(); P = fog[:, q]; L0 = lo(P) - ramp(z[q], "c")[None]; return pd.DataFrame(dict(h=h, t0=t, v11=P @ w, p0=si(L0) @ w, rule=si(L0 + (ramp(z[q], "c") * weight(S[k]))[None]) @ w, rain=np.expm1(met[:, q, 0].mean(1)) / 10, zm=float(z[q] @ w)))
+    D = pd.read_pickle(G1("cb/**/patches.pkl")); D["t0"] = D.t.dt.floor("h")
+    M = D[(D.cam == 68) & D.p.notna()]; M = M.merge(pd.concat([at(68, h) for h in np.sort(M.h.unique())]), on=["h", "t0"]); M["hid"] = (M.p > .5).astype(float); M["d"] = M.pid.map(dist[68]); M["seen"] = M.hid * r3(M.d); print("OUT Daisen photographs", M.t.nunique(), str(M.t.min())[:10], str(M.t.max())[:10], "distance %.1f-%.1f km" % (M.d.min(), M.d.max()), "pixel elevation minus band %.0f to %.0f m" % ((M.zm - M.h).min(), (M.zm - M.h).max()))
+    a, u = c.shape(M.assign(hid=M.seen, fog=M.v11)), c.shape(M.assign(fog=M.v11)); e = np.mean([abs(a["fog_top"] - a["hid_top"]), abs(a["fog_mid"] - a["hid_mid"])]); ra = a["fog_slope"] / a["hid_slope"]; A = auc(M.hid, M.v11); print("OUT S2 Daisen: top seen %.1f (not corrected %.1f) RealFog %.1f | middle %.1f (%.1f) RealFog %.1f -> mean difference %.1f" % (a["hid_top"], u["hid_top"], a["fog_top"], a["hid_mid"], u["hid_mid"], a["fog_mid"], e), bool(e <= 10)); print("OUT S3 slope per 100 m seen %.2f RealFog %.2f ratio %.2f" % (a["hid_slope"], a["fog_slope"], ra), bool(.67 <= ra <= 1.5)); print("OUT S4 AUC %.3f" % A, bool(A >= .8)); q = 100 * M.groupby("h")[["seen", "hid", "v11", "p0"]].mean(); print("OUT profile Daisen (seen, not corrected, v1.1, without level correction)", {int(h): tuple(v) for h, v in zip(q.index, q.round(1).to_numpy().tolist())}); q = 100 * M.groupby([M.t0.dt.month, M.t0.dt.hour])[["seen", "v11"]].mean(); print("OUT by hour", (100 * M.groupby(M.t0.dt.hour)[["seen", "v11"]].mean()).round(1).to_dict("index"), "by month", (100 * M.groupby(M.t0.dt.month)[["seen", "v11"]].mean()).round(1).to_dict("index")); rng = np.random.default_rng(3); day = M.t0.dt.normalize(); G = {k: g for k, g in M.groupby(day)}; K = list(G); B = [c.shape(pd.concat([G[K[i]] for i in rng.integers(0, len(K), len(K))]).assign(hid=lambda v: v.seen, fog=lambda v: v.v11)) for _ in range(200)]; print("OUT 95%% of the difference top %.1f to %.1f, middle %.1f to %.1f" % (*np.quantile([b["fog_top"] - b["hid_top"] for b in B], [.025, .975]), *np.quantile([b["fog_mid"] - b["hid_mid"] for b in B], [.025, .975])))
+    Y = c.truth(); Y = Y[Y.cam.isin(H)]
+    for k in H:
+        y = Y[Y.cam == k]; o = []
+        for sec, g in y.groupby("sec"):
+            for h in sorted({(u % 100) * 50 + 25 for u in dist[k] if u // 100 == sec}): o.append(g.assign(h=h, d=dist[k][sec * 100 + (h - 25) // 50], eye=np.where(g.base == 0, 1., np.where(g.base == 9999, 0., (h > g.base).astype(float)))))
+        E = pd.concat(o); E["t0"] = E.t.dt.floor("h"); E = E.merge(pd.concat([at(k, h) for h in np.sort(E.h.unique())]), on=["h", "t0"]); E["seen"] = E.eye * r3(E.d); hs = np.sort(E.h.unique()); T = np.array_split(hs, 3); print("OUT eye", NM[k], "photographs", E.t.nunique(), "| lower, middle, upper third of the elevations", [(int(x[0]), int(x[-1])) for x in T], *["%s %s" % (n, [round(100 * float(E[n][E.h.isin(x)].mean()), 1) for x in T]) for n in ("seen", "eye", "v11", "rule", "p0")], "AUC v1.1 %.3f" % auc(E.eye, E.v11)); ed = E.groupby("t").eye.mean(); w = E[E.t.isin(ed[ed < 1].index)]; print("OUT eye, photographs with some slope visible only", NM[k], w.t.nunique(), *["%s %s" % (n, [round(100 * float(w[n][w.h.isin(x)].mean()), 1) for x in T]) for n in ("eye", "v11", "rule", "p0")])
+    Path("r8").mkdir(exist_ok=True); M.to_pickle("r8/daisen.pkl")
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
