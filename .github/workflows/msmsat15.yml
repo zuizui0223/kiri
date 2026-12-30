@@ -1,0 +1,27 @@
+name: Matched Himawari and MSM fog contact in held-out mountains
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmsat15.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmsat15, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "1"
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52678257997 -n realfog9-train -D r9
+          gh run download 52679977669 -n realfog10-sat -D sf
+      - run: python -u scripts/msmsat15.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: msmsat15, path: report, retention-days: 90, if-no-files-found: error}
