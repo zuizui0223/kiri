@@ -15,7 +15,7 @@ def ratios():
 def rows(no, D, X, R):
     """Hidden (image model), fog after the correction for distance, v1.1 at the same hour, by elevation band."""
     t = pd.DatetimeIndex(np.concatenate([x["t"] for x in X])) + pd.Timedelta("9h"); fog = np.concatenate([x["fog"] for x in X]); n, z = X[0]["no"], X[0]["z"]; D = D[(D.cam == no) & D.p.notna()].copy(); D["t0"] = D.t.dt.floor("h"); L, _ = c.patches(no, 960, H[no]); d = c.elevation(no, 960, H[no])[1]; D["d"] = D.pid.map({u: float(np.median(d[L == u])) / 1000 for u in np.unique(L[L > 0])}); q = np.flatnonzero(n == (58 if no == 1058 else no)); o = []
-    for h in np.sort(D.h.unique()): w = np.exp(-.5 * ((z[q] - h) / 50) ** 2); w /= w.sum(); o.append(pd.DataFrame(dict(h=h, t0=t, v11=fog[:, q] @ w, zm=float(z[q] @ w))))
+    for h in np.sort(D.h.unique()): w = np.exp(-.5 * ((z[q] - h) / 50) ** 2); w /= w.sum(); o.append(pd.DataFrame(dict(h=h, t0=t, v11=fog[:, q] @ w, zm=float(z[q] @ w), **dict(zip(("rain", "u", "v", "lcl", "cb"), np.concatenate([x["met"][:, q].mean(1) for x in X]).T)))))
     D = D.merge(pd.concat(o), on=["h", "t0"]); w = D.t0.dt.month.between(5, 10).to_numpy(); D["hid"], D["old"] = (D.p > .5).astype(float), (D.p_old > .5).astype(float); r = R(no, D.d.to_numpy(float), w); D["seen"], D["seenold"] = D.hid * r, D.old * r; return D
 
 
@@ -46,6 +46,36 @@ def ten():
         for y in g.y.unique():
             if g.y.nunique() > 1: M.loc[(M.cam == n) & (M.y == y), "fit"] = r11.put(g[g.y == y], r11.fit(g[g.y != y]))
     T = r10.table(M[M.t0.dt.hour.isin([9, 12, 15])], "fit"); dp = (T.h15M - T.h9M) - (T.h15 - T.h9); print("OUT fitted, one year left out: level error %.1f, afternoon %.1f, ratios %d of %d" % (np.mean(np.r_[abs(T.topM - T.top), abs(T.midM - T.mid)]), abs(dp).mean(), T.ratio.between(.67, 1.5).sum(), len(T))); print(T.round(2).to_string()); Path("r14").mkdir(exist_ok=True); pickle.dump(dict(F=F, A={n: a[NM[n]] for n in F}), open("r14/fit.pkl", "wb")); M.to_pickle("r14/ten.pkl")
+
+
+
+FACE = {60: 151, 58: 176, 59: 291, 101: 323, 68: 125, 100: 346, 99: 225, 93: 187, 80: 358, 74: 151}        # direction the photographed slope faces (towards the camera), degrees
+
+
+def more():
+    """Items 5 and 6 of the plan: reach between neighbouring slopes, and the error at a mountain left out against the number of mountains learnt from."""
+    from itertools import combinations
+    import realfog8 as r8, realfog9 as r9
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    M = pd.read_pickle(G1("r14/**/ten.pkl")); F = pickle.load(open(G1("r14/**/fit.pkl"), "rb"))["F"]; P = {n: (c.POS[n][0] + c.VIEW[n][1] * np.cos(np.radians(c.VIEW[n][0])) / 111200, c.POS[n][1] + c.VIEW[n][1] * np.sin(np.radians(c.VIEW[n][0])) / (111320 * np.cos(np.radians(c.POS[n][0])))) for n in F}; day = M.t0.dt.hour.isin([9, 12, 15])
+    def err(g, k): T = r10.table(g[g.t0.dt.hour.isin([9, 12, 15])], k); return np.nanmean([abs(T.topM - T.top), abs(T.midM - T.mid)])
+    for a in F:
+        for b in F:
+            km = np.hypot((P[a][0] - P[b][0]) * 111.2, (P[a][1] - P[b][1]) * 111.32 * np.cos(np.radians(P[a][0])))
+            if a == b or km > 30: continue
+            g = M[M.cam == b].copy(); g["x"] = r11.put(g, F[a]); e0, e1 = err(g, "v11"), err(g, "x"); print("OUT reach", NM[a], "->", NM[b], "%.1f km, level error %.1f -> %.1f" % (km, e0, e1), "25 %% smaller: %s" % bool(e1 <= .75 * e0))
+    M["p0"] = si(lo(M.v11) - ramp(M.zm.to_numpy(float), "c")); sh = dict(zip(P, r8.sea([v[0] for v in P.values()], [v[1] for v in P.values()]))); la, lo_ = M.cam.map({n: v[0] for n, v in P.items()}).to_numpy(), M.cam.map({n: v[1] for n, v in P.items()}).to_numpy(); f = np.radians(M.cam.map(FACE).to_numpy(float)); X = pd.DataFrame(dict(L0=lo(M.p0), z=M.h / 1000, lcl=np.clip((M.lcl - M.h) / 1000, -2, 3), cb=np.clip((M.cb - M.h) / 1000, -2, 3), rain=M.rain, wind=np.hypot(M.u, M.v), up=-(M.u * np.sin(f) + M.v * np.cos(f)), sun=r9.sun(M.t0 - pd.Timedelta("9h"), la, lo_), sea=M.cam.map(sh))).to_numpy(float); seen, cam = M.seen.to_numpy(float), M.cam.to_numpy(); N = {n: (cam == n).sum() for n in F}; rng = np.random.default_rng(15); near = [n for n in F if n not in (80, 74)]; print("OUT v1.1 at the eight near slopes: level error %.1f" % np.mean([err(M[M.cam == n], "v11") for n in near])); out = []
+    def learn(C):
+        k = np.isin(cam, C); w = np.array([1 / N[n] for n in cam[k]]); w = w / w.mean(); r = seen[k]; A = np.r_[X[k], X[k]]; y = np.r_[np.ones(k.sum()), np.zeros(k.sum())]; w = np.r_[w * r, w * (1 - r)]; q = w > 0; return make_pipeline(StandardScaler(), LogisticRegression(C=1., max_iter=2000)).fit(A[q], y[q], logisticregression__sample_weight=w[q])
+    for m in near:
+        g = M[M.cam == m].copy(); O = [n for n in F if n != m]
+        for k in (2, 4, 6, 8, 9):
+            S = list(combinations(O, k)); S = [S[i] for i in rng.permutation(len(S))[:20]]
+            for C in S: g["x"] = learn(C).predict_proba(X[cam == m])[:, 1]; T = r10.table(g[g.t0.dt.hour.isin([9, 12, 15])], "x").iloc[0]; out.append(dict(m=NM[m], k=k, level=np.mean([abs(T.topM - T.top), abs(T.midM - T.mid)]), pm=abs((T.h15M - T.h9M) - (T.h15 - T.h9)), auc=T.auc))
+        print("OUT done", NM[m], flush=True)
+    O = pd.DataFrame(out); print("OUT error at the mountain left out by the number of mountains learnt from"); print(O.groupby(["m", "k"])[["level", "pm", "auc"]].mean().groupby("k").mean().round(3).to_string()); print(O[O.k == 9].set_index("m").round(2).to_string()); Path("r14").mkdir(exist_ok=True); O.to_pickle("r14/curve.pkl")
 
 
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
