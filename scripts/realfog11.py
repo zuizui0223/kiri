@@ -63,14 +63,14 @@ def check():
 
 
 
-def near(km): return np.clip(3 - km, 0, 1)                                                          # the slope in the picture only: at 4.2 km, on the other side of Daisen, the fitted values were worse than v1.1 (twelfth stage)
+def near(km): return np.clip((5 - km) / 2, 0, 1)                                                    # 4.2 km away, on the other side of Daisen, the fitted values were better in both directions; 7.7 and 9.3 km away worse (fourteenth stage)
 
 
 def maps():
-    """Candidate layers: v1.1 moved to the photographs within about 2.5 km of the middle of a photographed slope, and the range that the mountains' own habits leave everywhere else."""
+    """Candidate layers: v1.1 moved to the photographs within about 4 km of the middle of a photographed slope, and the range that the mountains' own habits leave everywhere else."""
     import pickle, shutil, rasterio as rio
     from scipy.stats import t as tt
-    K = pickle.load(open(G1("r11/**/fit.pkl"), "rb")); D = Path(G1("v11/**/*_fog_by_hour_may-oct.tif")).parent; O = Path("rf12"); O.mkdir(exist_ok=True); K["A"].update({n: v["own"] for n, v in pickle.load(open(G1("r12/**/reach.pkl"), "rb")).items()}); a = np.array(list(K["A"].values())); K["s"] = float(np.sqrt((a ** 2).mean())); print("OUT shifts", {n: round(v, 2) for n, v in K["A"].items()}, "size %.2f" % K["s"]); q68, q95 = tt.ppf([.84, .975], len(a)) * K["s"]; print("OUT range in log-odds: 68%% %.2f, 95%% %.2f" % (q68, q95)); E = np.zeros(0)
+    import cloudline as c; K = pickle.load(open(G1("r14/**/fit.pkl"), "rb")); far = (80, 74); K["F"], K["A"] = ({n: v for n, v in K[k].items() if n not in far} for k in "FA"); NAME.update({100: "Daisenji side", 99: "Hiruzen", 93: "Hotaka"}); K["pos"] = {n: (c.POS[n][0] + c.VIEW[n][1] * np.cos(np.radians(c.VIEW[n][0])) / 111200, c.POS[n][1] + c.VIEW[n][1] * np.sin(np.radians(c.VIEW[n][0])) / (111320 * np.cos(np.radians(c.POS[n][0])))) for n in K["F"]}; a = np.array(list(K["A"].values())); K["s"] = float(np.sqrt((a ** 2).mean())); print("OUT shifts", {NAME[n]: round(v, 2) for n, v in K["A"].items()}, "size %.2f" % K["s"]); D = Path(G1("v11/**/*_fog_by_hour_may-oct.tif")).parent; O = Path("rf12"); O.mkdir(exist_ok=True); q68, q95 = tt.ppf([.84, .975], len(a)) * K["s"]; print("OUT range in log-odds: 68%% %.2f, 95%% %.2f" % (q68, q95)); E = np.zeros(0)
     with rio.open(D / "RealFog_Japan_v1.1_fog_by_hour_may-oct.tif") as f: prof, T, sh = f.profile, f.transform, f.shape
     la, lo_ = T.f + T.e * (np.arange(sh[0]) + .5), T.c + T.a * (np.arange(sh[1]) + .5); W = {}; Z = pd.read_pickle(G1("land/**/jp.pkl")); z = np.full(sh, np.nan, np.float32); z[Z.i.astype(int), Z.j.astype(int)] = Z.z
     for n, (a, b) in K["pos"].items(): km = np.hypot((la[:, None] - a) * 111.2, (lo_[None] - b) * 111.32 * np.cos(np.radians(a))); W[n] = near(km).astype(np.float32)
@@ -83,12 +83,12 @@ def maps():
             for n, v in enumerate(d, 1): f.set_band_description(n, v or "")
     S0, S1 = {}, {}
     for warm, nm in ((True, "may-oct"), (False, "nov-apr")):
-        a, d = rd(f"fog_by_hour_{nm}"); b = a.copy()
+        a, d = rd(f"fog_by_hour_{nm}"); b = a.copy(); tot = sum(W[n] for n, F in K["F"].items() if warm in F["warm"]); shift = np.zeros_like(a)
         for n, F in K["F"].items():
             if warm not in F["warm"]: continue
             y, x = np.nonzero((W[n] > 0) & np.isfinite(a[0])); h = np.clip(z[y, x], *F["r"])
-            for u in range(8): b[u, y, x] = si(lo(a[u, y, x].astype(float)) + W[n][y, x] * delta(F["p"], warm, 3 * u, h, F["mid"]))
-        wr(f"fog_by_hour_{nm}", b, d); S0[warm], S1[warm] = a.mean(0), b.mean(0)
+            for u in range(8): shift[u, y, x] += W[n][y, x] / np.maximum(tot[y, x], 1) * delta(F["p"], warm, 3 * u, h, F["mid"])
+        k = np.abs(shift).max(0) > 0; b[:, k] = si(lo(a[:, k].astype(float)) + shift[:, k]); wr(f"fog_by_hour_{nm}", b, d); S0[warm], S1[warm] = a.mean(0), b.mean(0)
     Y, d = rd("fog"); ch = [lo(S1[w].astype(float)) - lo(S0[w].astype(float)) for w in (True, False)]; N = np.stack([si(lo(Y[0].astype(float)) + ch[0]), si(lo(Y[1].astype(float)) + ch[1])]); N = np.concatenate([N, N.mean(0, keepdims=True)]).astype(np.float32); same = np.nan_to_num(ch[0]) == 0; N[2] = np.where(same & (np.nan_to_num(ch[1]) == 0), Y[2], N[2]); wr("fog", N, d); m, dm = rd("fog_by_month"); wr("fog_by_month", np.stack([si(lo(m[i].astype(float)) + ch[0 if 5 <= i + 1 <= 10 else 1]) for i in range(12)]), dm); L = []
     fitted = np.stack([np.max([W[n] * (w in K["F"][n]["warm"]) for n in W], 0) for w in (True, False)])
     for i in range(2): s = np.where(fitted[i] >= .5, .25, 1); L += [si(lo(N[i].astype(float)) + v * s) for v in (-q95, -q68, q68, q95)]
@@ -98,7 +98,7 @@ def maps():
         for lo1, hi1 in ((1000, 1200), (1200, 1400), (1400, 1600), (1600, 1900)):
             u = k & (z >= lo1) & (z < hi1)
             if u.sum() >= 5: print("OUT", NAME[n], f"{lo1}-{hi1} m, pixels", int(u.sum()), "May-Oct v1.1 %.0f -> %.0f, Nov-Apr %.0f -> %.0f" % tuple(100 * np.nanmean(v[u]) for v in (Y[0], N[0], Y[1], N[1])), "range 68%% May-Oct %.0f-%.0f" % (100 * np.nanmean(L[1][u]), 100 * np.nanmean(L[2][u])))
-    print("OUT changed pixels", int((np.abs(np.nan_to_num(N[0] - Y[0])) > .0005).sum()), "of", int(np.isfinite(Y[0]).sum()), "largest change %.1f points" % (100 * np.nanmax(np.abs(N[0] - Y[0])))); q = (z >= 1000) & np.isfinite(Y[0]) & (fitted[0] == 0); print("OUT elsewhere above 1,000 m: May-Oct mean %.0f, 68%% %.0f-%.0f, 95%% %.0f-%.0f" % tuple(100 * np.nanmean(v[q]) for v in (Y[0], L[1], L[2], L[0], L[3]))); st = {"Hotaka": (38.211, 30.790), "Bandai": (29.020, 20.596), "Rausu": (50.144, 28.968)}; print("OUT range against the eye readings (never fitted)", {k: ("shift %.2f" % (lo(b / 100) - lo(a / 100)), "in 68%", bool(abs(lo(b / 100) - lo(a / 100)) <= q68), "in 95%", bool(abs(lo(b / 100) - lo(a / 100)) <= q95)) for k, (a, b) in st.items()})
+    print("OUT changed pixels", int((np.abs(np.nan_to_num(N[0] - Y[0])) > .0005).sum()), "of", int(np.isfinite(Y[0]).sum()), "largest change %.1f points" % (100 * np.nanmax(np.abs(N[0] - Y[0])))); q = (z >= 1000) & np.isfinite(Y[0]) & (fitted[0] == 0); print("OUT elsewhere above 1,000 m: May-Oct mean %.0f, 68%% %.0f-%.0f, 95%% %.0f-%.0f" % tuple(100 * np.nanmean(v[q]) for v in (Y[0], L[1], L[2], L[0], L[3]))); st = {"Bandai": (29.020, 20.596), "Rausu": (50.144, 28.968)}; print("OUT range against the eye readings (never fitted)", {k: ("shift %.2f" % (lo(b / 100) - lo(a / 100)), "in 68%", bool(abs(lo(b / 100) - lo(a / 100)) <= q68), "in 95%", bool(abs(lo(b / 100) - lo(a / 100)) <= q95)) for k, (a, b) in st.items()})
 
 
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])

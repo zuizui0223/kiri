@@ -17,12 +17,9 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
       - run: |
-          gh run download 52655086517 -n parkcam-pos -D campos; gh run download 52654287304 -n cloudline-matched2 -D co2; gh run download 52663114696 -n realfog8-honshu -D dai; gh run download 52455384753 -n realfog-p2 -D ps
+          gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52654287304 -n cloudline-matched2 -D co2; gh run download 52663114696 -n realfog8-honshu -D dai; gh run download 52455384753 -n realfog-p2 -D ps
           gh release download realfog-japan-v1.1 -p '*.zip' -D v11 && (cd v11 && unzip -q *.zip)
-      - run: python -u -W ignore scripts/realfog11.py check
-      - uses: actions/upload-artifact@v4
-        with: {name: realfog11, path: r11, retention-days: 90}
-      - run: gh run download 52479625523 -n fog6land -D land; gh run download 52699240110 -n realfog12 -D r12
+      - run: gh run download 52479625523 -n fog6land -D land; gh run download 52711189914 -n realfog14-ten -D r14
       - run: python -u -W ignore scripts/realfog11.py maps
       - uses: actions/upload-artifact@v4
         with: {name: realfog-japan-v1.2-candidate, path: rf12, retention-days: 90}
