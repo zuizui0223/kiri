@@ -34,14 +34,14 @@ def month(no, y, m, h):
     r = get(f"view_day.php?no={no}&year={y}&mon={m}&hour={h}"); return sorted(set(re.findall(rf"camera_img/{no}_c/[^\"' )]+?\.jpg", r.text, re.I)))
 
 
-def sample():
+def sample(nos=""):
     """How many years each camera has, and a contact sheet of a few images."""
     import io
     from PIL import Image, ImageDraw
     Path("pc").mkdir(exist_ok=True)
-    for no, nm in CAM.items():
+    for no, nm in ({int(v): "" for v in nos.split(",")} if nos else CAM).items():
         n = {}
-        for y in (2003, 2006, 2009, 2012, 2015, 2018, 2021, 2024, 2026): n[y] = month(no, y, 7, 12)
+        for y in (range(2010, 2027) if nos else (2003, 2006, 2009, 2012, 2015, 2018, 2021, 2024, 2026)): n[y] = month(no, y, 7, 12)
         print("OUT", no, nm, "July noon images", {y: len(v) for y, v in n.items()}, [v[0] for v in n.values() if v][:1], flush=True); ys = [y for y in n if len(n[y]) > 5]
         if not ys: continue
         U = [n[y][k] for y in ys[-3:] for k in (3, len(n[y]) // 2, -3)] + month(no, ys[-1], 11, 12)[4:7]; T = []
