@@ -18,9 +18,8 @@ jobs:
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles
       - run: gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52723283446 -p 'realfog16-f-*' -D f16
       - run: gh run download 52729683689 -n realfog17-msm3 -D m3
-      - run: gh run download 52730365861 -n realfog17 -D m17
-      - run: python -u -W ignore scripts/realfog17.py debug
+      - run: python -u -W ignore scripts/realfog17.py test
       - uses: actions/upload-artifact@v4
-        with: {name: realfog17-debug, path: m3, retention-days: 90}
+        with: {name: realfog17, path: m3, retention-days: 90}
 # only the places are kept in memory
 # missing last chunk skipped

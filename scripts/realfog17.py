@@ -48,8 +48,8 @@ def get():
 
 
 def profile(q, b, z):
-    """MSM variables at elevation z above place b: humidity there, 300 m below, 500 m above, vertical motion, lifting level above the surface, low cloud, rain, wind."""
-    Z, RH, W = q["x"][:, b, 2], q["x"][:, b, 0], q["x"][:, b, 3]; zz = np.asarray(z, float); at = lambda A, v: np.array([np.interp(v, Z[k][o], A[k][o]) if (o := np.isfinite(Z[k]) & np.isfinite(A[k])).sum() > 3 else np.nan for k in range(len(Z))])  # noqa: E731
+    """MSM variables at elevation z above place b: humidity there, 300 m below, 500 m above, vertical motion, lifting level above the surface, low cloud, rain, wind. The heights in the files are in tens of metres."""
+    Z, RH, W = q["x"][:, b, 2] * 10, q["x"][:, b, 0], q["x"][:, b, 3]; zz = np.asarray(z, float); at = lambda A, v: np.array([np.interp(v, Z[k][o], A[k][o]) if (o := np.isfinite(Z[k]) & np.isfinite(A[k])).sum() > 3 else np.nan for k in range(len(Z))])  # noqa: E731
     s = q["s"][:, b]; T, H = s[:, 0], np.clip(s[:, 1], 1, 100); g = np.log(H / 100) + 17.625 * T / (243.04 + T); Td = 243.04 * g / (17.625 - g); return pd.DataFrame(dict(rh=at(RH, zz), rh_lo=at(RH, zz - 300), rh_hi=at(RH, zz + 500), w=at(W, zz), lclz=np.clip((q["zs"][b] + 125 * (T - Td) - zz) / 1000, -3, 3), low=s[:, 3] / 100, rain=np.log1p(np.nan_to_num(s[:, 2])), wind=np.hypot(s[:, 4], s[:, 5]))).add_prefix("m_")
 
 
