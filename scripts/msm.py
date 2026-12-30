@@ -47,7 +47,7 @@ def chunk(v, n):
         try: r = requests.get(BK + (v if n is None else f"{v}/chunk_{n}.om"), timeout=300); r.raise_for_status(); break
         except requests.RequestException as e: print("OUT retry", v, n, str(e)[:60], flush=True); time.sleep(5)
     with tempfile.NamedTemporaryFile(suffix=".om", delete=False) as f: f.write(r.content)
-    a = np.asarray(omfiles.OmFileReader(f.name)[:], np.float32); os.unlink(f.name); return a
+    a = np.asarray(omfiles.OmFileReader(f.name)[:], np.float32); os.unlink(f.name); return a if a.ndim == 3 or a.shape[-1] != 114 else a.reshape(505, 481, 114)   # older files keep the grid in one dimension
 
 
 def omtest():

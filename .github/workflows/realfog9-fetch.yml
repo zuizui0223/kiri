@@ -19,3 +19,4 @@ jobs:
       - run: python -u scripts/realfog9.py fetch2
       - uses: actions/upload-artifact@v4
         with: {name: realfog9-msm, path: ms, retention-days: 90, if-no-files-found: error}
+# files with one grid dimension
