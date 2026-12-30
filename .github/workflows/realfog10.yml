@@ -1,0 +1,42 @@
+name: Real fog tenth stage, satellite at the hour of the photographs
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog10.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog10, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  sat:
+    strategy: {fail-fast: false, matrix: {y: [2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: |
+          gh run download 52485437699 -n realfog-clear -D ck; gh run download 52655086517 -n parkcam-pos -D campos
+          gh run download 52468291527 -n realfog-k2 -D k2; gh run download 52481643329 -n realfog-day -D f5; gh run download 52466712409 -n realfog-p3 -D p3
+          gh run download 52478794484 -p 'realfog-ed-*' -D ed; gh run download 51727407577 -n sj-px -D p; gh run download 52437077734 -n kb-${{ matrix.y }} -D kb; gh run download 51883493812 -n hh-${{ matrix.y }} -D hh; ls
+      - run: python -u -W ignore scripts/realfog10.py photosat ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog10-ps-${{ matrix.y }}', path: ps10, retention-days: 90, if-no-files-found: error}
+  look:
+    needs: sat
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog10-ps-*', path: ps10}
+      - run: gh run download 52655086517 -n parkcam-pos -D campos; gh run download 52654287304 -n cloudline-matched2 -D co2; gh run download 52663114696 -n realfog8-honshu -D dai
+      - run: python -u -W ignore scripts/realfog10.py look
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog10-look, path: r10, retention-days: 90}
