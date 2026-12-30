@@ -59,7 +59,7 @@ def join(D, S):
     """Photograph rows (cam, t0 in JST, h, p0) with the MSM values of the nearest cell."""
     import cloudline as c, realfog8 as r8
     P = {n: centre(n, c.POS) for n in sorted(D.cam.unique())}; q = S[S.k == 0].rename(columns={"no": "cam"}); q = q.assign(t0=q.t + pd.Timedelta("9h")).drop(columns=["t", "k"]); M = D.merge(q, on=["cam", "t0"]); M = M[M.temperature_2m.notna() & M.cloud_cover_low.notna()].copy(); sh = dict(zip(P, r8.sea([v[0] for v in P.values()], [v[1] for v in P.values()]))); la, lo_ = M.cam.map({n: v[0] for n, v in P.items()}).to_numpy(), M.cam.map({n: v[1] for n, v in P.items()}).to_numpy()
-    M["L0"], M["z"], M["low"], M["base"], M["rh"], M["rain"], M["wind"], M["sun"], M["sea"] = lo(M.p0), M.h / 1000, M.cloud_cover_low / 100, np.clip((M.zs + 125 * (M.temperature_2m - M.dew_point_2m).clip(lower=0) - M.h) / 1000, -2, 3), M.relative_humidity_2m / 100, np.log1p(M.precipitation.clip(lower=0)), M.wind_speed_10m / 10, sun(M.t0 - pd.Timedelta("9h"), la, lo_), M.cam.map(sh); print("OUT sea share", {n: round(v, 2) for n, v in sh.items()}, "rows with weather", len(M), "of", len(D)); return M
+    M["L0"], M["z"], M["low"], M["base"], M["rh"], M["rain"], M["wind"], M["sun"], M["sea"] = lo(M.p0), M.h / 1000, M.cloud_cover_low / 100, np.clip((M.zs + 125 * (M.temperature_2m - M.dew_point_2m).clip(lower=0) - M.h) / 1000, -2, 3), M.relative_humidity_2m / 100, np.log1p(M.precipitation.clip(lower=0)), M.wind_speed_10m / 10, sun(M.t0 - pd.Timedelta("9h"), la, lo_), M.cam.map(sh); print("OUT sea share", {int(n): round(float(v), 2) for n, v in sh.items()}, "rows with weather", len(M), "of", len(D), "missing", M[XB].isna().sum().to_dict()); return M.dropna(subset=XB)
 
 
 def fit(M, kind):

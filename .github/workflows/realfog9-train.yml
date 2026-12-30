@@ -20,3 +20,4 @@ jobs:
       - run: python -u -W ignore scripts/realfog9.py train
       - uses: actions/upload-artifact@v4
         with: {name: realfog9-train, path: r9, retention-days: 90}
+# rows with a missing value left out
