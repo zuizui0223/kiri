@@ -11,12 +11,12 @@ jobs:
   read:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy: {fail-fast: false, matrix: {include: [{no: 93, run: 52655086539}]}}
+    strategy: {fail-fast: false, matrix: {include: [{no: 100, run: 52688283970}]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: gh run download 52655086517 -n parkcam-pos -D campos
+      - run: gh run download 52688283970 -n parkcam-pos -D campos
       - run: pip install -q numpy pandas scipy pillow
       - run: |
           gh run download ${{ matrix.run }} -n parkcam-${{ matrix.no }} -D im/${{ matrix.no }}; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" out; ls im/* | wc -l

@@ -5,12 +5,20 @@ from pathlib import Path
 import numpy as np, pandas as pd
 G1 = lambda p: sorted(glob.glob(p, recursive=True))[0]  # noqa: E731
 POS = {int(k): tuple(v) for f in glob.glob("campos/**/campos.json", recursive=True)[:1] for k, v in json.load(open(f)).items()}           # map marks of the cameras, from the artifact parkcam-pos (not in Git)
-VIEW = {68: (305, 1900, 1500), 80: (178, 7800, 2500), 93: (10, 2800, 2800), 74: (331, 8000, 4500), 60: (331, 1200, 2000), 58: (356, 4000, 3000), 59: (111, 1500, 2200), 101: (143, 2000, 2700)}                 # direction, distance to the middle of the slope, radius (m)
+VIEW = {100: (168, 1850, 1500), 99: (52, 3800, 2000), 68: (305, 1900, 1500), 80: (178, 7800, 2500), 93: (10, 2800, 2800), 74: (331, 8000, 4500), 60: (331, 1200, 2000), 58: (356, 4000, 3000), 59: (111, 1500, 2200), 101: (143, 2000, 2700)}                 # direction, distance to the middle of the slope, radius (m)
 
 
 def testslots():
     """UTC times of the test photographs: May-October 2023-2026, every third day, 6-18 h (9-15 h in September and October)."""
     return [t for t in (d + pd.Timedelta(hours=h - 9) for d in pd.date_range("2023-05-01", "2026-10-31") if d.day % 3 == 1 and 5 <= d.month <= 10 for h in ((6, 9, 12, 15, 18) if d.month <= 8 else (9, 12, 15)))]
+
+
+TWELVE = (58, 99, 100)
+
+
+def slots12():
+    """UTC times of the photographs of the twelfth stage: May-October 2014-2018 (Daisen, Hiruzen) and all of 2011-2014 (Aso)."""
+    return [d + pd.Timedelta(hours=h - 9) for d in pd.date_range("2011-01-01", "2018-10-31") if d.day % 3 == 1 and (d.year <= 2014 or 5 <= d.month <= 10) for h in ((6, 9, 12, 15, 18) if 5 <= d.month <= 8 else (9, 12, 15))]
 
 
 def slots():
@@ -28,9 +36,9 @@ def model(part, n, which="kyushu"):
     from realfog6 import ramp, lo, si
     A = pd.read_pickle(G1("land/**/jp.pkl")); L = []
     for no, (la, lo_) in POS.items():
-        if no not in VIEW or (no in TEST) != (which == "test"): continue
+        if no not in VIEW or (no not in TWELVE if which == "twelve" else no in (99, 100) or (no in TEST) != (which == "test")): continue
         a, d, R = VIEW[no]; y, x = la + d * np.cos(np.radians(a)) / 111200, lo_ + d * np.sin(np.radians(a)) / (111320 * np.cos(np.radians(la))); L.append(A[np.hypot((A.la - y) * 111200, (A.lo - x) * 111320 * np.cos(np.radians(la))) <= R].assign(no=no))
-    G = pd.concat(L, ignore_index=True); M, Q = joblib.load("frozen/models.joblib"), joblib.load("frozen/dry.joblib"); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lon = ds.latitude.values, ds.longitude.values; lv = [list(ds.level.values).index(v) for v in r.LV]; I, J = np.flatnonzero((la >= G.la.min() - .6) & (la <= G.la.max() + .6)), np.flatnonzero((lon >= G.lo.min() - .6) & (lon <= G.lo.max() + .6)); bi, bj = slice(I[0], I[-1] + 1), slice(J[0], J[-1] + 1); la, lon = la[bi], lon[bj]; y, x = (la[0] - G.la.to_numpy()) * 4, (G.lo.to_numpy() - lon[0]) * 4; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = y - i, x - j; nc = len(lon); ix = [i * nc + j, i * nc + j + 1, (i + 1) * nc + j, (i + 1) * nc + j + 1]; W = [(1 - fy) * (1 - fx), (1 - fy) * fx, fy * (1 - fx), fy * fx]; z = G.z.to_numpy(float); K = G[[f"k{v}" for v in range(18)]].to_numpy(np.float32); T = (testslots() if which == "test" else slots())[int(part)::int(n)]; V = [*((k, v, 0) for k, v in r.SL.items()), *((k, v, 1) for k, v in r.PL.items())]; pool = ThreadPoolExecutor(8); t0 = time.time(); O, D2, RN, TT = [], [], [], []
+    G = pd.concat(L, ignore_index=True); M, Q = joblib.load("frozen/models.joblib"), joblib.load("frozen/dry.joblib"); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lon = ds.latitude.values, ds.longitude.values; lv = [list(ds.level.values).index(v) for v in r.LV]; I, J = np.flatnonzero((la >= G.la.min() - .6) & (la <= G.la.max() + .6)), np.flatnonzero((lon >= G.lo.min() - .6) & (lon <= G.lo.max() + .6)); bi, bj = slice(I[0], I[-1] + 1), slice(J[0], J[-1] + 1); la, lon = la[bi], lon[bj]; y, x = (la[0] - G.la.to_numpy()) * 4, (G.lo.to_numpy() - lon[0]) * 4; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = y - i, x - j; nc = len(lon); ix = [i * nc + j, i * nc + j + 1, (i + 1) * nc + j, (i + 1) * nc + j + 1]; W = [(1 - fy) * (1 - fx), (1 - fy) * fx, fy * (1 - fx), fy * fx]; z = G.z.to_numpy(float); K = G[[f"k{v}" for v in range(18)]].to_numpy(np.float32); T = {"test": testslots, "twelve": slots12}.get(which, slots)()[int(part)::int(n)]; V = [*((k, v, 0) for k, v in r.SL.items()), *((k, v, 1) for k, v in r.PL.items())]; pool = ThreadPoolExecutor(8); t0 = time.time(); O, D2, RN, TT = [], [], [], []
     def rd(a):
         t, (k, v, pl) = a
         for u in range(4):
@@ -50,11 +58,11 @@ def model(part, n, which="kyushu"):
 
 # ---- geometry -------------------------------------------------------------------------------------------------
 POSE = {60: (400, 150, 330.3, 9.1, 2.7, 1.40), 58: (0, 400, 356.2, 4.1, .3, 1.08), 59: (100, 0, 111.0, 15.4, 1.5, .77), 101: (0, 200, 142.9, 1.1, -4.7, .98)}     # camera offset east, north (m) from the map mark; yaw, pitch, roll; focal length in image widths
-TEST = (68, 80, 74, 93, 117, 126)
-POSE.update({93: (300, 300, 6.8, 11.8, -3.2, .99), 74: (0, 0, 330.0, 1.2, 4.1, 1.80), 68: (-100, 100, 304.6, 12.9, 1.6, .72), 80: (0, -400, 178.6, 1.0, .5, .77)})                                                                 # test mountains in Honshu (docs/REALFOG8_PLAN.md), May-October only
-SEC = {93: (2, 165, 330, 478), 74: (48, 220, 345, 478), 68: (8, 165, 275, 420), 80: (115, 215, 268, 305), 60: (30, 150, 260, 415), 58: (66, 215, 320, 478), 59: (96, 250, 365, 478), 101: (22, 160, 270, 400)}        # columns (image 480 wide) that part left, middle, right
-ZON = {93: (800, 1850, 3150), 74: (3000, 400, 1700), 68: (700, 950, 1450), 80: (5000, 1150, 1850), 60: (700, 1100, 1550), 58: (1500, 700, 1450), 59: (550, 1300, 1650), 101: (700, 1100, 1750)}                 # nearest distance, lowest and highest elevation used (m)
-MASK = {93: [(0, 35), (100, 45), (165, 62), (215, 55), (370, 60), (400, 40), (460, 3), (479, 2), (479, 60), (440, 75), (400, 82), (385, 80), (365, 82), (335, 105), (290, 105), (275, 125), (240, 112), (225, 112), (200, 130), (165, 135), (130, 118), (100, 118), (60, 95), (0, 70)], 74: [(48, 70), (90, 45), (140, 30), (180, 52), (240, 58), (290, 74), (380, 70), (478, 104), (478, 124), (440, 126), (370, 132), (300, 134), (245, 138), (215, 113), (185, 96), (150, 101), (110, 96), (60, 79)], 68: [(8, 150), (130, 140), (200, 120), (235, 120), (330, 150), (420, 165), (420, 178), (300, 184), (240, 184), (8, 186)], 80: [(115, 126), (135, 102), (175, 95), (230, 105), (245, 92), (290, 104), (305, 112), (305, 119), (240, 121), (180, 120), (150, 119)], 60: [(28, 85), (28, 62), (60, 55), (180, 55), (270, 115), (415, 125), (415, 185), (255, 185), (250, 150), (100, 90)], 58: [(66, 60), (478, 60), (478, 148), (66, 148)], 59: [(96, 120), (478, 120), (478, 192), (300, 190), (96, 184)], 101: [(22, 45), (400, 45), (400, 122), (400, 150), (300, 158), (22, 162)]}  # part of the photograph without foreground (480 wide)
+TEST = (68, 80, 74, 93, 117, 126, 99, 100)
+POSE.update({100: (-200, 100, 165.9, 13.3, 1.3, 1.54), 93: (300, 300, 6.8, 11.8, -3.2, .99), 74: (0, 0, 330.0, 1.2, 4.1, 1.80), 68: (-100, 100, 304.6, 12.9, 1.6, .72), 80: (0, -400, 178.6, 1.0, .5, .77)})                                                                 # test mountains in Honshu (docs/REALFOG8_PLAN.md), May-October only
+SEC = {100: (2, 165, 325, 478), 93: (2, 165, 330, 478), 74: (48, 220, 345, 478), 68: (8, 165, 275, 420), 80: (115, 215, 268, 305), 60: (30, 150, 260, 415), 58: (66, 215, 320, 478), 59: (96, 250, 365, 478), 101: (22, 160, 270, 400)}        # columns (image 480 wide) that part left, middle, right
+ZON = {100: (900, 950, 1700), 93: (800, 1850, 3150), 74: (3000, 400, 1700), 68: (700, 950, 1450), 80: (5000, 1150, 1850), 60: (700, 1100, 1550), 58: (1500, 700, 1450), 59: (550, 1300, 1650), 101: (700, 1100, 1750)}                 # nearest distance, lowest and highest elevation used (m)
+MASK = {100: [(0, 88), (140, 98), (200, 88), (290, 80), (478, 178), (478, 220), (335, 205), (310, 205), (215, 205), (110, 200), (95, 180), (50, 168), (0, 165)], 93: [(0, 35), (100, 45), (165, 62), (215, 55), (370, 60), (400, 40), (460, 3), (479, 2), (479, 60), (440, 75), (400, 82), (385, 80), (365, 82), (335, 105), (290, 105), (275, 125), (240, 112), (225, 112), (200, 130), (165, 135), (130, 118), (100, 118), (60, 95), (0, 70)], 74: [(48, 70), (90, 45), (140, 30), (180, 52), (240, 58), (290, 74), (380, 70), (478, 104), (478, 124), (440, 126), (370, 132), (300, 134), (245, 138), (215, 113), (185, 96), (150, 101), (110, 96), (60, 79)], 68: [(8, 150), (130, 140), (200, 120), (235, 120), (330, 150), (420, 165), (420, 178), (300, 184), (240, 184), (8, 186)], 80: [(115, 126), (135, 102), (175, 95), (230, 105), (245, 92), (290, 104), (305, 112), (305, 119), (240, 121), (180, 120), (150, 119)], 60: [(28, 85), (28, 62), (60, 55), (180, 55), (270, 115), (415, 125), (415, 185), (255, 185), (250, 150), (100, 90)], 58: [(66, 60), (478, 60), (478, 148), (66, 148)], 59: [(96, 120), (478, 120), (478, 192), (300, 190), (96, 184)], 101: [(22, 45), (400, 45), (400, 122), (400, 150), (300, 158), (22, 162)]}  # part of the photograph without foreground (480 wide)
 CAMZ = {60: 995, 58: 640, 59: 1205, 101: 1032}
 
 
@@ -95,7 +103,7 @@ def load(no):
     return [F[i] for i in k], pd.DatetimeIndex([T[i] for i in k]), np.stack([A[i] for i in k])
 
 
-REF = {93: "2024-10", 74: "2023-10", 68: "2026-05", 80: "2026-08", 60: "2026-11", 58: "2026-11", 59: "2026-11", 101: "2018-11"}; BOX = {93: (0, 0, 480, 140), 74: (0, 25, 480, 145), 68: (0, 110, 480, 200), 80: (80, 82, 340, 132), 60: (0, 30, 480, 200), 58: (0, 40, 480, 160), 59: (0, 90, 480, 200), 101: (0, 20, 420, 170)}
+REF = {100: "2016-06", 93: "2024-10", 74: "2023-10", 68: "2026-05", 80: "2026-08", 60: "2026-11", 58: "2026-11", 59: "2026-11", 101: "2018-11"}; BOX = {100: (0, 80, 480, 225), 93: (0, 0, 480, 140), 74: (0, 25, 480, 145), 68: (0, 110, 480, 200), 80: (80, 82, 340, 132), 60: (0, 30, 480, 200), 58: (0, 40, 480, 160), 59: (0, 90, 480, 200), 101: (0, 20, 420, 170)}
 
 
 def likeness(a, FB):
