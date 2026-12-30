@@ -1,0 +1,25 @@
+name: Real fog seventeenth stage, upper air of the 5 km model
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog17.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog17, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles
+      - run: gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52723283446 -p 'realfog16-f-*' -D f16
+      - run: python -u -W ignore scripts/realfog17.py get
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog17-msm3, path: m3, retention-days: 90}
+      - run: python -u -W ignore scripts/realfog17.py test
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog17, path: m3, retention-days: 90}

@@ -1,0 +1,83 @@
+"""Real fog, seventeenth stage: upper air of the 5 km model of JMA at the slopes of Kyushu (docs/REALFOG17_PLAN.md). get | test"""
+import glob, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import numpy as np, pandas as pd, requests
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+G1 = lambda p: sorted(glob.glob(p, recursive=True))[0]  # noqa: E731
+UP = "https://openmeteo.s3.amazonaws.com/data/jma_msm_upper_level/"; LEV = (1000, 975, 950, 925, 900, 850, 800, 700, 600, 500); UV = ("relative_humidity", "temperature", "geopotential_height", "vertical_velocity", "wind_u_component", "wind_v_component"); SURF = ("temperature_2m", "relative_humidity_2m", "precipitation", "cloud_cover_low", "wind_u_component_10m", "wind_v_component_10m"); SLOPES = (60, 58, 59, 68)
+
+
+def om(url):
+    import omfiles, tempfile, os
+    for i in range(5):
+        try: r = requests.get(url, timeout=120); r.raise_for_status(); break
+        except requests.RequestException as e: err = e; time.sleep(4)
+    else: print("OUT FAIL", url, str(err)[:80]); return None
+    with tempfile.NamedTemporaryFile(suffix=".om", delete=False) as f: f.write(r.content)
+    a = np.asarray(omfiles.OmFileReader(f.name)[:], np.float32); os.unlink(f.name); return a
+
+
+def places():
+    """Middle of the photographed slopes and the summits of the volcano cameras."""
+    import cloudline as c
+    mid = lambda n: (c.POS[n][0] + c.VIEW[n][1] * np.cos(np.radians(c.VIEW[n][0])) / 111200, c.POS[n][1] + c.VIEW[n][1] * np.sin(np.radians(c.VIEW[n][0])) / (111320 * np.cos(np.radians(c.POS[n][0]))))  # noqa: E731
+    g = pd.read_pickle(G1("cs/**/st.pkl")); return [(str(n), *mid(n)) for n in SLOPES] + [(r.name_, r.lat, r.lon) for r in g.rename(columns={"name": "name_"}).itertuples()]
+
+
+def get():
+    """Profiles every 3 hours at the places (four cells around, bilinear), with the surface values of the 5 km grid."""
+    import msm
+    P = places(); la, lo = np.array([p[1] for p in P]), np.array([p[2] for p in P]); a = om(UP + "relative_humidity_850hPa/chunk_2060.om"); print("OUT upper grid", a.shape); ny, nx = (253, 241); a = a.reshape(ny, nx, -1); y, x = (la - 22.4) / .1, (lo - 120) / .125; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = (y - i)[:, None], (x - j)[:, None]
+    def at(a): a = a.reshape(ny, nx, -1); return a[i, j] * (1 - fy) * (1 - fx) + a[i, j + 1] * (1 - fy) * fx + a[i + 1, j] * fy * (1 - fx) + a[i + 1, j + 1] * fy * fx
+    J = [(v, p, k) for k in range(2043, 2083) for v in UV for p in LEV]
+    with ThreadPoolExecutor(16) as ex: R = list(ex.map(lambda q: om(f"{UP}{q[0]}_{q[1]}hPa/chunk_{q[2]}.om"), J))
+    n = 80; X = np.full((40 * n, len(P), len(UV), len(LEV)), np.nan, np.float32)
+    for (v, p, k), a in zip(J, R):
+        if a is not None: q = at(a); X[(k - 2043) * n:(k - 2043) * n + q.shape[1], :, UV.index(v), LEV.index(p)] = q.T
+    t = pd.Timestamp(2043 * n * 3 * 3600, unit="s") + pd.to_timedelta(np.arange(40 * n) * 3, unit="h"); Z = msm.chunk("static/HSURF.om", None); i, j = np.round((la - 22.4) / .05).astype(int), np.round((lo - 120) / .0625).astype(int); c0, c1 = int(t[0].timestamp() // 3600 // 114), int(t[-1].timestamp() // 3600 // 114); S = np.full((len(t), len(P), len(SURF)), np.nan, np.float32); h0 = np.array([v.timestamp() for v in t]) // 3600
+    def sf(k): return k, {v: msm.chunk(v, k)[i, j] for v in SURF}
+    with ThreadPoolExecutor(6) as ex:
+        for k, A in ex.map(sf, range(c0, min(c1, 4384) + 1)):
+            m = np.flatnonzero(h0 // 114 == k)
+            for b, v in enumerate(SURF): S[m, :, b] = A[v][:, (h0[m] - k * 114).astype(int)].T
+    ok = np.isfinite(X[:, :, 0, 5]).all(1); Path("m3").mkdir(exist_ok=True); np.savez_compressed("m3/msm3.npz", x=X, t=t.to_numpy(), s=S, zs=Z[i, j], name=np.array([p[0] for p in P])); print("OUT hours", len(t), "with values", int(ok.sum()), str(t[ok][0]), str(t[ok][-1]), "model surface", dict(zip([p[0] for p in P], Z[i, j].round().tolist()))); print("OUT RH missing by level", np.isnan(X[ok][:, :, 0]).mean((0, 1)).round(3).tolist())
+
+
+def profile(q, b, z):
+    """MSM variables at elevation z above place b: humidity there, 300 m below, 500 m above, vertical motion, lifting level above the surface, low cloud, rain, wind."""
+    Z, RH, W = q["x"][:, b, 2], q["x"][:, b, 0], q["x"][:, b, 3]; zz = np.asarray(z, float); at = lambda A, v: np.array([np.interp(v, Z[k][o], A[k][o]) if (o := np.isfinite(Z[k]) & np.isfinite(A[k])).sum() > 3 else np.nan for k in range(len(Z))])  # noqa: E731
+    s = q["s"][:, b]; T, H = s[:, 0], np.clip(s[:, 1], 1, 100); g = np.log(H / 100) + 17.625 * T / (243.04 + T); Td = 243.04 * g / (17.625 - g); return pd.DataFrame(dict(rh=at(RH, zz), rh_lo=at(RH, zz - 300), rh_hi=at(RH, zz + 500), w=at(W, zz), lclz=np.clip((q["zs"][b] + 125 * (T - Td) - zz) / 1000, -3, 3), low=s[:, 3] / 100, rain=np.log1p(np.nan_to_num(s[:, 2])), wind=np.hypot(s[:, 4], s[:, 5])))
+
+
+MF, EF = ["rh", "rh_lo", "rh_hi", "w", "lclz", "low", "rain", "wind"], ["E_rh", "E_rh_lo", "E_rh_hi", "E_lclz", "E_lcc", "E_rain", "E_ws"]
+
+
+def test():
+    """V1-V3 at four slopes in 2026, one left out in turn; the same learner with the variables of ERA5."""
+    import realfog14, realfog10 as r10  # noqa: F401
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.metrics import roc_auc_score as auc
+    q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); P = pd.read_pickle(G1("r14/**/ten.pkl")); P = P[P.cam.isin(SLOPES) & (P.t0 >= "2025-12-10")].copy(); P["t"] = (P.t0 - pd.Timedelta("9h")).astype("datetime64[ns]"); L = []
+    for f in sorted(glob.glob("f16/**/*.npz", recursive=True)):
+        e = np.load(f); k = e["t"].astype("datetime64[ns]") >= np.datetime64("2025-12-10")
+        if not k.any(): continue
+        n, m, v = e["x"][k].shape; d = pd.DataFrame(e["x"][k].reshape(-1, v), columns=["E_" + c_ for c_ in e["cols"]]); d["t"] = np.repeat(e["t"][k].astype("datetime64[ns]"), m); d["cam"], d["h"] = np.tile(e["no"], n), np.tile(e["h"], n); L.append(d)
+    E = pd.concat(L).drop_duplicates(["cam", "h", "t"]); O = []
+    for no in SLOPES:
+        b = list(q["name"]).index(str(no))
+        for h in np.sort(P.h[P.cam == no].unique()): d = profile(q, b, h); d["t"], d["cam"], d["h"] = t.astype("datetime64[ns]"), no, h; O.append(d)
+    B = P.merge(pd.concat(O), on=["cam", "h", "t"]).merge(E, on=["cam", "h", "t"]); B = B[B[[*MF, *EF]].notna().all(axis=1)].reset_index(drop=True); print("OUT photographs", B.groupby("cam").t.nunique().to_dict(), "of", P.groupby("cam").t.nunique().to_dict()); print("OUT mean at 9-15 h: fog seen, humidity at the slope in MSM and ERA5, share above 95 %%"); d = B[B.t0.dt.hour.isin([9, 12, 15])]; print(d.assign(m95=d.rh > 95, e95=d.E_rh > 95, warm=d.t0.dt.month.between(5, 10)).groupby(["cam", "warm"])[["seen", "v11", "rh", "E_rh", "m95", "e95", "lclz", "E_lclz", "low", "E_lcc"]].mean().round(2).to_string())
+    for c_ in ("rh", "E_rh"): u = pd.cut(d[c_], [0, 80, 90, 95, 98, 101]); print("OUT fog seen by humidity,", c_); print((100 * d.groupby([u, "cam"], observed=True).seen.mean().unstack()).round(0).to_string())
+    def learn(A, C): w = 1 / A.groupby("cam").h.transform("size").to_numpy(); r = A.seen.to_numpy(); X = pd.concat([A, A])[C].to_numpy(float); y = np.r_[np.ones(len(A)), np.zeros(len(A))]; W = np.r_[w * r, w * (1 - r)]; W = W * len(W) / W.sum(); k = W > 0; return make_pipeline(StandardScaler(), LogisticRegression(C=1., max_iter=2000)).fit(X[k], y[k], logisticregression__sample_weight=W[k])
+    R = {}
+    for tag, C in (("msm", MF), ("era5", EF)):
+        B[tag] = np.nan
+        for no in SLOPES: k = (B.cam == no).to_numpy(); B.loc[k, tag] = learn(B[~k], C).predict_proba(B.loc[k, C].to_numpy(float))[:, 1]
+    for tag in ("v11", "era5", "msm"): T = r10.table(B[B.t0.dt.hour.isin([9, 12, 15])], tag); T["error"] = (abs(T.topM - T.top) + abs(T.midM - T.mid)) / 2; R[tag] = T; print("OUT", tag, "mean error %.1f AUC %.3f" % (T.error.mean(), T.auc.mean())); print(T.round(2).to_string())
+    m, e = R["msm"], R["era5"]; print("OUT V1 Yakushima %.1f" % m.error["Yakushima"], bool(m.error["Yakushima"] <= 7), "V2", bool(m.error.mean() <= .8 * e.error.mean()), "V3", bool(m.auc.mean() >= e.auc.mean())); M = learn(B, MF); print("OUT weights, all four", dict(zip(MF, M[-1].coef_[0].round(2).tolist()))); import joblib; Path("m3").mkdir(exist_ok=True); joblib.dump(M, "m3/msm.joblib"); B.to_pickle("m3/rows.pkl")
+
+
+if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
