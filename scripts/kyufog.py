@@ -156,6 +156,55 @@ def ycheck():
     R = pd.DataFrame(R); print(R.round(2).to_string(index=False)); y = R[(R.cam == 60) & R.hour.isin([6, 9, 12, 15, 18])].set_index("hour"); a, b = y.e_v11.mean(), y.e_new.mean(); two = y.loc[[6, 18]]; print("OUT Yakushima, five hours: v1.1 %.1f new %.1f" % (a, b)); print("OUT Y1", bool(b <= a / 2), "Y2", bool(((two.e_new < two.e_v11) & (two.e_new <= 10)).all())); Path("k22").mkdir(exist_ok=True); joblib.dump({0: r17.learner(B, r17.MF), 60: r17.learner(B[B.cam != 60], r17.MF)}, "k22/noon_free.joblib"); R.to_csv("k22/hours.csv", index=False)
 
 
+def v11y(part, n):
+    """RealFog v1.1 on Yakushima at 18, 21, 0, 3 and 6 h of the same year."""
+    import realfog6 as r6, shutil
+    G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[(G.la > YB[0]) & (G.la < YB[1]) & (G.lo > YB[2]) & (G.lo < YB[3]) & (G.z >= 600)].reset_index(drop=True); shutil.rmtree("land"); Path("land").mkdir(); G.to_pickle("land/jp.pkl"); print("OUT pixels", len(G)); r6.mapslots = lambda per=1: [d + pd.Timedelta(hours=h - 9) for d in pd.date_range("2025-12-10", "2026-11-30") for h in (0, 3, 6, 18, 21)]; r6.natmap(part, n, "c")
+
+
+def yaku():
+    """The climatology of Yakushima at the eight hours, moved by the difference of 2026; check with Yakushima left out; files of the candidate."""
+    import joblib, rasterio, realfog6 as r6, cloudline as cl
+    from scipy.spatial import cKDTree
+    lo_ = lambda v: np.log(np.clip(v, 1e-4, 1 - 1e-4) / (1 - np.clip(v, 1e-4, 1 - 1e-4))); si = lambda v: 1 / (1 + np.exp(-v))  # noqa: E731
+    H = (0, 3, 6, 9, 12, 15, 18, 21); K = np.load(G1("k21/**/loo.npz")); k = np.flatnonzero((K["la"] > YB[0]) & (K["la"] < YB[1]) & (K["lo"] > YB[2]) & (K["lo"] < YB[3])); g = pd.DataFrame(dict(la=K["la"][k], lo=K["lo"][k], z=K["z"][k])); mod = K["model"].tolist(); n = len(g); print("OUT pixels of Yakushima", n); N = np.full((2, 2, 8, n), np.nan)                  # full formula / Yakushima left out, half-year, hour
+    for a, m in enumerate((0, 60)):
+        for b, h in enumerate((9, 12, 15)): N[a, :, H.index(h)] = K["f"][mod.index(m)][:, b][:, k]
+    M = joblib.load(G1("k22/**/noon_free.joblib")); D = pd.date_range("2025-12-10", "2026-11-30"); need = [d + pd.Timedelta(hours=h - 9) for d in D for h in (0, 3, 6, 18, 21)]; E = upper(g, need); print("OUT hours of the model", len(E), "of", len(need)); S, C_ = np.zeros((2, 2, 8, n)), np.zeros((2, 8, n))
+    for t, x in E.items():
+        j = t + pd.Timedelta("9h"); ha, hh = int(5 <= j.month <= 10), H.index(j.hour); ok = np.isfinite(x).all(1); C_[ha, hh] += ok
+        for a, m in enumerate((0, 60)): S[a, ha, hh][ok] += M[m].predict_proba(x[ok])[:, 1]
+    for h in (0, 3, 6, 18, 21): i = H.index(h); N[:, :, i] = S[:, :, i] / C_[None, :, i]
+    V = np.full((2, 8, n), np.nan)
+    for pat, box, hs in (("nm/**/nm_*.npz", BOX, (9, 12, 15)), ("nmy/**/nm_*.npz", YB, (0, 3, 6, 18, 21))):
+        G = pd.read_pickle(G1("landk/**/jp.pkl")); G = G[(G.la > box[0]) & (G.la < box[1]) & (G.lo > box[2]) & (G.lo < box[3]) & (G.z >= 600)].reset_index(drop=True); L = [np.load(f) for f in sorted(glob.glob(pat, recursive=True))]; nh = sum(x["nh"] for x in L); U = sum(x["U_fog"].astype(np.float64) for x in L); d, i = cKDTree(np.c_[G.la, G.lo]).query(np.c_[g.la, g.lo]); assert d.max() < 1e-4
+        for h in hs: u = r6.H8.index((h - 9) % 24); V[:, H.index(h)] = U[:, u][:, i] / nh[:, u][:, None]; print("OUT v1.1 of 2026 at", h, "h: hours", nh[:, u].tolist())
+    src_ = lambda pat: rasterio.open(G1(f"rf/**/*{pat}.tif")); Q = {}  # noqa: E731
+    for nm in ("fog_by_hour_nov-apr", "fog_by_hour_may-oct", "fog_without_rain_by_hour_nov-apr", "fog_without_rain_by_hour_may-oct", "fog_by_month", "fog_without_rain_by_month"):
+        with src_(nm) as f: r, c = rasterio.transform.rowcol(f.transform, g.lo.to_numpy(), g.la.to_numpy()); q = f.read()[:, r, c].astype(float); q[q == f.nodata] = np.nan; Q[nm] = q * 1e-4; prof, tr = f.profile, f.transform
+    C = np.stack([Q["fog_by_hour_nov-apr"], Q["fog_by_hour_may-oct"]]); print("OUT means % by hour 0-21: climatology v1.1", (100 * C.mean(2)).round(1).tolist()); print("OUT v1.1 of 2026", (100 * V.mean(2)).round(1).tolist()); print("OUT new of 2026", (100 * N[0].mean(2)).round(1).tolist())
+    xy = np.c_[g.la * 111.2, g.lo * 111.32 * np.cos(np.radians(30.3))]; z = g.z.to_numpy(); D2 = ((xy[:, None] - xy[None]) ** 2).sum(2); w = np.exp(-.5 * (D2 / 2.5 ** 2 + ((z[:, None] - z[None]) / 100) ** 2)); w /= w.sum(1, keepdims=True); sh = np.einsum("pq,abhq->abhp", w, lo_(N) - lo_(V)[None]); I = si(lo_(C)[None] + sh); print("OUT shift in log-odds by half-year and hour", sh[0].mean(2).round(2).tolist())
+    P = pd.read_pickle(G1("r14/**/ten.pkl")); P = P[P.cam == 60].copy(); P["ha"], P["hr"] = P.t0.dt.month.between(5, 10).astype(int), P.t0.dt.hour; a, dist, rad = cl.VIEW[60]; pa, po = cl.POS[60]; yy, xx = pa + dist * np.cos(np.radians(a)) / 111200, po + dist * np.sin(np.radians(a)) / (111320 * np.cos(np.radians(pa))); s_ = np.flatnonzero(np.hypot((g.la - yy) * 111200, (g.lo - xx) * 111320 * np.cos(np.radians(pa))) <= rad); hs = np.sort(P.h.unique()); hs = hs[(hs >= z[s_].min() - 50) & (hs <= z[s_].max() + 50)]; R = []
+    for (ha, hr), q in P.groupby(["ha", "hr"]):
+        if q.t.nunique() < 10: continue
+        for tag, bb in (("top", hs[-2:]), ("mid", np.array_split(hs, 3)[1])):
+            u = np.exp(-.5 * ((z[s_][None] - bb[:, None]) / 50) ** 2); u /= u.sum(1, keepdims=True); f = lambda v: 100 * float((u @ v[ha, H.index(hr)][s_]).mean()); R.append(dict(half=("Nov-Apr", "May-Oct")[ha], hour=hr, part=tag, n=q.t.nunique(), photo=100 * q[q.h.isin(bb)].groupby("h").seen.mean().mean(), v11=f(C), left_out=f(I[1]), final=f(I[0])))  # noqa: B023, E731
+    R = pd.DataFrame(R); print(R.round(1).to_string(index=False)); print("OUT mean difference at the photographed slope: v1.1 %.1f, Yakushima left out %.1f, final %.1f" % tuple((R[c] - R.photo).abs().mean() for c in ("v11", "left_out", "final")))
+    fog = I[0]; half = lambda A, ha: A[ha].mean(0); dl = [lo_(half(fog, h)) - lo_(half(C, h)) for h in (0, 1)]; mon = np.stack([si(lo_(Q["fog_by_month"][m]) + dl[int(4 <= m <= 9)]) for m in range(12)]); ratio = lambda d, f: np.where(f > 0, np.clip(d / np.maximum(f, 1e-6), 0, 1), 0); dryh = np.stack([fog[a] * ratio(Q[n_], C[a]) for a, n_ in enumerate(("fog_without_rain_by_hour_nov-apr", "fog_without_rain_by_hour_may-oct"))]); drym = mon * ratio(Q["fog_without_rain_by_month"], Q["fog_by_month"]); b = pd.cut(z, [599, 900, 1200, 1500, 2000], labels=["600-900", "900-1200", "1200-1500", "1500-"]); w_, c_ = np.arange(4, 10), np.r_[0:4, 10:12]; T = pd.DataFrame(dict(band=b, warm_old=100 * Q["fog_by_month"][w_].mean(0), warm_new=100 * mon[w_].mean(0), cold_old=100 * Q["fog_by_month"][c_].mean(0), cold_new=100 * mon[c_].mean(0), year_old=100 * Q["fog_by_month"].mean(0), year_new=100 * mon.mean(0), dry_old=100 * Q["fog_without_rain_by_month"].mean(0), dry_new=100 * drym.mean(0))); print("OUT all hours, by elevation"); print(T.groupby("band", observed=True).mean().round(1).assign(n=T.groupby("band", observed=True).size()).to_string()); print("OUT by month old", (100 * Q["fog_by_month"].mean(1)).round(1).tolist(), "new", (100 * mon.mean(1)).round(1).tolist()); print("OUT order of the pixels kept: correlation old and new, year %.3f" % np.corrcoef(Q["fog_by_month"].mean(0), mon.mean(0))[0, 1])
+    out = Path("yk"); out.mkdir(exist_ok=True); r0, r1, c0, c1 = r.min() - 2, r.max() + 3, c.min() - 2, c.max() + 3; pr = dict(driver="GTiff", width=c1 - c0, height=r1 - r0, dtype="uint16", crs="EPSG:4326", nodata=65535, compress="deflate", transform=rasterio.windows.transform(rasterio.windows.Window(c0, r0, c1 - c0, r1 - r0), tr)); r, c = np.array(r) - r0, np.array(c) - c0
+    def save(nm, A, bands):
+        with rasterio.open(out / f"RealFog_Yakushima_v1.2-candidate_{nm}.tif", "w", count=len(A), **pr) as f:
+            for i, (v, t) in enumerate(zip(A, bands), 1): o = np.full((r1 - r0, c1 - c0), 65535, np.uint16); o[r, c] = np.round(np.clip(v, 0, 1) * 10000).astype(np.uint16); f.write(o, i); f.set_band_description(i, t)
+            f.scales = [1e-4] * len(A)
+    HN = [f"{h:02d} JST" for h in H]; MN = [f"{m:02d}" for m in range(1, 13)]; save("fog_by_hour_nov-apr", fog[0], HN); save("fog_by_hour_may-oct", fog[1], HN); save("fog_without_rain_by_hour_nov-apr", dryh[0], HN); save("fog_without_rain_by_hour_may-oct", dryh[1], HN); save("fog_by_month", mon, MN); save("fog_without_rain_by_month", drym, MN); save("fog", [mon[w_].mean(0), mon[c_].mean(0), mon.mean(0)], ["May-Oct", "Nov-Apr", "Year"]); save("fog_without_rain", [drym[w_].mean(0), drym[c_].mean(0), drym.mean(0)], ["May-Oct", "Nov-Apr", "Year"]); np.savez_compressed(out / "arrays.npz", la=g.la, lo=g.lo, z=z, new=fog, old=C, month_new=mon, month_old=Q["fog_by_month"], v26=V, n26=N, shift=sh); R.to_csv(out / "check.csv", index=False)
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib import font_manager as fm
+    for f in fm.findSystemFonts():
+        if "NotoSansCJK-Regular" in f: fm.fontManager.addfont(f)
+    plt.rcParams["font.family"] = ["Noto Sans CJK JP", "DejaVu Sans"]; fig, ax = plt.subplots(1, 2, figsize=(9.4, 4.9))
+    for x, v, t_ in zip(ax, (Q["fog_by_month"].mean(0), mon.mean(0)), ("公開中の v1.1", "直した候補")): q = x.scatter(g.lo, g.la, c=100 * v, s=17, marker="s", cmap="viridis", vmin=0, vmax=60, linewidths=0); x.set_title(t_, loc="left", fontsize=12); x.set_aspect(1.16); x.tick_params(labelsize=8); x.set_xlim(130.37, 130.68); x.set_ylim(30.22, 30.46)
+    cb = fig.colorbar(q, ax=ax, shrink=.8, pad=.02); cb.set_label("霧の中にある時間の割合（%、1年平均）", fontsize=10); fig.suptitle("屋久島の霧（標高600 m以上、1991〜2020年、視程1 km未満）", x=.06, ha="left", fontsize=13); fig.savefig(out / "yakushima_ja.png", dpi=140, bbox_inches="tight")
+
+
 def picture():
     """The candidate of 2026 against the published climatology of RealFog Japan v1.1 at the same hours, and the picture."""
     import rasterio, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib import font_manager as fm
