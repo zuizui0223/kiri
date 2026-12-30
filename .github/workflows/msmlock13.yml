@@ -1,0 +1,29 @@
+name: Fixed stage D mean and elevation redistribution with marine inflow
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmlock13.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmlock13, cancel-in-progress: false}
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '1'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52671950977 -n msm-ref12 -D ref
+          gh run download 52655086517 -n parkcam-pos -D campos
+          gh run download 52479625523 -n fog6land -D land
+      - run: gh run download 52672044706 -n msm-cell12 -D ms
+      - run: python -u scripts/msmlock13.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: msmlock13, path: report, if-no-files-found: error}
