@@ -1,0 +1,3 @@
+# Frozen Kyushu test
+
+Use the hashed rc1 and v1.1 rasters at 09/12/15 JST, same observed times, no nearby-cell substitution. Primary endpoint requires both lower equal-slope absolute frequency error (percentage points) and higher pair concordance (prediction ties 0.5, observation ties excluded) on independent slopes in the same massif and 50 m elevation bin, at least 30 shared days. Require resolved terrain targets and the same observation definition. Archive repeats, short summit obscuration proxies and historical stations potentially used for calibration are diagnostics only. Missing pairs mean not estimable. No retuning.
