@@ -1,0 +1,23 @@
+name: Real fog sixteenth stage, weather at the photographed slopes
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog16-feat.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog16-feat, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  feat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {which: [kyushu, test, twelve], part: [0, 1, 2, 3, 4, 5]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs
+      - run: gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52479625523 -n fog6land -D land
+      - run: python -u -W ignore scripts/realfog16.py feat ${{ matrix.part }} 6 ${{ matrix.which }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog16-f-${{ matrix.which }}-${{ matrix.part }}', path: f16, retention-days: 90, if-no-files-found: error}
