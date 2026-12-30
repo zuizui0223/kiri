@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cloudline as c, realfog10 as r10, realfog11 as r11, realfog14 as r14
-G1, lo, si = c.G1, r11.lo, r11.si; N15 = {98: "Tateyama", 97: "Hiuchi", 92: "Hiuchigatake"}; r14.NM.update(N15); r14.H.update({98: 720, 97: 720, 92: 540}); r14.FACE.update({98: 272, 97: 124, 92: 141}); r10.NM.update(r14.NM); NM = r14.NM
+G1, lo, si = c.G1, r11.lo, r11.si; N15 = {98: "Tateyama", 97: "Hiuchi", 92: "Hiuchigatake", 83: "Tateyama 2010-13"}; r14.NM.update(N15); r14.H.update({98: 720, 97: 720, 92: 540, 83: 720}); r14.FACE.update({98: 272, 97: 124, 92: 141, 83: 255}); r10.NM.update(r14.NM); NM = r14.NM
 
 
 def ci(g, f, n=300, seed=3):
