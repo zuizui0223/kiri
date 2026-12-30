@@ -56,7 +56,7 @@ def sample():
     Path("pc/SOURCE.txt").write_text("出典：「インターネット自然研究所 国立公園・野生生物ライブ映像」（環境省生物多様性センター）https://www.sizenken.biodic.go.jp/ を縮小・並べて作成（zuizui0223/kiri）\n")
 
 
-YEARS = {93: range(2023, 2027), 117: range(2023, 2027), 126: range(2025, 2027), 68: range(2023, 2027), 85: range(2023, 2027), 91: range(2023, 2027), 80: range(2023, 2027), 60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
+YEARS = {74: range(2023, 2027), 93: range(2023, 2027), 117: range(2023, 2027), 126: range(2025, 2027), 68: range(2023, 2027), 85: range(2023, 2027), 91: range(2023, 2027), 80: range(2023, 2027), 60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
 
 
 def collect(no):
@@ -65,7 +65,7 @@ def collect(no):
     from PIL import Image
     no = int(no); P = Path(f"pc/{no}"); P.mkdir(parents=True, exist_ok=True); t0 = time.time(); bad = n = 0; log = []
     for y in YEARS[no]:
-        for m in range(1, 13):
+        for m in (range(5, 11) if no in (74, 93, 117, 126) else range(1, 13)):
             for h in ((6, 9, 12, 15, 18) if 5 <= m <= 8 else (9, 12, 15)):
                 try: U = month(no, y, m, h)
                 except requests.RequestException: bad += 1; time.sleep(20); continue
@@ -85,7 +85,12 @@ def collect(no):
 def positions():
     """Map marks of the cameras as the pages of the Ministry show them; kept in an Actions artifact, not in Git."""
     import json
-    o = {n: [float(v) for v in re.search(r"maps\.gsi\.go\.jp/#\d+/([\d.]+)/([\d.]+)", get(f"view_new.php?no={n}").text).groups()] for n in YEARS}; Path("campos").mkdir(exist_ok=True); Path("campos/campos.json").write_text(json.dumps(o)); print("OUT positions", len(o)); return o
+    o = {}
+    for n in YEARS:
+        t = get(f"view_new.php?no={n}").text; m = re.search(r"maps\.gsi\.go\.jp/[^\"']*?#?\d+/([\d.]+)/([\d.]+)", t) or re.search(r"(?:ll|q|center|@)=?(3\d\.\d+|4\d\.\d+),\s*(1[234]\d\.\d+)", t)
+        if m: o[n] = [float(v) for v in m.groups()]
+        else: print("OUT no map mark", n, [re.sub(r"[\d.]{6,}", "#", u)[:90] for u in re.findall(r"href=\"([^\"]*map[^\"]*)\"", t)][:4])
+    Path("campos").mkdir(exist_ok=True); Path("campos/campos.json").write_text(json.dumps(o)); print("OUT positions", len(o), sorted(o)); return o
 
 
 def dem(only=""):
@@ -96,7 +101,7 @@ def dem(only=""):
     Path("pd").mkdir(exist_ok=True)
     for no, (la, lo) in positions().items():
         if only and str(no) not in only.split(","): continue
-        f = lambda a, o: ((o + 180) / 360 * 2 ** 14, (1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * 2 ** 14); d = .15 if no in (117, 126) else .085; x0, y0 = map(int, f(la + d, lo - d / .85)); x1, y1 = map(int, f(la - d, lo + d / .85)); Z = np.full(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.nan, np.float32)  # noqa: E731
+        f = lambda a, o: ((o + 180) / 360 * 2 ** 14, (1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * 2 ** 14); d = .15 if no in (117, 126, 74) else .085; x0, y0 = map(int, f(la + d, lo - d / .85)); x1, y1 = map(int, f(la - d, lo + d / .85)); Z = np.full(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.nan, np.float32)  # noqa: E731
         for x in range(x0, x1 + 1):
             for y in range(y0, y1 + 1):
                 r = requests.get(f"https://cyberjapandata.gsi.go.jp/xyz/dem_png/14/{x}/{y}.png", timeout=60); time.sleep(.2)

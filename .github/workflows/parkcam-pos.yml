@@ -16,3 +16,4 @@ jobs:
       - run: python -u scripts/parkcam.py positions
       - uses: actions/upload-artifact@v4
         with: {name: parkcam-pos, path: campos, retention-days: 90, if-no-files-found: error}
+# with the test mountains
