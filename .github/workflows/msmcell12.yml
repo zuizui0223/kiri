@@ -1,0 +1,23 @@
+name: Single-cell MSM slope archive for radiation and daytime wind reversal
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmcell12.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmcell12, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - run: gh run download 52655086517 -n parkcam-pos -D campos
+      - run: python -u scripts/msmcell12.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: msm-cell12, path: ms, if-no-files-found: error}
