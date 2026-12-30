@@ -41,7 +41,7 @@ def upper(g, t):
         P = {v: np.stack([bil(q[:, :, m]) for q in L[v]]) for v in V}; Z = P["geopotential_height"] * 10
         if not np.isfinite(Z).all(): continue
         def at(A, w):
-            e = np.clip((Z[:, None] if False else Z <= w).sum(0) - 1, 0, len(LV) - 2); r = np.arange(len(w)); f = np.clip((w - Z[e, r]) / (Z[e + 1, r] - Z[e, r]), 0, 1); return A[e, r] * (1 - f) + A[e + 1, r] * f
+            e = np.clip((Z <= w).sum(0) - 1, 0, len(LV) - 2); r = np.arange(len(w)); f = np.clip((w - Z[e, r]) / (Z[e + 1, r] - Z[e, r]), 0, 1); return A[e, r] * (1 - f) + A[e + 1, r] * f
         q = {v: s[v][:, hh % 114] for v in r17.SURF}; T, H = q["temperature_2m"], np.clip(q["relative_humidity_2m"], 1, 100); G = np.log(H / 100) + 17.625 * T / (243.04 + T); Td = 243.04 * G / (17.625 - G); RH = P["relative_humidity"]
         O[u] = np.stack([at(RH, z), at(RH, z - 300), at(RH, z + 500), at(P["vertical_velocity"], z), np.clip((zs + 125 * (T - Td) - z) / 1000, -3, 3), q["cloud_cover_low"] / 100, np.log1p(np.nan_to_num(q["precipitation"])), np.hypot(q["wind_u_component_10m"], q["wind_v_component_10m"])], 1).astype(np.float32)
     return O
@@ -50,7 +50,7 @@ def upper(g, t):
 def maps():
     import joblib
     from scipy.ndimage import uniform_filter
-    M = joblib.load(G1("m19/**/model.joblib")); F = sorted(glob.glob("s10/**/s_*.npz", recursive=True)); X = [np.load(f) for f in F]; W = pd.read_pickle(G1("s10/**/win.pkl")); t = pd.DatetimeIndex(np.concatenate([x["t"] for x in X])); s = np.concatenate([x["s"] for x in X]); A = np.concatenate([x["a"] for x in X]); hod = t.hour * 60 + t.minute; J = t + pd.Timedelta("9h"); mon = J.month; g = W[W.slope].reset_index(drop=True); print("OUT images", len(t), "pixels", len(W), "above 600 m", len(g), "elevation", g.z.describe().round(0).to_dict()); ht = pd.DatetimeIndex(X[-1]["ht"]); H = X[-1]["h"]; hx = pd.Series(np.arange(len(ht)), index=ht); hx = hx[~hx.index.duplicated()]
+    M = joblib.load(G1("m19/**/model.joblib")); F = sorted(glob.glob("s10/**/s_*.npz", recursive=True)); X = [np.load(f) for f in F]; W = pd.read_pickle(G1("s10/**/win.pkl")); t = pd.DatetimeIndex(np.concatenate([x["t"] for x in X])); s = np.concatenate([x["s"] for x in X]); A = np.concatenate([x["a"] for x in X]); hod = t.hour * 60 + t.minute; J = t + pd.Timedelta("9h"); mon = J.month; g = W[W.slope].reset_index(drop=True); print("OUT images", len(t), "pixels", len(W), "above 600 m", len(g), "elevation", g.z.describe().round(0).to_dict()); ht = pd.DatetimeIndex(np.concatenate([X[-2]["ht"], X[-1]["ht"]])); H = np.concatenate([X[-2]["h"], X[-1]["h"]]); hx = pd.Series(np.arange(len(ht)), index=ht); hx = hx[~hx.index.duplicated()]
     r, c, p = W.r.to_numpy(), W.c.to_numpy(), np.flatnonzero(W.slope); y, x = r[p], c[p]; shp = (r.max() + 9, c.max() + 9); box = lambda v, k: uniform_filter(v, k, mode="constant")[y, x]  # noqa: E731
     land = np.zeros(shp, np.float32); land[r, c] = 1; L3 = box(land, 3); z = g.z.to_numpy(); C = {}
     for hm in (1380, 90, 180, 360):

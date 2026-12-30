@@ -9,21 +9,7 @@ env:
   PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
   GH_TOKEN: '${{ github.token }}'
 jobs:
-  sat:
-    strategy: {fail-fast: false, matrix: {y: [2023, 2024, 2025, 2026]}}
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: eval pip install -q $PK
-      - run: gh run download 51727407577 -n sj-px -D p; gh run download 51883493812 -n hh-${{ matrix.y }} -D hh
-      - run: python -u -W ignore scripts/kyufog.py sat ${{ matrix.y }}
-      - uses: actions/upload-artifact@v4
-        with: {name: 'kyufog-s-${{ matrix.y }}', path: s10, retention-days: 90, if-no-files-found: error}
   maps:
-    needs: sat
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -31,8 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
-      - uses: actions/download-artifact@v4
-        with: {pattern: 'kyufog-s-*', path: s10}
+      - run: gh run download 52734469302 -p 'kyufog-s-*' -D s10
       - run: gh run download 52733981059 -n realfog19 -D m19; gh run download 52688283970 -n parkcam-pos -D campos
       - run: python -u -W ignore scripts/kyufog.py maps
       - uses: actions/upload-artifact@v4
