@@ -25,4 +25,20 @@ def four():
     print("OUT cameras in the table", sorted(A.cam.unique().tolist())); P = pd.read_pickle(s5.G1("dr2/**/patches.pkl")); import realfog14 as r14; O = r14.rows(1058, P, r14.npz("cu/**/m_*.npz"), r14.ratios()); O["hr"], O["y"] = O.t0.dt.hour, O.t0.dt.year; O = O[O.hr.isin([9, 12, 15]) & O.t0.dt.month.between(5, 10)]; N = A[A.cam == 58]; hs = sorted(set(O.h) & set(N.h)); O, N = O[O.h.isin(hs)], N[N.h.isin(hs)]; bo = lambda g: (lambda D, r: np.quantile([sh(pd.concat([D[k] for k in r.integers(0, len(D), len(D))])) for _ in range(200)], [.025, .975]).round(2).tolist())([v for _, v in g.groupby(g.t0.dt.normalize())], np.random.default_rng(1)); print("OUT Aso, the same slope, bands", hs); print("OUT 2011-2014: photographs", O.t.nunique(), "seen %.1f v1.1 %.1f shift %.2f" % (100 * O.seen.mean(), 100 * O.v11.mean(), sh(O)), bo(O), {int(y): round(sh(v), 2) for y, v in O.groupby("y") if v.t.nunique() >= 25}); print("OUT 2023-2026: photographs", N.t.nunique(), "seen %.1f v1.1 %.1f shift %.2f" % (100 * N.seen.mean(), 100 * N.v11.mean(), sh(N)), bo(N), {int(y): round(sh(v), 2) for y, v in N.groupby("y") if v.t.nunique() >= 25})
 
 
+def aso():
+    """The piece of Aso (half way to the new formula), chosen with 2023-2026, on the photographs of 2011-2014."""
+    import realfog14 as r14
+    from scipy.spatial import cKDTree
+    P = pd.read_pickle(s5.G1("dr2/**/patches.pkl")); O = r14.rows(1058, P, r14.npz("cu/**/m_*.npz"), r14.ratios()); O["hr"], O["warm"] = O.t0.dt.hour, O.t0.dt.month.between(5, 10); O = O[O.hr.isin([9, 12, 15])].copy(); a = np.load(s5.G1("k21o/**/improved.npz")); G = pd.read_pickle(s5.G1("land/**/jp.pkl")); G = G[G.z >= 600].reset_index(drop=True); tr = cKDTree(np.c_[a["la"], a["lo"]]); S = {}
+    for h in np.sort(O.h.unique()):
+        y, x, R = s5.centre(58); k = np.flatnonzero(np.hypot((G.la - y) * 111200, (G.lo - x) * 111320 * np.cos(np.radians(y))) <= R); w = np.exp(-.5 * ((G.z.to_numpy()[k] - h) / 50) ** 2); w /= w.sum(); q = tr.query(np.c_[G.la.iloc[k], G.lo.iloc[k]])[1]
+        for wm in (False, True):
+            for hh, hr in enumerate((9, 12, 15)): S[h, wm, hr] = float(np.nansum(a["shift"][2, int(wm), hh, q] * w))
+    O["s"] = [S[v] for v in zip(O.h, O.warm, O.hr)]; T = []
+    for (wm, hr), g in O.groupby(["warm", "hr"]):
+        hs = np.sort(g.h.unique())
+        for tag, b in (("top", hs[-2:]), ("mid", np.array_split(hs, 3)[1])): v = g[g.h.isin(b)]; f = lambda k: 100 * v.assign(q=s5.si(s5.lo(v.v11) + k * v.s)).groupby("h").q.mean().mean(); T.append(dict(warm=wm, hour=hr, part=tag, n=v.t.nunique(), seen=100 * v.groupby("h").seen.mean().mean(), v11=f(0), half=f(.5), full=f(1), shift=v.s.mean()))  # noqa: B023, E731
+    T = pd.DataFrame(T); print("OUT Aso 2011-2014, 9, 12, 15 h"); print(T.round(2).to_string(index=False)); e = {k: float((T[k] - T.seen).abs().mean()) for k in ("v11", "half", "full")}; print("OUT error", {k: round(v, 2) for k, v in e.items()}, "keep the piece", bool(e["half"] < e["v11"]))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
