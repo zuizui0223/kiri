@@ -1,0 +1,34 @@
+name: National-park cameras, three more mountains
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/parkcam-fifteen.yml']
+permissions: {contents: write}
+concurrency: {group: parkcam, cancel-in-progress: false}
+jobs:
+  dem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow numpy
+      - run: python -u scripts/parkcam.py dem 98,97,92
+      - uses: actions/upload-artifact@v4
+        with: {name: parkcam-pos, path: campos, retention-days: 90, if-no-files-found: error}
+      - run: |
+          git clone -q --depth 1 -b results/parkcam "https://x-access-token:${{ github.token }}@github.com/zuizui0223/kiri" out && cp pd/* out/ && cd out && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Elevation around two more cameras" && git push -q
+  collect:
+    needs: dem
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {max-parallel: 1, fail-fast: false, matrix: {no: ['98', '97', '92']}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow
+      - run: python -u scripts/parkcam.py collect ${{ matrix.no }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'parkcam-${{ matrix.no }}', path: 'pc/', retention-days: 90, if-no-files-found: error}
