@@ -2,7 +2,9 @@ cff-version: 1.2.0
 message: "If you use this dataset, please cite it."
 type: dataset
 title: "Kiri RealFog Japan: share of hours in fog on the mountains of Japan, 1991-2020 (500 m, by month and hour)"
-version: "1.2-candidate"
+version: "1.2"
+date-released: 2026-12-30
+url: "https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.2"
 license: CC-BY-4.0
 authors:
   - name: "zuizui0223"
