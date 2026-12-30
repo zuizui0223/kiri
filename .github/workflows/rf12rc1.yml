@@ -1,0 +1,30 @@
+name: RealFog Japan v1.2 daylight candidate and withheld-camera audit
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/rf12rc1.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: rf12rc1, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52688283970 -n parkcam-pos -D campos
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52711189914 -n realfog14-ten -D r14
+          gh release download realfog-japan-v1.1 -p '*.zip' -D v11
+          cd v11
+          echo 'c80c82c0ae5fe5fe61285431c4167044e4e9b666cab6f8d5e649405911075ebe  realfog-japan-v1.1.zip' | sha256sum -c -
+          unzip -q *.zip
+      - run: python -u scripts/rf12rc1.py
+      - run: cd rc12 && sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-japan-v1.2-rc1, path: rc12, retention-days: 90, if-no-files-found: error}
