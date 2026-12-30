@@ -45,6 +45,7 @@ assert parents.is_unique and len(q)==36
 rows=[]
 series=[]
 pairs=[]
+extra=[]
 for n,site in [(58,'Aso'),(59,'Kirishima'),(60,'Yakushima'),(101,'Kuju')]:
     with rio.open('gr/'+site+'.tif') as ds:
         labels,strength,photo,edge=ds.read([1,2,3,6])
@@ -79,6 +80,37 @@ for n,site in [(58,'Aso'),(59,'Kirishima'),(60,'Yakushima'),(101,'Kuju')]:
         # the same DEM band, preferring a different coarse satellite cell.
         density=uniform_filter(mask.astype(float),5,mode='constant')
         quality=density*strength*(1-.5*(edge>0))
+        # Complement existing photo references with two new targets.
+        # Within each band retain the densest member of each cluster,
+        # then test separation, parent cells and a 10 m elevation caliper.
+        for kind in ['frame','new_pair','photo']:
+            base=mask&(px>=0)
+            if kind=='frame':
+                base &= (raw>=10)|(old>=10)
+            best=None
+            for band in np.unique(z[base]//50):
+                bandmask=(z//50==band)&(px>=0)
+                ix=np.flatnonzero(base&bandmask)
+                refs=bandmask&((photo==1) if kind!='new_pair' else ((labels>=0)&(labels!=k)&(photo==0)))
+                if not refs.any(): continue
+                # Up to 3 candidates per metre to retain fine height matches.
+                pool=[]
+                for lev in np.unique(z.flat[ix]//1):
+                    part=ix[z.flat[ix]//1==lev]
+                    pool.extend(part[np.argsort(-quality.flat[part],kind='stable')[:3]])
+                for t in pool:
+                    rr=np.flatnonzero(refs&(abs(z-z.flat[t])<=10))
+                    if not len(rr): continue
+                    dist=np.hypot(i.flat[rr]-i.flat[t],j.flat[rr]-j.flat[t])*100
+                    ok=(dist>=500)&(px.flat[rr]!=px.flat[t])
+                    if not ok.any(): continue
+                    rr,dist=rr[ok],dist[ok]
+                    score=quality.flat[t]+.3*strength.flat[rr]-.02*abs(z.flat[rr]-z.flat[t])-.01*dist/1000
+                    p=score.argmax()
+                    r=rr[p]
+                    if best is None or score[p]>best[0]:
+                        best=(score[p],[site,k,kind,int(labels.flat[r]),lon.flat[t],lat.flat[t],z.flat[t],lon.flat[r],lat.flat[r],z.flat[r],dist[p],density.flat[t],strength.flat[t],strength.flat[r],int(raw.flat[t]),int(old.flat[t])])
+            if best is not None: extra.append(best[1])
         for ref in [seen,photo==1]:
             options=mask&np.isin(z//50,np.unique(z[ref]//50))
             if not options.any(): continue
@@ -95,6 +127,9 @@ for n,site in [(58,'Aso'),(59,'Kirishima'),(60,'Yakushima'),(101,'Kuju')]:
 
 def save(frame,name):
     frame.to_csv(out/(name+'.csv'),index=False,float_format='%.6f')
+ep=pd.DataFrame(extra,columns='site cluster kind ref_cluster lon lat z ref_lon ref_lat ref_z distance_m purity5 strength ref_strength rays old_rays'.split())
+assert ((ep.z-ep.ref_z).abs()<=10).all() and (ep.distance_m>=500).all()
+save(ep,'strict')
 df=pd.DataFrame(rows,columns='site cluster cells photo_cells frame mask old_frame old_mask matched parents fog_pct low_pct'.split())
 ts=pd.DataFrame(series,columns='site cluster month jst parents fog_pct low_pct'.split())
 ps=pd.DataFrame(pairs,columns='site cluster ref_cluster lon lat z ref_lon ref_lat ref_z distance_m purity5 strength distinct_parents'.split())
