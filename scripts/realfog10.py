@@ -49,4 +49,42 @@ def look():
     M["b"] = pd.cut(M.e3, [-1, .05, .15, .3, .45, .6, 2]); print("OUT hidden share by brightness"); print((100 * M[M.ice < .5].groupby(["cam", "b"], observed=True)[["seen", "hid", "ET", "ETS", "v11"]].mean()).round(0).assign(n=M[M.ice < .5].groupby(["cam", "b"], observed=True).size()).to_string()); print("OUT ice cloud above", (100 * M[M.ice >= .5].groupby("cam")[["seen", "ET", "ETS", "v11"]].mean()).round(0).assign(share=100 * (M.ice >= .5).groupby(M.cam).mean()).round(0).to_dict("index")); Path("r10").mkdir(exist_ok=True); M.to_pickle("r10/look.pkl")
 
 
+
+BASE, SATF = ["L0", "z"], ["L0", "z", "e3", "e3b", "e15", "sd", "ice", "top", "notop"]
+
+
+def feats(M): q = M.p0.clip(1e-5, 1 - 1e-5); M["L0"], M["z"], M["e3b"] = np.log(q / (1 - q)), M.h / 1000, np.minimum(M.e3, .2); return M
+
+
+def fit(M, X):
+    """The learner D of the ninth stage: mean of a logistic regression and small boosting; hidden photographs count as fog with r(d); equal weight for every mountain."""
+    from sklearn.ensemble import HistGradientBoostingClassifier as H
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    w = (1 / M.groupby("cam").h.transform("size")).to_numpy(); w = w / w.mean(); r = M.seen.to_numpy(float); A = pd.concat([M, M]); y = np.r_[np.ones(len(M)), np.zeros(len(M))]; w = np.r_[w * r, w * (1 - r)]; k = w > 0; A, y, w = A[k], y[k], w[k]; a = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000)).fit(A[X], y, logisticregression__sample_weight=w); b = H(max_depth=3, max_iter=200, learning_rate=.05, min_samples_leaf=500, random_state=1).fit(A[X], y, w); f = lambda D: (a.predict_proba(D[X])[:, 1] + b.predict_proba(D[X])[:, 1]) / 2; f.coef = dict(zip(X, a[-1].coef_[0].round(2).tolist())); f.models = (a, b); return f  # noqa: E731
+
+
+def table(M, k):
+    import cloudline as c
+    from sklearn.metrics import roc_auc_score as auc
+    T = {}
+    for n, g in M.groupby("cam"):
+        s = c.shape(g.assign(hid=g.seen, fog=g[k])); q = g[g.t0.dt.month.between(5, 10)].groupby(g.t0.dt.hour)[["seen", k]].mean() * 100; T[NM.get(n, n)] = dict(top=s["hid_top"], topM=s["fog_top"], mid=s["hid_mid"], midM=s["fog_mid"], **{f"h{h}{x}": q[v][h] for h in q.index for x, v in (("", "seen"), ("M", k))}, ratio=s["fog_slope"] / s["hid_slope"], auc=auc(g.hid, g[k]))
+    return pd.DataFrame(T).T
+
+
+NM = {60: "Yakushima", 58: "Aso", 59: "Kirishima", 101: "Kuju", 68: "Daisen", 93: "Hotaka", 80: "Bandai", 74: "Rausu"}
+
+
+def quick():
+    """Step 2a: leave one of the three mountains out, noon and 3 p.m., with and without the satellite."""
+    M = feats(pd.read_pickle(G1("r10/**/look.pkl")))
+    for k, X in (("base", BASE), ("sat", SATF)):
+        M[k] = 0.
+        for n in M.cam.unique(): M.loc[M.cam == n, k] = fit(M[M.cam != n], X)(M[M.cam == n])
+        T = table(M, k); e = np.r_[abs(T.topM - T.top), abs(T.midM - T.mid)]; print("OUT", k, "level error %.1f Yakushima %.1f %.1f AUC %.3f" % (e.mean(), (T.topM - T.top)["Yakushima"], (T.midM - T.mid)["Yakushima"], T.auc.mean())); print(T.round(2).to_string())
+    print("OUT weights, all three", fit(M, SATF).coef)
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
