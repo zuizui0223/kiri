@@ -18,3 +18,4 @@ jobs:
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
       - run: gh run download 52592415495 -n cloudline-matched -D co
       - run: python -u -W ignore scripts/cloudline.py station
+# station climatology

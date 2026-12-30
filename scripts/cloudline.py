@@ -251,13 +251,18 @@ def after():
 
 
 def station():
-    """Is 'hidden' in the photographs the same thing as fog at a station? Aso: Nekodake slope at the height of the Asosan station (1,142 m, about 8 km away), same hours."""
+    """Is 'hidden' in the photographs the same thing as fog at a station? Aso: the Nekodake slope at the height of the Asosan station (1,142 m, about 8 km away; its record ends before the photographs), mean of months and hours. Years with a full record only."""
     from realfog import isd
-    from sklearn.metrics import roc_auc_score as auc
-    M = pd.read_pickle(G1("co/**/matched.pkl")); g = M[(M.cam == 58) & M.h.isin([1125, 1175])].groupby("t0").agg(hid=("hid", "mean"), p=("p", "mean"), fog=("fog", "mean"), rain=("rain", "first")); S = pd.concat([x for x in (isd((y, "47821099999")) for y in range(2023, 2027)) if x is not None]); print("OUT columns", list(S.columns)[:12], len(S)); S = S.dropna(subset=["vis"]).drop_duplicates("t"); S["t0"] = S.t + pd.Timedelta("9h"); D = g.join(S.set_index("t0")[["vis"]], how="inner"); D["f"] = (D.vis < 1000).astype(float); D["h"] = D.hid.round(); print("OUT station hours matched", len(D), str(D.index.min())[:10], str(D.index.max())[:10])
-    for nm, x in (("all", D), ("no rain", D[D.rain < .1]), ("rain", D[D.rain >= .1]), ("May-Oct", D[D.index.month.isin(range(5, 11))]), ("Nov-Apr", D[~D.index.month.isin(range(5, 11))]), *((f"{h} h", D[D.index.hour == h]) for h in (6, 9, 12, 15, 18))):
-        if len(x) > 20: print("OUT station", nm, "n", len(x), "photographs %.1f station %.1f RealFog %.1f" % (100 * x.hid.mean(), 100 * x.f.mean(), 100 * x.fog.mean()), "both %d photo only %d station only %d none %d" % (((x.h == 1) & (x.f == 1)).sum(), ((x.h == 1) & (x.f == 0)).sum(), ((x.h == 0) & (x.f == 1)).sum(), ((x.h == 0) & (x.f == 0)).sum()), "AUC of RealFog against station %.3f photographs %.3f" % (auc(x.f, x.fog), auc(x.h, x.fog)) if 0 < x.f.sum() < len(x) and 0 < x.h.sum() < len(x) else "")
-    v = pd.cut(D.vis, [-1, 200, 500, 1000, 2000, 5000, 10000, 1e6]); print("OUT hidden share by station visibility", {str(k): (round(100 * q.hid.mean()), len(q)) for k, q in D.groupby(v)})
-
+    M = pd.read_pickle(G1("co/**/matched.pkl")); L = []
+    for y in range(2001, 2023):
+        x = isd((y, "47821099999"))
+        if x is not None: x = x.dropna(subset=["vis"]).drop_duplicates("t"); x["y"] = y; L.append(x)
+    S = pd.concat(L); S["j"] = S.t + pd.Timedelta("9h"); S["f"] = (S.vis < 1000).astype(float); S["m"], S["h"] = S.j.dt.month, S.j.dt.hour; S = S[S.h.isin([6, 9, 12, 15, 18])]; ny = S.groupby("y").size(); print("OUT station years", ny.to_dict()); S = S[S.y.isin(ny[ny > 1200].index)]; print("OUT station share by year", (100 * S.groupby("y").f.mean()).round(1).to_dict())
+    g = M[(M.cam == 58) & M.h.isin([1125, 1175])].groupby("t0").agg(hid=("hid", "mean"), fog=("fog", "mean"), rain=("rain", "first")).reset_index(); g["m"], g["hr"] = g.t0.dt.month, g.t0.dt.hour; last = S[S.y >= S.y.max() - 9]
+    for nm, ms in (("May-Oct", range(5, 11)), ("Nov-Apr", (11, 12, 1, 2, 3, 4))):
+        for hr in (6, 9, 12, 15, 18):
+            a, b = g[g.m.isin(ms) & (g.hr == hr)], last[last.m.isin(ms) & (last.h == hr)]
+            if len(a) > 20: a_, b_ = a.groupby("m"), b[b.m.isin(a.m.unique())].groupby("m"); print("OUT Aso", nm, hr, "h: photographs %.1f (no rain %.1f)" % (100 * a_.hid.mean().mean(), 100 * a[a.rain < .1].groupby("m").hid.mean().mean()), "station, last ten years %.1f" % (100 * b_.f.mean().mean()), "RealFog %.1f" % (100 * a_.fog.mean().mean()), "n", len(a), len(b))
+    k = [h for h in (9, 12, 15)]; a, b = g[g.hr.isin(k)], last[last.h.isin(k)]; print("OUT Aso all months 9-15 h: photographs %.1f station %.1f RealFog %.1f" % tuple(100 * v for v in (a.groupby(["m", "hr"]).hid.mean().mean(), b.groupby(["m", "h"]).f.mean().mean(), a.groupby(["m", "hr"]).fog.mean().mean()))); print("OUT Aso by month 9-15 h", {m: tuple(round(100 * v) for v in (a[a.m == m].hid.mean(), b[b.m == m].f.mean(), a[a.m == m].fog.mean())) for m in range(1, 13)})
 
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
