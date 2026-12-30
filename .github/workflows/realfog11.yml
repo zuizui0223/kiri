@@ -22,3 +22,7 @@ jobs:
       - run: python -u -W ignore scripts/realfog11.py check
       - uses: actions/upload-artifact@v4
         with: {name: realfog11, path: r11, retention-days: 90}
+      - run: gh run download 52479625523 -n fog6land -D land
+      - run: python -u -W ignore scripts/realfog11.py maps
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog-japan-v1.2-candidate, path: rf12, retention-days: 90}
