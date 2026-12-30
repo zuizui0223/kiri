@@ -1,0 +1,19 @@
+name: National-park cameras, elevation
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/parkcam-dem.yml']
+permissions: {contents: write}
+concurrency: {group: parkcam-dem, cancel-in-progress: false}
+jobs:
+  dem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow numpy
+      - run: python -u scripts/parkcam.py dem 126
+      - run: |
+          git clone -q --depth 1 -b results/parkcam "https://x-access-token:${{ github.token }}@github.com/zuizui0223/kiri" out && cp pd/* out/ && cd out && git add . && git -c user.name=kiri -c user.email=actions@github.com commit -qm "Elevation around the cameras" && git push -q

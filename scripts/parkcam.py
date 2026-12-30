@@ -99,7 +99,7 @@ def dem(only=""):
     import numpy as np
     from PIL import Image
     Path("pd").mkdir(exist_ok=True)
-    for no, (la, lo) in positions().items():
+    for no, (la, lo) in {126: (36.49, 138.52), **positions()}.items():                                # 126 has no map mark: the middle of the village, only to cut out the terrain
         if only and str(no) not in only.split(","): continue
         f = lambda a, o: ((o + 180) / 360 * 2 ** 14, (1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * 2 ** 14); d = .15 if no in (117, 126, 74) else .085; x0, y0 = map(int, f(la + d, lo - d / .85)); x1, y1 = map(int, f(la - d, lo + d / .85)); Z = np.full(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.nan, np.float32)  # noqa: E731
         for x in range(x0, x1 + 1):
