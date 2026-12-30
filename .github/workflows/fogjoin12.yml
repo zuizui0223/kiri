@@ -1,0 +1,32 @@
+name: Paired station coverage and independent visibility eligibility for fogloss11
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/fogjoin12.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: fogjoin12, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install -q pandas numpy requests beautifulsoup4 pillow
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 52668520157 -n fognet12-transfer -D am
+          gh run download 52668721278 -n fogcam12 -D cam
+          gh run download 52669182062 -n fogroad12b -D road
+      - run: python -u scripts/fogjoin12.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fogjoin12, path: out, if-no-files-found: error}
