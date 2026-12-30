@@ -33,3 +33,4 @@ jobs:
       - run: |
           mkdir out; cp v12/*.png v12/*.csv out/; cd out; git init -q; git checkout -q -b results/v12; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.2 candidate, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v12
 # station months fixed
+# attribution completed

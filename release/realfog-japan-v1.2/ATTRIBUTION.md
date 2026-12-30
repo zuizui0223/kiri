@@ -12,5 +12,6 @@ Added in v1.2 (Yakushima and the photographed slopes):
 
 - **JMA MSM** (5 km and pressure levels), read from Open-Meteo, CC BY 4.0. https://open-meteo.com/ — based on numerical weather prediction data of the Japan Meteorological Agency, processed.
 - **Himawari-9** full-disk imagery, Japan Meteorological Agency, through NOAA Open Data. https://registry.opendata.aws/noaa-himawari/
-- **Photographs**: 「インターネット自然研究所」（環境省生物多様性センター）を加工して作成. https://www.sizenken.biodic.go.jp/ No photographs are distributed.
+- **Photographs**: 「インターネット自然研究所」（環境省生物多様性センター）を加工して作成. https://www.sizenken.biodic.go.jp/ 公共データ利用規約（第1.0版）。環境省がこのデータを作成・保証したものではありません。写真そのものは入っていません。
 - **Elevation tiles**: 国土地理院「地理院タイル（標高タイル）」を加工. https://maps.gsi.go.jp/development/ichiran.html
+- **Image model used to read the photographs**: DINOv2 ViT-S/14, Meta AI, Apache License 2.0. https://github.com/facebookresearch/dinov2
