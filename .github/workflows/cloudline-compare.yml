@@ -1,4 +1,4 @@
-name: Cloud line on slopes, comparison with RealFog v1.1
+name: Cloud line on slopes, checks
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
@@ -16,10 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
-      - run: |
-          gh run download 52564559192 -p 'cloudline-m-*' -D cm; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" pcam; rm -rf pcam/lab
-      - run: python -u -W ignore scripts/cloudline.py calib 60,58,59,101
-      - run: python -u -W ignore scripts/cloudline.py compare 20
-      - run: python -u -W ignore scripts/cloudline.py after
-      - uses: actions/upload-artifact@v4
-        with: {name: cloudline-matched, path: co, retention-days: 90}
+      - run: gh run download 52592415495 -n cloudline-matched -D co
+      - run: python -u -W ignore scripts/cloudline.py station

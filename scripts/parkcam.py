@@ -56,7 +56,7 @@ def sample():
     Path("pc/SOURCE.txt").write_text("出典：「インターネット自然研究所 国立公園・野生生物ライブ映像」（環境省生物多様性センター）https://www.sizenken.biodic.go.jp/ を縮小・並べて作成（zuizui0223/kiri）\n")
 
 
-YEARS = {68: range(2023, 2027), 85: range(2023, 2027), 91: range(2023, 2027), 80: range(2023, 2027), 60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
+YEARS = {93: range(2023, 2027), 117: range(2023, 2027), 126: range(2025, 2027), 68: range(2023, 2027), 85: range(2023, 2027), 91: range(2023, 2027), 80: range(2023, 2027), 60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
 
 
 def collect(no):
@@ -96,7 +96,7 @@ def dem(only=""):
     Path("pd").mkdir(exist_ok=True)
     for no, (la, lo) in positions().items():
         if only and str(no) not in only.split(","): continue
-        f = lambda a, o: ((o + 180) / 360 * 2 ** 14, (1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * 2 ** 14); d = .085; x0, y0 = map(int, f(la + d, lo - d / .85)); x1, y1 = map(int, f(la - d, lo + d / .85)); Z = np.full(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.nan, np.float32)  # noqa: E731
+        f = lambda a, o: ((o + 180) / 360 * 2 ** 14, (1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * 2 ** 14); d = .15 if no in (117, 126) else .085; x0, y0 = map(int, f(la + d, lo - d / .85)); x1, y1 = map(int, f(la - d, lo + d / .85)); Z = np.full(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.nan, np.float32)  # noqa: E731
         for x in range(x0, x1 + 1):
             for y in range(y0, y1 + 1):
                 r = requests.get(f"https://cyberjapandata.gsi.go.jp/xyz/dem_png/14/{x}/{y}.png", timeout=60); time.sleep(.2)

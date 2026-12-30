@@ -249,4 +249,15 @@ def after():
     g = M[(M.cam == 60) & M.sec.isin([1, 2]) & M.h.between(1275, 1475)]; d = (np.degrees(np.arctan2(-g.u, -g.v)) % 360 // 90).astype(int); w = g.pivot_table(index="t", columns="sec", values="hid"); dd = pd.DataFrame(dict(diff=100 * (w[1] - w[2]), d=d.groupby(g.t).first())); print("OUT after Yakushima left minus middle by wind quarter (0 = from N-E)", dd.groupby("d")["diff"].agg(["mean", "size"]).round(1).to_dict("index")); yy = pd.DataFrame(dict(diff=100 * (w[1] - w[2]), y=g.t0.dt.year.groupby(g.t).first())); print("OUT after Yakushima left minus middle by year", yy.groupby("y")["diff"].mean().round(1).to_dict())
 
 
+
+def station():
+    """Is 'hidden' in the photographs the same thing as fog at a station? Aso: Nekodake slope at the height of the Asosan station (1,142 m, about 8 km away), same hours."""
+    from realfog import isd
+    from sklearn.metrics import roc_auc_score as auc
+    M = pd.read_pickle(G1("co/**/matched.pkl")); g = M[(M.cam == 58) & M.h.isin([1125, 1175])].groupby("t0").agg(hid=("hid", "mean"), p=("p", "mean"), fog=("fog", "mean"), rain=("rain", "first")); S = pd.concat([x for x in (isd((y, "47821099999")) for y in range(2023, 2027)) if x is not None]); print("OUT columns", list(S.columns)[:12], len(S)); S = S.dropna(subset=["vis"]).drop_duplicates("t"); S["t0"] = S.t + pd.Timedelta("9h"); D = g.join(S.set_index("t0")[["vis"]], how="inner"); D["f"] = (D.vis < 1000).astype(float); D["h"] = D.hid.round(); print("OUT station hours matched", len(D), str(D.index.min())[:10], str(D.index.max())[:10])
+    for nm, x in (("all", D), ("no rain", D[D.rain < .1]), ("rain", D[D.rain >= .1]), ("May-Oct", D[D.index.month.isin(range(5, 11))]), ("Nov-Apr", D[~D.index.month.isin(range(5, 11))]), *((f"{h} h", D[D.index.hour == h]) for h in (6, 9, 12, 15, 18))):
+        if len(x) > 20: print("OUT station", nm, "n", len(x), "photographs %.1f station %.1f RealFog %.1f" % (100 * x.hid.mean(), 100 * x.f.mean(), 100 * x.fog.mean()), "both %d photo only %d station only %d none %d" % (((x.h == 1) & (x.f == 1)).sum(), ((x.h == 1) & (x.f == 0)).sum(), ((x.h == 0) & (x.f == 1)).sum(), ((x.h == 0) & (x.f == 0)).sum()), "AUC of RealFog against station %.3f photographs %.3f" % (auc(x.f, x.fog), auc(x.h, x.fog)) if 0 < x.f.sum() < len(x) and 0 < x.h.sum() < len(x) else "")
+    v = pd.cut(D.vis, [-1, 200, 500, 1000, 2000, 5000, 10000, 1e6]); print("OUT hidden share by station visibility", {str(k): (round(100 * q.hid.mean()), len(q)) for k, q in D.groupby(v)})
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
