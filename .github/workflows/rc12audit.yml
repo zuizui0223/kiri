@@ -1,4 +1,4 @@
-name: Frozen RealFog Kyushu audit
+name: Kyushu rc1 complete visibility archive
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
