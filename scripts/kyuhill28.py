@@ -10,6 +10,7 @@ terrain=pd.read_csv('docs/kyushu02/patch.csv')
 X=X.merge(terrain[['cam','pid','hour','north','east','steep','rel']],on=['cam','pid','hour'],validate='1:1')
 M=pd.read_pickle(next(Path('r14').rglob('ten.pkl')))
 M=M[M.t0.dt.month.between(5,10)&M.t0.dt.hour.isin([9,12,15])]
+M=M.assign(hour=M.t0.dt.hour)
 assert len(X)==330 and len(P)==31
 scores=[]; rows=[]; pairs=[]; decisions=[]
 for site,g in X.groupby('site'):
