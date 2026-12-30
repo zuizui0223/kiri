@@ -1,0 +1,12 @@
+{
+  "status": "insufficient_reference",
+  "amesites": 136,
+  "independent_sites": 14,
+  "independent_blocks": 3,
+  "independent_pairs": 28,
+  "direct_pairs": 0,
+  "road_dates": 1,
+  "calibrated_cameras": 0,
+  "mae": null,
+  "rho": null
+}
