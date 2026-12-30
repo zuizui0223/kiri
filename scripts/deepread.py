@@ -54,7 +54,7 @@ def fit():
     M, Z = pd.concat(A, ignore_index=True), np.concatenate(Z); M["y"] = np.where(M.base == 0, 1, np.where(M.base == 9999, 0, (M.h > M.base).astype(int))); M["ok"] = M.base.isin([0, 9999]) | (abs(M.h - M.base) > 25); old = M[["rho", "lamp"]].to_numpy(); V = {"old": lambda P: old, "deep": lambda P: np.c_[P, M.cos], "both": lambda P: np.c_[P, M.cos, old]}
     for k in V: M[k] = 0.
     for n in NAME:
-        tr, te = ((M.cam != n) & M.ok).to_numpy(), (M.cam == n).to_numpy(); w = (1 / M[tr].groupby("cam").h.transform("size")).to_numpy(); w /= w.mean(); P = PCA(64, random_state=1).fit(Z[tr]).transform(Z)
+        tr, te = ((M.cam != n) & M.ok).to_numpy(), (M.cam == n).to_numpy(); w = (1 / M[tr].groupby("cam").h.transform("size")).to_numpy(); w = w / w.mean(); P = PCA(64, random_state=1).fit(Z[tr]).transform(Z)
         for k, f in V.items(): X = f(P); M.loc[te, k] = learn(X[tr], M.y[tr], w).predict_proba(X[te])[:, 1]
     S = {k: score(M, k) for k in V}
     for k in V: print("OUT", k, "one camera left out: mean agreement %.1f, readable five %.1f" % (S[k].agree.mean(), S[k].agree[[NAME[n] for n in GOOD]].mean())); print(S[k].round(2).to_string())
