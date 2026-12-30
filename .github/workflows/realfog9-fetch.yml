@@ -1,0 +1,21 @@
+name: Real fog ninth stage, 5 km weather at the slopes
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog9-fetch.yml']
+permissions: {contents: read, actions: read}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests scipy
+      - run: gh run download 52655086517 -n parkcam-pos -D campos
+      - run: python -u scripts/realfog9.py fetch
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog9-msm, path: ms, retention-days: 90, if-no-files-found: error}
