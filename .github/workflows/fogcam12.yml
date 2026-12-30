@@ -1,0 +1,27 @@
+name: Match JMA national mountain camera inventory to elevation and verify live frames
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/fogcam12.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: fogcam12, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          pip install -q pandas numpy requests beautifulsoup4 pillow
+      - run: python -u scripts/fogcam12.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fogcam12, path: net, if-no-files-found: error}
