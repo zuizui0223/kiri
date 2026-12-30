@@ -1,0 +1,29 @@
+name: Offshore boundary layer and mountain profiles for five test slopes
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmprof18.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmprof18, cancel-in-progress: false}
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '1'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  profiles:
+    strategy: {fail-fast: false, matrix: {part: [0,1,2,3,4,5,6,7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests fsspec aiohttp xarray "zarr>=3" gcsfs
+      - run: |
+          gh run download 52688283970 -n parkcam-pos -D campos
+          gh run download 52679977669 -n realfog10-final -D eye
+          gh run download 52699240110 -n realfog12 -D r12
+          gh run download 52479625523 -n fog6land -D land
+      - run: python -u scripts/msmprof18.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'msmprof18-${{ matrix.part }}', path: prof, if-no-files-found: error}
