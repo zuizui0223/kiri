@@ -17,10 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
-      - run: gh run download 52734469302 -p 'kyufog-s-*' -D s10
-      - run: gh run download 52733981059 -n realfog19 -D m19; gh run download 52688283970 -n parkcam-pos -D campos
-      - run: python -u -W ignore scripts/kyufog.py maps
-      - uses: actions/upload-artifact@v4
-        with: {name: kyufog, path: k20, retention-days: 90}
+      - run: sudo apt-get install -y -q fonts-noto-cjk > /dev/null; gh run download 52737432976 -n kyufog -D k20; gh release download realfog-japan-v1.1 -p '*.zip' -D rfz; unzip -q rfz/*.zip -d rf; find rf -name '*by_hour*'
+      - run: python -u -W ignore scripts/kyufog.py picture
       - run: |
           mkdir out; cp k20/*.png out/; cd out; git init -q; git checkout -q -b results/kyufog; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "Kyushu 2026 candidate, picture only"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/kyufog
