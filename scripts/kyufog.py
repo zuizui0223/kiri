@@ -205,6 +205,24 @@ def yaku():
     cb = fig.colorbar(q, ax=ax, shrink=.8, pad=.02); cb.set_label("霧の中にある時間の割合（%、1年平均）", fontsize=10); fig.suptitle("屋久島の霧（標高600 m以上、1991〜2020年、視程1 km未満）", x=.06, ha="left", fontsize=13); fig.savefig(out / "yakushima_ja.png", dpi=140, bbox_inches="tight")
 
 
+def top():
+    """B (docs/REALFOG27_PLAN.md): humidity of the 5 km model at 1,360 and 1,800 m on Yakushima against the loggers of 2000, and fog by elevation in v1.1, v1.2 and the formula of 2026."""
+    g = pd.DataFrame(dict(la=[30.2989, 30.3172, 30.336], lo=[130.5337, 130.5107, 130.504], z=[1360., 1800., 1900.])); t = [d + pd.Timedelta(hours=h) for d in pd.date_range("2025-12-10", "2026-11-30") for h in range(0, 24, 3)]; E = upper(g, t); T = pd.DatetimeIndex(list(E)); H = np.array([v[:, 0] for v in E.values()]); D = pd.DataFrame(H, index=T + pd.Timedelta("9h"), columns=["m1360", "m1800", "m1900"]); d = D.resample("1D").mean().dropna(); q = d[d.index.month >= 10]; print("OUT upper-air humidity, October-December: days", len(q), "mean 1,360 m %.0f, 1,800 m %.0f" % (q.m1360.mean(), q.m1800.mean()), "days with the daily mean below 50 %%: 1,360 m %d, 1,800 m %d (%.0f %%)" % ((q.m1360 < 50).sum(), (q.m1800 < 50).sum(), 100 * (q.m1800 < 50).mean())); m = d.groupby(d.index.month).agg(["mean", lambda v: 100 * (v < 50).mean()]); print("OUT by month: mean humidity, share of days below 50 %"); print(m.round(0).to_string()); w = (D > 95).groupby([D.index.month.isin(range(5, 11)), D.index.hour]).mean() * 100; print("OUT share above 95 % by half-year (True: May-Oct) and hour"); print(w.round(0).to_string())
+    a = np.load(G1("yk/**/arrays.npz")); z = a["z"]; b = np.digitize(z, np.arange(600, 1900, 100)); R = pd.DataFrame(dict(z=600 + 100 * (b - 1), n=1, old_warm=100 * a["old"][1].mean(0), new_warm=100 * a["new"][1].mean(0), old_cold=100 * a["old"][0].mean(0), new_cold=100 * a["new"][0].mean(0), f26_warm=100 * a["n26"][1, 1].mean(0), f26_cold=100 * a["n26"][1, 0].mean(0))); print("OUT Yakushima by elevation (%): v1.1, corrected climatology, formula of 2026"); print(R.groupby("z").agg({**{k: "mean" for k in R if k not in ("z", "n")}, "n": "sum"}).round(1).to_string()); print("OUT highest pixel", z.max())
+
+
+def agree():
+    """C: v1.1 and the formula of the nineteenth stage in the same hours of 2026, by group of mountains in Kyushu."""
+    a = np.load(G1("k21o/**/improved.npz")); la, lo, z = a["la"], a["lo"], a["z"]; V, N = a["v26"], a["n26"][0]; lg = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))  # noqa: E731
+    B = {"屋久島": (30.1, 30.5, 130.3, 130.72), "霧島": (31.8, 32.02, 130.72, 131.0), "阿蘇": (32.7, 33.0, 130.9, 131.22), "九重": (33.0, 33.18, 131.12, 131.4), "雲仙": (32.68, 32.85, 130.2, 130.4), "九州山地 北（国見岳・市房山）": (32.25, 32.68, 130.75, 131.25), "九州山地 南（尾鈴・石堂山）": (32.0, 32.4, 131.1, 131.55), "祖母・傾・大崩": (32.6, 32.95, 131.28, 131.7), "大隅（高隈・肝属）": (31.1, 31.62, 130.7, 131.15), "鰐塚": (31.6, 31.95, 131.1, 131.45), "脊振": (33.3, 33.55, 130.15, 130.55), "多良": (32.9, 33.1, 130.0, 130.2), "英彦山・釈迦岳": (33.15, 33.6, 130.75, 131.05), "由布・鶴見": (33.2, 33.4, 131.32, 131.55), "紫尾・出水": (31.9, 32.2, 130.2, 130.5)}; R = []
+    for n, (p, q, r, s) in B.items():
+        for t, (z0, z1) in (("600-1,000 m", (600, 1000)), ("1,000 m-", (1000, 2000))):
+            k = (la > p) & (la < q) & (lo > r) & (lo < s) & (z >= z0) & (z < z1)
+            if k.sum() < 10: continue
+            x, y = V[1][:, k].mean(), N[1][:, k].mean(); u, v = V[0][:, k].mean(), N[0][:, k].mean(); R.append(dict(place=n, band=t, n=int(k.sum()), warm_v11=100 * x, warm_new=100 * y, warm_diff=100 * (x - y), cold_v11=100 * u, cold_new=100 * v, cold_diff=100 * (u - v), logodds=(lg(x) - lg(y) + lg(u) - lg(v)) / 2))
+    print("OUT v1.1 and the new formula, same hours of 2026 (9, 12, 15 h)"); print(pd.DataFrame(R).round(2).to_string(index=False))
+
+
 def picture():
     """The candidate of 2026 against the published climatology of RealFog Japan v1.1 at the same hours, and the picture."""
     import rasterio, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib import font_manager as fm
