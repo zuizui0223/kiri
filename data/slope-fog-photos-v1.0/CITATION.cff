@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it."
+type: dataset
+title: "Slope fog from photographs, Japan: cloud on ten mountain slopes by elevation, 2011-2026"
+version: "1.0"
+date-released: 2026-12-30
+license: CC-BY-4.0
+authors:
+  - name: "zuizui0223"
+repository-code: "https://github.com/zuizui0223/kiri"
+keywords: [fog, cloud immersion, mountain, elevation, time-lapse camera, Japan]

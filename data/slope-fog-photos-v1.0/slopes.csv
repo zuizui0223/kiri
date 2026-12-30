@@ -1,0 +1,12 @@
+slope,name_ja,name_en,camera_page,slope_faces,elevation_from_m,elevation_to_m,distance_from_km,distance_to_km,first,last,months,photographs,readings,agreement_percent,kappa,cloud_edge_median_difference_m,tested,use
+aso,阿蘇 根子岳,"Aso, Mt. Nekodake",https://www.sizenken.biodic.go.jp/view_new.php?no=58,S,700,1400,2.2,4.2,2023-01-01,2026-12-28,all,1273,60,98.7,0.95,25,camera left out of training,main
+kirishima,霧島 韓国岳,"Kirishima, Mt. Karakunidake",https://www.sizenken.biodic.go.jp/view_new.php?no=59,W,1300,1650,0.8,1.6,2023-01-01,2026-12-28,all,1265,60,98.9,0.98,20,camera left out of training,main
+yakushima,屋久島 太忠岳,"Yakushima, Mt. Tachudake",https://www.sizenken.biodic.go.jp/view_new.php?no=60,SE,1100,1550,1.0,2.2,2024-02-01,2026-12-28,all,924,60,97.9,0.94,20,camera left out of training,main
+daisen_karasugasen,大山 烏ヶ山,"Daisen, Mt. Karasugasen",https://www.sizenken.biodic.go.jp/view_new.php?no=68,SE,1000,1400,1.2,2.0,2024-05-01,2026-10-31,May-October,626,60,99.2,0.98,25,camera left out of training,main
+rausu,羅臼岳,Mt. Rausu,https://www.sizenken.biodic.go.jp/view_new.php?no=74,SE,400,1600,3.7,9.4,2023-05-01,2025-10-22,May-October,638,60,97.8,0.95,60,camera left out of training,for reference: far slope
+bandai,磐梯山,Mt. Bandai,https://www.sizenken.biodic.go.jp/view_new.php?no=80,N,1150,1600,5.9,7.4,2024-06-28,2026-10-31,May-October,495,60,95.5,0.88,50,camera left out of training,for reference: far slope
+hotaka,穂高（上高地から）,"Hotaka, from Kamikochi",https://www.sizenken.biodic.go.jp/view_new.php?no=93,S,2000,3150,1.7,4.4,2023-05-01,2025-10-31,May-October,833,60,95.9,0.9,100,camera left out of training,main
+hiruzen,蒜山三座,"Hiruzen, three peaks",https://www.sizenken.biodic.go.jp/view_new.php?no=99,SW,650,1200,2.6,5.0,2014-06-01,2017-10-31,May-October,1051,60,97.3,0.93,50,never used for training,main
+daisen_daisenji,大山 大山寺側,"Daisen, slope above Daisenji",https://www.sizenken.biodic.go.jp/view_new.php?no=100,N,950,1700,1.0,2.8,2015-05-01,2018-10-31,May-October,1083,60,97.8,0.95,50,never used for training,main
+kuju,九重 三俣山,"Kuju, Mt. Mimata",https://www.sizenken.biodic.go.jp/view_new.php?no=101,NW,1100,1750,0.9,2.5,2015-01-01,2018-12-31,all,1794,60,99.1,0.97,30,camera left out of training,main
+aso_2011_2014,阿蘇 根子岳（2011〜2014年、古いレンズ）,"Aso, Mt. Nekodake, 2011-2014, older lens",https://www.sizenken.biodic.go.jp/view_new.php?no=58,S,1000,1400,3.3,4.4,2011-01-25,2014-12-31,all,1665,60,96.3,0.92,40,never used for training,main
