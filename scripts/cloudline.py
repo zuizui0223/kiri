@@ -265,4 +265,26 @@ def station():
             if len(a) > 20: a_, b_ = a.groupby("m"), b[b.m.isin(a.m.unique())].groupby("m"); print("OUT Aso", nm, hr, "h: photographs %.1f (no rain %.1f)" % (100 * a_.hid.mean().mean(), 100 * a[a.rain < .1].groupby("m").hid.mean().mean()), "station, last ten years %.1f" % (100 * b_.f.mean().mean()), "RealFog %.1f" % (100 * a_.fog.mean().mean()), "n", len(a), len(b))
     k = [h for h in (9, 12, 15)]; a, b = g[g.hr.isin(k)], last[last.h.isin(k)]; print("OUT Aso all months 9-15 h: photographs %.1f station %.1f RealFog %.1f" % tuple(100 * v for v in (a.groupby(["m", "hr"]).hid.mean().mean(), b.groupby(["m", "h"]).f.mean().mean(), a.groupby(["m", "hr"]).fog.mean().mean()))); print("OUT Aso by month 9-15 h", {m: tuple(round(100 * v) for v in (a[a.m == m].hid.mean(), b[b.m == m].f.mean(), a[a.m == m].fog.mean())) for m in range(1, 13)})
 
+
+def haze(M, cut=.35, dist=None):
+    """1 in cloud, 0 outside, nan unknown: hidden patches that haze between camera and slope cannot explain (docs/CLOUDLINE_PLAN.md, last part)."""
+    M = M.copy(); M["d"] = [dist[c][q] for c, q in zip(M.cam, M.pid)]; M["a"] = np.clip(M.amp, .02, 1); M["s"] = -np.log(M.a) / M.d; v = M[M.hid == 0]; far = v.groupby(["cam", "t"]).d.transform("median"); sg = v[v.d >= far].groupby(["cam", "t"]).s.median().rename("sigma"); n = v.groupby(["cam", "t"]).size().rename("nv"); M = M.join(sg, on=["cam", "t"]).join(n, on=["cam", "t"]); left = np.exp(-M.sigma * M.d); return np.where(M.hid == 0, 0., np.where((M.nv >= 2) & (left > cut), 1., np.nan)), M.sigma.to_numpy()
+
+
+def split_haze():
+    from sklearn.metrics import roc_auc_score as auc
+    from realfog import isd
+    M = pd.read_pickle(G1("co/**/matched.pkl")); dist = {}
+    for c in M.cam.unique():
+        L, _ = patches(c, 960, 720 if c == 101 else 540); d = elevation(c, 960, 720 if c == 101 else 540)[1]; dist[c] = {u: float(np.median(d[L == u])) / 1000 for u in np.unique(L[L > 0])}; q = pd.Series(dist[c]); print("OUT distance (km)", c, "from %.1f to %.1f" % (q.min(), q.max()), "correlation with elevation %.2f" % np.corrcoef(q.index % 100, q)[0, 1])
+    for cut in (.35, .25, .5):
+        M["y"], M["sigma"] = haze(M, cut, dist)
+        for c, g in M.groupby("cam"):
+            k = g[g.y.notna()]; lo_ = g.assign(hid=g.y.fillna(0)); s, a, b_ = shape(k.assign(hid=k.y)), shape(lo_), shape(g); print("OUT split", cut, c, "unknown %.1f%%" % (100 * g.y.isna().mean()), "| known only: slope seen %.2f model %.2f ratio %.2f, top %.1f/%.1f middle %.1f/%.1f AUC %.3f" % (s["hid_slope"], s["fog_slope"], s["fog_slope"] / s["hid_slope"], s["hid_top"], s["fog_top"], s["hid_mid"], s["fog_mid"], auc(k.y, k.fog)), "| bounds top %.1f-%.1f model %.1f, middle %.1f-%.1f model %.1f, slope %.2f-%.2f model %.2f" % (a["hid_top"], b_["hid_top"], b_["fog_top"], a["hid_mid"], b_["hid_mid"], b_["fog_mid"], a["hid_slope"], b_["hid_slope"], b_["fog_slope"]))
+            if cut == .35:
+                q = g.groupby("h").agg(lo=("y", lambda v: v.fillna(0).mean()), hi=("hid", "mean"), fog=("fog", "mean")) * 100; print("OUT profile (lower, upper, model)", c, {int(h): tuple(v) for h, v in zip(q.index, q.round(1).to_numpy().tolist())}); w = g.assign(se=np.where(g.t0.dt.month.between(5, 10), "May-Oct", "Nov-Apr"), hr=g.t0.dt.hour); q = w.groupby(["se", "hr"]).agg(lo=("y", lambda v: v.fillna(0).mean()), hi=("hid", "mean"), fog=("fog", "mean")) * 100; print("OUT season/hour (lower, upper, model)", c, {k_: tuple(v) for k_, v in zip(q.index, q.round(1).to_numpy().tolist())}); r = g[g.y.isna()]; print("OUT unknown", c, "with rain %.2f, all with rain %.2f, RealFog there %.2f" % ((r.rain >= .1).mean(), (g.rain >= .1).mean(), r.fog.mean()))
+        if cut == .35: Path("co2").mkdir(exist_ok=True); M.assign(d=[dist[c][q] for c, q in zip(M.cam, M.pid)]).to_pickle("co2/matched2.pkl")
+    S = pd.concat([x for x in (isd((y, "47821099999")) for y in range(2005, 2015)) if x is not None]).dropna(subset=["vis"]).drop_duplicates("t"); S["j"] = S.t + pd.Timedelta("9h"); S = S[S.j.dt.hour.isin([9, 12, 15])]; f = lambda v: round(100 * S.groupby([S.j.dt.month, S.j.dt.hour]).vis.apply(lambda x: (x < v).mean()).mean(), 1); print("OUT Asosan 9-15 h: visibility below 1, 2, 3, 5, 8 km (%)", [f(v) for v in (1000, 2000, 3000, 5000, 8000)])  # noqa: E731
+    g = M[(M.cam == 58) & M.h.isin([1125, 1175]) & M.t0.dt.hour.isin([9, 12, 15])]; M["y"], _ = haze(M, .35, dist); g = g.assign(y=M.y.loc[g.index]); f = lambda v: 100 * v.groupby([g.t0.dt.month, g.t0.dt.hour]).mean().mean(); print("OUT Nekodake 1,100-1,200 m 9-15 h: lower %.1f upper %.1f RealFog %.1f" % (f(g.y.fillna(0)), f(g.hid), f(g.fog)))  # noqa: E731
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
