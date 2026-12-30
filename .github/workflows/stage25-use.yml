@@ -25,3 +25,4 @@ jobs:
       - run: python -u -W ignore scripts/stage25.py puzzle
       - uses: actions/upload-artifact@v4
         with: {name: stage25-use, path: r25, retention-days: 90}
+# column names
