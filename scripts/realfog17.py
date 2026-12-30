@@ -50,10 +50,10 @@ def get():
 def profile(q, b, z):
     """MSM variables at elevation z above place b: humidity there, 300 m below, 500 m above, vertical motion, lifting level above the surface, low cloud, rain, wind."""
     Z, RH, W = q["x"][:, b, 2], q["x"][:, b, 0], q["x"][:, b, 3]; zz = np.asarray(z, float); at = lambda A, v: np.array([np.interp(v, Z[k][o], A[k][o]) if (o := np.isfinite(Z[k]) & np.isfinite(A[k])).sum() > 3 else np.nan for k in range(len(Z))])  # noqa: E731
-    s = q["s"][:, b]; T, H = s[:, 0], np.clip(s[:, 1], 1, 100); g = np.log(H / 100) + 17.625 * T / (243.04 + T); Td = 243.04 * g / (17.625 - g); return pd.DataFrame(dict(rh=at(RH, zz), rh_lo=at(RH, zz - 300), rh_hi=at(RH, zz + 500), w=at(W, zz), lclz=np.clip((q["zs"][b] + 125 * (T - Td) - zz) / 1000, -3, 3), low=s[:, 3] / 100, rain=np.log1p(np.nan_to_num(s[:, 2])), wind=np.hypot(s[:, 4], s[:, 5])))
+    s = q["s"][:, b]; T, H = s[:, 0], np.clip(s[:, 1], 1, 100); g = np.log(H / 100) + 17.625 * T / (243.04 + T); Td = 243.04 * g / (17.625 - g); return pd.DataFrame(dict(rh=at(RH, zz), rh_lo=at(RH, zz - 300), rh_hi=at(RH, zz + 500), w=at(W, zz), lclz=np.clip((q["zs"][b] + 125 * (T - Td) - zz) / 1000, -3, 3), low=s[:, 3] / 100, rain=np.log1p(np.nan_to_num(s[:, 2])), wind=np.hypot(s[:, 4], s[:, 5]))).add_prefix("m_")
 
 
-MF, EF = ["rh", "rh_lo", "rh_hi", "w", "lclz", "low", "rain", "wind"], ["E_rh", "E_rh_lo", "E_rh_hi", "E_lclz", "E_lcc", "E_rain", "E_ws"]
+MF, EF = ["m_rh", "m_rh_lo", "m_rh_hi", "m_w", "m_lclz", "m_low", "m_rain", "m_wind"], ["E_rh", "E_rh_lo", "E_rh_hi", "E_lclz", "E_lcc", "E_rain", "E_ws"]
 
 
 def test():
@@ -72,8 +72,8 @@ def test():
     for no in SLOPES:
         b = list(q["name"]).index(str(no))
         for h in np.sort(P.h[P.cam == no].unique()): d = profile(q, b, h); d["t"], d["cam"], d["h"] = t.astype("datetime64[ns]"), no, h; O.append(d)
-    B = P.merge(pd.concat(O), on=["cam", "h", "t"]).merge(E, on=["cam", "h", "t"]); B = B[B[[*MF, *EF]].notna().all(axis=1)].reset_index(drop=True); print("OUT photographs", B.groupby("cam").t.nunique().to_dict(), "of", P.groupby("cam").t.nunique().to_dict()); print("OUT mean at 9-15 h: fog seen, humidity at the slope in MSM and ERA5, share above 95 %%"); d = B[B.t0.dt.hour.isin([9, 12, 15])]; print(d.assign(m95=d.rh > 95, e95=d.E_rh > 95, warm=d.t0.dt.month.between(5, 10)).groupby(["cam", "warm"])[["seen", "v11", "rh", "E_rh", "m95", "e95", "lclz", "E_lclz", "low", "E_lcc"]].mean().round(2).to_string())
-    for c_ in ("rh", "E_rh"): u = pd.cut(d[c_], [0, 80, 90, 95, 98, 101]); print("OUT fog seen by humidity,", c_); print((100 * d.groupby([u, "cam"], observed=True).seen.mean().unstack()).round(0).to_string())
+    P = P[[c_ for c_ in P if not c_.startswith(("E_", "m_"))]]; print("OUT columns of the photographs", list(P)); B = P.merge(pd.concat(O), on=["cam", "h", "t"]).merge(E, on=["cam", "h", "t"]); B = B[B[[*MF, *EF]].notna().all(axis=1)].reset_index(drop=True); print("OUT photographs", B.groupby("cam").t.nunique().to_dict(), "of", P.groupby("cam").t.nunique().to_dict()); print("OUT mean at 9-15 h: fog seen, humidity at the slope in MSM and ERA5, share above 95 %"); d = B[B.t0.dt.hour.isin([9, 12, 15])]; print(d.assign(m95=d.m_rh > 95, e95=d.E_rh > 95, warm=d.t0.dt.month.between(5, 10)).groupby(["cam", "warm"])[["seen", "v11", "m_rh", "E_rh", "m95", "e95", "m_lclz", "E_lclz", "m_low", "E_lcc"]].mean().round(2).to_string())
+    for c_ in ("m_rh", "E_rh"): u = pd.cut(d[c_], [0, 80, 90, 95, 98, 101]); print("OUT fog seen by humidity,", c_); print((100 * d.groupby([u, "cam"], observed=True).seen.mean().unstack()).round(0).to_string())
     def learn(A, C): w = 1 / A.groupby("cam").h.transform("size").to_numpy(); r = A.seen.to_numpy(); X = pd.concat([A, A])[C].to_numpy(float); y = np.r_[np.ones(len(A)), np.zeros(len(A))]; W = np.r_[w * r, w * (1 - r)]; W = W * len(W) / W.sum(); k = W > 0; return make_pipeline(StandardScaler(), LogisticRegression(C=1., max_iter=2000)).fit(X[k], y[k], logisticregression__sample_weight=W[k])
     R = {}
     for tag, C in (("msm", MF), ("era5", EF)):
