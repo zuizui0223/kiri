@@ -1,0 +1,35 @@
+name: Kyushu common-height rank, frozen mountain folds
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyurank21.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: kyurank21, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "1"
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52688283970 -n parkcam-pos -D campos
+          gh run download 52711189914 -n realfog14-ten -D r14
+          gh run download 52739756996 -n kyufog21 -D k21
+          gh run download 52739756996 -p 'kyufog-v11-*' -D nm
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52731915609 -n realfog-japan-v1.2-rc1 -D rc12
+          (cd rc12 && sha256sum -c SHA256SUMS)
+          gh release download realfog-japan-v1.1 -p '*.zip' -D v11
+          cd v11
+          echo 'c80c82c0ae5fe5fe61285431c4167044e4e9b666cab6f8d5e649405911075ebe  realfog-japan-v1.1.zip' | sha256sum -c -
+          unzip -q *.zip
+      - run: python -u scripts/kyurank21.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyurank21, path: audit, retention-days: 90, if-no-files-found: error}
