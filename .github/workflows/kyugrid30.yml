@@ -1,4 +1,4 @@
-name: Kyushu 100 m grid HDBSCAN before camera transfer
+name: Replay Kyushu 100 m grid HDBSCAN before camera transfer
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
