@@ -48,7 +48,7 @@ def check():
     print("OUT K1", bool(R["fit"]["level"] <= 3 and R["fit"]["yaku"] <= 5), "K2", bool(R["fit"]["pm"] <= 3.5), "K3", R["fit"]["ratios"] == 4)
     for k in ("v11", "fit"): q = M[M.t0.dt.hour.isin([6, 18])].groupby(["cam", M.t0.dt.hour])[["seen", k]].mean().mul(100).round(1); print("OUT 6 h and 18 h", k, {(NAME[a], b): tuple(v) for (a, b), v in zip(q.index, q.to_numpy().tolist())})
     F = {n: fit(g) for n, g in M.groupby("cam")}; A = {n: level(F[n], M[M.cam == n]) for n in F}; s = float(np.sqrt(np.mean(np.square(list(A.values()))))); print("OUT shift of each mountain (log-odds)", {NAME[n]: round(v, 2) for n, v in A.items()}, "size of the mountains' own habits %.2f" % s); print("OUT parameters", {NAME[n]: [round(float(v), 2) for v in F[n]["p"]] for n in F}, "elevations", {NAME[n]: F[n]["r"] for n in F})
-    st = pd.read_pickle(G1("ps/**/st.pkl")); st = st[st.s.astype(str) == "47821099999"].iloc[0]; g = r9.centre(58, c.POS); km = float(np.hypot((st.lat - g[0]) * 111.2, (st.lon - g[1]) * 111.32 * np.cos(np.radians(g[0])))); w = float(reach(km)); L = []
+    st = pd.read_pickle(G1("ps/**/st.pkl")); st = st[st.s.astype(str).str.startswith("47821")].iloc[0]; g = r9.centre(58, c.POS); km = float(np.hypot((st.lat - g[0]) * 111.2, (st.lon - g[1]) * 111.32 * np.cos(np.radians(g[0])))); w = float(reach(km)); L = []
     for y in range(2005, 2015):
         x = isd((y, "47821099999"))
         if x is not None: x = x.dropna(subset=["vis"]).drop_duplicates("t"); L.append(x)
