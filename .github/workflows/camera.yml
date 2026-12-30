@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/camera.yml']
 permissions: {contents: read, actions: read}
 concurrency: {group: camera, cancel-in-progress: true}
+env: {CAM_D0: '2026-11-17', CAM_D1: '2026-12-30', CAM_FROM: '2026-12-29'}
 jobs:
   extract:
     runs-on: ubuntu-latest
