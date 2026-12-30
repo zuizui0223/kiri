@@ -268,7 +268,7 @@ def station():
 
 def haze(M, cut=.35, dist=None):
     """1 in cloud, 0 outside, nan unknown: hidden patches that haze between camera and slope cannot explain (docs/CLOUDLINE_PLAN.md, last part)."""
-    M = M.copy(); M["d"] = [dist[c][q] for c, q in zip(M.cam, M.pid)]; M["a"] = np.clip(M.amp, .02, 1); M["s"] = -np.log(M.a) / M.d; v = M[M.hid == 0]; far = v.groupby(["cam", "t"]).d.transform("median"); sg = v[v.d >= far].groupby(["cam", "t"]).s.median().rename("sigma"); n = v.groupby(["cam", "t"]).size().rename("nv"); M = M.join(sg, on=["cam", "t"]).join(n, on=["cam", "t"]); left = np.exp(-M.sigma * M.d); return np.where(M.hid == 0, 0., np.where((M.nv >= 2) & (left > cut), 1., np.nan)), M.sigma.to_numpy()
+    M = M.drop(columns=["sigma", "nv", "a", "s", "d", "y"], errors="ignore"); M["d"] = [dist[c][q] for c, q in zip(M.cam, M.pid)]; M["a"] = np.clip(M.amp, .02, 1); M["s"] = -np.log(M.a) / M.d; v = M[M.hid == 0]; far = v.groupby(["cam", "t"]).d.transform("median"); sg = v[v.d >= far].groupby(["cam", "t"]).s.median().rename("sigma"); n = v.groupby(["cam", "t"]).size().rename("nv"); M = M.join(sg, on=["cam", "t"]).join(n, on=["cam", "t"]); left = np.exp(-M.sigma * M.d); return np.where(M.hid == 0, 0., np.where((M.nv >= 2) & (left > cut), 1., np.nan)), M.sigma.to_numpy()
 
 
 def split_haze():
@@ -284,7 +284,21 @@ def split_haze():
             if cut == .35:
                 q = g.groupby("h").agg(lo=("y", lambda v: v.fillna(0).mean()), hi=("hid", "mean"), fog=("fog", "mean")) * 100; print("OUT profile (lower, upper, model)", c, {int(h): tuple(v) for h, v in zip(q.index, q.round(1).to_numpy().tolist())}); w = g.assign(se=np.where(g.t0.dt.month.between(5, 10), "May-Oct", "Nov-Apr"), hr=g.t0.dt.hour); q = w.groupby(["se", "hr"]).agg(lo=("y", lambda v: v.fillna(0).mean()), hi=("hid", "mean"), fog=("fog", "mean")) * 100; print("OUT season/hour (lower, upper, model)", c, {k_: tuple(v) for k_, v in zip(q.index, q.round(1).to_numpy().tolist())}); r = g[g.y.isna()]; print("OUT unknown", c, "with rain %.2f, all with rain %.2f, RealFog there %.2f" % ((r.rain >= .1).mean(), (g.rain >= .1).mean(), r.fog.mean()))
         if cut == .35: Path("co2").mkdir(exist_ok=True); M.assign(d=[dist[c][q] for c, q in zip(M.cam, M.pid)]).to_pickle("co2/matched2.pkl")
-    S = pd.concat([x for x in (isd((y, "47821099999")) for y in range(2005, 2015)) if x is not None]).dropna(subset=["vis"]).drop_duplicates("t"); S["j"] = S.t + pd.Timedelta("9h"); S = S[S.j.dt.hour.isin([9, 12, 15])]; f = lambda v: round(100 * S.groupby([S.j.dt.month, S.j.dt.hour]).vis.apply(lambda x: (x < v).mean()).mean(), 1); print("OUT Asosan 9-15 h: visibility below 1, 2, 3, 5, 8 km (%)", [f(v) for v in (1000, 2000, 3000, 5000, 8000)])  # noqa: E731
-    g = M[(M.cam == 58) & M.h.isin([1125, 1175]) & M.t0.dt.hour.isin([9, 12, 15])]; M["y"], _ = haze(M, .35, dist); g = g.assign(y=M.y.loc[g.index]); f = lambda v: 100 * v.groupby([g.t0.dt.month, g.t0.dt.hour]).mean().mean(); print("OUT Nekodake 1,100-1,200 m 9-15 h: lower %.1f upper %.1f RealFog %.1f" % (f(g.y.fillna(0)), f(g.hid), f(g.fog)))  # noqa: E731
+    M["y"], _ = haze(M, .35, dist); vis("47821099999", range(2005, 2015), "Asosan 1,142 m")
+    for c, h0, h1 in ((58, 1100, 1200), (101, 1100, 1200), (60, 1100, 1300)):
+        g = M[(M.cam == c) & M.h.between(h0, h1) & M.t0.dt.hour.isin([9, 12, 15])]; f = lambda v: 100 * v.groupby([g.t0.dt.month, g.t0.dt.hour]).mean().mean(); print("OUT 9-15 h", c, h0, h1, "m: lower %.1f upper %.1f RealFog %.1f distance %.1f km" % (f(g.y.fillna(0)), f(g.hid), f(g.fog), np.mean([dist[c][q] for q in g.pid.unique()])))  # noqa: E731
+
+
+def vis(s, years, nm):
+    """How much wider 'visibility below the distance of the slope' is than fog (below 1 km), at a mountain station by day."""
+    from realfog import isd
+    S = pd.concat([x for x in (isd((y, s)) for y in years) if x is not None]).dropna(subset=["vis"]).drop_duplicates("t"); S["j"] = S.t + pd.Timedelta("9h"); S = S[S.j.dt.hour.isin([9, 12, 15])]; f = lambda v: round(100 * S.groupby([S.j.dt.month, S.j.dt.hour]).vis.apply(lambda x: (x < v).mean()).mean(), 1); V = (500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 8000); print("OUT visibility", nm, "n", len(S), {v: f(v) for v in V})  # noqa: E731
+
+
+def visall():
+    """The same at other mountain stations of Japan."""
+    for s, nm, y in (("47821099999", "Asosan 1142 m", range(2005, 2015)), ("47818099999", "Unzendake 678 m", range(2013, 2023)), ("47690099999", "Nikko 1292 m", range(2013, 2023)), ("47622099999", "Karuizawa 999 m", range(2013, 2023)), ("47894099999", "Tsurugisan 1945 m", range(1991, 2001)), ("47751099999", "Ibukiyama 1376 m", range(1991, 2001))):
+        try: vis(s, y, nm)
+        except ValueError: print("OUT no record", nm)
 
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])

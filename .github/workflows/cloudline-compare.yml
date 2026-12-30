@@ -19,5 +19,6 @@ jobs:
       - run: |
           gh run download 52592415495 -n cloudline-matched -D co; gh run download 52593037369 -n parkcam-pos -D campos; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" pcam; rm -rf pcam/lab
       - run: python -u -W ignore scripts/cloudline.py split_haze
+      - run: python -u -W ignore scripts/cloudline.py visall
       - uses: actions/upload-artifact@v4
         with: {name: cloudline-matched2, path: co2, retention-days: 90}
