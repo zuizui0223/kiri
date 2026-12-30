@@ -37,4 +37,13 @@ def store():
     for v in ("temperature_2m", "dew_point_2m", "relative_humidity_2m", "cloud_cover_low", "wind_u_component_10m", "precipitation", "static", "surface_pressure", "relative_humidity_850hPa"): f = ls(f"data/jma_msm/{v}/")[1]; print("OUT", v, len(f), f[:3], f[-3:], "GB %.2f" % (sum(int(b) for _, b in f) / 1e9))
 
 
+def omtest():
+    """One chunk of the bucket: shape, time length, terrain, against the interface at Yakushima."""
+    import omfiles
+    B = "https://openmeteo.s3.amazonaws.com/data/jma_msm/"; print("OUT omfiles", getattr(omfiles, "__version__", "?"), [k for k in dir(omfiles) if k[0] != "_"]); print("OUT meta", requests.get(B + "static/meta.json", timeout=60).text)
+    for v in ("static/HSURF.om", "temperature_2m/chunk_4300.om"): open(v.split("/")[-1], "wb").write(requests.get(B + v, timeout=300).content)
+    R = getattr(omfiles, "OmFileReader", None) or omfiles.OmFilePyReader; z = R("HSURF.om"); x = R("chunk_4300.om"); print("OUT shapes", z.shape, x.shape, "chunks", getattr(x, "chunks", None)); Z = np.asarray(z[:]).squeeze(); print("OUT terrain", Z.shape, "max", np.nanmax(Z), "corner", Z.reshape(-1)[:3]); t0 = time.time(); a = np.asarray(x[:]); print("OUT read", a.shape, a.dtype, "%.1f s" % (time.time() - t0), "missing %.3f" % np.isnan(a).mean(), "mean", np.nanmean(a))
+    n = min(a.shape, key=lambda v: abs(v - 114)); print("OUT time length", n, "start", pd.Timestamp(4300 * n * 3600, unit="s"))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
