@@ -11,7 +11,7 @@ jobs:
   read:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy: {fail-fast: false, matrix: {include: [{no: 68, run: 52592415413}, {no: 80, run: 52592415413}]}}
+    strategy: {fail-fast: false, matrix: {include: [{no: 74, run: 52655086539}]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
