@@ -8,7 +8,7 @@ from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt
 import cloudline as c, realfog11 as m
 from cloudline import POSE,POS
-out=Path('product')
+out=Path('kyushu01_out')
 out.mkdir(exist_ok=True)
 report=Path('report')
 report.mkdir(exist_ok=True)
@@ -59,7 +59,7 @@ owner=np.where(valid,0,65535).astype(np.uint16)
 weight=np.where(valid,0,65535).astype(np.uint16)
 result=base.copy()
 audit=[]
-scores=[]
+
 folds=[]
 for n in m.KY:
     name=m.NAME[n]
@@ -132,3 +132,24 @@ print('RESULT mosaic verified',np.sum(valid),np.sum((owner>0)&valid))
 import shutil
 for f in report.glob('*.csv'):shutil.copy(f,out)
 shutil.copy('docs/kyushu01/PLAN.md',out/'README.md')
+
+# Quick view of each 15 JST tile. Outline shows correction support only.
+import matplotlib.pyplot as plt
+fig,axes=plt.subplots(2,2,figsize=(10,9))
+for ax,(name,(sl,tr)) in zip(axes.flat,alltiles.items()):
+    v=result[2][sl]
+    support=(owner[sl]>0)&(owner[sl]<65535)
+    ax.set_facecolor('#e8edf1')
+    im=ax.imshow(np.ma.masked_equal(v,65535)*.01,vmin=0,vmax=55,cmap='viridis',interpolation='nearest')
+    ax.contour(support.astype(int),levels=[.5],colors=['#ff9830'],linewidths=1.15)
+    ax.set_title(name+'   /   '+str(int(support.sum()))+' cells',loc='left',fontsize=12)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for spine in ax.spines.values():spine.set_visible(False)
+    ax.plot([1,11],[len(v)-2]*2,color='#152938',lw=3)
+fig.subplots_adjust(left=.045,right=.87,bottom=.09,top=.88,hspace=.23,wspace=.1)
+fig.colorbar(im,cax=fig.add_axes([.90,.2,.015,.56]),label='Estimated fog frequency (%)',extend='max')
+fig.text(.05,.954,'RealFog  /  Kyushu pilot',size=19,weight='bold')
+fig.text(.05,.917,'May–October   •   15:00 JST   •   Orange outlines show the locally adjusted cells',size=11)
+fig.text(.05,.035,'North up   /   Scale bars 1 km   /   100 m grid   /   Outside outlines: resampled Japan v1.1   /   Grey: no data',size=10)
+fig.savefig(out/'preview.png',dpi=150)
