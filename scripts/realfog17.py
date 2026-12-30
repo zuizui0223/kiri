@@ -36,9 +36,12 @@ def get():
     for (v, p, k), a in zip(J, R):
         if a is not None: q = a; X[(k - 2043) * n:(k - 2043) * n + q.shape[1], :, UV.index(v), LEV.index(p)] = q.T
     t = pd.Timestamp(2043 * n * 3 * 3600, unit="s") + pd.to_timedelta(np.arange(40 * n) * 3, unit="h"); Z = msm.chunk("static/HSURF.om", None); i, j = np.round((la - 22.4) / .05).astype(int), np.round((lo - 120) / .0625).astype(int); c0, c1 = int(t[0].timestamp() // 3600 // 114), int(t[-1].timestamp() // 3600 // 114); S = np.full((len(t), len(P), len(SURF)), np.nan, np.float32); h0 = np.array([v.timestamp() for v in t]) // 3600
-    def sf(k): return k, {v: msm.chunk(v, k)[i, j] for v in SURF}
+    def sf(k):
+        try: return k, {v: msm.chunk(v, k)[i, j] for v in SURF}
+        except Exception as e: print("OUT no surface chunk", k, str(e)[:60]); return k, None
     with ThreadPoolExecutor(6) as ex:
-        for k, A in ex.map(sf, range(c0, min(c1, 4384) + 1)):
+        for k, A in ex.map(sf, range(c0, c1 + 1)):
+            if A is None: continue
             m = np.flatnonzero(h0 // 114 == k)
             for b, v in enumerate(SURF): S[m, :, b] = A[v][:, (h0[m] - k * 114).astype(int)].T
     ok = np.isfinite(X[:, :, 0, 5]).all(1); Path("m3").mkdir(exist_ok=True); np.savez_compressed("m3/msm3.npz", x=X, t=t.to_numpy(), s=S, zs=Z[i, j], name=np.array([p[0] for p in P])); print("OUT hours", len(t), "with values", int(ok.sum()), str(t[ok][0]), str(t[ok][-1]), "model surface", dict(zip([p[0] for p in P], Z[i, j].round().tolist()))); print("OUT RH missing by level", np.isnan(X[ok][:, :, 0]).mean((0, 1)).round(3).tolist())
