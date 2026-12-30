@@ -1,0 +1,32 @@
+name: Verify slope photograph tables and usage examples
+on:
+  push:
+    branches: ['analysis/check-slope-photos-93d3d569']
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: data/slope-fog-photos-v1.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 93d3d5696563eb1c99fc6737779ca3705b4e0d7e
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sha256sum -c SHA256SUMS
+      - run: pip install -q numpy pandas
+      - run: |
+          python check.py
+          python example.py
+          python - <<'PY'
+          import pandas as pd
+          r=pd.read_csv('readings.csv')
+          assert len(r)==660 and r[['left','middle','right']].isna().all(axis=1).sum()==19
+          assert not r.duplicated(['slope','time_jst']).any()
+          print('reference checks passed')
+          PY
+      - run: |
+          if ! command -v Rscript; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends r-base-core; fi
+          Rscript example.R
