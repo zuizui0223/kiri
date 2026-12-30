@@ -8,9 +8,9 @@ PL = [f"{v}_{p}hPa" for v in ("temperature", "relative_humidity", "geopotential_
 
 
 def call(la, lo, a, b, var, **k):
-    for i in range(6):
-        try: r = requests.get(U, params=dict(latitude=",".join(f"{v:.4f}" for v in np.atleast_1d(la)), longitude=",".join(f"{v:.4f}" for v in np.atleast_1d(lo)), start_date=a, end_date=b, hourly=",".join(var), models="jma_msm", timezone="GMT", wind_speed_unit="ms", cell_selection="nearest", elevation=",".join(["nan"] * len(np.atleast_1d(la))), **k), timeout=120)
-        except requests.RequestException as e: print("OUT retry", str(e)[:60], flush=True); time.sleep(10); continue
+    for i in range(12):
+        try: r = requests.get(U, params=dict(latitude=",".join(f"{v:.4f}" for v in np.atleast_1d(la)), longitude=",".join(f"{v:.4f}" for v in np.atleast_1d(lo)), start_date=a, end_date=b, hourly=",".join(var), models="jma_msm", timezone="GMT", wind_speed_unit="ms", cell_selection="nearest", elevation=",".join(["nan"] * len(np.atleast_1d(la))), **k), timeout=(10, 40))
+        except requests.RequestException as e: print("OUT retry", str(e)[:60], flush=True); time.sleep(3); continue
         if r.status_code == 200: j = r.json(); return j if isinstance(j, list) else [j]
         print("OUT HTTP", r.status_code, r.text[:200], flush=True)
         if r.status_code == 429: time.sleep(65)

@@ -27,20 +27,22 @@ def fetch():
     Path("ms").mkdir(exist_ok=True); D = pd.concat(L, ignore_index=True); D[VAR] = D[VAR].astype(np.float32); D.to_pickle("ms/msm.pkl"); print("OUT rows", len(D))
 
 
-def fetch2():
+def fetch2(part="all"):
     """The same through the open bucket (May 2023 on, all of Japan in 114-hour chunks); the interface only for the months before, in short requests."""
     import cloudline as c, msm
     from concurrent.futures import ThreadPoolExecutor
     P = {n: centre(n, c.POS) for n in SITE}; Z = msm.chunk("static/HSURF.om", None); ij = {n: (int(round((a - 22.4) / .05)), int(round((b - 120) / .0625))) for n, (a, b) in P.items()}; print("OUT cells", {SITE[n][0]: (round(22.4 + i * .05 - P[n][0], 3), round(120 + j * .0625 - P[n][1], 3), float(Z[i, j])) for n, (i, j) in ij.items()})
     def one(k):
         A = {v: msm.chunk(v, k) for v in msm.BV}; t = pd.Timestamp(k * 114 * 3600, unit="s") + pd.to_timedelta(np.arange(114), unit="h"); return pd.concat([pd.DataFrame({**{v: A[v][i, j] for v in msm.BV}, "t": t, "no": n, "zs": float(Z[i, j])}) for n, (i, j) in ij.items()])
-    with ThreadPoolExecutor(6) as ex: L = list(ex.map(one, range(4103, 4384)))
+    with ThreadPoolExecutor(6) as ex: L = list(ex.map(one, range(4103, 4384) if part != "api" else range(4103, 4105)))
     D = pd.concat(L, ignore_index=True); T = D.temperature_2m; g = np.log((D.relative_humidity_2m / 100).clip(.01, 1)) + 17.625 * T / (243.04 + T); D["dew_point_2m"] = 243.04 * g / (17.625 - g); D["wind_speed_10m"] = np.hypot(D.wind_u_component_10m, D.wind_v_component_10m); D["k"] = 0; print("OUT bucket", len(D), str(D.t.min()), str(D.t.max()), "missing %.4f" % D.temperature_2m.isna().mean(), flush=True); W = ["temperature_2m", "dew_point_2m", "relative_humidity_2m", "precipitation", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "wind_speed_10m"]; E = []
+    if part == "bucket": Path("ms").mkdir(exist_ok=True); D[["t", "no", "k", "zs", *W]].to_pickle("ms/bucket.pkl"); return
     for no, a, b in ((101, "2016-01-01", "2018-12-31"), (58, "2023-01-01", "2023-05-20"), (59, "2023-01-01", "2023-05-20")):
         for s in pd.date_range(a, b, freq="MS"):
             e = min(s + pd.offsets.MonthEnd(0), pd.Timestamp(b)); t0 = time.time(); j = msm.call(*P[no], str(s)[:10], str(e)[:10], W)
             if j is None: print("OUT failed", no, s, flush=True); continue
             h = j[0]["hourly"]; E.append(pd.DataFrame({**{v: np.array(h[v], float) for v in W}, "t": pd.to_datetime(h["time"]), "no": no, "k": 0, "zs": float(j[0]["elevation"])})); print("OUT", SITE[no][0], str(s)[:7], "grid", round(j[0]["latitude"], 3), round(j[0]["longitude"], 3), j[0]["elevation"], "filled %.2f" % E[-1].temperature_2m.notna().mean(), "%.0f s" % (time.time() - t0), flush=True); time.sleep(2)
+    if part == "api": Path("ms").mkdir(exist_ok=True); pd.concat(E).to_pickle("ms/api.pkl"); print("OUT api rows", sum(map(len, E))); return
     E = pd.concat(E); q = D.merge(E, on=["no", "t"], suffixes=("", "_api")); print("OUT both sources", len(q), {v: ("r %.3f" % q[v].corr(q[v + "_api"]), "difference %.2f" % (q[v] - q[v + "_api"]).mean()) for v in W}); D = pd.concat([D, E.merge(D[["no", "t"]], on=["no", "t"], how="left", indicator=True).query("_merge=='left_only'").drop(columns="_merge")], ignore_index=True)[["t", "no", "k", "zs", *W]]; Path("ms").mkdir(exist_ok=True); D.to_pickle("ms/msm.pkl"); print("OUT rows", len(D), D.groupby("no").t.agg(["min", "max", "size"]).to_string())
 
 
