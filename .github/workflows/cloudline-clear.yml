@@ -10,13 +10,13 @@ jobs:
   clear:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: {fail-fast: false, matrix: {include: [{no: 99, run: 52688283970}]}}
+    strategy: {fail-fast: false, matrix: {include: [{no: 58, run: 52688283970}]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy pillow
-      - run: gh run download ${{ matrix.run }} -n parkcam-${{ matrix.no }} -D im/${{ matrix.no }}
+      - run: gh run download ${{ matrix.run }} -n 'parkcam-58 old' -D im
       - run: python -u -W ignore scripts/cloudline.py clearest ${{ matrix.no }} 16
       - run: |
-          for i in 1 2 3 4 5; do rm -rf o2; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" o2; cp -r rd/. o2/; (cd o2 && git config user.name kiri && git config user.email actions@github.com && git add . && git commit -qm "Clear photographs, camera ${{ matrix.no }}" && git push -q) && break; sleep $((RANDOM % 20)); done
+          for i in 1 2 3 4 5; do rm -rf o2; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" o2; for f in rd/clear/58_*.jpg; do mv $f rd/clear/old$(basename $f); done 2>/dev/null; cp -r rd/. o2/; (cd o2 && git config user.name kiri && git config user.email actions@github.com && git add . && git commit -qm "Clear photographs, camera ${{ matrix.no }}" && git push -q) && break; sleep $((RANDOM % 20)); done
