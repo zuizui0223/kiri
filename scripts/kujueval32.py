@@ -95,25 +95,30 @@ for year in years:
         audits.append([year,str(exclude),valid.sum(),len(bands),drift,area,*coef])
         cache[exclude]=q[u]
         return q[u]
-    for method in ['v11','year','year_site']:
+    for method in ['v11','year','year_site','buffer500']:
+        def omit(*ids):
+            if method!='buffer500':return tuple(map(int,ids))
+            keep=np.ones(len(u),bool)
+            for k in ids:keep &= np.hypot(u//201-k//201,u%201-k%201)>=5
+            return tuple(map(int,u[~keep]))
         z=v.copy()
         if method=='year':z=fit(())
-        if method=='year_site':
-            for m in range(len(u)):z[m]=fit((int(u[m]),))[m]
+        if method in ('year_site','buffer500'):
+            for m in range(len(u)):z[m]=fit(omit(u[m]))[m]
         obs=target.mean(1)
         diff=obs[i]-obs[j]
         est=z.mean(1)[i]-z.mean(1)[j]
-        if method=='year_site':
+        if method in ('year_site','buffer500'):
             for n,(a1,b1) in enumerate(zip(i,j)):
                 if L[a1]==L[b1]==-1:
                     est[n]=v[a1].mean()-v[b1].mean()
                 else:
-                    t=fit((int(u[a1]),int(u[b1])))
+                    t=fit(omit(u[a1],u[b1]))
                     est[n]=(t[a1]-t[b1]).mean()
         hit=np.where(abs(diff)<1e-10,np.nan,np.where(abs(est)<1e-10,.5,(diff*est>0).astype(float)))
         for m,k in enumerate(u):pred.append([year,method,k,G[m],L[m],obs[m],z[m].mean(),abs(target[m]-z[m]).mean()])
         for n,(a1,b1) in enumerate(zip(i,j)):pairs.append([year,method,u[a1],u[b1],G[a1],gap[n],dist[n],diff[n],est[n],hit[n]])
-        for scope,cells,pair in [('all',G>=600,gap>=0),('strict',G>=600,gap<=10),('extension',G==1050,G[i]==1050),('near',np.isin(u,[21207,21208]),(u[i]==21207)&(u[j]==21208))]:
+        for scope,cells,pair in [('all',G>=600,gap>=0),('strict',G>=600,gap<=10),('strict500',G>=600,(gap<=10)&(dist>=500)),('extension',G==1050,G[i]==1050),('near',np.isin(u,[21207,21208]),(u[i]==21207)&(u[j]==21208))]:
             scores.append([year,method,scope,cells.sum(),100*abs(obs[cells]-z.mean(1)[cells]).mean(),100*abs(target[cells]-z[cells]).mean(),np.isfinite(hit[pair]).sum(),np.nanmean(hit[pair]),100*abs(est[pair]-diff[pair]).mean()])
 def save(rows,cols,name):
     df=pd.DataFrame(rows,columns=cols.split())
