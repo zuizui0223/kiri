@@ -63,14 +63,14 @@ def check():
 
 
 
-def near(km): return np.clip((6 - km) / 2, 0, 1)
+def near(km): return np.clip(3 - km, 0, 1)                                                          # the slope in the picture only: at 4.2 km, on the other side of Daisen, the fitted values were worse than v1.1 (twelfth stage)
 
 
 def maps():
-    """Candidate layers: v1.1 moved to the photographs within 6 km of a photographed slope (K4 failed at 8 km), and the range that the mountains' own habits leave everywhere else."""
+    """Candidate layers: v1.1 moved to the photographs within about 2.5 km of the middle of a photographed slope, and the range that the mountains' own habits leave everywhere else."""
     import pickle, shutil, rasterio as rio
     from scipy.stats import t as tt
-    K = pickle.load(open(G1("r11/**/fit.pkl"), "rb")); D = Path(G1("v11/**/*_fog_by_hour_may-oct.tif")).parent; O = Path("rf12"); O.mkdir(exist_ok=True); q68, q95 = tt.ppf([.84, .975], 5) * K["s"]; print("OUT range in log-odds: 68%% %.2f, 95%% %.2f" % (q68, q95)); E = np.zeros(0)
+    K = pickle.load(open(G1("r11/**/fit.pkl"), "rb")); D = Path(G1("v11/**/*_fog_by_hour_may-oct.tif")).parent; O = Path("rf12"); O.mkdir(exist_ok=True); K["A"].update({n: v["own"] for n, v in pickle.load(open(G1("r12/**/reach.pkl"), "rb")).items()}); a = np.array(list(K["A"].values())); K["s"] = float(np.sqrt((a ** 2).mean())); print("OUT shifts", {n: round(v, 2) for n, v in K["A"].items()}, "size %.2f" % K["s"]); q68, q95 = tt.ppf([.84, .975], len(a)) * K["s"]; print("OUT range in log-odds: 68%% %.2f, 95%% %.2f" % (q68, q95)); E = np.zeros(0)
     with rio.open(D / "RealFog_Japan_v1.1_fog_by_hour_may-oct.tif") as f: prof, T, sh = f.profile, f.transform, f.shape
     la, lo_ = T.f + T.e * (np.arange(sh[0]) + .5), T.c + T.a * (np.arange(sh[1]) + .5); W = {}; Z = pd.read_pickle(G1("land/**/jp.pkl")); z = np.full(sh, np.nan, np.float32); z[Z.i.astype(int), Z.j.astype(int)] = Z.z
     for n, (a, b) in K["pos"].items(): km = np.hypot((la[:, None] - a) * 111.2, (lo_[None] - b) * 111.32 * np.cos(np.radians(a))); W[n] = near(km).astype(np.float32)
