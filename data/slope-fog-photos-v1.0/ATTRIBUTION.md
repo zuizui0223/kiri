@@ -1,6 +1,6 @@
 # 出典 / Sources
 
-写真で測った山の斜面の霧 v1.0（Slope fog from photographs, Japan, v1.0） — zuizui0223、CC BY 4.0
+写真から推定した山岳斜面の霧頻度 v1.0（Mountain slope fog frequency estimated from photographs, Japan, v1.0） — zuizui0223、CC BY 4.0
 
 - **写真**：「インターネット自然研究所 国立公園・野生生物ライブ映像」（環境省生物多様性センター）https://www.sizenken.biodic.go.jp/ を加工して作成。公共データ利用規約（第1.0版）。環境省がこのデータを作成・保証したものではありません。写真は含みません。
 - **標高**：国土地理院 標高タイル（基盤地図情報数値標高モデル 10 m）を加工して作成。https://maps.gsi.go.jp/development/ichiran.html

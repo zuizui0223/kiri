@@ -1,6 +1,6 @@
-# 写真で測った山の斜面の霧 v1.0
+# 写真から推定した山岳斜面の霧頻度 v1.0
 
-国立公園のライブカメラの写真 **11,647枚**（2011〜2026年、10の斜面）から、斜面が雲や霧で見えない時刻を、**標高50 mごと**に読み取ったデータです。霧の地図ではなく、その場所の観測の記録です。地図の確かめ、標高ごとの霧の量の比較、モデルの学習に使えます。
+国立公園のライブカメラの写真 **11,647枚**（2011〜2026年、10の斜面）から、斜面が雲や霧で見えない時刻を、**標高50 mごと**に読み取ったデータです。写真から判定したのは斜面の見え方です。視程1 km未満の霧の頻度は、写真の遮蔽率と観測局の視程記録から推定しました。地図の確かめ、標高ごとの霧の量の比較、モデルの学習に使えます。
 
 *When was a mountain slope hidden in cloud? Read from 11,647 photographs of ten slopes in Japan (2011–2026) for every 50 m of elevation. [English notes](#english)*
 
@@ -12,9 +12,9 @@
 |---|---|
 |`photographs.csv.gz`|写真1枚×標高50 m×左・中・右ごとの読み（367,752行）|
 |`monthly.csv`|斜面×月×時刻×標高ごとの割合。写真の枚数、見えない割合、霧の割合、同じ時刻のRealFog Japan v1.1|
-|`slopes.csv`|斜面の名前、向き、標高、カメラからの距離、期間、枚数、読みの正確さ|
+|`slopes.csv`|斜面の名前、向き、標高、カメラからの距離、期間、枚数、AI基準判読との一致率|
 |`distance_ratio.csv`|「見えない」を「霧（視程1 km未満）」に直す比|
-|`readings.csv`|正確さを確かめるための、基準の読み（660枚）|
+|`readings.csv`|AIによる基準判読の記録（660枚、判読不能を含む）|
 |`realfog_v1_1_check.csv`|RealFog Japan v1.1との比較（9・12・15時）|
 
 `photographs.csv.gz` の列：`slope` 斜面、`time_jst` 撮影時刻（日本時間）、`side` 写真の左・中・右、`elevation_m` 標高帯の真ん中、`distance_km` カメラからの距離、`hidden_probability` 見えない確率、`hidden` 0.5より大きければ1。
@@ -25,7 +25,7 @@
 
 ## 10の斜面
 
-|斜面|標高（m）|期間|枚数|基準の読みとの一致|
+|斜面|標高（m）|期間|枚数|AI基準判読との一致|
 |---|---|---|---:|---:|
 |屋久島 太忠岳|1,100〜1,550|2024〜2026|924|97.9%|
 |阿蘇 根子岳|700〜1,400（昔は1,000〜）|2011〜2014、2023〜2026|2,938|98.7%（昔96.3%）|
@@ -38,7 +38,9 @@
 |磐梯山（約6〜7 km先、参考）|1,150〜1,600|2024〜2026、5〜10月|495|95.5%|
 |羅臼岳（約4〜9 km先、参考）|400〜1,600|2023〜2025、5〜10月|638|97.8%|
 
-3日に1日、9・12・15時（5〜8月は6・18時も）。一致は、**そのカメラを学習に使わずに**読ませた時の値です。
+3日に1日、9・12・15時（5〜8月は6・18時も）。
+
+**95.5〜99.2%は、画像モデルとAI（Claude）が斜面の見え方を同じように判定した区画の割合です。** 各カメラの画像を分類器の学習から外し、写真の左・中・右と標高帯を組み合わせた区画ごとに比較しました。判読不能の部分と雲の下端から上下25 m以内の区画を除いています。660枚のうち19枚は全区画が判読不能でした。この一致率から、視程1 km未満の霧の推定精度は分かりません。
 
 ## 使う前に知っておくこと
 
@@ -52,7 +54,7 @@
 
 ## RealFog Japan v1.1 と比べると
 
-斜面まで近い8つの斜面では、時刻ごとの霧の見分け（AUC）は平均0.89、霧の割合のずれは平均6.2ポイントでした。屋久島は多すぎ（上部で写真37%、RealFog 51%）、大山の烏ヶ山は少なすぎます（39%、24%）。
+斜面まで近い8つの斜面では、時刻ごとの霧の見分け（AUC）は平均0.89、霧の割合のずれは平均6.2ポイントでした。屋久島の太忠岳では過大推定（上部で写真推定37%、RealFog 51%）、大山の烏ヶ山は少なすぎます（39%、24%）。
 
 写真のない山でRealFogの値を使う時は、この8つの斜面のずれから、対数オッズで±0.40（約3分の2の幅）、±0.88（95%の幅）を付けることを勧めます。たとえば19%なら、14〜26%と9〜35%です。8つだけから決めた目安です。
 
@@ -67,15 +69,15 @@
 
 ## 引用とライセンス
 
-zuizui0223 (2026). *Slope fog from photographs, Japan, v1.0: cloud on ten mountain slopes by elevation, 2011–2026.* https://github.com/zuizui0223/kiri
+zuizui0223 (2026). *Mountain slope fog frequency estimated from photographs, Japan, v1.0: cloud on ten mountain slopes by elevation, 2011–2026.* https://github.com/zuizui0223/kiri
 
 CC BY 4.0。使う時は [ATTRIBUTION.md](ATTRIBUTION.md) の出典を残してください。写真そのものは入っていません。
 
 ## English
 
-Each row of `photographs.csv.gz` says whether a 50 m elevation band of a slope could be seen from a national-park live camera (`hidden` = 1: not seen). `fog_percent` in `monthly.csv` turns this into visibility below 1 km with the ratios of `distance_ratio.csv`, which come from visibility records at mountain weather stations.
+Each row of `photographs.csv.gz` says whether a 50 m elevation band of a slope could be seen from a national-park live camera (`hidden` = 1: not seen). `fog_percent` in `monthly.csv` estimates the frequency of visibility below 1 km with the ratios of `distance_ratio.csv`, which come from visibility records at mountain weather stations.
 
-- **The reference readings (660 photographs) were made by an AI (Claude) looking at each picture; no person has checked them yet.** Agreement with them is 95.5–99.2 % when the camera is left out of the training.
+- **The reference readings (660 photographs) were made by an AI (Claude) looking at each picture; no person has checked them yet.** With each camera held out, the classifier agreed with Claude on 95.5–99.2% of eligible image patches. This measures agreement on obscuration. It does not establish accuracy for fog with visibility below 1 km. Unreadable sectors and bands within 25 m of the cloud edge were excluded. All three sectors were unreadable in 19 of the 660 photographs.
 - "Hidden" also includes heavy rain and haze. Mt. Bandai and Mt. Rausu are 4–9 km from the camera and are given for reference only.
 - The data describe the slope in the picture. They did not transfer to slopes 8 km away or more.
 - Daytime only (6–18 h, every third day). November–April only for Yakushima, Aso, Kirishima and Kuju. Years differ between slopes; these are not climate normals.
