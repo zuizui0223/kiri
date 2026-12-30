@@ -1,0 +1,1 @@
+Post hoc diagnostic after only six hard clusters overlapped photos. Keep geometry and evaluation fixed. Assign every valid cell to the 27 original groups within its mountain using normalized inverse squared distance to nearest top-quartile core in standardized feature space with 0.25 offset. These are similarity weights and not calibrated probabilities. No tuning.
