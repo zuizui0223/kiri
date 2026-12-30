@@ -56,16 +56,19 @@ def sample(nos=""):
     Path("pc/SOURCE.txt").write_text("出典：「インターネット自然研究所 国立公園・野生生物ライブ映像」（環境省生物多様性センター）https://www.sizenken.biodic.go.jp/ を縮小・並べて作成（zuizui0223/kiri）\n")
 
 
-YEARS = {74: range(2023, 2027), 93: range(2023, 2027), 117: range(2023, 2027), 126: range(2025, 2027), 68: range(2023, 2027), 85: range(2023, 2027), 91: range(2023, 2027), 80: range(2023, 2027), 60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
+YEARS = {100: range(2015, 2019), 99: range(2014, 2018), 74: range(2023, 2027), 93: range(2023, 2027), 117: range(2023, 2027), 126: range(2025, 2027), 68: range(2023, 2027), 85: range(2023, 2027), 91: range(2023, 2027), 80: range(2023, 2027), 60: range(2023, 2027), 58: range(2023, 2027), 59: range(2023, 2027), 101: range(2015, 2019)}
 
 
-def collect(no):
+OLD = {58: range(2011, 2015)}
+
+
+def collect(no, old=""):
     """Every third day at 9, 12, 15 h (and 6, 18 h in May-August), one connection (docs/CLOUDLINE_PLAN.md)."""
     import io
     from PIL import Image
     no = int(no); P = Path(f"pc/{no}"); P.mkdir(parents=True, exist_ok=True); t0 = time.time(); bad = n = 0; log = []
-    for y in YEARS[no]:
-        for m in (range(5, 11) if no in (74, 93, 117, 126) else range(1, 13)):
+    for y in (OLD if old else YEARS)[no]:
+        for m in (range(5, 11) if no in (74, 93, 117, 126, 100, 99) else range(1, 13)):
             for h in ((6, 9, 12, 15, 18) if 5 <= m <= 8 else (9, 12, 15)):
                 try: U = month(no, y, m, h)
                 except requests.RequestException: bad += 1; time.sleep(20); continue
