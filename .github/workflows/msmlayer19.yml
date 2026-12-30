@@ -1,0 +1,43 @@
+name: Factorial test of afternoon immersion hours and fixed MSM calibration
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmlayer19.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmlayer19, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "1"
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  check:
+    strategy: {fail-fast: false, matrix: {sample: [previous, new]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52688283970 -n parkcam-pos -D campos
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52673221838 -n realfog9-msm -D ms
+          gh run download 52679977669 -n realfog10-final -D eye
+          gh run download 52678257997 -n realfog9-train -D r9
+          gh run download 52679977669 -n realfog10-sat -D sf
+          gh run download 52699240110 -n realfog12 -D r12
+          gh run download 52706538406 -p 'msmprof18-*' -D prof
+          for i in {1..80}; do
+            n=$(gh api repos/zuizui0223/kiri/actions/runs/52709159057/artifacts --jq '.artifacts|length')
+            if [ "$n" -eq 16 ]; then break; fi
+            sleep 15
+          done
+          test "$n" -eq 16
+          gh run download 52709159057 -p 'msmprof19-*' -D prof
+      - if: matrix.sample == 'new'
+        run: gh run download 52706619254 -n msmcell18 -D weather
+      - run: python -u scripts/msmlayer19.py ${{ matrix.sample }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "msmlayer19-${{ matrix.sample }}", path: report, retention-days: 90, if-no-files-found: error}
