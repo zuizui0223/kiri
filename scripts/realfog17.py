@@ -137,6 +137,20 @@ def both():
     lw = W[W.cls == 1]; print("OUT low cloud by the satellite at the summit: n", len(lw), "in cloud %.2f" % lw["any"].mean(), "AUC within these hours", {c: round(float(auc(lw["any"].astype(int), lw[c])), 3) for c in ("msm9", "sat", "both")}); hi = lw.both > lw.both.median(); print("OUT in cloud when the formula is above / below its middle: %.2f / %.2f" % (lw["any"][hi].mean(), lw["any"][~hi].mean())); print("OUT W4", bool(Q["all"]["both"][0] < Q["all"]["msm9"][0] and Q["all"]["both"][2] > Q["all"]["msm9"][2])); Path("m18").mkdir(exist_ok=True); joblib.dump(M, "m18/models.joblib"); B.to_pickle("m18/rows.pkl"); W.to_pickle("m18/summits.pkl")
 
 
+def sure():
+    """How sure is the split of the low-cloud hours at the summits (days drawn again), and does it hold inside each mountain?"""
+    from sklearn.metrics import roc_auc_score as auc
+    W = pd.read_pickle(G1("m18/**/summits.pkl")); L = W[W.cls == 1].copy(); L["y"] = L["any"].astype(int); C = ("e3", "sat", "msm9", "both"); rng = np.random.default_rng(5); D = {k: g for k, g in L.groupby("day")}; K = list(D); print("OUT low-cloud hours", len(L), "by day", {int(k): (len(g), round(float(g.y.mean()), 2)) for k, g in D.items()}); med = L.both.median(); B = []
+    for _ in range(4000):
+        g = pd.concat([D[K[i]] for i in rng.integers(0, len(K), len(K))])
+        if g.y.nunique() < 2: continue
+        B.append([*(auc(g.y, g[c_]) for c_ in C), g.y[g.both > med].mean(), g.y[g.both <= med].mean()])
+    B = np.array(B); q = lambda v: np.nanquantile(v, [.025, .975]).round(2).tolist()  # noqa: E731
+    print("OUT AUC (95 %)", {c_: (round(float(auc(L.y, L[c_])), 3), q(B[:, i])) for i, c_ in enumerate(C)}, "both minus brightness", q(B[:, 3] - B[:, 0]), "both minus satellite formula", q(B[:, 3] - B[:, 1]), "both minus model alone", q(B[:, 3] - B[:, 2])); print("OUT above the middle", q(B[:, 4]), "below", q(B[:, 5]), "difference", q(B[:, 4] - B[:, 5])); inn = {m: [round(float(auc(g.y, g[c_])), 2) for c_ in C] for m, g in L.groupby("m") if g.y.nunique() == 2 and len(g) >= 8}; print("OUT inside each mountain (brightness, satellite, model, both)", inn, "mean", np.mean(list(inn.values()), 0).round(3).tolist())
+    for lo_, hi_ in ((0, .3), (.3, .5), (.5, .7), (.7, 1.01)): g = L[(L.both >= lo_) & (L.both < hi_)]; print("OUT formula %.1f-%.1f n %d in cloud %.2f fully hidden %.2f" % (lo_, hi_, len(g), g.y.mean(), g.full.mean()))
+    A = W.assign(y=W["any"].astype(int)); print("OUT right or wrong at all hours: satellite class low = in cloud %.3f, formula above .5 %.3f, above .4 %.3f" % (((A.cls == 1) == A.y).mean(), ((A.both > .5) == A.y).mean(), ((A.both > .4) == A.y).mean()))
+
+
 def debug():
     """The humidity read at the slopes is far below that of ERA5: which part of the reading is wrong?"""
     q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); pd.set_option("display.width", 250); B = pd.read_pickle(G1("m17/**/rows.pkl"))

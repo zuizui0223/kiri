@@ -8,7 +8,7 @@ concurrency: {group: realfog17, cancel-in-progress: true}
 env:
   GH_TOKEN: '${{ github.token }}'
 jobs:
-  both:
+  sure:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -16,7 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs
-      - run: mkdir frozen; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52729683689 -n realfog17-msm3 -D m3; gh run download 52730974509 -n realfog17 -D m17; gh run download 52679977669 -n realfog10-sat -D sf; gh run download 52731426297 -n realfog17-summits -D m3s; gh run download 52688283970 -n parkcam-pos -D campos
-      - run: python -u -W ignore scripts/realfog17.py both
-      - uses: actions/upload-artifact@v4
-        with: {name: realfog18, path: m18, retention-days: 90}
+      - run: gh run download 52732238777 -n realfog18 -D m18
+      - run: python -u -W ignore scripts/realfog17.py sure
