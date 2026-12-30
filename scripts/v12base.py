@@ -30,10 +30,11 @@ def base():
 
 
 def pieces(A):
-    """Two more pieces of the puzzle (docs/REALFOG26_PLAN.md): Aso half way to the new formula at 9, 12 and 15 h, and the high mountains of central Honshu from May to October."""
+    """One more piece of the puzzle (docs/REALFOG26_PLAN.md): Aso half way to the new formula at 9, 12 and 15 h. The high mountains of central Honshu are left as in v1.1 (docs/REALFOG27_RESULTS.md)."""
     G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[G.z >= 600].reset_index(drop=True); i, j, la, ln, z = G.i.to_numpy().astype(int), G.j.to_numpy().astype(int), G.la.to_numpy(), G.lo.to_numpy(), G.z.to_numpy(float); q4 = lambda v: np.round(np.clip(v, 0, 1), 4); up = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1); W = up(z, 1500, 1700) * up(ln, 136.99, 137.01) * up(la, 35.19, 35.21) * (1 - up(la, 38.49, 38.51)); q = np.load(G1("k21o/**/improved.npz")); from scipy.spatial import cKDTree; d, k = cKDTree(np.c_[q["la"], q["lo"]]).query(np.c_[la, ln]); km = np.hypot((la - 32.885) * 111.2, (ln - 131.09) * 93.4); V = np.where(d < 1e-4, 1 - up(km, 15, 20), 0); sh = {0: np.zeros((8, len(z))), 1: np.zeros((8, len(z)))}  # noqa: E731
     for h in (0, 1): sh[h][3:6] += .5 * V * np.nan_to_num(q["shift"][2, h][:, k])
-    sh[1] += -.50 * W; g = lambda t: A[t][0][:, i, j].astype(float) * 1e-4; dl = {}; ch = (V > 0) | (W > 0); M, D = g("fog_by_month"), g("fog_without_rain_by_month")  # noqa: E731
+    W = 0 * W; sh[1] += -.50 * W;   # the piece of the high mountains of central Honshu was removed after the independent check at Tateyama (docs/REALFOG27_RESULTS.md)
+    g = lambda t: A[t][0][:, i, j].astype(float) * 1e-4; dl = {}; ch = (V > 0) | (W > 0); M, D = g("fog_by_month"), g("fog_without_rain_by_month")  # noqa: E731
     for h, s in ((0, "nov-apr"), (1, "may-oct")):
         old, dry = g("fog_by_hour_" + s), g("fog_without_rain_by_hour_" + s); new = np.where(sh[h] == 0, old, q4(si(lo(old) + sh[h]))); dl[h] = lo(new.mean(0)) - lo(old.mean(0)); A["fog_by_hour_" + s][0][:, i, j] = np.rint(new * 1e4); A["fog_without_rain_by_hour_" + s][0][:, i, j] = np.rint(np.where(sh[h] == 0, dry, np.minimum(new, q4(dry * np.divide(new, old, out=np.ones_like(old), where=old > 0)))) * 1e4)
     N = M.copy()
@@ -42,7 +43,7 @@ def pieces(A):
     for t, v in (("fog_by_month", N), ("fog_without_rain_by_month", E)): A[t][0][:, i, j] = np.rint(v * 1e4)
     for t, v in (("fog", N), ("fog_without_rain", E)):
         x = g(t); y = q4(np.stack([v[WARM].mean(0), v[COLD].mean(0), v.mean(0)])); A[t][0][:, i, j] = np.rint(np.where(ch, y, x) * 1e4)
-    np.savez_compressed("yk/pieces.npz", i=i, j=j, aso=V, high=W); print("OUT pieces: Aso pixels", int((V > 0).sum()), "high mountains of central Honshu", int((W > 0).sum()), "| May-Oct mean there, before and after: %.1f %.1f" % (100 * M[WARM][:, W >= 1].mean(), 100 * N[WARM][:, W >= 1].mean()), "| Aso %.1f %.1f" % (100 * M[:, V >= 1].mean(), 100 * N[:, V >= 1].mean()))
+    np.savez_compressed("yk/pieces.npz", i=i, j=j, aso=V, high=W); print("OUT pieces: Aso pixels", int((V > 0).sum()), "high mountains of central Honshu", int((W > 0).sum()), "| May-Oct mean there, before and after: %.1f %.1f" % (100 * M[WARM][:, z >= 1700].mean(), 100 * N[WARM][:, z >= 1700].mean()), "| Aso %.1f %.1f" % (100 * M[:, V >= 1].mean(), 100 * N[:, V >= 1].mean()))
 
 
 def audit2():
@@ -59,7 +60,7 @@ def audit2():
     dry = all((np.where(N[k.replace("fog", "fog_without_rain", 1)] == 65535, 0, N[k.replace("fog", "fog_without_rain", 1)]) <= N[k]).all() for k in ("fog", "fog_by_month", "fog_by_hour_may-oct", "fog_by_hour_nov-apr")); mk = N["fog"][0] != 65535; m = N["fog_by_month"][:, mk] * 1e-4; t = N["fog"][:, mk] * 1e-4; con = max(float(np.abs(t[0] - m[WARM].mean(0)).max()), float(np.abs(t[1] - m[COLD].mean(0)).max()), float(np.abs(t[2] - m.mean(0)).max())); q = np.load("yk/rc.npz"); yk, aso, hi = (np.zeros(mk.shape, bool) for _ in range(3)); yk[q["r"], q["c"]] = True; p = np.load("yk/pieces.npz"); aso[p["i"], p["j"]] = p["aso"] > 0; hi[p["i"], p["j"]] = p["high"] > 0; w = N["photo_weight"]; ph = ((w != 65535) & (w > 0)).any(0) & mk; v0 = [rd(P / f"RealFog_Japan_v1.1_{k}.tif")[0] for k in ("fog_by_hour_may-oct", "fog_by_hour_nov-apr", "fog_by_month")]; ch = np.any([(N[k] != x).any(0) for k, x in zip(("fog_by_hour_may-oct", "fog_by_hour_nov-apr", "fog_by_month"), v0)], 0); out = int((ch & ~(yk | ph | aso | hi)).sum()); M = np.zeros(mk.shape, np.uint8); M[mk] = 1; M[ph] = 2
     for z_, code in ((yk, 3), (hi, 5), (aso, 7)): M[z_ & mk] = code; M[z_ & ph] = code + 1
     print("OUT rain-free <= all fog", bool(dry), "| season and year against months %.5f" % con, "| changed", int(ch.sum()), "elsewhere", out, "of", int(mk.sum()), "| by method", {int(k): int((M == k).sum()) for k in np.unique(M) if k}); f0 = rio.open(P / "RealFog_Japan_v1.1_flag.tif")
-    with rio.open(O / "RealFog_Japan_v1.2_method.tif", "w", **f0.profile) as g: g.write(M, 1); g.set_band_description(1, "1 as v1.1, 2 photographs, 3 Yakushima, 5 high Honshu May-Oct, 7 Aso; +1 with photographs (4, 6, 8)")
+    with rio.open(O / "RealFog_Japan_v1.2_method.tif", "w", **f0.profile) as g: g.write(M, 1); g.set_band_description(1, "1 as v1.1, 2 photographs, 3 Yakushima, 7 Aso; +1 with photographs (4, 8)")
     st = pd.concat([pd.read_pickle(G1("p6/**/st.pkl")), pd.read_pickle(G1("p5/**/st.pkl"))]).drop_duplicates("s"); st = st[(st.CTRY == "JA") & (st.e >= 600)]; ob = pd.concat([pd.read_pickle(G1("t5/**/new.pkl"))[["s", "t", "any"]], pd.read_pickle(G1("f6/**/any_pred.pkl"))[["s", "t", "any"]]]).drop_duplicates(["s", "t"]).reset_index(drop=True); ob["m"] = (ob.t + pd.Timedelta("9h")).dt.month; G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[G.z >= 600]; worse = 0
     for s in st.itertuples():
         d_ = np.hypot((G.la - s.lat) * 111.2, (G.lo - s.lon) * 91); k = np.flatnonzero(d_ <= 2.5); o = ob[ob.s == s.s].groupby("m")["any"].mean()
@@ -67,6 +68,7 @@ def audit2():
         k = k[np.argmin(abs(G.z.to_numpy()[k] - s.e) + 60 * d_.to_numpy()[k])]; i, j = int(G.i.iloc[k]), int(G.j.iloc[k]); x, y = v0[2][:, i, j] / 100, N["fog_by_month"][:, i, j] / 100; e0, e1 = abs(x.mean() - 100 * o.mean()), abs(y.mean() - 100 * o.mean()); worse += e1 > e0 + .5; print("OUT station", s.name, "observed %.1f v1.1 %.1f v1.2 %.1f" % (100 * o.mean(), x.mean(), y.mean()), "changed" if (x != y).any() else "")
     print("OUT Q3", bool(not bad and dry and con < 2e-4 and out == 0 and not worse)); shutil.copy(R / "validation.csv", O / "validation_photographs.csv"); shutil.copy("scores_all.csv", O / "scores_photographs.csv"); [shutil.copy(f, O) for f in P.glob("*ATTRIBUTION*")]; GA = pd.read_pickle(G1("land/**/jp.pkl")); z = np.full(mk.shape, np.nan); z[GA.i.astype(int), GA.j.astype(int)] = GA.z; F0, F1 = rd(P / "RealFog_Japan_v1.1_fog.tif")[0] / 100, N["fog"] / 100; rows = []
     for nm, mask, bands in (("Yakushima", yk, (600, 900, 1200, 1500, 2000)), ("high Honshu", hi, (1500, 1700, 2000, 2500, 3000, 3800)), ("Aso", aso, (600, 900, 1200, 1600))):
+        if not mask.any(): continue
         for a_, b_ in zip(bands[:-1], bands[1:]): u = mask & (z >= a_) & (z < b_); rows.append(dict(piece=nm, band=f"{a_}-{b_}", n=int(u.sum()), warm_old=F0[0][u].mean(), warm_new=F1[0][u].mean(), cold_old=F0[1][u].mean(), cold_new=F1[1][u].mean(), year_old=F0[2][u].mean(), year_new=F1[2][u].mean()))
     print("OUT by piece and elevation (%)"); print(pd.DataFrame(rows).round(1).to_string(index=False)); figure(F0, F1, M, f0.transform, O)
 
@@ -76,10 +78,10 @@ def figure(F0, F1, M, tr, O):
     for f in fm.findSystemFonts():
         if "NotoSansCJK-Regular" in f: fm.fontManager.addfont(f)
     plt.rcParams["font.family"] = ["Noto Sans CJK JP", "DejaVu Sans"]; fig, ax = plt.subplots(2, 3, figsize=(12.6, 9.2), constrained_layout=True); nan = lambda v: np.where(v > 600, np.nan, v)  # noqa: E731
-    for row, (w, e, s, n, t) in zip(ax, ((130.05, 131.75, 30.15, 33.45, "九州"), (136.9, 140.7, 35.1, 38.6, "本州中部〜南東北"))):
+    for row, (w, e, s, n, t) in zip(ax, ((130.05, 131.75, 30.15, 33.45, "九州"), (136.9, 139.6, 35.9, 37.1, "本州中部"))):
         i0, i1, j0, j1 = [int(round(v)) for v in ((n - tr.f) / tr.e, (s - tr.f) / tr.e, (w - tr.c) / tr.a, (e - tr.c) / tr.a)]; kw = dict(extent=(w, e, s, n), interpolation="nearest", aspect=1 / np.cos(np.radians((s + n) / 2))); a, b = nan(F0[0][i0:i1, j0:j1]), nan(F1[0][i0:i1, j0:j1]); q = row[0].imshow(b, cmap="viridis", vmin=0, vmax=60, **kw); row[0].set_title(f"{t}：v1.2 の霧（5〜10月）", loc="left", fontsize=11); fig.colorbar(q, ax=row[0], shrink=.7, pad=.01).set_label("%", fontsize=9); q = row[1].imshow(b - a, cmap="RdBu_r", vmin=-20, vmax=20, **kw); row[1].set_title("v1.1 との差", loc="left", fontsize=11); fig.colorbar(q, ax=row[1], shrink=.7, pad=.01).set_label("ポイント", fontsize=9); m = M[i0:i1, j0:j1].astype(float); m = np.select([m == 0, m == 1, np.isin(m, (3, 4)), np.isin(m, (5, 6)), np.isin(m, (7, 8))], [np.nan, 0, 1, 2, 3], 4); m = np.where(np.isin(M[i0:i1, j0:j1], (2, 4, 6, 8)), 4, m); row[2].imshow(m, cmap=ListedColormap(["#d4d4cf", "#2a78d6", "#eda100", "#1baf7a", "#e34948"]), vmin=-.5, vmax=4.5, **kw); row[2].set_title("どのピースを使ったか", loc="left", fontsize=11)
         for x in row: x.tick_params(labelsize=8)
-    from matplotlib.patches import Patch; ax[1, 2].legend(handles=[Patch(color=c_, label=l) for c_, l in (("#d4d4cf", "v1.1のまま"), ("#2a78d6", "屋久島の式"), ("#1baf7a", "阿蘇（真ん中）"), ("#e34948", "写真に合わせた"), ("#eda100", "本州の高い山"))], fontsize=8, loc="upper left"); fig.suptitle("山ごとに組み立てた霧の地図（標高600 m以上、RealFog Japan v1.2 候補）", x=.01, ha="left", fontsize=13); fig.savefig(O / "pieces_v1.2.png", dpi=110)
+    from matplotlib.patches import Patch; ax[1, 2].legend(handles=[Patch(color=c_, label=l) for c_, l in (("#d4d4cf", "v1.1のまま"), ("#2a78d6", "屋久島の式"), ("#1baf7a", "阿蘇（真ん中）"), ("#e34948", "写真に合わせた"))], fontsize=8, loc="upper left"); fig.suptitle("山ごとに組み立てた霧の地図（標高600 m以上、RealFog Japan v1.2 候補）", x=.01, ha="left", fontsize=13); fig.savefig(O / "pieces_v1.2.png", dpi=110)
 
 
 def yakufig():
