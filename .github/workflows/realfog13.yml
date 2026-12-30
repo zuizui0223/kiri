@@ -1,0 +1,26 @@
+name: Real fog thirteenth stage, the error within the day
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog13.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog13, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: |
+          gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52513598716 -p 'realfog-e6-*' -D e6; gh run download 52513598716 -n realfog-r6-lomo -D f8; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52466712409 -n realfog-p3 -D p3
+          gh run download 52681838882 -n realfog11 -D r11; gh run download 52696682532 -n realfog12 -D r12
+      - run: python -u -W ignore scripts/realfog13.py stations
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog13-stations, path: t13, retention-days: 90, if-no-files-found: error}
+      - run: python -u -W ignore scripts/realfog13.py test
