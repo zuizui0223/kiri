@@ -1,0 +1,21 @@
+name: Mountain HDBSCAN year and terrain-unit transfer
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyucluster29.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scipy scikit-learn==1.7.2
+      - run: gh run download 52711189914 -n realfog14-ten -D r14
+      - run: python scripts/kyucluster29.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyucluster29, path: cluster29, if-no-files-found: error}
