@@ -17,7 +17,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4; sudo apt-get install -y -q fonts-noto-cjk > /dev/null
       - run: |
-          gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52479625523 -n fog6land -D land; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52742310524 -n realfog-yakushima-v1.2-candidate -D yk
+          gh run download 52712642254 -n parkcam-pos -D campos; gh run download 52479625523 -n fog6land -D land; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52742310524 -n realfog-yakushima-v1.2-candidate -D yk
           gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52497076184 -n realfog-t5 -D t5; gh run download 52501039158 -n realfog-f6-any -D f6
           gh release download realfog-japan-v1.1 -p '*.zip' -D zip; (cd zip; echo 'c80c82c0ae5fe5fe61285431c4167044e4e9b666cab6f8d5e649405911075ebe  realfog-japan-v1.1.zip' | sha256sum -c -); mkdir v11true; unzip -q zip/*.zip -d v11true; find v11true -type f
       - run: gh run download 52753382467 -n fifteen-new -D r25; gh run download 52741520542 -n kyufog-improved -D k21o
