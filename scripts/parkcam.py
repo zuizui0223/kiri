@@ -106,4 +106,30 @@ def dem(only=""):
     Path("pd/DEM_SOURCE.txt").write_text("国土地理院 標高タイル（基盤地図情報数値標高モデル10 m）を加工して作成（zuizui0223/kiri）\n")
 
 
+def catalog():
+    """Every camera of the site: name, map mark present or not, and three noon pictures, to choose by the view alone."""
+    import io, json
+    from PIL import Image, ImageDraw
+    Path("pc").mkdir(exist_ok=True); r = get("index.php"); r.encoding = "utf-8"; t = r.text; ids = sorted({int(v) for v in re.findall(r"view(?:_new)?\.php\?no=(\d+)", t)})
+    for u in ("map.php", "list.php", "view_list.php", "camera_list.php"):
+        q = get(u)
+        if q.status_code == 200: ids = sorted(set(ids) | {int(v) for v in re.findall(r"no=(\d+)", q.text)})
+    r = get("view_new.php?no=60"); r.encoding = "utf-8"; ids = sorted(set(ids) | {int(v) for v in re.findall(r"no=(\d+)", r.text)}); print("OUT ids", len(ids), ids, flush=True); T = []
+    for n in ids:
+        r = get(f"view_new.php?no={n}"); r.encoding = "utf-8"; nm = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", (re.findall(r"(?s)<title>(.*?)</title>", r.text) or [""])[0])).strip(); h = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", v)).strip()[:60] for v in re.findall(r"(?s)<h[1-3][^>]*>(.*?)</h[1-3]>", r.text)][:4]; k = 0
+        for y, m, d in ((2025, 10, 10), (2025, 5, 18), (2024, 10, 24), (2018, 10, 12)):
+            U = month(n, y, m, 12)
+            if not U or k >= 3: continue
+            try: im = Image.open(io.BytesIO(get(U[min(d, len(U)) - 1]).content)).convert("RGB")
+            except Exception: continue
+            im.thumbnail((320, 240)); ImageDraw.Draw(im).text((4, 4), f"{n}  {y}-{m}", fill=(255, 255, 0)); T.append((n, k, im)); k += 1
+        print("OUT cam", n, nm[:60], h, "pictures", k, flush=True)
+    N = sorted({n for n, _, _ in T}); P = 10
+    for p in range(0, len(N), P):
+        S = Image.new("RGB", (1920, 242 * 5))
+        for n, k, im in T:
+            if n in N[p:p + P]: i = N[p:p + P].index(n); S.paste(im, (i % 2 * 960 + k * 320, i // 2 * 242))
+        S.save(f"pc/catalog_{p // P}.jpg", quality=80)
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
