@@ -1,19 +1,27 @@
 # Kiri | 日本の山地の低層雲と霧
 
-## RealFog Japan v1.1
+## RealFog Japan v1.2
 
-[**山地の霧データ一式（ZIP・36 MB）**](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.1/realfog-japan-v1.1.zip) · [季節・時刻別の地図と使い方](docs/realfog-japan/README.md) · [正式リリース](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.1) · [引用情報](release/realfog-japan-v1.1/CITATION.cff)
+[**山地の霧データ一式（ZIP・36 MB）**](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.2/realfog-japan-v1.2.zip) · [地図と使い方](https://github.com/zuizui0223/kiri/blob/realfog-japan-v1.2/release/realfog-japan-v1.2/README.md) · [正式リリース](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.2) · [引用情報](https://github.com/zuizui0223/kiri/blob/realfog-japan-v1.2/release/realfog-japan-v1.2/CITATION.cff) · [v1.1（旧版）](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.1)
 
 **標高600 m以上**の山地で視程1 km未満の霧が発生する頻度を推定しました。1991〜2020年、約500 m格子、12か月・季節別8時刻。雨のない霧も別に収録しています。夕方18時は時刻別ファイルの第7バンドです。
 
-[Ground fog and fog without rain in Japan, ≥600 m, 1991–2020](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.1)
+[Ground fog and fog without rain in Japan, ≥600 m, 1991–2020](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.2)
+
+**v1.2（2026年12月30日正式公開）**：屋久島と写真観測8斜面の補正を追加しました。全国344,609画素中1,789画素（0.5%）を更新し、その他はv1.1と同じです。補正範囲と強度を示す `method`・`photo_weight` も同梱しています。
+
+| 写真との平均誤差（ポイント） | v1.1 | v1.2 |
+|---|---:|---:|
+| 8斜面（年を除外） | 7.2 | **4.5** |
+| 九州4斜面（年を除外） | 7.2 | **4.3** |
+| 屋久島（カメラを除外） | 15.2 | **5.1** |
+
+屋久島と他の山域の比較ではv1.2を使用してください。屋久島の北・西側、高標高部（1,550 m以上）、夜間は未検証です。朝と午後の比較は `photo_weight` が1に近い範囲に限ってください。火山カメラの2026年12月26日以降の画像による霧島・阿蘇・九重の独立追加検証は公開時点で未実施です。[詳しい検証範囲と利用上の注意](https://github.com/zuizui0223/kiri/blob/realfog-japan-v1.2/release/realfog-japan-v1.2/README.md)
 
 > [!WARNING]
 > **標高600 m未満ではRealFog Japan v1.0を使用しないでください。** 標高200 m未満の180局で、霧の頻度は実測0.48%に対して補正後2.97%、補正前も1.47%でした。低地の過大推定は補正を外しても残ります。欠測は霧ゼロを意味しません。
 >
 > **Do not use RealFog Japan v1.0 below 600 m.** Both corrected and uncorrected estimates overstate lowland fog frequency.
-
-**2026年12月30日の確かめ**：カメラに近い8斜面で写真からの推定値と比べると、霧の割合のずれは平均6.2ポイントでした。**屋久島・太忠岳の上部では過大推定です**（写真推定37%に対し51%）。朝と午後の比較は控えてください（9時から15時の変化が合わない山があります）。[くわしく](docs/realfog-japan/README.md#写真による確かめ2026年12月30日)
 
 ## 写真から推定した山岳斜面の霧頻度 v1.0（新しいデータ）
 
@@ -54,7 +62,7 @@
 | **1つの山の中の細かな差** | `kiri_slope_cloud_100m_japan_may_oct.tif`（5〜10月）と `kiri_slope_cloud_100m_japan_nov_apr.tif`（11〜4月） | 昼の平均。夏と冬が同じ格子なので、そのまま比べられる。推定値。**夏は低地の一部（東京・千葉、伊勢湾の沿岸、釧路〜根室の海岸など）に値がなく、冬は北海道・東北・日本海側のほとんどに値がない**（500 m版を使う） |
 | 朝10時30分、昼すぎ（13時ごろ）の細かな差 | 100 m版（朝）、250 m版（昼すぎ） | 5〜10月。地形・Sentinel-2・MODISを使った推定値 |
 | 調査地点の値をまとめて読む | [`kiri_points.py`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.2/release/slope-cloud-v2.2/kiri_points.py)、[`kiri_points.R`](https://github.com/zuizui0223/kiri/blob/slope-cloud-v2.2/release/slope-cloud-v2.2/kiri_points.R) | 緯度経度の表を渡すと、すべての層の値と注意を付けて返します。手元で動くので、位置は外に出ません |
-| 山地の地表霧の頻度 | [RealFog Japan v1.1](docs/realfog-japan/README.md) | 600 m以上に限定。山域間や季節を比較する場合に使用。屋久島・太忠岳では過大推定。朝と午後の比較は控える |
+| 山地の地表霧の頻度 | [RealFog Japan v1.2](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.2) | 600 m以上に限定。山域間や季節の比較に使用。屋久島を補正済み。朝と午後の比較はphoto_weightが1に近い範囲に限る |
 | **1つの斜面の、標高ごとの霧**（写真からの推定値） | [写真から推定した山岳斜面の霧頻度 v1.0](data/slope-fog-photos-v1.0/README.md) | 10の斜面だけ、日中だけ。写っている斜面の外へは広げない |
 | 霧水の供給量 | 現地の霧水観測 | 低層雲や霧の頻度だけでは推定できません |
 
