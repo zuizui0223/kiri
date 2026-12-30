@@ -1,0 +1,19 @@
+name: Slope fog from photographs, test of the publication branch
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/slopefog-test.yml']
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: release/slope-fog-photos-20261230}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas
+      - uses: r-lib/actions/setup-r@v2
+        with: {use-public-rspm: true}
+      - run: cd data/slope-fog-photos-v1.0 && sha256sum -c SHA256SUMS && python check.py && python example.py yakushima && Rscript example.R
