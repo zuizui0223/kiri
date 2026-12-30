@@ -1,4 +1,4 @@
-name: Kyushu separate mountain models with nested year validation
+name: Replay Kyushu separate mountain models with nested year validation
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
