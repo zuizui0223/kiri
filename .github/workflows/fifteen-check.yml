@@ -21,3 +21,16 @@ jobs:
       - run: python -u -W ignore scripts/deepread.py check15
       - uses: actions/upload-artifact@v4
         with: {name: fifteen-patches, path: dr15, retention-days: 90}
+  new:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: gh run download ${{ github.run_id }} -n fifteen-patches -D dr15; gh run download $RUN -p 'cloudline-v-*' -D cv; gh run download 52712642254 -n parkcam-pos -D campos; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" out; gh run download 52479625523 -n fog6land -D land
+      - run: python -u -W ignore scripts/stage25.py new 97,92
+      - uses: actions/upload-artifact@v4
+        with: {name: fifteen-new, path: r25, retention-days: 90}
