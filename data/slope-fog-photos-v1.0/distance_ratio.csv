@@ -1,0 +1,145 @@
+used_for,half_year,distance_km,ratio
+Kyushu,May-October,1.0,1.0
+Kyushu,May-October,1.25,0.942
+Kyushu,May-October,1.5,0.905
+Kyushu,May-October,1.75,0.861
+Kyushu,May-October,2.0,0.838
+Kyushu,May-October,2.25,0.801
+Kyushu,May-October,2.5,0.776
+Kyushu,May-October,2.75,0.749
+Kyushu,May-October,3.0,0.729
+Kyushu,May-October,3.25,0.701
+Kyushu,May-October,3.5,0.686
+Kyushu,May-October,3.75,0.661
+Kyushu,May-October,4.0,0.647
+Kyushu,May-October,4.25,0.62
+Kyushu,May-October,4.5,0.608
+Kyushu,May-October,4.75,0.589
+Kyushu,May-October,5.0,0.575
+Kyushu,May-October,5.25,0.517
+Kyushu,May-October,5.5,0.517
+Kyushu,May-October,5.75,0.517
+Kyushu,May-October,6.0,0.517
+Kyushu,May-October,6.25,0.471
+Kyushu,May-October,6.5,0.471
+Kyushu,May-October,6.75,0.471
+Kyushu,May-October,7.0,0.471
+Kyushu,May-October,7.25,0.434
+Kyushu,May-October,7.5,0.434
+Kyushu,May-October,7.75,0.434
+Kyushu,May-October,8.0,0.434
+Kyushu,May-October,8.25,0.4
+Kyushu,May-October,8.5,0.4
+Kyushu,May-October,8.75,0.4
+Kyushu,May-October,9.0,0.4
+Kyushu,May-October,9.25,0.371
+Kyushu,May-October,9.5,0.371
+Kyushu,May-October,9.75,0.371
+Kyushu,November-April,1.0,1.0
+Kyushu,November-April,1.25,0.95
+Kyushu,November-April,1.5,0.925
+Kyushu,November-April,1.75,0.887
+Kyushu,November-April,2.0,0.863
+Kyushu,November-April,2.25,0.83
+Kyushu,November-April,2.5,0.808
+Kyushu,November-April,2.75,0.781
+Kyushu,November-April,3.0,0.762
+Kyushu,November-April,3.25,0.742
+Kyushu,November-April,3.5,0.73
+Kyushu,November-April,3.75,0.705
+Kyushu,November-April,4.0,0.696
+Kyushu,November-April,4.25,0.675
+Kyushu,November-April,4.5,0.665
+Kyushu,November-April,4.75,0.648
+Kyushu,November-April,5.0,0.639
+Kyushu,November-April,5.25,0.586
+Kyushu,November-April,5.5,0.586
+Kyushu,November-April,5.75,0.586
+Kyushu,November-April,6.0,0.586
+Kyushu,November-April,6.25,0.54
+Kyushu,November-April,6.5,0.54
+Kyushu,November-April,6.75,0.54
+Kyushu,November-April,7.0,0.54
+Kyushu,November-April,7.25,0.496
+Kyushu,November-April,7.5,0.496
+Kyushu,November-April,7.75,0.496
+Kyushu,November-April,8.0,0.496
+Kyushu,November-April,8.25,0.463
+Kyushu,November-April,8.5,0.463
+Kyushu,November-April,8.75,0.463
+Kyushu,November-April,9.0,0.463
+Kyushu,November-April,9.25,0.435
+Kyushu,November-April,9.5,0.435
+Kyushu,November-April,9.75,0.435
+other mountains,May-October,1.0,1.0
+other mountains,May-October,1.25,0.932
+other mountains,May-October,1.5,0.901
+other mountains,May-October,1.75,0.856
+other mountains,May-October,2.0,0.83
+other mountains,May-October,2.25,0.786
+other mountains,May-October,2.5,0.763
+other mountains,May-October,2.75,0.726
+other mountains,May-October,3.0,0.709
+other mountains,May-October,3.25,0.68
+other mountains,May-October,3.5,0.663
+other mountains,May-October,3.75,0.638
+other mountains,May-October,4.0,0.623
+other mountains,May-October,4.25,0.6
+other mountains,May-October,4.5,0.588
+other mountains,May-October,4.75,0.569
+other mountains,May-October,5.0,0.556
+other mountains,May-October,5.25,0.499
+other mountains,May-October,5.5,0.499
+other mountains,May-October,5.75,0.499
+other mountains,May-October,6.0,0.499
+other mountains,May-October,6.25,0.454
+other mountains,May-October,6.5,0.454
+other mountains,May-October,6.75,0.454
+other mountains,May-October,7.0,0.454
+other mountains,May-October,7.25,0.416
+other mountains,May-October,7.5,0.416
+other mountains,May-October,7.75,0.416
+other mountains,May-October,8.0,0.416
+other mountains,May-October,8.25,0.382
+other mountains,May-October,8.5,0.382
+other mountains,May-October,8.75,0.382
+other mountains,May-October,9.0,0.382
+other mountains,May-October,9.25,0.356
+other mountains,May-October,9.5,0.356
+other mountains,May-October,9.75,0.356
+other mountains,November-April,1.0,1.0
+other mountains,November-April,1.25,0.909
+other mountains,November-April,1.5,0.867
+other mountains,November-April,1.75,0.793
+other mountains,November-April,2.0,0.757
+other mountains,November-April,2.25,0.71
+other mountains,November-April,2.5,0.685
+other mountains,November-April,2.75,0.65
+other mountains,November-April,3.0,0.628
+other mountains,November-April,3.25,0.598
+other mountains,November-April,3.5,0.581
+other mountains,November-April,3.75,0.555
+other mountains,November-April,4.0,0.541
+other mountains,November-April,4.25,0.52
+other mountains,November-April,4.5,0.507
+other mountains,November-April,4.75,0.492
+other mountains,November-April,5.0,0.483
+other mountains,November-April,5.25,0.435
+other mountains,November-April,5.5,0.435
+other mountains,November-April,5.75,0.435
+other mountains,November-April,6.0,0.435
+other mountains,November-April,6.25,0.397
+other mountains,November-April,6.5,0.397
+other mountains,November-April,6.75,0.397
+other mountains,November-April,7.0,0.397
+other mountains,November-April,7.25,0.361
+other mountains,November-April,7.5,0.361
+other mountains,November-April,7.75,0.361
+other mountains,November-April,8.0,0.361
+other mountains,November-April,8.25,0.335
+other mountains,November-April,8.5,0.335
+other mountains,November-April,8.75,0.335
+other mountains,November-April,9.0,0.335
+other mountains,November-April,9.25,0.311
+other mountains,November-April,9.5,0.311
+other mountains,November-April,9.75,0.311
