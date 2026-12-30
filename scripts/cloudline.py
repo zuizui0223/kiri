@@ -5,7 +5,12 @@ from pathlib import Path
 import numpy as np, pandas as pd
 G1 = lambda p: sorted(glob.glob(p, recursive=True))[0]  # noqa: E731
 POS = {int(k): tuple(v) for f in glob.glob("campos/**/campos.json", recursive=True)[:1] for k, v in json.load(open(f)).items()}           # map marks of the cameras, from the artifact parkcam-pos (not in Git)
-VIEW = {60: (331, 1200, 2000), 58: (356, 4000, 3000), 59: (111, 1500, 2200), 101: (143, 2000, 2700)}                 # direction, distance to the middle of the slope, radius (m)
+VIEW = {68: (305, 1900, 1500), 80: (178, 7800, 2500), 93: (10, 2800, 2800), 74: (331, 8000, 4500), 60: (331, 1200, 2000), 58: (356, 4000, 3000), 59: (111, 1500, 2200), 101: (143, 2000, 2700)}                 # direction, distance to the middle of the slope, radius (m)
+
+
+def testslots():
+    """UTC times of the test photographs: May-October 2023-2026, every third day, 6-18 h (9-15 h in September and October)."""
+    return [t for t in (d + pd.Timedelta(hours=h - 9) for d in pd.date_range("2023-05-01", "2026-10-31") if d.day % 3 == 1 and 5 <= d.month <= 10 for h in ((6, 9, 12, 15, 18) if d.month <= 8 else (9, 12, 15)))]
 
 
 def slots():
@@ -17,13 +22,15 @@ def slots():
     return [t for t in o if t < pd.Timestamp("2026-12-23")]
 
 
-def model(part, n):
+def model(part, n, which="kyushu"):
     """RealFog v1.1 (frozen) hour by hour at the 500 m land pixels around the four slopes."""
     import joblib, realfog as r, realfog_fit2 as r2, xarray as xr
     from realfog6 import ramp, lo, si
     A = pd.read_pickle(G1("land/**/jp.pkl")); L = []
-    for no, (la, lo_) in POS.items(): a, d, R = VIEW[no]; y, x = la + d * np.cos(np.radians(a)) / 111200, lo_ + d * np.sin(np.radians(a)) / (111320 * np.cos(np.radians(la))); L.append(A[np.hypot((A.la - y) * 111200, (A.lo - x) * 111320 * np.cos(np.radians(la))) <= R].assign(no=no))
-    G = pd.concat(L, ignore_index=True); M, Q = joblib.load("frozen/models.joblib"), joblib.load("frozen/dry.joblib"); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lon = ds.latitude.values, ds.longitude.values; lv = [list(ds.level.values).index(v) for v in r.LV]; I, J = np.flatnonzero((la >= 29.5) & (la <= 34)), np.flatnonzero((lon >= 130) & (lon <= 132)); bi, bj = slice(I[0], I[-1] + 1), slice(J[0], J[-1] + 1); la, lon = la[bi], lon[bj]; y, x = (la[0] - G.la.to_numpy()) * 4, (G.lo.to_numpy() - lon[0]) * 4; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = y - i, x - j; nc = len(lon); ix = [i * nc + j, i * nc + j + 1, (i + 1) * nc + j, (i + 1) * nc + j + 1]; W = [(1 - fy) * (1 - fx), (1 - fy) * fx, fy * (1 - fx), fy * fx]; z = G.z.to_numpy(float); K = G[[f"k{v}" for v in range(18)]].to_numpy(np.float32); T = slots()[int(part)::int(n)]; V = [*((k, v, 0) for k, v in r.SL.items()), *((k, v, 1) for k, v in r.PL.items())]; pool = ThreadPoolExecutor(8); t0 = time.time(); O, D2, RN, TT = [], [], [], []
+    for no, (la, lo_) in POS.items():
+        if no not in VIEW or (no in TEST) != (which == "test"): continue
+        a, d, R = VIEW[no]; y, x = la + d * np.cos(np.radians(a)) / 111200, lo_ + d * np.sin(np.radians(a)) / (111320 * np.cos(np.radians(la))); L.append(A[np.hypot((A.la - y) * 111200, (A.lo - x) * 111320 * np.cos(np.radians(la))) <= R].assign(no=no))
+    G = pd.concat(L, ignore_index=True); M, Q = joblib.load("frozen/models.joblib"), joblib.load("frozen/dry.joblib"); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lon = ds.latitude.values, ds.longitude.values; lv = [list(ds.level.values).index(v) for v in r.LV]; I, J = np.flatnonzero((la >= G.la.min() - .6) & (la <= G.la.max() + .6)), np.flatnonzero((lon >= G.lo.min() - .6) & (lon <= G.lo.max() + .6)); bi, bj = slice(I[0], I[-1] + 1), slice(J[0], J[-1] + 1); la, lon = la[bi], lon[bj]; y, x = (la[0] - G.la.to_numpy()) * 4, (G.lo.to_numpy() - lon[0]) * 4; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = y - i, x - j; nc = len(lon); ix = [i * nc + j, i * nc + j + 1, (i + 1) * nc + j, (i + 1) * nc + j + 1]; W = [(1 - fy) * (1 - fx), (1 - fy) * fx, fy * (1 - fx), fy * fx]; z = G.z.to_numpy(float); K = G[[f"k{v}" for v in range(18)]].to_numpy(np.float32); T = (testslots() if which == "test" else slots())[int(part)::int(n)]; V = [*((k, v, 0) for k, v in r.SL.items()), *((k, v, 1) for k, v in r.PL.items())]; pool = ThreadPoolExecutor(8); t0 = time.time(); O, D2, RN, TT = [], [], [], []
     def rd(a):
         t, (k, v, pl) = a
         for u in range(4):
