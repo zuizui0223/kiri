@@ -50,6 +50,19 @@ def chunk(v, n):
     a = np.asarray(omfiles.OmFileReader(f.name)[:], np.float32); os.unlink(f.name); return a if a.ndim == 3 or a.shape[-1] != 114 else a.reshape(505, 481, 114)   # older files keep the grid in one dimension
 
 
+
+def upper():
+    """What the open bucket holds of the pressure levels of the JMA model."""
+    import re, omfiles
+    B = "https://openmeteo.s3.amazonaws.com/"
+    def ls(pre, d="/", tok=None):
+        r = requests.get(B, params={"list-type": 2, "prefix": pre, **({"delimiter": d} if d else {}), "max-keys": 1000, **({"continuation-token": tok} if tok else {})}, timeout=60).text; return re.findall("<CommonPrefixes><Prefix>(.*?)</Prefix>", r), re.findall("<Key>(.*?)</Key>.*?<Size>(.*?)</Size>", r, re.S)
+    P = ls("data/jma_msm_upper_level/")[0]; print("OUT variables", len(P), [p.split("/")[-2] for p in P])
+    for p in P:
+        if any(v in p for v in ("relative_humidity_850", "temperature_900", "geopotential_height_900", "static", "relative_humidity_925", "cloud_cover_900", "vertical")): f = ls(p)[1]; n = [int(re.search(r"chunk_(\d+)", a)[1]) for a, _ in f if "chunk_" in a]; print("OUT", p.split("/")[-2], len(f), f[:1], f[-1:], "GB %.2f" % (sum(int(b) for _, b in f) / 1e9), "from chunk", min(n, default=None))
+    r = requests.get(B + "data/jma_msm_upper_level/static/meta.json", timeout=60); print("OUT meta", r.status_code, re.sub(r"\s+", " ", r.text)[:900])
+
+
 def omtest():
     """One chunk of the bucket: shape, time length, terrain, against the interface at Yakushima."""
     import omfiles
