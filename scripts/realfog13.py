@@ -49,4 +49,19 @@ def test():
     a, b, d1 = say("U1 stations, left out", err(Q, zero), loso(Q)); r2_, b2, d2 = say("U2 curve of the stations on the photographs", err(P, zero), err(P, gs)); r3, b3, d3 = say("U3 photographs, left out", err(P, zero), loso(P)); say("(for the record) curve of the photographs on the stations, 6-18 h", err(Q[Q.jst.between(6, 18)], zero), err(Q[Q.jst.between(6, 18)], gp)); pm = d2[["pm", "pm1"]].xs(1, level="warm").abs().mean(); print("OUT GATES U1", bool(a >= .1 and b >= .6), "U2", bool(r2_ >= .25 and pm.pm1 < pm.pm), "U3", bool(r3 >= .25 and b3 >= 5 / 6)); print(d3.round(2).to_string())
 
 
+
+SEEN = ("47821", "47690", "47818", "47622", "47100", "47120")
+
+
+def second():
+    """V1 and V2: places above 600 m only; the curve of the places already seen on mountain stations whose hours were not looked at."""
+    Q = pd.read_pickle(G1("t13/**/st.pkl")); A = pd.read_pickle(G1("f6/**/any_pred.pkl")); j = A.t + pd.Timedelta("9h"); A["warm"], A["jst"] = j.dt.month.between(5, 10), j.dt.hour; g = pd.concat([pd.read_pickle(f)[["s", "name", "e"]] for f in (*glob.glob("p6/**/st.pkl", recursive=True), *glob.glob("p5/**/st.pkl", recursive=True), *glob.glob("p2/**/st.pkl", recursive=True))]).drop_duplicates("s"); A = A.groupby(["s", "warm", "jst"]).agg(n=("any", "size"), k=("any", "sum"), p=("p0", "mean")).reset_index().merge(g, on="s"); A["z"] = A.e / 1000; A = A[~A.set_index(["s", "warm", "jst"]).index.isin(Q.set_index(["s", "warm", "jst"]).index)]; Q = pd.concat([Q, A[Q.columns]]); Q["warm"] = Q.warm.astype(int); f = Q.groupby("s")[["k", "n"]].sum(); Q = Q[Q.s.isin(f.index[f.k / f.n >= .03]) & (Q.z >= .6) & (Q.n >= 40)].copy(); Q["o"], Q["site"] = (Q.k + .5) / (Q.n + 1), Q.name + " " + Q.s.str[:5]; Q = Q[Q.groupby(["site", "warm"]).jst.transform("size") >= 5]; M = pd.concat([pd.read_pickle(G1("r11/**/loyo.pkl")), pd.read_pickle(G1("r12/**/rows100.pkl"))]); P = []
+    for n, m in M.groupby("cam"): q = m.assign(warm=m.t0.dt.month.between(5, 10).astype(int), jst=m.t0.dt.hour); q = q[q.jst.isin([6, 9, 12, 15, 18])].groupby(["warm", "jst"]).agg(o=("seen", "mean"), p=("v11", "mean"), n=("t", "nunique")).reset_index(); q["site"] = NM[n]; P.append(q[q.n >= 40])
+    k = Q.s.str[:5].isin(SEEN); E = pd.concat([pd.concat(P), Q[k]]); B = Q[~k].copy()
+    for x in (E, B): x["e"] = lo(x.o) - lo(x.p); x["e"] -= x.groupby(["site", "warm"]).e.transform("mean")
+    zero, g = np.zeros((2, 8)), curve(E); print("OUT second: places seen", E.site.nunique(), "not seen", B.site.nunique()); print("OUT hours", HRS.tolist()); print("OUT curve, Nov-Apr", g[0].round(2).tolist(), "May-Oct", g[1].round(2).tolist()); print("OUT curve the unseen stations would give, Nov-Apr", curve(B)[0].round(2).tolist(), "May-Oct", curve(B)[1].round(2).tolist()); print(B.pivot_table(index=["warm", "site"], columns="jst", values="e").round(2).to_string())
+    def say(tag, a, b): d = a.join(b, rsuffix="1"); r = 1 - d.e1.mean() / d.e.mean(); s = d.groupby("site")[["e", "e1"]].mean(); print("OUT", tag, "error %.2f -> %.2f points (%.0f %% less), better at %d of %d" % (d.e.mean(), d.e1.mean(), 100 * r, (s.e1 < s.e).sum(), len(s))); return r, (s.e1 < s.e).mean(), d
+    a, b, _ = say("V1 unseen mountain stations", err(B, zero), err(B, g)); [say("   of these, half-year %d" % w, err(B[B.warm == w], zero), err(B[B.warm == w], g)) for w in (0, 1)]; c_, d_, d = say("V2 seen places, left out", err(E, zero), pd.concat([err(E[E.site == s], curve(E[E.site != s])) for s in E.site.unique()])); print("OUT GATES V1", bool(a >= .1 and b >= .6), "V2", bool(c_ >= .2 and d_ >= .7)); print(d[["e", "e1"]].round(2).to_string())
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
