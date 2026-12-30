@@ -1,0 +1,35 @@
+name: ERA5 cloud boundary constraints on fixed MSM D predictions
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmvertical14.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmvertical14, cancel-in-progress: false}
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '1'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: gh run download 52678257997 -n realfog9-train -D r9
+      - name: Check all ERA5 shards
+        run: |
+          for i in {1..145}; do
+            n=$(gh api repos/zuizui0223/kiri/actions/runs/52679018732/artifacts --jq '.artifacts|length')
+            echo "$n/16"
+            [ "$n" -eq 16 ] && break
+            sleep 45
+          done
+          test "$n" -eq 16
+          gh run download 52679018732 -p 'msmprof14-*' -D prof
+      - run: python -u scripts/msmvertical14.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: msmvertical14, path: report, if-no-files-found: error}
