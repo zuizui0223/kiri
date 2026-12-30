@@ -1,0 +1,11 @@
+period,group,blocks,pairs,prev,new,full,band_lock,anchor10
+historic,low,47,427,308.0,311.0,311.0,310.0,311.0
+historic,mid,2,4,0.0,0.0,0.0,0.0,0.0
+historic,plain,45,381,271.0,273.0,273.0,273.0,273.0
+historic,low_multi,47,427,308.0,311.0,311.0,310.0,311.0
+historic,mid_multi,2,4,0.0,0.0,0.0,0.0,0.0
+pooled,low,42,311,231.0,232.0,232.0,232.0,232.0
+pooled,mid,2,4,2.0,2.0,2.0,2.0,2.0
+pooled,plain,40,274,203.0,204.0,204.0,204.0,204.0
+pooled,low_multi,42,311,231.0,232.0,232.0,232.0,232.0
+pooled,mid_multi,2,4,2.0,2.0,2.0,2.0,2.0
