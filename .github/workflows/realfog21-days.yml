@@ -1,0 +1,22 @@
+name: Real fog twenty-first stage, new camera days
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog21-days.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog21-days, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  days:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles
+      - run: gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52732973364 -n realfog19-msm3 -D m3; gh run download 52733981059 -n realfog19 -D m19
+      - run: python -u -W ignore scripts/realfog17.py newdays
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog21-days, path: m21, retention-days: 90}

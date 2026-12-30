@@ -167,6 +167,24 @@ def more():
     print("OUT X1", bool((e["seven"] <= 5).all()), "X2", bool(e["seven"].mean() < min(e["four"].mean(), 4.0, e["v11"].mean())), "X3", bool(s["seven"][0] <= 11.3 and s["seven"][2] >= .887)); Path("m19").mkdir(exist_ok=True); joblib.dump(M, "m19/model.joblib"); B.to_pickle("m19/rows.pkl"); W.to_pickle("m19/summits.pkl")
 
 
+def newdays():
+    """A1, A2 (docs/REALFOG21_PLAN.md): the frozen formula of the nineteenth stage on 29-30 December, read before any value was computed."""
+    import joblib, camera as cm, realfog8 as r8
+    from sklearn.metrics import roc_auc_score as auc
+    M = joblib.load(G1("m19/**/model.joblib")); old = pd.read_pickle(G1("m19/**/summits.pkl")); med = old[old.cls == 1].seven.median(); g = pd.read_pickle(G1("cs/**/st.pkl")).set_index("name"); K = cm.table(lab="data/camera_labels_20261229_30.csv", sat="data/camera_satellite_20261229_30.json"); print("OUT mountain-hours", len(K), "unknown state", int((K.state == 9).sum())); K = K[K.state < 9].copy(); K["t"] = pd.to_datetime([f"2026-12-{d:02d}" for d in K.day]) + pd.to_timedelta(K.hour - 9, unit="h"); K["e"] = K.m.map(g.e); hd, ct = K.hid, K.top.astype(float); K["cls"] = K.sat; K["e3"] = np.where(hd >= .5, 0, K.bright * .005); q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); nm = list(q["name"]); O = []; ts = lambda v: v.astype("datetime64[s]").astype("int64")  # noqa: E731
+    for mm, k in K.groupby("m"):
+        d = profile(q, nm.index(mm), k.e.iloc[0]); ok = d.notna().all(axis=1).to_numpy(); k = k.copy()
+        for f in MF: k[f] = np.interp(ts(k.t), ts(t[ok]), d[f][ok])
+        O.append(k)
+    W = pd.concat(O); ct = W.top.astype(float); X = W[MF].assign(e3=W.e3, e15=W.e3, ice=(W.hid >= .5).astype(float), top=np.clip(np.where(ct > 0, (ct - W.e) / 1000, -1.5), -1.5, 8), notop=(~(ct > 0)).astype(float))[MF + SF]; W["seven"] = M.predict_proba(X.to_numpy(float))[:, 1]; W["full"], W["any"] = (W.state == 2).astype(float), (W.state > 0).astype(float); W["obs"] = (W.full + W["any"]) / 2; print(pd.crosstab(W.cls.map({0: "clear", 1: "low", 2: "hidden"}), W.state).to_string()); h = W.groupby("m").agg(n=("obs", "size"), any=("any", "mean"), obs=("obs", "mean"), new=("seven", "mean"), low=("cls", lambda v: (v == 1).mean())); print((h.assign(**{k: 100 * h[k] for k in ("any", "obs", "new", "low")})).round(0).to_string()); a = auc(W["any"].astype(int), W.seven); lw = W[W.cls == 1]; hi = lw.seven > med; r = lambda v: (len(v), round(float(v["any"].mean()), 2) if len(v) else None)  # noqa: E731
+    print("OUT new days: n", len(W), "in cloud", int(W["any"].sum()), "AUC %.3f" % a, "level: mean abs over mountains %.1f, signed %.1f" % (100 * abs(h.new - h.obs).mean(), 100 * (h.new - h.obs).mean()), "| all hours: seen %.1f formula %.1f" % (100 * W.obs.mean(), 100 * W.seven.mean())); print("OUT low cloud: old middle %.3f, above (n, in cloud)" % med, r(lw[hi]), "below", r(lw[~hi]), "AUC inside", round(float(auc(lw["any"].astype(int), lw.seven)), 3) if lw["any"].nunique() == 2 else None, "brightness alone", round(float(auc(lw["any"].astype(int), lw.e3)), 3) if lw["any"].nunique() == 2 else None); print("OUT A1", bool(a >= .85), "A2", bool(hi.any() and (~hi).any() and lw["any"][hi].mean() - lw["any"][~hi].mean() >= .3)); print(W[(W["any"] > 0) | (W.seven > .4)][["m", "day", "hour", "state", "cls", "bright", "seven"]].round(2).to_string(index=False))
+    A = pd.concat([old[["m", "day", "hour", "any", "obs", "cls", "seven", "e3"]], W[["m", "day", "hour", "any", "obs", "cls", "seven", "e3"]]]); L = A[A.cls == 1].copy(); L["y"] = L["any"].astype(int); D = {k: v for k, v in L.groupby("day")}; ks = list(D); rng = np.random.default_rng(7); B = []
+    for _ in range(4000):
+        v = pd.concat([D[ks[i]] for i in rng.integers(0, len(ks), len(ks))])
+        if v.y.nunique() == 2: B.append([auc(v.y, v.seven), auc(v.y, v.e3), v.y[v.seven > med].mean(), v.y[v.seven <= med].mean()])
+    B = np.array(B); qq = lambda v: np.nanquantile(v, [.025, .975]).round(2).tolist(); k = L.seven > med; print("OUT ten days, low-cloud hours", len(L), "in cloud %.2f" % L.y.mean(), "above %.2f" % L.y[k].mean(), qq(B[:, 2]), "below %.2f" % L.y[~k].mean(), qq(B[:, 3]), "AUC formula %.3f" % auc(L.y, L.seven), qq(B[:, 0]), "brightness %.3f" % auc(L.y, L.e3), qq(B[:, 1]), "difference", qq(B[:, 0] - B[:, 1])); y = A["any"].astype(int); print("OUT ten days, all", len(A), "AUC %.3f" % auc(y, A.seven), "right: low cloud = in cloud %.3f, formula above .4 %.3f" % (((A.cls == 1) == y).mean(), ((A.seven > .4) == y).mean())); Path("m21").mkdir(exist_ok=True); W.to_pickle("m21/newdays.pkl")
+
+
 def debug():
     """The humidity read at the slopes is far below that of ERA5: which part of the reading is wrong?"""
     q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); pd.set_option("display.width", 250); B = pd.read_pickle(G1("m17/**/rows.pkl"))

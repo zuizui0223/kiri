@@ -80,8 +80,8 @@ def state(g):
     return 9 if not len(high) else 2 if (high.c == 1).any() else 0
 
 
-def table(gap=20, half=.5):
-    t = pd.read_csv("data/camera_labels_202612.csv", parse_dates=["time_jst"]); t["hr"] = (t.time_jst + pd.Timedelta("30min")).dt.floor("h"); t["gap"] = (t.time_jst - t.hr).abs(); t = t[t.gap <= pd.Timedelta(minutes=gap)].sort_values("gap").drop_duplicates(["camera", "hr"]); S = json.load(open("data/camera_satellite_202612.json")); R = []
+def table(gap=20, half=.5, lab="data/camera_labels_202612.csv", sat="data/camera_satellite_202612.json"):
+    t = pd.read_csv(lab, parse_dates=["time_jst"]); t["hr"] = (t.time_jst + pd.Timedelta("30min")).dt.floor("h"); t["gap"] = (t.time_jst - t.hr).abs(); t = t[t.gap <= pd.Timedelta(minutes=gap)].sort_values("gap").drop_duplicates(["camera", "hr"]); S = json.load(open(sat)); R = []
     for m, (a, b) in CAM.items():
         x = t[t.camera.isin({*a, *b})].assign(m=m)
         if not len(x): continue
