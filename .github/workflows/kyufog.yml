@@ -3,13 +3,26 @@ on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
     paths: ['.github/workflows/kyufog.yml']
-permissions: {contents: write, actions: read}
+permissions: {contents: read, actions: read}
 concurrency: {group: kyufog, cancel-in-progress: true}
 env:
   PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
   GH_TOKEN: '${{ github.token }}'
 jobs:
-  maps:
+  v11:
+    strategy: {fail-fast: false, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: mkdir frozen; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52478794484 -n realfog-dry -D frozen; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52479625523 -n fog6land -D land
+      - run: python -u -W ignore scripts/kyufog.py v11 ${{ matrix.p }} 14
+      - uses: actions/upload-artifact@v4
+        with: {name: 'kyufog-v11-${{ matrix.p }}', path: nm, retention-days: 90, if-no-files-found: error}
+  sat:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -17,7 +30,22 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: eval pip install -q $PK
-      - run: sudo apt-get install -y -q fonts-noto-cjk > /dev/null; gh run download 52737432976 -n kyufog -D k20; gh release download realfog-japan-v1.1 -p '*.zip' -D rfz; unzip -q rfz/*.zip -d rf; find rf -name '*by_hour*'
-      - run: python -u -W ignore scripts/kyufog.py picture
-      - run: |
-          mkdir out; cp k20/*.png out/; cd out; git init -q; git checkout -q -b results/kyufog; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "Kyushu 2026 candidate, picture only"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/kyufog
+      - run: gh run download 51727407577 -n sj-px -D p; gh run download 51883493812 -n hh-2024 -D hh
+      - run: python -u -W ignore scripts/kyufog.py sat 2024
+      - uses: actions/upload-artifact@v4
+        with: {name: kyufog-s-2024, path: s10, retention-days: 90, if-no-files-found: error}
+  maps:
+    needs: sat
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {name: kyufog-s-2024, path: s10/kyufog-s-2024}
+      - run: gh run download 52734469302 -p 'kyufog-s-*' -D s10; ls s10; gh run download 52733981059 -n realfog19 -D m19; gh run download 52688283970 -n parkcam-pos -D campos
+      - run: python -u -W ignore scripts/kyufog.py maps
+      - uses: actions/upload-artifact@v4
+        with: {name: kyufog21, path: k20, retention-days: 90}

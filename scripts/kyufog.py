@@ -58,7 +58,7 @@ def maps():
             w = np.flatnonzero((s == 9) & (hod == hm) & np.isin(mon, [(m - 2) % 12 + 1, m, m % 12 + 1])); q = A[w].copy(); q[q >= 251] = 255; n = (q < 255).sum(0); q = np.sort(q, 0); C[hm, m] = np.where(n >= 25, q[np.floor(.12 * np.maximum(n - 1, 0)).astype(int), np.arange(A.shape[1])], 255).astype(np.float32)
     def look(k):
         a, cl = A[k].astype(np.float32), C[hod[k], mon[k]]; ok = (a < 251) & (cl < 255); G, V, SN, MI = (np.zeros(shp, np.float32) for _ in range(4)); G[r, c] = np.where(ok, (a - cl) * .005, 0); V[r, c] = ok; SN[r, c] = a == 253; MI[r, c] = a == 255; ice, bad = box(SN, 3) / L3 >= .5, box(MI, 3) / L3 >= .5; e3, e15 = (np.where(ice, 0, box(G, w) / np.maximum(box(V, w), 1e-6)) for w in (3, 15)); u = hx.get(t[k]); top = H[int(u)][p] if u is not None else np.full(len(p), np.nan); low = np.where(ok, a > cl + 16, False)[p] & ~ice; o = np.stack([e3, e15, ice, np.clip(np.nan_to_num((top - z) / 1000, nan=-1.5), -1.5, 8), np.isnan(top)], 1).astype(np.float32); o[bad] = np.nan; return o, np.where(bad, np.nan, low)
-    k9 = {v: i for i, v in enumerate(t)}; D = pd.date_range("2025-12-10", "2026-11-30"); need = [d + pd.Timedelta(hours=h - 9) for d in D for h in (9, 12, 15)]; E = upper(g, need); print("OUT hours of the model", len(E), "of", len(need)); acc = {}
+    k9 = {v: i for i, v in enumerate(t)}; D = pd.date_range("2025-12-10", "2026-11-30"); B = pd.read_pickle(G1("m19/**/rows.pkl")); ML = {0: M, **{n: r17.learner(B[B.cam != n], r17.MF + r17.SF) for n in (60, 58, 59)}}; LO, LN = np.zeros((4, 2, 3, len(p))), np.zeros((2, 3, len(p))); need = [d + pd.Timedelta(hours=h - 9) for d in D for h in (9, 12, 15)]; E = upper(g, need); print("OUT hours of the model", len(E), "of", len(need)); acc = {}
     for d in D:
         for h in (9, 12, 15):
             u = d + pd.Timedelta(hours=h - 9)
@@ -69,8 +69,10 @@ def maps():
                 q = [v if v is not None else q[1 - i] for i, v in enumerate(q)]; (a, la), (b, lb) = q; a, la, b, lb = np.where(np.isnan(a), b, a), np.where(np.isnan(la), lb, la), np.where(np.isnan(b), a, b), np.where(np.isnan(lb), la, lb); S_, low = .6 * a + .4 * b, .6 * la + .4 * lb
             elif u in k9: S_, low = look(k9[u])
             else: continue
-            X_ = np.hstack([E[u], S_]); ok = np.isfinite(X_).all(1); f = np.full(len(p), np.nan); f[ok] = M.predict_proba(X_[ok])[:, 1]; w = np.isfinite(f); ice = S_[:, 2]; q = acc.setdefault((d.month, h), np.zeros((8, len(p)))); f0, l0, i0 = np.nan_to_num(f), np.where(w, np.nan_to_num(low), 0), np.where(w, np.nan_to_num(ice), 0); clr = np.where(w, np.clip(1 - l0 - i0, 0, 1), 0); q += np.stack([w, f0, l0, f0 * l0, i0, f0 * i0, clr, f0 * clr])
-    K = sorted(acc); Q = np.stack([acc[k] for k in K]); Path("k20").mkdir(exist_ok=True); np.savez_compressed("k20/kyushu2026.npz", q=Q.astype(np.float32), month=[k[0] for k in K], hour=[k[1] for k in K], la=g.la, lo=g.lo, z=g.z, i=g.px); print("OUT months x hours", len(K), "hours per pixel", Q[:, 0].sum(0).min(), Q[:, 0].sum(0).max())
+            X_ = np.hstack([E[u], S_]); ok = np.isfinite(X_).all(1); f = np.full(len(p), np.nan); f[ok] = M.predict_proba(X_[ok])[:, 1]; w = np.isfinite(f); a_, b_ = int(5 <= d.month <= 10), (9, 12, 15).index(h); LN[a_, b_] += w
+            for v, m_ in enumerate(ML.values()): LO[v, a_, b_][ok] += m_.predict_proba(X_[ok])[:, 1]
+            ice = S_[:, 2]; q = acc.setdefault((d.month, h), np.zeros((8, len(p)))); f0, l0, i0 = np.nan_to_num(f), np.where(w, np.nan_to_num(low), 0), np.where(w, np.nan_to_num(ice), 0); clr = np.where(w, np.clip(1 - l0 - i0, 0, 1), 0); q += np.stack([w, f0, l0, f0 * l0, i0, f0 * i0, clr, f0 * clr])
+    K = sorted(acc); Q = np.stack([acc[k] for k in K]); Path("k20").mkdir(exist_ok=True); np.savez_compressed("k20/loo.npz", f=LO / LN[None], n=LN, model=list(ML), la=g.la, lo=g.lo, z=g.z); np.savez_compressed("k20/kyushu2026.npz", q=Q.astype(np.float32), month=[k[0] for k in K], hour=[k[1] for k in K], la=g.la, lo=g.lo, z=g.z, i=g.px); print("OUT months x hours", len(K), "hours per pixel", Q[:, 0].sum(0).min(), Q[:, 0].sum(0).max())
     mo, hr = np.array([k[0] for k in K]), np.array([k[1] for k in K])
     def share(m, a=None):
         q = Q[m] if a is None else Q[m][:, :, a]; n = q.sum(0); return n[1] / n[0], n[2] / n[0], n[3] / np.maximum(n[2], 1e-6), n[4] / n[0]
@@ -94,6 +96,45 @@ def maps():
 
 
 REG = {"屋久島": (30.1, 30.5, 130.3, 130.7), "阿蘇": (32.7, 33.0, 130.9, 131.2), "霧島": (31.8, 32.05, 130.7, 131.0), "九重": (33.0, 33.2, 131.1, 131.4), "九州山地": (32.05, 32.7, 130.8, 131.5), "大隅": (31.2, 31.6, 130.7, 131.1)}
+
+
+def v11(part, n):
+    """RealFog v1.1 at the same pixels and hours (docs/REALFOG21_PLAN.md B), with the steps of the published map (realfog6.natmap)."""
+    import realfog6 as r6, shutil
+    f = G1("land/**/jp.pkl"); G = pd.read_pickle(f); G = G[(G.la > BOX[0]) & (G.la < BOX[1]) & (G.lo > BOX[2]) & (G.lo < BOX[3]) & (G.z >= 600)].reset_index(drop=True); shutil.rmtree("land"); Path("land").mkdir(); G.to_pickle("land/jp.pkl"); print("OUT pixels", len(G)); r6.mapslots = lambda per=1: [d + pd.Timedelta(hours=h - 9) for d in pd.date_range("2025-12-10", "2026-11-30") for h in (9, 12, 15)]; r6.natmap(part, n, "c")
+
+
+def improve():
+    """B1-B3: the climatology of v1.1 moved by the difference of 2026, at the photographed slopes (each left out of the formula) and at the two stations."""
+    import rasterio, cloudline as cl
+    from scipy.spatial import cKDTree
+    lo_ = lambda v: np.log(np.clip(v, 1e-4, 1 - 1e-4) / (1 - np.clip(v, 1e-4, 1 - 1e-4))); si = lambda v: 1 / (1 + np.exp(-v))  # noqa: E731
+    K = np.load(G1("k21/**/loo.npz")); la, lo, z = K["la"], K["lo"], K["z"]; N = K["f"]; mod = K["model"].tolist(); G = pd.read_pickle(G1("landk/**/jp.pkl")); G = G[(G.la > BOX[0]) & (G.la < BOX[1]) & (G.lo > BOX[2]) & (G.lo < BOX[3]) & (G.z >= 600)].reset_index(drop=True); L = [np.load(f) for f in sorted(glob.glob("nm/**/nm_*.npz", recursive=True))]; nh = sum(x["nh"] for x in L); import realfog6 as r6; hi = [r6.H8.index(v) for v in (0, 3, 6)]; U = (sum(x["U_fog"].astype(np.float64) for x in L)[:, hi] / nh[:, hi][..., None]); print("OUT v1.1 of 2026: hours by half-year and hour", nh[:, hi].tolist()); d, i = cKDTree(np.c_[G.la, G.lo]).query(np.c_[la, lo]); print("OUT pixels matched", int((d < 1e-4).sum()), "of", len(la), "elevation difference", round(float(abs(G.z.to_numpy()[i] - z).max()), 1)); ok = d < 1e-4; V = np.where(ok, U[:, :, i], np.nan)
+    C = np.full((2, 3, len(la)), np.nan)
+    for a, f in ((1, "may-oct"), (0, "nov-apr")):
+        with rasterio.open(G1(f"rf/**/*_fog_by_hour_{f}.tif")) as src: r, c = rasterio.transform.rowcol(src.transform, lo, la); q = src.read([4, 5, 6])[:, r, c].astype(float); q[q == src.nodata] = np.nan; C[a] = q * 1e-4
+    ok &= np.isfinite(C).all((0, 1)) & np.isfinite(V).all((0, 1)); print("OUT usable pixels", int(ok.sum()), "| means %: climatology v1.1", (100 * C[:, :, ok].mean(2)).round(1).tolist(), "v1.1 of 2026", (100 * V[:, :, ok].mean(2)).round(1).tolist(), "new 2026", (100 * N[0][:, :, ok].mean(2)).round(1).tolist())
+    xy = np.c_[la * 111.2, lo * 111.32 * np.cos(np.radians(32))]; T = cKDTree(xy[ok]); zi = z[ok]; nb = T.query_ball_point(xy, 7.5); D = lo_(N) - lo_(V)[None]; Do = D[:, :, :, ok]; S = np.full_like(D, np.nan)
+    for p, k in enumerate(nb):
+        if len(k): k = np.array(k); w = np.exp(-.5 * (((xy[ok][k] - xy[p]) ** 2).sum(1) / 2.5 ** 2 + ((zi[k] - z[p]) / 100) ** 2)); S[:, :, :, p] = Do[:, :, :, k] @ w / max(w.sum(), 1e-9)
+    I = si(lo_(C)[None] + S); print("OUT shift in log-odds, full formula, by half-year (Nov-Apr, May-Oct) and hour", np.nanmean(S[0][:, :, ok], 2).round(2).tolist()); P = pd.read_pickle(G1("r14/**/ten.pkl")); P = P[P.t0.dt.hour.isin([9, 12, 15])]; R = []
+    for n, nm, m in ((60, "Yakushima", 60), (58, "Aso", 58), (59, "Kirishima", 59), (101, "Kuju", 0)):
+        a, dist, rad = cl.VIEW[n]; pa, po = cl.POS[n]; yy, xx = pa + dist * np.cos(np.radians(a)) / 111200, po + dist * np.sin(np.radians(a)) / (111320 * np.cos(np.radians(pa))); k = np.flatnonzero((np.hypot((la - yy) * 111200, (lo - xx) * 111320 * np.cos(np.radians(pa))) <= rad) & ok); g = P[P.cam == n].copy(); g["half"], g["hh"] = g.t0.dt.month.between(5, 10).astype(int), g.t0.dt.hour.map({9: 0, 12: 1, 15: 2}); hs = np.sort(g.h.unique()); hs = hs[(hs >= z[k].min() - 50) & (hs <= z[k].max() + 50)]; top, mid = hs[-2:], np.array_split(hs, 3)[1]; o = g.groupby(["half", "hh", "h"]).seen.agg(["mean", "size"]); e = {}
+        for (ha, hh) in sorted(set(zip(g.half, g.hh))):
+            for tag, bb in (("top", top), ("mid", mid)):
+                y = o.loc[(ha, hh)].reindex(bb); 
+                if y["size"].min() < 10: continue
+                w = np.exp(-.5 * ((z[k][None] - bb[:, None]) / 50) ** 2); w /= w.sum(1, keepdims=True); f = lambda v: float((w @ v[ha, hh][k]).mean()); R.append(dict(slope=nm, half=("Nov-Apr", "May-Oct")[ha], hour=(9, 12, 15)[hh], part=tag, n=int(y["size"].mean()), photo=100 * y["mean"].mean(), v11=100 * f(C), new=100 * f(I[mod.index(m)]), v26=100 * f(V), new26=100 * f(N[mod.index(m)])))  # noqa: B023, E731
+        print("OUT slope", nm, "pixels", len(k), "bands", hs.astype(int).tolist())
+    R = pd.DataFrame(R); print(R.round(0).to_string(index=False)); E = R.assign(e_v11=(R.v11 - R.photo).abs(), e_new=(R.new - R.photo).abs(), s_v11=R.v11 - R.photo, s_new=R.new - R.photo).groupby("slope")[["e_v11", "e_new", "s_v11", "s_new"]].mean(); print("OUT error by slope"); print(E.round(1).to_string()); print("OUT mean", E.mean().round(2).to_dict())
+    st = pd.concat([pd.read_pickle(G1("p6/**/st.pkl")), pd.read_pickle(G1("p5/**/st.pkl"))]).drop_duplicates("s"); ob = pd.concat([pd.read_pickle(G1("t5/**/new.pkl"))[["s", "t", "any"]], pd.read_pickle(G1("f6/**/any_pred.pkl"))[["s", "t", "any"]]]).drop_duplicates(["s", "t"]); j = ob.t + pd.Timedelta("9h"); ob["half"], ob["h"] = j.dt.month.between(5, 10).astype(int), j.dt.hour; Q = []
+    for s in ("47821099999", "47818099999"):
+        v = st[st.s == s].iloc[0]; d_ = np.hypot((la - v.lat) * 111.2, (lo - v.lon) * 94); k = np.flatnonzero((d_ <= 2.5) & ok); k = k[np.argmin(abs(z[k] - v.e) + 60 * d_[k])]
+        for ha in (0, 1):
+            for hh, h in enumerate((9, 12, 15)):
+                y = ob[(ob.s == s) & (ob.half == ha) & (ob.h == h)]["any"]
+                if len(y) >= 50: Q.append(dict(station=v["name"], half=("Nov-Apr", "May-Oct")[ha], hour=h, n=len(y), obs=100 * y.mean(), v11=100 * C[ha, hh, k], new=100 * I[0][ha, hh, k]))
+    Q = pd.DataFrame(Q); print(Q.round(1).to_string(index=False)); q = Q.assign(e1=(Q.v11 - Q.obs).abs(), e2=(Q.new - Q.obs).abs()).groupby("station")[["e1", "e2"]].mean(); print("OUT stations", q.round(2).to_dict("index")); print("OUT B1", bool(E.e_new.mean() < E.e_v11.mean()), "B2", bool((q.e2 <= q.e1 + 1).all()), "B3", bool(E.e_new["Kuju"] <= E.e_v11["Kuju"] + 1)); Path("k21o").mkdir(exist_ok=True); np.savez_compressed("k21o/improved.npz", new=I.astype(np.float32), clim=C, shift=S.astype(np.float32), v26=V, n26=N.astype(np.float32), la=la, lo=lo, z=z, ok=ok); R.to_csv("k21o/slopes.csv", index=False); Q.to_csv("k21o/stations.csv", index=False)
 
 
 def picture():
