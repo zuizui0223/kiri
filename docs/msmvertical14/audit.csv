@@ -1,0 +1,5 @@
+group,omit,n,max_drift
+cam/year/month,none,102,3.866188415165251e-15
+cam/t0,none,3547,4.674623261579607e-15
+cam/year/month,layer,102,4.911104203047751e-15
+cam/year/month,inv_cap,102,3.866188415165251e-15
