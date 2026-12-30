@@ -211,6 +211,34 @@ def top():
     a = np.load(G1("yk/**/arrays.npz")); z = a["z"]; b = np.digitize(z, np.arange(600, 1900, 100)); R = pd.DataFrame(dict(z=600 + 100 * (b - 1), n=1, old_warm=100 * a["old"][1].mean(0), new_warm=100 * a["new"][1].mean(0), old_cold=100 * a["old"][0].mean(0), new_cold=100 * a["new"][0].mean(0), f26_warm=100 * a["n26"][1, 1].mean(0), f26_cold=100 * a["n26"][1, 0].mean(0))); print("OUT Yakushima by elevation (%): v1.1, corrected climatology, formula of 2026"); print(R.groupby("z").agg({**{k: "mean" for k in R if k not in ("z", "n")}, "n": "sum"}).round(1).to_string()); print("OUT highest pixel", z.max())
 
 
+def autumn(part, n):
+    """B, added: RealFog v1.1 on Yakushima every 3 h in October-December 2000, the months of the published humidity loggers, with the humidity of ERA5 at 1,360 and 1,800 m."""
+    import realfog6 as r6, realfog_fit2 as r2, shutil
+    G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[(G.la > YB[0]) & (G.la < YB[1]) & (G.lo > YB[2]) & (G.lo < YB[3]) & (G.z >= 600)].reset_index(drop=True); shutil.rmtree("land"); Path("land").mkdir(); G.to_pickle("land/jp.pkl"); era, L = r2.era, []
+    T = [t for t in pd.date_range("2000-09-30 15:00", "2000-12-31 14:00", freq="3h")]; r6.mapslots = lambda per=1: T; z = G.z.to_numpy(float); a, b = int(abs(z - 1360).argmin()), int(z.argmax()); print("OUT pixels", len(G), "logger heights at pixels", z[a], z[b])
+    def log(Y, zz):
+        c = zz.copy(); c[a], c[b] = 1360., 1800.; f = era(Y, zz); h = era(Y, c); L.append((h["rh"][a], h["rh"][b])); return f
+    r2.era = log; r6.natmap(part, n, "x"); q = T[int(part)::int(n)]; print("OUT logged", len(L), "of", len(q)); np.savez(f"nm/rh_{int(part):02d}.npz", rh=np.array(L, float), t=np.array([v.value for v in q]) if len(q) == len(L) else np.array([]))
+
+
+def autumn_table():
+    import requests
+    from bs4 import BeautifulSoup
+    r = requests.get("https://www.data.jma.go.jp/stats/etrn/view/monthly_s1.php", params=dict(prec_no=88, block_no=47836, year=2000, month="", day="", view=""), timeout=60); r.encoding = r.apparent_encoding; print("OUT JMA", r.status_code, len(r.text)); tb = BeautifulSoup(r.text, "html.parser").find("table", id="tablefix1"); rows = [[c.get_text(" ", strip=True) for c in x.find_all(["th", "td"])] for x in tb.find_all("tr")]
+    for x in rows[:4]: print("OUT head", x)
+    for x in rows[-3:]: print("OUT row", x[:16])
+    R = [np.load(f) for f in sorted(glob.glob("nmz/**/rh_*.npz", recursive=True))]; H = pd.DataFrame(np.concatenate([x["rh"] for x in R]), columns=["m1360", "m1800"], index=pd.to_datetime(np.concatenate([x["t"] for x in R])) + pd.Timedelta("9h")).sort_index(); d = H.resample("1D").mean(); print("OUT ERA5 hours", len(H), "monthly means"); print(H.groupby(H.index.month).mean().round(0).to_string()); print("OUT days with the daily mean below 50 %:", (d < 50).sum().to_dict(), "of", len(d)); m = {k: H[k][H[k] < 95].groupby(H.index[H[k] < 95].month).mean().round(1).to_dict() for k in H}; print("OUT mean outside cloud (<95 %)", m, "share of hours >= 95 %", (H >= 95).groupby(H.index.month).mean().round(3).to_dict())
+    G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[(G.la > YB[0]) & (G.la < YB[1]) & (G.lo > YB[2]) & (G.lo < YB[3]) & (G.z >= 600)].reset_index(drop=True); L = [np.load(f) for f in sorted(glob.glob("nmz/**/nm_*.npz", recursive=True))]; nm, nh = sum(x["nm"] for x in L), sum(x["nh"] for x in L); S = sum(x["S_fog"].astype(float) for x in L)[9:] / nm[9:, None]; U = sum(x["U_fog"].astype(float) for x in L)
+    import realfog6 as r6
+    from scipy.spatial import cKDTree
+    A = np.load(G1("yk/**/arrays.npz")); lg = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4))); si = lambda v: 1 / (1 + np.exp(-v)); e, i = cKDTree(np.c_[A["la"], A["lo"]]).query(np.c_[G.la, G.lo]); print("OUT pixels", len(G), "matched", int((e < 1e-4).sum()), "months", nm.tolist()); W = np.zeros((2, len(G)))  # noqa: E731
+    for ha in (0, 1):
+        for k, h in enumerate((0, 3, 6, 9, 12, 15, 18, 21)):
+            u = r6.H8.index((h - 9) % 24)
+            if nh[ha, u]: W[ha] += nh[ha, u] * si(lg(U[ha, u] / nh[ha, u]) + (lg(A["new"][ha, k]) - lg(A["old"][ha, k]))[i])
+    W = W.sum(0) / nh.sum(); b = 600 + 100 * np.floor((G.z - 600) / 100); T = pd.DataFrame(dict(z=b, oct=100 * S[0], nov=100 * S[1], dec=100 * S[2], v11=100 * (S * nm[9:, None]).sum(0) / nm[9:].sum(), v12=100 * W))[e < 1e-4]; print("OUT fog share in October-December 2000 by elevation"); print(T.groupby("z").mean().round(1).assign(n=T.groupby("z").size()).to_string())
+
+
 def agree():
     """C: v1.1 and the formula of the nineteenth stage in the same hours of 2026, by group of mountains in Kyushu."""
     a = np.load(G1("k21o/**/improved.npz")); la, lo, z = a["la"], a["lo"], a["z"]; V, N = a["v26"], a["n26"][0]; lg = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))  # noqa: E731
