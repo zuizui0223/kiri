@@ -1,4 +1,4 @@
-name: Kuju fixed elevation means HDBSCAN vs RealFog v1.1
+name: Kuju 500 m buffer and fixed elevation means HDBSCAN vs RealFog v1.1
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
