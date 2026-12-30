@@ -1,0 +1,43 @@
+name: Real fog tenth stage, step 2b
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog10-b.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog10-b, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  sat:
+    strategy: {fail-fast: false, matrix: {y: [2020, 2021, 2022, 2023, 2024, 2025, 2026]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download 52655086517 -n parkcam-pos -D campos; gh run download 51727407577 -n sj-px -D p; gh run download 51883493812 -n hh-${{ matrix.y }} -D hh; ls hh | head -3
+      - run: python -u -W ignore scripts/realfog10.py sat ${{ matrix.y }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'realfog10-s-${{ matrix.y }}', path: s10, retention-days: 90, if-no-files-found: error}
+  final:
+    needs: sat
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'realfog10-s-*', path: s10}
+      - run: python -u -W ignore scripts/realfog10.py satfeat
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog10-sat, path: sf, retention-days: 90}
+      - run: |
+          gh run download 52655086517 -n parkcam-pos -D campos; gh run download 52654287304 -n cloudline-matched2 -D co2; gh run download 52663114696 -n realfog8-honshu -D dai; gh run download 52662357948 -p 'cloudline-t-*' -D cm; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" pcam; rm -rf pcam/lab pcam/clear
+      - run: python -u -W ignore scripts/realfog10.py final
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog10-final, path: r10b, retention-days: 90}
