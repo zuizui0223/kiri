@@ -17,9 +17,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles fsspec aiohttp xarray "zarr>=3" gcsfs
       - run: gh run download 52732238777 -n realfog18 -D m18; gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52679977669 -n realfog10-sat -D sf
-      - run: python -u -W ignore scripts/realfog17.py get
-      - uses: actions/upload-artifact@v4
-        with: {name: realfog19-msm3, path: m3, retention-days: 90}
+      - run: gh run download 52732973364 -n realfog19-msm3 -D m3
       - run: python -u -W ignore scripts/realfog17.py more
       - uses: actions/upload-artifact@v4
         with: {name: realfog19, path: m19, retention-days: 90}

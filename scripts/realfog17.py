@@ -158,7 +158,7 @@ def more():
     P = pd.read_pickle(G1("r14/**/ten.pkl")); A = (*SLOPES, *MORE); P = P[P.cam.isin(A) & (P.t0 >= "2025-12-10") & P.t0.dt.hour.isin([9, 12, 15])].copy(); P = P[[v for v in P if v not in SF and not v.startswith("m_")]]; P["t"] = (P.t0 - pd.Timedelta("9h")).astype("datetime64[ns]"); q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]).astype("datetime64[ns]"); nm = list(q["name"]); S = pd.read_pickle(G1("sf/**/sat.pkl")); S = S[S.t0 >= "2025-12-10"]; O = []
     for (n, h), g in P.groupby(["cam", "h"]):
         u = S[S.no == n]; w = np.exp(-.5 * ((u.z - h) / 50) ** 2); a = u[SF].mul(w, axis=0).assign(w=w).groupby(u.t0).sum(); a = a[a.w > .5 * a.w.max()]; d = profile(q, nm.index(str(n)), h); d["t"] = t; O.append(g.merge(a[SF].div(a.w, axis=0), left_on="t0", right_index=True).merge(d, on="t"))
-    B = pd.concat(O, ignore_index=True); B = B[B[MF + SF].notna().all(axis=1)].reset_index(drop=True); print("OUT photographs", B.groupby("cam").t.nunique().to_dict(), "of", P.groupby("cam").t.nunique().to_dict()); R = {}
+    B = pd.concat(O, ignore_index=True); B = B[B[MF + SF].notna().all(axis=1)].reset_index(drop=True); print("OUT photographs", B.groupby("cam").t.nunique().to_dict(), "of", P.groupby("cam").t.nunique().to_dict()); R = {}; A = tuple(n for n in A if (B.cam == n).any())
     for tag, L in (("four", SLOPES), ("seven", A)):
         B[tag] = np.nan; T_ = B[B.cam.isin(L)]
         for no in A: k = (B.cam == no).to_numpy(); B.loc[k, tag] = learner(T_[T_.cam != no], MF + SF).predict_proba(B.loc[k, MF + SF].to_numpy(float))[:, 1]
