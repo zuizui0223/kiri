@@ -218,7 +218,7 @@ def autumn(part, n):
     T = [t for t in pd.date_range("2000-09-30 15:00", "2000-12-31 14:00", freq="3h")]; r6.mapslots = lambda per=1: T; z = G.z.to_numpy(float); a, b = int(abs(z - 1360).argmin()), int(z.argmax()); print("OUT pixels", len(G), "logger heights at pixels", z[a], z[b])
     def log(Y, zz):
         c = zz.copy(); c[a], c[b] = 1360., 1800.; f = era(Y, zz); h = era(Y, c); L.append((h["rh"][a], h["rh"][b])); return f
-    r2.era = log; r6.natmap(part, n, "x"); q = T[int(part)::int(n)]; print("OUT logged", len(L), "of", len(q)); np.savez(f"nm/rh_{int(part):02d}.npz", rh=np.array(L, float), t=np.array([v.value for v in q]) if len(q) == len(L) else np.array([]))
+    r2.era = log; r6.natmap(part, n, "c"); q = T[int(part)::int(n)]; print("OUT logged", len(L), "of", len(q)); np.savez(f"nm/rh_{int(part):02d}.npz", rh=np.array(L, float), t=np.array([v.value for v in q]) if len(q) == len(L) else np.array([]))
 
 
 def autumn_table():

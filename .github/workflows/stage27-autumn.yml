@@ -35,3 +35,4 @@ jobs:
         with: {pattern: 'autumn-*', path: nmz}
       - run: gh run download 52742310524 -n realfog-yakushima-v1.2-candidate -D yk; gh run download 52479625523 -n fog6land -D land
       - run: python -u -W ignore scripts/kyufog.py autumn_table
+# rerun: level correction of the published map
