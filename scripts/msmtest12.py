@@ -82,7 +82,7 @@ E=[]
 for p in ['v11','D','matchedD','physics']:
     v=R[R.model==p].set_index('site')
     ref=R[R.model=='seen'].set_index('site')
-    errors=(v-ref).abs()
+    errors=(v.drop(columns='model')-ref.drop(columns='model')).abs()
     errors['model']=p
     E.append(errors.reset_index())
 E=pd.concat(E)
