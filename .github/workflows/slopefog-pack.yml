@@ -23,3 +23,4 @@ jobs:
         with: {name: slope-fog-tables, path: slopefog, retention-days: 90}
       - run: |
           git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" o2; mkdir -p o2/slopefog; cp slopefog/* o2/slopefog/; cd o2; git config user.name kiri; git config user.email actions@github.com; git add .; git commit -qm "Tables of the slope fog data set"; git push -q
+# ratio every 250 m, as used
