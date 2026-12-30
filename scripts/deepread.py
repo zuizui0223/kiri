@@ -1,0 +1,64 @@
+"""Slopes in fixed-camera photographs read with a pretrained image model (docs/DEEPREAD_PLAN.md). feat CAMERA | fit"""
+import glob, sys, time
+from pathlib import Path
+import numpy as np, pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cloudline as c
+G1 = c.G1; NAME = {60: "Yakushima", 58: "Aso", 59: "Kirishima", 101: "Kuju", 68: "Daisen", 93: "Hotaka", 80: "Bandai", 74: "Rausu"}; GOOD, HARD = (60, 58, 59, 101, 68), (93, 80, 74)
+
+
+def feat(no):
+    """Mean patch token of DINOv2 ViT-S/14 in every elevation patch of every photograph that was read before."""
+    import torch
+    from PIL import Image
+    from transformers import AutoModel
+    no = int(no); x = np.load(G1(f"out/{no}.npz")); F = {Path(f).stem: f for f in glob.glob(f"im/**/*.jpg", recursive=True)}; T = pd.DatetimeIndex(x["t"]); W = 960; H = Image.open(F[T[0].strftime("%Y%m%d%H%M")]).size[1]; L, _ = c.patches(no, W, H); ids = x["ids"]; assert set(ids) <= set(np.unique(L)); a, b, d, e = [int(v * 2) for v in c.BOX[no]]; d, e = min(d, W), min(e, H); w, h = (d - a) * 2 // 14 * 14, (e - b) * 2 // 14 * 14; gw, gh = w // 14, h // 14; q = L[b:b + h // 2, a:a + w // 2]; M = np.stack([(q == u).reshape(gh, 7, gw, 7).mean((1, 3)).ravel() for u in ids]).astype(np.float32); print("OUT", no, "photographs", len(T), "input", (h, w), "tokens", gh * gw, "patches", len(ids), "tokens per patch", M.sum(1).round(1).min(), M.sum(1).round(1).max(), "outside the box", int((M.sum(1) == 0).sum()), flush=True); M /= np.maximum(M.sum(1, keepdims=True), 1e-6); M = torch.tensor(M); net = AutoModel.from_pretrained("facebook/dinov2-small").eval(); mu, sd = torch.tensor([.485, .456, .406])[:, None, None], torch.tensor([.229, .224, .225])[:, None, None]; O = np.zeros((len(T), len(ids), 384), np.float16); t0 = time.time()
+    for i, t in enumerate(T):
+        im = np.asarray(Image.open(F[t.strftime("%Y%m%d%H%M")]).convert("RGB")); y, k = x["shift"][i]; im = np.roll(np.roll(im, -y, 0), -k, 1)[b:b + h // 2, a:a + w // 2]; v = torch.tensor(np.asarray(Image.fromarray(im).resize((w, h), Image.BICUBIC)).copy()).permute(2, 0, 1).float() / 255
+        with torch.inference_mode(): z = net(((v - mu) / sd)[None]).last_hidden_state[0, 1:]
+        O[i] = (M @ z).numpy()
+        if i % 100 == 0: print("TIME", i, "%.0f s" % (time.time() - t0), flush=True)
+    Path("df").mkdir(exist_ok=True); np.savez_compressed(f"df/{no}.npz", f=O, t=x["t"], ids=ids); print("OUT done", no, "%.1f s a photograph" % ((time.time() - t0) / len(T)))
+
+
+def table(no):
+    """One row per photograph and patch: likeness with the clear photographs in the deep values, the difference, and the two old values."""
+    x, d = np.load(G1(f"out/{no}.npz")), np.load(G1(f"df/**/{no}.npz")); f = d["f"].astype(np.float32); f /= np.linalg.norm(f, axis=2, keepdims=True); T = pd.DatetimeIndex(x["t"]); mon, hr, day = T.month.to_numpy(), T.hour.to_numpy(), T.to_numpy().astype("datetime64[h]").astype(int) / 24; own, cl = np.flatnonzero(x["own"]), x["clear"]; R = np.full(f.shape, np.nan, np.float32)
+    for i in range(len(T)):
+        k = own[(abs((mon[own] - mon[i] + 6) % 12 - 6) <= 1) & (abs(hr[own] - hr[i]) <= 3) & (abs(day[own] - day[i]) >= .9)]
+        if len(k) >= 4: R[i] = f[k[np.argsort(-cl[k])[:10]]].mean(0)
+    R /= np.linalg.norm(R, axis=2, keepdims=True); D = c.long(no); D["lamp"] = np.log(np.clip(D.amp, .02, 3)); D["cos"] = (f * R).sum(2).ravel(); return D, (f - R).reshape(-1, 384)
+
+
+def edge(g):
+    h, q = g.h.to_numpy(), (g.p > .5).to_numpy(); k = np.r_[h - 25, h.max() + 25]; e = [((q & (h < a)) | (~q & (h > a))).sum() for a in k]; a = k[int(np.argmin(e))]; return 0. if a <= h.min() - 25 else 9999. if a >= h.max() + 25 else a
+
+
+def score(M, k):
+    """Agreement with the eye by patch and height of the cloud edge, for every camera."""
+    o = {}
+    for n, g in M.assign(p=M[k]).groupby("cam"):
+        u = g[g.ok]; q, y = u.p > .5, u.y; pe = q.mean() * y.mean() + (1 - q.mean()) * (1 - y.mean()); e = g.groupby(["id", "sec"]).apply(lambda v: pd.Series(dict(auto=edge(v), eye=v.base.iloc[0], lo=v.h.min() - 25, hi=v.h.max() + 25))); cl = lambda v: np.clip(np.where(v == 0, e.lo, np.where(v == 9999, e.hi, v)), e.lo, e.hi); d = abs(cl(e.auto) - cl(e.eye)); part = (e.eye > e.lo) & (e.eye < e.hi); o[NAME[n]] = dict(agree=100 * (q == y).mean(), kappa=((q == y).mean() - pe) / (1 - pe), eye=100 * y.mean(), auto=100 * q.mean(), edge=d[part].median(), n=len(u))  # noqa: E731, B023
+    return pd.DataFrame(o).T
+
+
+def learn(X, y, w): from sklearn.linear_model import LogisticRegression; from sklearn.preprocessing import StandardScaler; from sklearn.pipeline import make_pipeline; return make_pipeline(StandardScaler(), LogisticRegression(C=.1, max_iter=3000)).fit(X, y, logisticregression__sample_weight=w)  # noqa: E702
+
+
+def fit():
+    """D1 and D2: one camera left out."""
+    from sklearn.decomposition import PCA
+    import joblib
+    Y = c.truth(); A, Z = [], []
+    for n in NAME: D, z = table(n); D["row"] = np.arange(len(D)); m = D.merge(Y, on=["cam", "t", "sec"]); m = m[m.rho.notna() & m.cos.notna()]; A.append(m); Z.append(z[m.row]); print("OUT", NAME[n], "patches with an eye reading", len(m), "photographs", m.t.nunique(), flush=True)
+    M, Z = pd.concat(A, ignore_index=True), np.concatenate(Z); M["y"] = np.where(M.base == 0, 1, np.where(M.base == 9999, 0, (M.h > M.base).astype(int))); M["ok"] = M.base.isin([0, 9999]) | (abs(M.h - M.base) > 25); old = M[["rho", "lamp"]].to_numpy(); V = {"old": lambda P: old, "deep": lambda P: np.c_[P, M.cos], "both": lambda P: np.c_[P, M.cos, old]}
+    for k in V: M[k] = 0.
+    for n in NAME:
+        tr, te = ((M.cam != n) & M.ok).to_numpy(), (M.cam == n).to_numpy(); w = (1 / M[tr].groupby("cam").h.transform("size")).to_numpy(); w /= w.mean(); P = PCA(64, random_state=1).fit(Z[tr]).transform(Z)
+        for k, f in V.items(): X = f(P); M.loc[te, k] = learn(X[tr], M.y[tr], w).predict_proba(X[te])[:, 1]
+    S = {k: score(M, k) for k in V}
+    for k in V: print("OUT", k, "one camera left out: mean agreement %.1f, readable five %.1f" % (S[k].agree.mean(), S[k].agree[[NAME[n] for n in GOOD]].mean())); print(S[k].round(2).to_string())
+    b = S["both"]; print("OUT D1", {NAME[n]: bool(b.agree[NAME[n]] >= 90 and b.edge[NAME[n]] <= 100) for n in HARD}, "D2", bool(b.agree[[NAME[n] for n in GOOD]].mean() >= S["old"].agree[[NAME[n] for n in GOOD]].mean() - 1)); Path("dr").mkdir(exist_ok=True); M.to_pickle("dr/loco.pkl"); k = M.ok.to_numpy(); w = (1 / M[k].groupby("cam").h.transform("size")).to_numpy(); pc = PCA(64, random_state=1).fit(Z[k]); X = np.c_[pc.transform(Z), M.cos, old]; joblib.dump(dict(pca=pc, model=learn(X[k], M.y[k], w / w.mean())), "dr/reader.joblib")
+
+
+if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
