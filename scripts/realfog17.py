@@ -83,6 +83,22 @@ def test():
     m, e = R["msm"], R["era5"]; print("OUT V1 Yakushima %.1f" % m.error["Yakushima"], bool(m.error["Yakushima"] <= 7), "V2", bool(m.error.mean() <= .8 * e.error.mean()), "V3", bool(m.auc.mean() >= e.auc.mean())); M = learn(B, MF); print("OUT weights, all four", dict(zip(MF, M[-1].coef_[0].round(2).tolist()))); import joblib; Path("m3").mkdir(exist_ok=True); joblib.dump(M, "m3/msm.joblib"); B.to_pickle("m3/rows.pkl")
 
 
+def summits():
+    """C1, C2: the frozen formula at the summits of the volcano cameras, 21-28 December 2026, with v1.1 where ERA5 has arrived."""
+    import joblib, camera as cm, realfog8 as r8
+    from realfog6 import ramp
+    from sklearn.metrics import roc_auc_score as auc
+    lo, si = r8.lo, r8.si; q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); M = joblib.load(G1("m17/**/msm.joblib")); g = pd.read_pickle(G1("cs/**/st.pkl")).reset_index(drop=True); g["sea"] = r8.sea(g.lat, g.lon); K = cm.table(); K = K[K.state < 9].copy(); K["t"] = pd.to_datetime([f"2026-12-{d:02d}" for d in K.day]) + pd.to_timedelta(K.hour - 9, unit="h"); nm = list(q["name"]); O = []
+    for r in g.itertuples():
+        d = profile(q, nm.index(r.name), r.e); ok = d.notna().all(axis=1).to_numpy(); x = lo(M.predict_proba(d[ok].to_numpy(float))[:, 1]); k = K[K.m == r.name]; O.append(k.assign(e=r.e, sea=r.sea, msm=si(np.interp(k.t.astype("datetime64[s]").astype("int64"), t[ok].astype("datetime64[s]").astype("int64"), x))))
+    W = pd.concat(O); P = r8.hourly(g, [pd.Timestamp(v) for v in sorted(K.t.unique())], joblib.load(G1("frozen/models.joblib"))); W = W.merge(P, on=["m", "t"], how="left"); W["v11"] = si(lo(W.p0) + ramp(W.e.to_numpy(float), "c")); W["rule"] = si(lo(W.p0) + ramp(W.e.to_numpy(float), "c") * r8.weight(W.sea)); W["full"], W["any"] = (W.state == 2).astype(float), (W.state > 0).astype(float); W["obs"] = (W.full + W["any"]) / 2; R = {}
+    for tag, w, C in (("same hours as ERA5", W[W.p0.notna()], ("v11", "rule", "msm")), ("all days", W, ("msm",))):
+        h = w.groupby("m").agg(n=("obs", "size"), days=("day", "nunique"), e=("e", "first"), sea=("sea", "first"), full=("full", "mean"), any=("any", "mean"), obs=("obs", "mean"), **{c: (c, "mean") for c in C}); print("OUT", tag, "hours", len(w), "days", sorted(w.day.unique().tolist())); print(h.assign(**{k: 100 * h[k] for k in ("full", "any", "obs", *C)}).round(1).sort_values("sea").to_string())
+        for n_, k in (("islands", h.index.isin(r8.SEA)), ("mainland", ~h.index.isin(r8.SEA))):
+            a, b = h[k], w[w.m.isin(h.index[k])]; y = b["any"].astype(int); R[tag, n_] = {c: (100 * abs(a[c] - a.obs).mean(), 100 * (a[c] - a.obs).mean(), auc(y, b[c])) for c in C}; print("OUT", tag, n_, "n", len(b), {c: "abs %.1f signed %.1f AUC %.3f" % v for c, v in R[tag, n_].items()})
+    a, b = R["same hours as ERA5", "islands"], R["all days", "islands"]; print("OUT C1", bool(a["msm"][0] < a["v11"][0] and a["msm"][0] <= 10), "C2", bool(b["msm"][0] <= 10 and b["msm"][2] >= .85)); Path("m3s").mkdir(exist_ok=True); W.to_pickle("m3s/summits.pkl")
+
+
 def debug():
     """The humidity read at the slopes is far below that of ERA5: which part of the reading is wrong?"""
     q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); pd.set_option("display.width", 250); B = pd.read_pickle(G1("m17/**/rows.pkl"))

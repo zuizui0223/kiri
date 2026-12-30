@@ -8,18 +8,15 @@ concurrency: {group: realfog17, cancel-in-progress: true}
 env:
   GH_TOKEN: '${{ github.token }}'
 jobs:
-  test:
+  summits:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles
-      - run: gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52723283446 -p 'realfog16-f-*' -D f16
-      - run: gh run download 52729683689 -n realfog17-msm3 -D m3
-      - run: python -u -W ignore scripts/realfog17.py test
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs
+      - run: mkdir frozen; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52479625523 -n fog6land -D land; gh run download 52729683689 -n realfog17-msm3 -D m3; gh run download 52730974509 -n realfog17 -D m17
+      - run: python -u -W ignore scripts/realfog17.py summits
       - uses: actions/upload-artifact@v4
-        with: {name: realfog17, path: m3, retention-days: 90}
-# only the places are kept in memory
-# missing last chunk skipped
+        with: {name: realfog17-summits, path: m3s, retention-days: 90}
