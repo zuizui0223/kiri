@@ -18,7 +18,7 @@ jobs:
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
       - run: |
           gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52695085519 -p 'cloudline-u-*' -D cm; gh run download 52681838882 -n realfog11 -D r11; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" pcam; rm -rf pcam/lab pcam/clear
-      - run: python -u -W ignore scripts/cloudline.py calib 60,58,59,101,68,100
-      - run: python -u -W ignore scripts/realfog12.py reach 100
+      - run: python -u -W ignore scripts/cloudline.py calib 60,58,59,101,68,100,99
+      - run: python -u -W ignore scripts/realfog12.py reach 100,99
       - uses: actions/upload-artifact@v4
         with: {name: realfog12, path: r12, retention-days: 90}
