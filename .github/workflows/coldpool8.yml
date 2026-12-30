@@ -1,0 +1,29 @@
+name: Cold pool transfer to later visibility observations
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/coldpool8.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: coldpool8, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download 52550295641 -n realfog-g9 -D g9
+      - run: |
+          gh run download 52542947298 -n realfog-t7 -D t7
+          gh run download 52542947298 -p 'realfog-e7-*' -D e7
+          gh run download 52651572191 -n later-visibility -D later
+      - run: python -u scripts/coldpool8.py
+      - uses: actions/upload-artifact@v4
+        with: {name: coldpool-transfer, path: report, if-no-files-found: error}
