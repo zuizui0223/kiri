@@ -31,10 +31,10 @@ def get():
     P = places(); la, lo = np.array([p[1] for p in P]), np.array([p[2] for p in P]); a = om(UP + "relative_humidity_850hPa/chunk_2060.om"); print("OUT upper grid", a.shape); ny, nx = (253, 241); a = a.reshape(ny, nx, -1); y, x = (la - 22.4) / .1, (lo - 120) / .125; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = (y - i)[:, None], (x - j)[:, None]
     def at(a): a = a.reshape(ny, nx, -1); return a[i, j] * (1 - fy) * (1 - fx) + a[i, j + 1] * (1 - fy) * fx + a[i + 1, j] * fy * (1 - fx) + a[i + 1, j + 1] * fy * fx
     J = [(v, p, k) for k in range(2043, 2083) for v in UV for p in LEV]
-    with ThreadPoolExecutor(16) as ex: R = list(ex.map(lambda q: om(f"{UP}{q[0]}_{q[1]}hPa/chunk_{q[2]}.om"), J))
+    with ThreadPoolExecutor(10) as ex: R = list(ex.map(lambda q: (lambda a: None if a is None else at(a))(om(f"{UP}{q[0]}_{q[1]}hPa/chunk_{q[2]}.om")), J))
     n = 80; X = np.full((40 * n, len(P), len(UV), len(LEV)), np.nan, np.float32)
     for (v, p, k), a in zip(J, R):
-        if a is not None: q = at(a); X[(k - 2043) * n:(k - 2043) * n + q.shape[1], :, UV.index(v), LEV.index(p)] = q.T
+        if a is not None: q = a; X[(k - 2043) * n:(k - 2043) * n + q.shape[1], :, UV.index(v), LEV.index(p)] = q.T
     t = pd.Timestamp(2043 * n * 3 * 3600, unit="s") + pd.to_timedelta(np.arange(40 * n) * 3, unit="h"); Z = msm.chunk("static/HSURF.om", None); i, j = np.round((la - 22.4) / .05).astype(int), np.round((lo - 120) / .0625).astype(int); c0, c1 = int(t[0].timestamp() // 3600 // 114), int(t[-1].timestamp() // 3600 // 114); S = np.full((len(t), len(P), len(SURF)), np.nan, np.float32); h0 = np.array([v.timestamp() for v in t]) // 3600
     def sf(k): return k, {v: msm.chunk(v, k)[i, j] for v in SURF}
     with ThreadPoolExecutor(6) as ex:
