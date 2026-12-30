@@ -20,9 +20,20 @@ jobs:
           gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52479625523 -n fog6land -D land; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52742310524 -n realfog-yakushima-v1.2-candidate -D yk
           gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52497076184 -n realfog-t5 -D t5; gh run download 52501039158 -n realfog-f6-any -D f6
           gh release download realfog-japan-v1.1 -p '*.zip' -D zip; (cd zip; echo 'c80c82c0ae5fe5fe61285431c4167044e4e9b666cab6f8d5e649405911075ebe  realfog-japan-v1.1.zip' | sha256sum -c -); mkdir v11true; unzip -q zip/*.zip -d v11true; find v11true -type f
-      - run: python -u -W ignore scripts/v12base.py base
-      - run: python -u scripts/rf12rc1.py
-      - run: python -u -W ignore scripts/v12base.py audit
+      - run: gh run download 52753382467 -n fifteen-new -D r25; gh run download 52741520542 -n kyufog-improved -D k21o
+      - name: The ten slopes together, and the script of the photograph fit with two more slopes
+        run: |
+          python - <<'P'
+          import pandas as pd, glob
+          f = glob.glob("r14/**/ten.pkl", recursive=True)[0]; pd.concat([pd.read_pickle(f), pd.read_pickle(glob.glob("r25/**/new.pkl", recursive=True)[0])], ignore_index=True).to_pickle(f)
+          s = open("scripts/rf12rc1.py").read(); assert "93:'Hotaka'}" in s; open("scripts/rf12ten.py", "w").write(s.replace("93:'Hotaka'}", "93:'Hotaka',97:'Hiuchi',92:'Hiuchigatake'}"))
+          P
+      - name: v1.1 and the photographs alone
+        run: mkdir v11; cp $(find v11true -type f) v11/; python -u scripts/rf12ten.py > a.txt; mv rc12 rcA; rm -rf v11
+      - name: The former candidate, Yakushima and the photographs
+        run: python -u -W ignore scripts/v12base.py base; python -u scripts/rf12ten.py > b.txt; mv rc12 rcB; rm -rf v11
+      - name: The puzzle
+        run: python -u -W ignore scripts/v12base.py base pieces; python -u scripts/rf12ten.py > c.txt; grep DATA c.txt; python -u -W ignore scripts/v12base.py audit2; python -u -W ignore scripts/v12base.py yakufig
       - name: Documents, checks and the archive
         run: |
           cp release/realfog-japan-v1.2/* v12/; rm -f v12/*ATTRIBUTION*v1.1*; sudo apt-get install -y -q r-cran-terra > /dev/null
