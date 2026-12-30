@@ -137,6 +137,25 @@ def improve():
     Q = pd.DataFrame(Q); print(Q.round(1).to_string(index=False)); q = Q.assign(e1=(Q.v11 - Q.obs).abs(), e2=(Q.new - Q.obs).abs()).groupby("station")[["e1", "e2"]].mean(); print("OUT stations", q.round(2).to_dict("index")); print("OUT B1", bool(E.e_new.mean() < E.e_v11.mean()), "B2", bool((q.e2 <= q.e1 + 1).all()), "B3", bool(E.e_new["Kuju"] <= E.e_v11["Kuju"] + 1)); Path("k21o").mkdir(exist_ok=True); np.savez_compressed("k21o/improved.npz", new=I.astype(np.float32), clim=C, shift=S.astype(np.float32), v26=V, n26=N.astype(np.float32), la=la, lo=lo, z=z, ok=ok); R.to_csv("k21o/slopes.csv", index=False); Q.to_csv("k21o/stations.csv", index=False)
 
 
+YB = (30.1, 30.5, 130.3, 130.72)
+
+
+def ycheck():
+    """Y1, Y2 (docs/REALFOG22_PLAN.md): the formula of the 5 km model alone, all hours of the photographs, Yakushima left out."""
+    import joblib
+    from sklearn.metrics import roc_auc_score as auc
+    A = (60, 58, 59, 68, 80); P = pd.read_pickle(G1("r14/**/ten.pkl")); P = P[P.cam.isin(A) & (P.t0 >= "2025-12-10")].copy(); P = P[[v for v in P if not v.startswith("m_")]]; P["t"] = (P.t0 - pd.Timedelta("9h")).astype("datetime64[ns]"); q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]).astype("datetime64[ns]"); nm = list(q["name"]); O = []
+    for (n, h), g in P.groupby(["cam", "h"]): d = r17.profile(q, nm.index(str(n)), h); d["t"] = t; O.append(g.merge(d, on="t"))
+    B = pd.concat(O, ignore_index=True); B = B[B[r17.MF].notna().all(axis=1)].reset_index(drop=True); B["hr"] = B.t0.dt.hour; print("OUT photographs by hour", B.groupby(["cam", "hr"]).t.nunique().unstack().to_dict("index")); B["new"] = np.nan
+    for n in A: k = (B.cam == n).to_numpy(); B.loc[k, "new"] = r17.learner(B[~k], r17.MF).predict_proba(B.loc[k, r17.MF].to_numpy(float))[:, 1]
+    R = []
+    for (n, hr), g in B.groupby(["cam", "hr"]):
+        hs = np.sort(g.h.unique()); r = dict(cam=n, hour=hr, n=g.t.nunique())
+        for tag, b in (("top", hs[-2:]), ("mid", np.array_split(hs, 3)[1])): v = 100 * g[g.h.isin(b)][["seen", "v11", "new"]].mean(); r.update({tag: v.seen, tag + "_v11": v.v11, tag + "_new": v.new})
+        r["e_v11"], r["e_new"] = (np.mean([abs(r["top_" + k] - r["top"]), abs(r["mid_" + k] - r["mid"])]) for k in ("v11", "new")); r["auc_v11"], r["auc_new"] = (auc(g.hid, g[k]) if g.hid.nunique() == 2 else np.nan for k in ("v11", "new")); R.append(r)
+    R = pd.DataFrame(R); print(R.round(2).to_string(index=False)); y = R[(R.cam == 60) & R.hour.isin([6, 9, 12, 15, 18])].set_index("hour"); a, b = y.e_v11.mean(), y.e_new.mean(); two = y.loc[[6, 18]]; print("OUT Yakushima, five hours: v1.1 %.1f new %.1f" % (a, b)); print("OUT Y1", bool(b <= a / 2), "Y2", bool(((two.e_new < two.e_v11) & (two.e_new <= 10)).all())); Path("k22").mkdir(exist_ok=True); joblib.dump({0: r17.learner(B, r17.MF), 60: r17.learner(B[B.cam != 60], r17.MF)}, "k22/noon_free.joblib"); R.to_csv("k22/hours.csv", index=False)
+
+
 def picture():
     """The candidate of 2026 against the published climatology of RealFog Japan v1.1 at the same hours, and the picture."""
     import rasterio, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib import font_manager as fm

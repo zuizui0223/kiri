@@ -1,0 +1,23 @@
+name: Yakushima, all hours
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyufog-yaku.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: kyufog-yaku, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles satpy pyresample shapely fsspec aiohttp xarray "zarr>=3" gcsfs'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download 52732973364 -n realfog19-msm3 -D m3; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52688283970 -n parkcam-pos -D campos
+      - run: python -u -W ignore scripts/kyufog.py ycheck
+      - uses: actions/upload-artifact@v4
+        with: {name: kyufog-ycheck, path: k22, retention-days: 90}
