@@ -75,4 +75,13 @@ def check():
     Path("dr2").mkdir(exist_ok=True); pd.concat(O, ignore_index=True).to_pickle("dr2/patches.pkl")
 
 
+def check15():
+    """The same reader on the three cameras of the fifteenth stage (docs/REALFOG25_PLAN.md A), against the readings of the 60 photographs each."""
+    import joblib
+    N15 = {98: "Tateyama", 97: "Hiuchi", 92: "Hiuchigatake"}; K = joblib.load(G1("dr/**/reader.joblib")); Y = c.truth(); O, S = [], []
+    for n in N15:
+        D, Z = table(n); k = (D.rho.notna() & D.cos.notna()).to_numpy(); D["p"] = np.nan; X = np.c_[K["pca"].transform(Z[k]), D.cos[k], D.rho[k], D.lamp[k]]; D.loc[k, "p"] = K["model"].predict_proba(X)[:, 1]; O.append(D.drop(columns=["cos", "lamp"])); m = D.merge(Y, on=["cam", "t", "sec"]); m = m[m.p.notna()].copy(); m["y"] = np.where(m.base == 0, 1, np.where(m.base == 9999, 0, (m.h > m.base).astype(int))); m["ok"] = m.base.isin([0, 9999]) | (abs(m.h - m.base) > 25); S.append(m); print("OUT read", N15[n], "photographs", D.t.nunique(), "bands", sorted(D.h.unique().tolist()), "read by eye", m.t.nunique(), flush=True)
+    NAME.update(N15); print(score(pd.concat(S, ignore_index=True), "p").round(2).to_string()); Path("dr15").mkdir(exist_ok=True); pd.concat(O, ignore_index=True).to_pickle("dr15/patches.pkl")
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
