@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
-      - run: gh run download 52712642254 -n parkcam-pos -D campos; gh run download 52688283970 -n parkcam-pos -D oldpos; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27; gh run download 52707159534 -n deepread-patches -D dr2; gh run download 52695085519 -p 'cloudline-u-*' -D cu
+      - run: gh run download 52712642254 -n parkcam-pos -D campos; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" out; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27; gh run download 52707159534 -n deepread-patches -D dr2; gh run download 52695085519 -p 'cloudline-u-*' -D cu
       - run: python -u -W ignore scripts/stage27.py four
