@@ -1,0 +1,26 @@
+name: Preserve slope patches and construct terrain and onshore sectors
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmref12.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmref12, cancel-in-progress: false}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: gh run download 52654287304 -n cloudline-matched2 -D co2
+      - run: |
+          gh run download 52663114696 -n realfog8-honshu -D dai
+          gh run download 52655086517 -n parkcam-pos -D campos
+          gh run download 52479625523 -n fog6land -D land
+      - run: python -u scripts/msmref12.py
+      - uses: actions/upload-artifact@v4
+        with: {name: msm-ref12, path: reference, if-no-files-found: error}
