@@ -322,4 +322,18 @@ def distance(src="co2"):
             if nm == "Asosan": q = g.groupby("h")[["fogseen", "fog"]].mean() * 100; print("OUT profile2", c, {int(h): tuple(v) for h, v in zip(q.index, q.round(1).to_numpy().tolist())}); q = 100 * g.groupby([g.t0.dt.month.between(5, 10).map({True: "May-Oct", False: "Nov-Apr"}), g.t0.dt.hour])[["fogseen", "fog"]].mean(); print("OUT hours2", c, {k: tuple(v) for k, v in zip(q.index, q.round(1).to_numpy().tolist())}); L0 = np.log(g.fog / (1 - g.fog)); no = 1 / (1 + np.exp(-(L0 - .755 * np.clip((g.zm - 400) / 600, 0, 1)))); s0 = shape(g.assign(hid=g.fogseen, fog=no)); print("OUT without the level correction of Japan", c, "top %.1f model %.1f | middle %.1f model %.1f" % (s0["hid_top"], s0["fog_top"], s0["hid_mid"], s0["fog_mid"]))
         print("OUT distance", nm, "mean abs difference %.1f signed %.1f" % (np.mean(np.abs(e)), np.mean(e)))
 
+
+def clearest(no, n=6):
+    """The clearest photographs of a camera (most fine detail in the upper two thirds, different months), for fitting the direction of the view."""
+    import shutil
+    from PIL import Image
+    no = int(no); F = sorted(glob.glob(f"im/**/{no}/*.jpg", recursive=True) or glob.glob("im/**/*.jpg", recursive=True)); R = []
+    for f in F:
+        t = pd.to_datetime(Path(f).stem, format="%Y%m%d%H%M")
+        if not 5 <= t.month <= 10: continue
+        im = Image.open(f); a = np.asarray(im.convert("L")).astype(np.float32); c = np.asarray(im.resize((96, 54))).astype(float); sky = c[:12]; R.append((f, t, a.shape[0], float(np.abs(hp(a[: a.shape[0] * 2 // 3])).mean()), float((sky[..., 2] - sky[..., 0]).mean())))
+    D = pd.DataFrame(R, columns=["f", "t", "H", "e", "blue"]); print("OUT", no, "shapes by month", D.groupby([D.t.dt.strftime("%Y-%m"), "H"]).size().to_dict()); D = D[D.H == D.H.mode()[0]]; D["r"] = D.e.rank(pct=True) + D.blue.rank(pct=True); D["m"] = D.t.dt.strftime("%Y-%m"); Q = D.sort_values("r", ascending=False).drop_duplicates("m").head(int(n)); Path("rd/clear").mkdir(parents=True, exist_ok=True)
+    for f in Q.f: shutil.copy(f, f"rd/clear/{no}_{Path(f).stem}.jpg")
+    print("OUT clear", no, [Path(f).stem for f in Q.f])
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
