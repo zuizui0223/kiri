@@ -27,4 +27,14 @@ def probe():
     j = call(30.32, 130.56, "2025-07-10", "2025-07-10", SFC + PL); h = j[0]["hourly"]; print("OUT RH 850", h["relative_humidity_850hPa"]); print("OUT Z 850", h["geopotential_height_850hPa"]); print("OUT low", h["cloud_cover_low"]); print("OUT t2", h["temperature_2m"])
 
 
+def store():
+    """What the open bucket of the same archive holds for the JMA model."""
+    import re
+    B = "https://openmeteo.s3.amazonaws.com/"
+    def ls(pre, d="/", tok=None):
+        r = requests.get(B, params={"list-type": 2, "prefix": pre, **({"delimiter": d} if d else {}), "max-keys": 1000, **({"continuation-token": tok} if tok else {})}, timeout=60).text; return re.findall("<CommonPrefixes><Prefix>(.*?)</Prefix>", r), re.findall("<Key>(.*?)</Key>.*?<Size>(.*?)</Size>", r, re.S), re.findall("<NextContinuationToken>(.*?)</", r)
+    print("OUT data/jma*", [p for p in ls("data/jma")[0]]); P = ls("data/jma_msm/")[0]; print("OUT variables", len(P), P[:80])
+    for v in ("temperature_2m", "dew_point_2m", "relative_humidity_2m", "cloud_cover_low", "wind_u_component_10m", "precipitation", "static", "surface_pressure", "relative_humidity_850hPa"): f = ls(f"data/jma_msm/{v}/")[1]; print("OUT", v, len(f), f[:3], f[-3:], "GB %.2f" % (sum(int(b) for _, b in f) / 1e9))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
