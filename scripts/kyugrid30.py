@@ -49,7 +49,7 @@ def geometry(n):
 from scipy.ndimage import gaussian_filter,map_coordinates
 from sklearn.linear_model import Ridge
 inv=Transformer.from_crs(32652,4326,always_xy=True)
-def terrain(n):
+def grid_features(n):
     la,lo=POS[n]
     x,y=proj.transform(lo,la)
     a,b=int((T.f-y)/100)-100,int((x-T.c)/100)-100
@@ -215,7 +215,7 @@ for site,g in X.groupby('site'):
     features=['north','east','rel','lift','barrier','valley']
     F=g.groupby('pid')[features].mean()
 
-    R,cov,labels,strength,observed,ok,a0grid,b0grid,levels,edges=terrain(cam)
+    R,cov,labels,strength,observed,ok,a0grid,b0grid,levels,edges=grid_features(cam)
     ids=F.index.get_indexer(g.pid)
     unit=g.unit.to_numpy()
     clusters.append(pd.DataFrame(dict(site=site,pid=F.index,coverage=cov,assigned=R.sum(1))))
