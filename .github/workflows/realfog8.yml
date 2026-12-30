@@ -1,0 +1,22 @@
+name: Real fog eighth stage, mountains surrounded by sea
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/realfog8.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: realfog8, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  cameras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs
+      - run: mkdir frozen; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52479625523 -n fog6land -D land
+      - run: python -u -W ignore scripts/realfog8.py cameras 21 25
+      - uses: actions/upload-artifact@v4
+        with: {name: realfog8-cameras, path: r8, retention-days: 90}
