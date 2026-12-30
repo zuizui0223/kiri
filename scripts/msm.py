@@ -37,6 +37,19 @@ def store():
     for v in ("temperature_2m", "dew_point_2m", "relative_humidity_2m", "cloud_cover_low", "wind_u_component_10m", "precipitation", "static", "surface_pressure", "relative_humidity_850hPa"): f = ls(f"data/jma_msm/{v}/")[1]; print("OUT", v, len(f), f[:3], f[-3:], "GB %.2f" % (sum(int(b) for _, b in f) / 1e9))
 
 
+BK = "https://openmeteo.s3.amazonaws.com/data/jma_msm/"; BV = ("temperature_2m", "relative_humidity_2m", "precipitation", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "wind_u_component_10m", "wind_v_component_10m")
+
+
+def chunk(v, n):
+    """One variable of one 114-hour chunk for Japan (latitude, longitude, hour) from the open bucket."""
+    import omfiles, tempfile, os
+    for i in range(5):
+        try: r = requests.get(BK + (v if n is None else f"{v}/chunk_{n}.om"), timeout=300); r.raise_for_status(); break
+        except requests.RequestException as e: print("OUT retry", v, n, str(e)[:60], flush=True); time.sleep(5)
+    with tempfile.NamedTemporaryFile(suffix=".om", delete=False) as f: f.write(r.content)
+    a = np.asarray(omfiles.OmFileReader(f.name)[:], np.float32); os.unlink(f.name); return a
+
+
 def omtest():
     """One chunk of the bucket: shape, time length, terrain, against the interface at Yakushima."""
     import omfiles
