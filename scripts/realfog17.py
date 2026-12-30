@@ -99,6 +99,44 @@ def summits():
     a, b = R["same hours as ERA5", "islands"], R["all days", "islands"]; print("OUT C1", bool(a["msm"][0] < a["v11"][0] and a["msm"][0] <= 10), "C2", bool(b["msm"][0] <= 10 and b["msm"][2] >= .85)); Path("m3s").mkdir(exist_ok=True); W.to_pickle("m3s/summits.pkl")
 
 
+SF = ["e3", "e15", "ice", "top", "notop"]
+
+
+def learner(A, C):
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    w = 1 / A.groupby("cam").h.transform("size").to_numpy(); r = A.seen.to_numpy(); X = pd.concat([A, A])[C].to_numpy(float); y = np.r_[np.ones(len(A)), np.zeros(len(A))]; W = np.r_[w * r, w * (1 - r)]; W = W * len(W) / W.sum(); k = W > 0; return make_pipeline(StandardScaler(), LogisticRegression(C=1., max_iter=2000)).fit(X[k], y[k], logisticregression__sample_weight=W[k])
+
+
+def both():
+    """W1-W4 (docs/REALFOG18_PLAN.md): the satellite and the upper air of the 5 km model together."""
+    import joblib, camera as cm, realfog10 as r10, realfog8 as r8
+    from sklearn.metrics import roc_auc_score as auc
+    B = pd.read_pickle(G1("m17/**/rows.pkl")); B = B[B.t0.dt.hour.isin([9, 12, 15])].drop(columns=[c_ for c_ in ("L0", "z") if c_ in B]); S = pd.read_pickle(G1("sf/**/sat.pkl")); S = S[S.t0 >= "2025-12-10"]; o = []
+    for (n, h), g in B.groupby(["cam", "h"]):
+        q = S[S.no == n]; w = np.exp(-.5 * ((q.z - h) / 50) ** 2); a = q[SF].mul(w, axis=0).assign(w=w).groupby(q.t0).sum(); a = a[a.w > .5 * a.w.max()]; o.append(g.merge(a[SF].div(a.w, axis=0), left_on="t0", right_index=True))
+    n0 = B.groupby("cam").t.nunique().to_dict(); B = pd.concat(o, ignore_index=True); print("OUT photographs with a satellite image", B.groupby("cam").t.nunique().to_dict(), "of", n0, str(B.t0.max())[:10]); R = {}
+    for tag, C in (("msm", MF), ("sat", SF), ("both", MF + SF)):
+        B[tag] = np.nan
+        for no in SLOPES: k = (B.cam == no).to_numpy(); B.loc[k, tag] = learner(B[~k], C).predict_proba(B.loc[k, C].to_numpy(float))[:, 1]
+    for tag in ("v11", "sat", "msm", "both"): T = r10.table(B, tag); T["error"] = (abs(T.topM - T.top) + abs(T.midM - T.mid)) / 2; R[tag] = T; print("OUT", tag, "mean error %.1f AUC %.3f" % (T.error.mean(), T.auc.mean())); print(T.round(2).to_string())
+    b, m, v = R["both"], R["msm"], R["v11"]; print("OUT W1", bool(b.error.mean() < min(m.error.mean(), v.error.mean()) and b.error.mean() <= 5), "W2", bool((b.error[["Yakushima", "Aso", "Kirishima"]] <= 5).all()), "W3", bool(b.auc.mean() >= m.auc.mean() + .01)); M = {k: learner(B, C) for k, C in (("msm9", MF), ("both", MF + SF), ("sat", SF))}; print("OUT weights", dict(zip(MF + SF, M["both"][-1].coef_[0].round(2).tolist())))
+    low = B[(B.ice < .5) & (B.e3 > .1)]; print("OUT when the satellite sees low cloud at the slope: fog seen %, model %"); print((100 * low.groupby("cam")[["seen", "hid", "both", "msm", "v11"]].mean()).round(0).assign(n=low.groupby("cam").t.nunique()).to_string())
+    W = pd.read_pickle(G1("m3s/**/summits.pkl")); K = cm.table()[["m", "day", "hour", "bright", "top", "hid", "sat"]]; W = W.merge(K.rename(columns=dict(top="ctop", hid="hidden", sat="cls")), on=["m", "day", "hour"], suffixes=("", "_k")); br = (W["bright_k"] if "bright_k" in W else W["bright"]) * .005; hd = W["hidden"]; ct = W["ctop"].astype(float); W["e3"] = np.where(hd >= .5, 0, br.astype(float)); W["e15"], W["ice"], W["notop"], W["topk"] = W.e3, (hd >= .5).astype(float), (~(ct > 0)).astype(float), np.clip(np.where(ct > 0, (ct - W.e) / 1000, -1.5), -1.5, 8); print("OUT summit values: brightness", br.astype(float).describe().round(2).to_dict(), "cloud top", ct.describe().round(0).to_dict())
+    q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); nm = list(q["name"]); O = []
+    for mm, g in W.groupby("m"):
+        d = profile(q, nm.index(mm), g.e.iloc[0]); ok = d.notna().all(axis=1).to_numpy(); ts = lambda v: v.astype("datetime64[s]").astype("int64"); g = g.copy()  # noqa: E731
+        for f in MF: g[f] = np.interp(ts(g.t), ts(t[ok]), d[f][ok])
+        O.append(g)
+    W = pd.concat(O); W["top_"] = W["topk"]; X = W[MF].assign(e3=W.e3, e15=W.e15, ice=W.ice, top=W.top_, notop=W.notop); X = X[MF + SF]; good = X.notna().all(axis=1).to_numpy(); W, X = W[good].copy(), X[good]
+    for k, C in (("msm9", MF), ("sat", SF), ("both", MF + SF)): W[k] = M[k].predict_proba(X[C].to_numpy(float))[:, 1]
+    h = W.groupby("m").agg(n=("obs", "size"), e=("e", "first"), obs=("obs", "mean"), any=("any", "mean"), msm9=("msm9", "mean"), sat=("sat", "mean"), both=("both", "mean")); print((h.assign(**{k: 100 * h[k] for k in ("obs", "any", "msm9", "sat", "both")})).round(1).to_string()); Q = {}
+    for n_, k in (("islands", h.index.isin(r8.SEA)), ("mainland", ~h.index.isin(r8.SEA)), ("all", h.n > 0)):
+        a, b = h[k], W[W.m.isin(h.index[k])]; y = b["any"].astype(int); Q[n_] = {c: (100 * abs(a[c] - a.obs).mean(), 100 * (a[c] - a.obs).mean(), auc(y, b[c])) for c in ("msm9", "sat", "both")}; print("OUT", n_, "n", len(b), {c: "abs %.1f signed %.1f AUC %.3f" % v_ for c, v_ in Q[n_].items()})
+    lw = W[W.cls == 1]; print("OUT low cloud by the satellite at the summit: n", len(lw), "in cloud %.2f" % lw["any"].mean(), "AUC within these hours", {c: round(float(auc(lw["any"].astype(int), lw[c])), 3) for c in ("msm9", "sat", "both")}); hi = lw.both > lw.both.median(); print("OUT in cloud when the formula is above / below its middle: %.2f / %.2f" % (lw["any"][hi].mean(), lw["any"][~hi].mean())); print("OUT W4", bool(Q["all"]["both"][0] < Q["all"]["msm9"][0] and Q["all"]["both"][2] > Q["all"]["msm9"][2])); Path("m18").mkdir(exist_ok=True); joblib.dump(M, "m18/models.joblib"); B.to_pickle("m18/rows.pkl"); W.to_pickle("m18/summits.pkl")
+
+
 def debug():
     """The humidity read at the slopes is far below that of ERA5: which part of the reading is wrong?"""
     q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); pd.set_option("display.width", 250); B = pd.read_pickle(G1("m17/**/rows.pkl"))
