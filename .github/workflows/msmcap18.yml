@@ -1,4 +1,4 @@
-name: MSM fixed mean and offshore ceiling test on held-out slopes
+name: MSM fixed mean and marine cloud ceiling test on held-out slopes
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
