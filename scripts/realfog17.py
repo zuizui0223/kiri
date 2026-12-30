@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np, pandas as pd, requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 G1 = lambda p: sorted(glob.glob(p, recursive=True))[0]  # noqa: E731
-UP = "https://openmeteo.s3.amazonaws.com/data/jma_msm_upper_level/"; LEV = (1000, 975, 950, 925, 900, 850, 800, 700, 600, 500); UV = ("relative_humidity", "temperature", "geopotential_height", "vertical_velocity", "wind_u_component", "wind_v_component"); SURF = ("temperature_2m", "relative_humidity_2m", "precipitation", "cloud_cover_low", "wind_u_component_10m", "wind_v_component_10m"); SLOPES = (60, 58, 59, 68)
+UP = "https://openmeteo.s3.amazonaws.com/data/jma_msm_upper_level/"; LEV = (1000, 975, 950, 925, 900, 850, 800, 700, 600, 500); UV = ("relative_humidity", "temperature", "geopotential_height", "vertical_velocity", "wind_u_component", "wind_v_component"); SURF = ("temperature_2m", "relative_humidity_2m", "precipitation", "cloud_cover_low", "wind_u_component_10m", "wind_v_component_10m"); SLOPES = (60, 58, 59, 68); MORE = (93, 80, 74)
 
 
 def om(url):
@@ -22,7 +22,7 @@ def places():
     """Middle of the photographed slopes and the summits of the volcano cameras."""
     import cloudline as c
     mid = lambda n: (c.POS[n][0] + c.VIEW[n][1] * np.cos(np.radians(c.VIEW[n][0])) / 111200, c.POS[n][1] + c.VIEW[n][1] * np.sin(np.radians(c.VIEW[n][0])) / (111320 * np.cos(np.radians(c.POS[n][0]))))  # noqa: E731
-    g = pd.read_pickle(G1("cs/**/st.pkl")); return [(str(n), *mid(n)) for n in SLOPES] + [(r.name_, r.lat, r.lon) for r in g.rename(columns={"name": "name_"}).itertuples()]
+    g = pd.read_pickle(G1("cs/**/st.pkl")); return [(str(n), *mid(n)) for n in (*SLOPES, *MORE)] + [(r.name_, r.lat, r.lon) for r in g.rename(columns={"name": "name_"}).itertuples()]
 
 
 def get():
@@ -149,6 +149,22 @@ def sure():
     print("OUT AUC (95 %)", {c_: (round(float(auc(L.y, L[c_])), 3), q(B[:, i])) for i, c_ in enumerate(C)}, "both minus brightness", q(B[:, 3] - B[:, 0]), "both minus satellite formula", q(B[:, 3] - B[:, 1]), "both minus model alone", q(B[:, 3] - B[:, 2])); print("OUT above the middle", q(B[:, 4]), "below", q(B[:, 5]), "difference", q(B[:, 4] - B[:, 5])); inn = {m: [round(float(auc(g.y, g[c_])), 2) for c_ in C] for m, g in L.groupby("m") if g.y.nunique() == 2 and len(g) >= 8}; print("OUT inside each mountain (brightness, satellite, model, both)", inn, "mean", np.mean(list(inn.values()), 0).round(3).tolist())
     for lo_, hi_ in ((0, .3), (.3, .5), (.5, .7), (.7, 1.01)): g = L[(L.both >= lo_) & (L.both < hi_)]; print("OUT formula %.1f-%.1f n %d in cloud %.2f fully hidden %.2f" % (lo_, hi_, len(g), g.y.mean(), g.full.mean()))
     A = W.assign(y=W["any"].astype(int)); print("OUT right or wrong at all hours: satellite class low = in cloud %.3f, formula above .5 %.3f, above .4 %.3f" % (((A.cls == 1) == A.y).mean(), ((A.both > .5) == A.y).mean(), ((A.both > .4) == A.y).mean()))
+
+
+def more():
+    """X1-X3 (docs/REALFOG19_PLAN.md): the same formula with Hotaka, Bandai and Rausu among the mountains it learns from."""
+    import joblib, cloudline as c, realfog10 as r10, realfog8 as r8
+    from sklearn.metrics import roc_auc_score as auc
+    P = pd.read_pickle(G1("r14/**/ten.pkl")); A = (*SLOPES, *MORE); P = P[P.cam.isin(A) & (P.t0 >= "2025-12-10") & P.t0.dt.hour.isin([9, 12, 15])].copy(); P = P[[v for v in P if v not in SF and not v.startswith("m_")]]; P["t"] = (P.t0 - pd.Timedelta("9h")).astype("datetime64[ns]"); q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]).astype("datetime64[ns]"); nm = list(q["name"]); S = pd.read_pickle(G1("sf/**/sat.pkl")); S = S[S.t0 >= "2025-12-10"]; O = []
+    for (n, h), g in P.groupby(["cam", "h"]):
+        u = S[S.no == n]; w = np.exp(-.5 * ((u.z - h) / 50) ** 2); a = u[SF].mul(w, axis=0).assign(w=w).groupby(u.t0).sum(); a = a[a.w > .5 * a.w.max()]; d = profile(q, nm.index(str(n)), h); d["t"] = t; O.append(g.merge(a[SF].div(a.w, axis=0), left_on="t0", right_index=True).merge(d, on="t"))
+    B = pd.concat(O, ignore_index=True); B = B[B[MF + SF].notna().all(axis=1)].reset_index(drop=True); print("OUT photographs", B.groupby("cam").t.nunique().to_dict(), "of", P.groupby("cam").t.nunique().to_dict()); R = {}
+    for tag, L in (("four", SLOPES), ("seven", A)):
+        B[tag] = np.nan; T_ = B[B.cam.isin(L)]
+        for no in A: k = (B.cam == no).to_numpy(); B.loc[k, tag] = learner(T_[T_.cam != no], MF + SF).predict_proba(B.loc[k, MF + SF].to_numpy(float))[:, 1]
+    for tag in ("v11", "four", "seven"): T = r10.table(B, tag); T["error"] = (abs(T.topM - T.top) + abs(T.midM - T.mid)) / 2; R[tag] = T; print("OUT", tag); print(T.round(2).to_string())
+    KY = ["Yakushima", "Aso", "Kirishima"]; e = {k: R[k].error[KY] for k in R}; print("OUT Kyushu, mean error", {k: round(float(v.mean()), 1) for k, v in e.items()}, "AUC", {k: round(float(R[k].auc[KY].mean()), 3) for k in R}); M = learner(B, MF + SF); print("OUT weights", dict(zip(MF + SF, M[-1].coef_[0].round(2).tolist()))); W = pd.read_pickle(G1("m18/**/summits.pkl")); X = W[MF].assign(e3=W.e3, e15=W.e15, ice=W.ice, top=W.top_, notop=W.notop)[MF + SF]; W["seven"] = M.predict_proba(X.to_numpy(float))[:, 1]; h = W.groupby("m")[["obs", "both", "seven"]].mean(); s = {k: (100 * abs(h[k] - h.obs).mean(), 100 * (h[k] - h.obs).mean(), auc(W["any"].astype(int), W[k])) for k in ("both", "seven")}; lw = W[W.cls == 1]; hi = lw.seven > lw.seven.median(); print((100 * h).round(1).to_string()); print("OUT summits", {k: "abs %.1f signed %.1f AUC %.3f" % v for k, v in s.items()}, "low-cloud hours AUC %.3f, in cloud above / below the middle %.2f / %.2f" % (auc(lw["any"].astype(int), lw.seven), lw["any"][hi].mean(), lw["any"][~hi].mean()))
+    print("OUT X1", bool((e["seven"] <= 5).all()), "X2", bool(e["seven"].mean() < min(e["four"].mean(), 4.0, e["v11"].mean())), "X3", bool(s["seven"][0] <= 11.3 and s["seven"][2] >= .887)); Path("m19").mkdir(exist_ok=True); joblib.dump(M, "m19/model.joblib"); B.to_pickle("m19/rows.pkl"); W.to_pickle("m19/summits.pkl")
 
 
 def debug():
