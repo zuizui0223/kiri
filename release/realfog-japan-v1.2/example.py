@@ -9,7 +9,7 @@ for name, label in (("fog", "fog"), ("fog_without_rain", "dryfog")):
         v = np.array(list(f.sample(xy)), float)
     v[v == 65535] = np.nan                                   # no value: below 600 m, or sea
     pts[label + "_may_oct"], pts[label + "_nov_apr"] = v[:, 0] * 1e-4, v[:, 1] * 1e-4
-for name in ("flag", "method"):                              # method: 1 as v1.1, 2 photographs, 3 Yakushima, 5 high Honshu (May-Oct), 7 Aso; 4, 6, 8 the same with photographs
+for name in ("flag", "method"):                              # method: 1 as v1.1, 2 photographs, 3 Yakushima, 7 Aso; 4, 8 the same with photographs
     with rasterio.open(f"RealFog_Japan_v1.2_{name}.tif") as f:
         pts[name] = [int(x[0]) for x in f.sample(xy)]
 
