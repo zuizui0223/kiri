@@ -1,0 +1,21 @@
+name: Kyushu separate mountain models with nested year validation
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyuhill28.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas
+      - run: gh run download 52711189914 -n realfog14-ten -D r14
+      - run: python scripts/kyuhill28.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyuhill28, path: byhill, if-no-files-found: error}
