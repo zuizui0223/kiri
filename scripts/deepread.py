@@ -27,7 +27,7 @@ def table(no):
     for i in range(len(T)):
         k = own[(abs((mon[own] - mon[i] + 6) % 12 - 6) <= 1) & (abs(hr[own] - hr[i]) <= 3) & (abs(day[own] - day[i]) >= .9)]
         if len(k) >= 4: R[i] = f[k[np.argsort(-cl[k])[:10]]].mean(0)
-    R /= np.linalg.norm(R, axis=2, keepdims=True); D = c.long(no); D["lamp"] = np.log(np.clip(D.amp, .02, 3)); D["cos"] = (f * R).sum(2).ravel(); return D, (f - R).reshape(-1, 384)
+    R /= np.linalg.norm(R, axis=2, keepdims=True); c.G1 = lambda p: G1("out/" + p); D = c.long(no); c.G1 = G1; D["lamp"] = np.log(np.clip(D.amp, .02, 3)); D["cos"] = (f * R).sum(2).ravel(); return D, (f - R).reshape(-1, 384)
 
 
 def edge(g):
