@@ -23,8 +23,13 @@ jobs:
       - run: python -u -W ignore scripts/v12base.py base
       - run: python -u scripts/rf12rc1.py
       - run: python -u -W ignore scripts/v12base.py audit
+      - name: Documents, checks and the archive
+        run: |
+          cp release/realfog-japan-v1.2/* v12/; rm -f v12/*ATTRIBUTION*v1.1*; sudo apt-get install -y -q r-cran-terra > /dev/null
+          (cd v12; python example.py; Rscript example.R; ls -la)
+          mkdir -p z/realfog-japan-v1.2; cp v12/* z/realfog-japan-v1.2/; (cd z; zip -q -9 -r ../realfog-japan-v1.2-candidate.zip realfog-japan-v1.2); sha256sum realfog-japan-v1.2-candidate.zip | tee realfog-japan-v1.2-candidate.zip.sha256; mkdir up; mv realfog-japan-v1.2-candidate.zip* up/
       - uses: actions/upload-artifact@v4
-        with: {name: realfog-japan-v1.2-candidate, path: v12, retention-days: 90, if-no-files-found: error}
+        with: {name: realfog-japan-v1.2-candidate, path: up, retention-days: 90, if-no-files-found: error}
       - run: |
           mkdir out; cp v12/*.png v12/*.csv out/; cd out; git init -q; git checkout -q -b results/v12; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.2 candidate, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v12
 # station months fixed

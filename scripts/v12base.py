@@ -52,10 +52,12 @@ def audit():
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib import font_manager as fm
     for f in fm.findSystemFonts():
         if "NotoSansCJK-Regular" in f: fm.fontManager.addfont(f)
-    plt.rcParams["font.family"] = ["Noto Sans CJK JP", "DejaVu Sans"]; tr = f0.transform; la, lo_ = tr.f + tr.e * (r + .5), tr.c + tr.a * (c + .5); fig, ax = plt.subplots(1, 3, figsize=(13.2, 4.6), constrained_layout=True)
-    for a, v, t in ((ax[0], F0[2], "v1.1（これまで）"), (ax[1], F1[2], "v1.2（今回）")): q = a.scatter(lo_, la, c=v, s=17, marker="s", cmap="viridis", vmin=0, vmax=60, linewidths=0); a.set_title(t, loc="left", fontsize=12)
-    cb = fig.colorbar(q, ax=ax[:2], shrink=.8, pad=.01); cb.set_label("霧の中にある時間の割合（%、1年平均）", fontsize=9); q = ax[2].scatter(lo_, la, c=F1[2] - F0[2], s=17, marker="s", cmap="RdBu_r", vmin=-25, vmax=25, linewidths=0); ax[2].set_title("差（v1.2 − v1.1）", loc="left", fontsize=12); cb = fig.colorbar(q, ax=ax[2], shrink=.8, pad=.01); cb.set_label("ポイント", fontsize=9)
-    for a in ax: a.set_aspect(1.16); a.set_xlim(130.37, 130.68); a.set_ylim(30.22, 30.46); a.tick_params(labelsize=8)
+    plt.rcParams["font.family"] = ["Noto Sans CJK JP", "DejaVu Sans"]; tr = f0.transform; r0, r1, c0, c1 = r.min() - 2, r.max() + 3, c.min() - 2, c.max() + 3; ext = (tr.c + tr.a * c0, tr.c + tr.a * c1, tr.f + tr.e * r1, tr.f + tr.e * r0); fig, ax = plt.subplots(1, 3, figsize=(13.2, 4.4), constrained_layout=True)
+    def im(v): o = np.full((r1 - r0, c1 - c0), np.nan); o[r - r0, c - c0] = v; return o
+    kw = dict(extent=ext, interpolation="nearest", aspect=1.16)
+    for a, v, t in ((ax[0], F0[2], "v1.1（これまで）"), (ax[1], F1[2], "v1.2（今回）")): q = a.imshow(im(v), cmap="viridis", vmin=0, vmax=60, **kw); a.set_title(t, loc="left", fontsize=12)
+    cb = fig.colorbar(q, ax=ax[:2], shrink=.8, pad=.01); cb.set_label("霧の中にある時間の割合（%、1年平均）", fontsize=9); q = ax[2].imshow(im(F1[2] - F0[2]), cmap="RdBu_r", vmin=-25, vmax=25, **kw); ax[2].set_title("差（v1.2 − v1.1）", loc="left", fontsize=12); cb = fig.colorbar(q, ax=ax[2], shrink=.8, pad=.01); cb.set_label("ポイント", fontsize=9)
+    for a in ax: a.tick_params(labelsize=8)
     fig.suptitle("屋久島の霧（標高600 m以上、1991〜2020年、視程1 km未満）", x=.01, ha="left", fontsize=13); fig.savefig(O / "yakushima_v1.1_v1.2.png", dpi=130)
 
 
