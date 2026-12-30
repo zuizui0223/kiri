@@ -1,6 +1,6 @@
-# Kiri RealFog Japan v1.2（候補）
+# Kiri RealFog Japan v1.2
 
-> **まだ正式版ではありません。** 2027年1月に、火山カメラの新しい日の画像で最後の確かめをします（下の「残っている確かめ」）。正式版は [v1.1](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.1) です。
+> **正式公開：2026年12月30日。** [全国山地版 ZIP](https://github.com/zuizui0223/kiri/releases/download/realfog-japan-v1.2/realfog-japan-v1.2.zip) · [リリース](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.2) · [v1.1（旧版）](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.1)。
 
 日本の**標高600 m以上の山地**で、地上の視程が1 km未満になる（その場所が雲や霧の中に入る）時刻の割合を推定した研究用データです。1991〜2020年、約500 m格子、月別・時刻別。
 
@@ -55,9 +55,9 @@ EPSG:4326、0.005度。生の値に0.0001を掛けると割合（0〜1）。頻�
 - 日本の600 m以上の観測局10か所の画素の値は、v1.1と同じです。
 - **同じ補正を九州本土の全体に使うと、雲仙岳と九重で悪くなったので、使っていません。**
 
-## 残っている確かめ
+## 今後の追加検証
 
-火山カメラ（気象庁）の12月26日以降の画像で、霧島・阿蘇・九重の山頂の値がv1.1より悪くならないかを、元の気象データが届く2027年1月に確かめます。悪くなった場合は、九州本土の写真の補正を外します。
+正式公開時点で、火山カメラ（気象庁）の2026年12月26日以降の画像による霧島・阿蘇・九重の山頂の独立追加検証は未実施です。必要な気象データが揃い次第検証し、結果に応じて後続版で九州本土の写真補正の見直しを行います。公開済みのv1.2は固定します。
 
 ## 使ってよいこと・いけないこと
 
@@ -81,8 +81,8 @@ EPSG:4326、0.005度。生の値に0.0001を掛けると割合（0〜1）。頻�
 
 ## 引用とライセンス
 
-zuizui0223 (2026). *Kiri RealFog Japan v1.2 (candidate): share of hours in fog on the mountains of Japan, 1991–2020.* CC BY 4.0。再配布には `ATTRIBUTION.md` の出典を保ってください。
+zuizui0223 (2026). *Kiri RealFog Japan v1.2: share of hours in fog on the mountains of Japan, 1991–2020.* CC BY 4.0。再配布には `ATTRIBUTION.md` の出典を保ってください。
 
 ## English notes
 
-**Candidate, not yet the final release.** Only 1,789 of 344,609 cells differ from v1.1. (1) Fog on Yakushima (943 cells above 600 m) is lowered: the 25 km reanalysis behind v1.1 treats the island mostly as sea. The correction comes from the upper-air humidity of the 5 km JMA model and low cloud seen by Himawari-9 in one year (December 2025 to November 2026), with a formula that never saw a photograph of Yakushima; at the photographed slope the mean difference falls from 15.2 to 5.1 points. (2) Cells within 3 km (fading to 5 km) of eight photographed slopes are fitted to the photographs at 9, 12 and 15 h. With each year left out, the mean difference over the eight slopes falls from 7.2 to 4.5 points. Use `method` and `photo_weight` to see where values changed. On Yakushima only one eastern slope (about 1,100–1,550 m) was checked, and no night hours. The reference reading of the photographs was made by an AI model (Claude) and has not been checked by a person. For limits that are unchanged from v1.1, see its README.
+**Released on 30 December 2026.** The independent additional volcano-camera validation (from 26 December 2026) was not yet completed at release; any resulting changes will be made in a subsequent version. Only 1,789 of 344,609 cells differ from v1.1. (1) Fog on Yakushima (943 cells above 600 m) is lowered: the 25 km reanalysis behind v1.1 treats the island mostly as sea. The correction comes from the upper-air humidity of the 5 km JMA model and low cloud seen by Himawari-9 in one year (December 2025 to November 2026), with a formula that never saw a photograph of Yakushima; at the photographed slope the mean difference falls from 15.2 to 5.1 points. (2) Cells within 3 km (fading to 5 km) of eight photographed slopes are fitted to the photographs at 9, 12 and 15 h. With each year left out, the mean difference over the eight slopes falls from 7.2 to 4.5 points. Use `method` and `photo_weight` to see where values changed. On Yakushima only one eastern slope (about 1,100–1,550 m) was checked, and no night hours. The reference reading of the photographs was made by an AI model (Claude) and has not been checked by a person. For limits that are unchanged from v1.1, see its README.
