@@ -91,7 +91,7 @@ def table():
     """The five mountains read automatically, with p0 (no level correction) and v1.1."""
     import cloudline as c
     from realfog6 import ramp
-    R = [c.ratio("47821099999", range(2005, 2015)), c.ratio("47818099999", range(2013, 2023)), c.ratio("47690099999", range(2013, 2023))]; K = pd.read_pickle(G1("co2/**/matched2.pkl")); K["v11"] = K.fog; K["p0"] = si(lo(K.fog) - ramp(K.zm.to_numpy(float), "c")); D = pd.read_pickle(G1("dai/**/daisen.pkl")).assign(cam=68); M = pd.concat([K, D])[["cam", "t", "t0", "h", "d", "hid", "v11", "p0"]].reset_index(drop=True); w = M.t0.dt.month.between(5, 10).to_numpy(); d = M.d.to_numpy(float); M["seen"] = M.hid * np.where(M.cam == 68, np.mean([f(d, w) for f in R], 0), R[0](d, w)); return M
+    R = [c.ratio("47821099999", range(2005, 2015)), c.ratio("47818099999", range(2013, 2023)), c.ratio("47690099999", range(2013, 2023))]; K = pd.read_pickle(G1("co2/**/matched2.pkl")); K["v11"] = K.fog; K["p0"] = si(lo(K.fog) - ramp(K.zm.to_numpy(float), "c")); D = pd.read_pickle(G1("dai/**/daisen.pkl")).assign(cam=68); M = pd.concat([K, D])[["cam", "pid", "t", "t0", "h", "d", "hid", "v11", "p0"]].reset_index(drop=True); w = M.t0.dt.month.between(5, 10).to_numpy(); d = M.d.to_numpy(float); M["seen"] = M.hid * np.where(M.cam == 68, np.mean([f(d, w) for f in R], 0), R[0](d, w)); return M
 
 
 def train():
