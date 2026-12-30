@@ -18,6 +18,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - uses: actions/checkout@v4
+        with:
+          ref: da9403cbb2fa172bfa3457a9086eeec08c95e530
+          path: terrain
+          sparse-checkout: |
+            dem58.npz
+            dem59.npz
+            dem60.npz
+            dem101.npz
+          sparse-checkout-cone-mode: false
       - run: |
           gh run download 52688283970 -n parkcam-pos -D campos
           gh run download 52711189914 -n realfog14-ten -D r14
