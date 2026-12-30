@@ -1,0 +1,7 @@
+group,omit,n,max_drift
+cam/year/month,none,90,3.2637369680846708e-15
+cam/t0,none,2996,4.496403249731884e-15
+cam/year/month,upslope,90,4.5329680112287096e-15
+cam/year/month,solar,90,3.448222100012251e-15
+cam/year/month,wetting,90,3.2794280112004626e-15
+cam/year/month,cap,90,4.405364961712621e-15
