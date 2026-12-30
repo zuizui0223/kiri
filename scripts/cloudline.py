@@ -301,4 +301,25 @@ def visall():
         try: vis(s, y, nm)
         except ValueError: print("OUT no record", nm)
 
+
+def ratio(s, years):
+    """r(distance) by season at a station: share of visibility below 1 km over share below the distance (day hours)."""
+    from realfog import isd
+    S = pd.concat([x for x in (isd((y, s)) for y in years) if x is not None]).dropna(subset=["vis"]).drop_duplicates("t"); S["j"] = S.t + pd.Timedelta("9h"); S = S[S.j.dt.hour.isin([6, 9, 12, 15, 18])]; S["w"] = S.j.dt.month.between(5, 10); X = np.arange(1000, 13001, 250); R = {}
+    for w, g in S.groupby("w"): v = np.array([(g.vis < x).mean() for x in X]); R[bool(w)] = v[0] / np.maximum(v, 1e-6)
+    return lambda d, w: np.where(w, np.interp(d * 1000, X, R[True]), np.interp(d * 1000, X, R[False]))
+
+
+def distance(src="co2"):
+    """C1 and C2 again with the photographs turned from 'visibility below the distance of the slope' into fog (below 1 km)."""
+    from sklearn.metrics import roc_auc_score as auc
+    M = pd.read_pickle(G1(f"{src}/**/matched2.pkl")); w = M.t0.dt.month.between(5, 10).to_numpy(); R = {"Asosan": ratio("47821099999", range(2005, 2015)), "Unzendake": ratio("47818099999", range(2013, 2023)), "Nikko": ratio("47690099999", range(2013, 2023))}
+    for nm, f in R.items(): print("OUT r", nm, {d: (round(float(f(d, True)), 2), round(float(f(d, False)), 2)) for d in (1, 1.5, 2, 2.5, 3, 4)})
+    for nm, f in R.items():
+        M["fogseen"] = M.hid * f(M.d.to_numpy(), w); e = []
+        for c, g in M.groupby("cam"):
+            s = shape(g.assign(hid=g.fogseen)); e += [s["fog_top"] - s["hid_top"], s["fog_mid"] - s["hid_mid"]]; print("OUT distance", nm, c, "slope %.2f model %.2f ratio %.2f | top %.1f model %.1f | middle %.1f model %.1f" % (s["hid_slope"], s["fog_slope"], s["fog_slope"] / s["hid_slope"], s["hid_top"], s["fog_top"], s["hid_mid"], s["fog_mid"]))
+            if nm == "Asosan": q = g.groupby("h")[["fogseen", "fog"]].mean() * 100; print("OUT profile2", c, {int(h): tuple(v) for h, v in zip(q.index, q.round(1).to_numpy().tolist())}); q = 100 * g.groupby([g.t0.dt.month.between(5, 10).map({True: "May-Oct", False: "Nov-Apr"}), g.t0.dt.hour])[["fogseen", "fog"]].mean(); print("OUT hours2", c, {k: tuple(v) for k, v in zip(q.index, q.round(1).to_numpy().tolist())}); L0 = np.log(g.fog / (1 - g.fog)); no = 1 / (1 + np.exp(-(L0 - .755 * np.clip((g.zm - 400) / 600, 0, 1)))); s0 = shape(g.assign(hid=g.fogseen, fog=no)); print("OUT without the level correction of Japan", c, "top %.1f model %.1f | middle %.1f model %.1f" % (s0["hid_top"], s0["fog_top"], s0["hid_mid"], s0["fog_mid"]))
+        print("OUT distance", nm, "mean abs difference %.1f signed %.1f" % (np.mean(np.abs(e)), np.mean(e)))
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
