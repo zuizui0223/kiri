@@ -1,4 +1,4 @@
-name: Kyushu cluster survey and satellite coverage
+name: Kyushu cluster paired survey and satellite coverage
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
