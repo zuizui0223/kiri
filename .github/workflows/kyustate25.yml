@@ -1,4 +1,4 @@
-name: Replay Kyushu held-out fog transitions, advection and valley retention
+name: Check Kyushu held-out fog transitions, advection and valley retention
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
