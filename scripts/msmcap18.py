@@ -46,9 +46,9 @@ def profile(g):
             top=(z[i]+z[i+1])/2
             levels=((z[:-1]+z[1:])/2)[(np.diff(T)>=.5)&(np.diff(q)<0)]
             if len(levels):inv=levels[np.argmin(abs(levels-top))]
-    return dict(top=top,inv=inv,wind=wind,bl=a.bl,offshore_km=np.hypot(a.east,a.north))
+    return dict(top=top,inv=inv,onshore=wind,bl=a.bl,offshore_km=np.hypot(a.east,a.north))
 L=pd.DataFrame([dict(cam=n,t0=t,**profile(g)) for (n,t),g in P.groupby(['cam','t0'])])
-L['marine']=(L.wind>=1)&((L.bl-L.top).abs()<=500)
+L['marine']=(L.onshore>=1)&((L.bl-L.top).abs()<=500)
 L['inversion']=(L.inv-L.top).abs()<=500
 L.to_csv(out/'layers.csv',index=False)
 X=X.merge(L,on=['cam','t0'],how='left',indicator=True,validate='m:1')
