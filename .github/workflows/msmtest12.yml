@@ -1,0 +1,52 @@
+name: MSM afternoon fog and elevation contrast on withheld mountains
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msmtest12.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msmtest12, cancel-in-progress: false}
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '1'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52671950977 -n msm-ref12 -D ref
+          gh run download 52655086517 -n parkcam-pos -D campos
+          gh run download 52479625523 -n fog6land -D land
+      - name: Wait for single-cell MSM and use original retrieval if necessary
+        run: |
+          for i in {1..100}; do
+            state=$(gh api repos/zuizui0223/kiri/actions/runs/52672044706 --jq .status)
+            if [ "$state" = completed ]; then
+              gh run download 52672044706 -n msm-cell12 -D ms || true
+              break
+            fi
+            sleep 30
+          done
+          if [ "$(find ms -name '*.pkl' 2>/dev/null | wc -l)" -lt 17 ]; then
+            if gh run download 52668372135 -n realfog9-msm -D fallback; then
+              python - <<'PY'
+          import pandas as pd
+          from pathlib import Path
+          Path('ms').mkdir(exist_ok=True)
+          d=pd.read_pickle('fallback/msm.pkl')
+          for (n,y),g in d[d.k==0].groupby(['no',d.t.dt.year]):
+              p=Path(f'ms/{n}_{y}.pkl')
+              if n in [60,58,59,101,68] and not p.exists():g.to_pickle(p)
+          PY
+            fi
+          fi
+          ls ms
+      - run: python -u scripts/msmtest12.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: msmtest12, path: report, if-no-files-found: error}
