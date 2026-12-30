@@ -83,4 +83,14 @@ def test():
     m, e = R["msm"], R["era5"]; print("OUT V1 Yakushima %.1f" % m.error["Yakushima"], bool(m.error["Yakushima"] <= 7), "V2", bool(m.error.mean() <= .8 * e.error.mean()), "V3", bool(m.auc.mean() >= e.auc.mean())); M = learn(B, MF); print("OUT weights, all four", dict(zip(MF, M[-1].coef_[0].round(2).tolist()))); import joblib; Path("m3").mkdir(exist_ok=True); joblib.dump(M, "m3/msm.joblib"); B.to_pickle("m3/rows.pkl")
 
 
+def debug():
+    """The humidity read at the slopes is far below that of ERA5: which part of the reading is wrong?"""
+    q = dict(np.load(G1("m3/**/msm3.npz"))); t = pd.DatetimeIndex(q["t"]); pd.set_option("display.width", 250); B = pd.read_pickle(G1("m17/**/rows.pkl"))
+    for b in (0, 1, 7): print("OUT mean profile", q["name"][b]); print(pd.DataFrame({v: np.nanmean(q["x"][:, b, k], 0) for k, v in enumerate(UV)}, index=LEV).round(2).to_string())
+    print("OUT one profile", t[1000]); print(pd.DataFrame(q["x"][1000, 0].T, index=LEV, columns=UV).round(2).to_string()); print("OUT surface", q["s"][1000, 0].round(2).tolist())
+    x = q["x"][:, 0, 0, 5]; x = x[np.isfinite(x)]; print("OUT RH 900 at Yakushima: quantiles", np.quantile(x, [0, .1, .25, .5, .75, .9, 1]).round(1).tolist(), "24 values", x[:24].round(0).tolist()); T = q["x"][:, 0, 1, 0]; print("OUT T1000 against T2m, correlation by lag", {l: round(float(pd.Series(T).corr(pd.Series(q["s"][:, 0, 0]).shift(l))), 3) for l in range(-4, 5)}); print("OUT T1000 24 values", T[1000:1024].round(1).tolist(), "T2m", q["s"][1000:1024, 0, 0].round(1).tolist())
+    H = q["x"][:, 0, 0, 0]; print("OUT RH1000 against RH2m, correlation by lag", {l: round(float(pd.Series(H).corr(pd.Series(q["s"][:, 0, 1]).shift(l))), 3) for l in range(-4, 5)}); print("OUT m_rh with E_rh", B.groupby("cam")[["m_rh", "E_rh"]].corr().iloc[::2, 1].round(2).to_dict())
+    a = om(UP + "relative_humidity_1000hPa/chunk_2060.om"); z = om(UP + "geopotential_height_1000hPa/chunk_2060.om"); tt = om(UP + "temperature_1000hPa/chunk_2060.om"); print("OUT raw RH1000 shape", a.shape, "mean", np.nanmean(a).round(1), "min max", np.nanmin(a), np.nanmax(a)); [print("OUT", n_, "one time, every 25th row (south to north?) and 40th column\n", v[::25, ::40, 8].round(0)) for n_, v in (("RH", a), ("T", tt), ("Z", z))]
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
