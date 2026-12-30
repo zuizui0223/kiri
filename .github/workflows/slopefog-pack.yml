@@ -1,0 +1,25 @@
+name: Slope fog from photographs, tables of the data set
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/slopefog-pack.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: slopefog-pack, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
+      - run: |
+          gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52707159534 -n deepread-patches -D dr2; gh run download 52706832375 -n deepread -D dr; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52710558063 -n realfog14-aso -D r14a
+      - run: python -u -W ignore scripts/slopefog_pack.py
+      - uses: actions/upload-artifact@v4
+        with: {name: slope-fog-tables, path: slopefog, retention-days: 90}
+      - run: |
+          git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" o2; mkdir -p o2/slopefog; cp slopefog/* o2/slopefog/; cd o2; git config user.name kiri; git config user.email actions@github.com; git add .; git commit -qm "Tables of the slope fog data set"; git push -q
