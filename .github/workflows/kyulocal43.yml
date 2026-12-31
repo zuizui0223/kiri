@@ -1,0 +1,23 @@
+name: V1.2 band-preserving Kyushu slope tests
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyulocal43.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio
+      - run: |
+          gh run download 52928086214 -n kyuform42 -D map42
+          gh run download 52882146150 -n kyutest37 -D test37
+      - run: python -u scripts/kyulocal43.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyulocal43, path: local43, if-no-files-found: error}
