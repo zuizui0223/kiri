@@ -32,3 +32,5 @@ jobs:
       - run: python -u scripts/kyupath36.py
       - uses: actions/upload-artifact@v4
         with: {name: kyupath36, path: path36, retention-days: 90, if-no-files-found: error}
+
+# Normalize time units before validating 3 hour and 10 minute intervals
