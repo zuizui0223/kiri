@@ -1,0 +1,45 @@
+name: RF34 seasonal camera and Akagi monthly diurnal held-out validation
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf34-seasonal-holdout.yml','scripts/rf34_seasonal_holdout.py','scripts/rf34a_akagi_digitize.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2 rasterio
+      - name: Download frozen RF33 weather, photo dates and independent PDF vector charts
+        run: |
+          gh run download 52888358731 -n rf33-seasonal-physics-results -D rf33input
+          gh run download 52888358731 -n rf33-prepared -D rf33prep
+          gh run download 52888358731 --pattern 'rf33-camera-*' -D camwx
+          gh run download 52882907027 -n rf31-prepared -D rf31geom
+          gh run download 52878337441 -n rf28-prepared -D rf28prep
+          gh run download 52902485160 -n rf34a-akagi-figure-audit -D fig34
+          gh run download 52479625523 -n fog6land -D land
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          gh release download realfog-japan-v1.1 -p 'realfog-japan-v1.1.zip' -D zip11
+          mkdir v12 v11
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+          unzip -q zip11/realfog-japan-v1.1.zip -d v11
+      - run: python -u scripts/rf34_seasonal_holdout.py
+      - name: Publish evaluation only, no release modifications
+        run: |
+          echo '## RF34 independent monthly / diurnal validation' >> "$GITHUB_STEP_SUMMARY"
+          cat rf34/decision.json >> "$GITHUB_STEP_SUMMARY"
+          echo 'Artifacts contain by-phase camera errors, monthly and hourly Akagi scores, and training-only LOMO.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf34-seasonal-holdout-results, path: rf34, retention-days: 90, if-no-files-found: error}
