@@ -1,0 +1,42 @@
+name: RF36 fixed RealFog ecological utility and inverse preference
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf36-ecological-utility.yml','scripts/rf36_ecological_utility.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  ecological-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj
+      - name: Restore existing occurrences and climatic controls
+        run: |
+          gh run download 51756742815 -n p2-records -D rf36-input/p2-records
+          gh run download 51756742815 -n p2-layers -D rf36-input/p2-layers
+          gh run download 51495987165 -n fog-records -D rf36-input/fog-records
+      - name: Immutable released rasters
+        run: |
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          gh release download realfog-japan-v1.1 -p 'realfog-japan-v1.1.zip' -D zip11
+          mkdir v12 v11
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+          unzip -q zip11/realfog-japan-v1.1.zip -d v11
+      - run: python -u scripts/rf36_ecological_utility.py
+      - run: |
+          echo '## RF36 independent ecological utility' >> "$GITHUB_STEP_SUMMARY"
+          cat rf36/coverage.csv >> "$GITHUB_STEP_SUMMARY"
+          cat rf36/group_scores.csv >> "$GITHUB_STEP_SUMMARY"
+          cat rf36/choice_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf36-ecological-utility-results, path: rf36, retention-days: 90, if-no-files-found: error}
