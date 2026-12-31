@@ -1,0 +1,36 @@
+name: RF34a Akagi monthly and hourly figure data audit
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf34a-akagi-figure-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pymupdf
+      - name: Obtain independent original observation figure
+        run: |
+          python - <<'PY'
+          import fitz,requests,json,hashlib
+          from pathlib import Path
+          url='https://www.pref.gunma.jp/uploaded/attachment/44894.pdf'
+          r=requests.get(url,timeout=90);r.raise_for_status()
+          d=fitz.open(stream=r.content,filetype='pdf');p=d[2]
+          out=Path('fig34');out.mkdir()
+          def enc(x):
+              if isinstance(x,(fitz.Rect,fitz.Point,fitz.Quad)):return list(x)
+              raise TypeError(type(x))
+          (out/'source.json').write_text(json.dumps({'url':url,'sha256':hashlib.sha256(r.content).hexdigest(),'page':3,'page_rect':list(p.rect)},indent=2))
+          (out/'drawings.json').write_text(json.dumps(p.get_drawings(),default=enc))
+          (out/'page_text.txt').write_text(p.get_text())
+          p.get_pixmap(matrix=fitz.Matrix(3,3),clip=fitz.Rect(p.rect.width*.49,p.rect.height*.425,p.rect.width*.93,p.rect.height*.875)).save(out/'fig3-4.png')
+          print('page',p.rect,'drawings',len(p.get_drawings()),'embedded images',len(p.get_images()))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: rf34a-akagi-figure-audit, path: fig34, retention-days: 30, if-no-files-found: error}
