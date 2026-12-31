@@ -30,3 +30,14 @@ A data-availability amendment was made after inspecting station identities, not 
 - [First completed Action](https://github.com/zuizui0223/kiri/actions/runs/52881121355)
 - [RF30b extension](https://github.com/zuizui0223/kiri/actions/runs/52881451805)
 - [Fixed plan](REALFOG30_PLAN.md)
+
+
+## RF30b observations: no eligible new matched hourly record
+
+18 high-elevation Japanese ISD stations inventoried. Sapporo/Kenashiyama and Hakodate/Yokotsudake were geographically novel enough to retrieve ISD files but lacked balanced valid visibility. Yahikoyama, Tsukubasan and Haigamine lacked a DEM cell within 750 m and 100 m elevation. Fujisan was within 30 km of a prior mountain station. The remaining 12 IDs were already in prior registries. JMA historical Fuji pages for 1995-07-15 and 2000-07-15 had a visibility column, but all 24 values were missing in both; the two Tsukuba probes had no visibility column. No valid new synchronized observation has been claimed.
+
+## RF30c (run 52881814214): separate annual direct visibility benchmark
+
+The same Tanzawa/Oyama publication states an annual mean fog frequency of 30% over 2009–2019 (annual range 24–38%; 2019 annual 35%, Sec 2.3.1). Use the GSI summit (35°26′27″ N, 139°13′52″ E; 1252 m), fixed strict matching and same prior mountain/camera exclusion. Check independent annual error on the *published annual v1.2 band*, not on the warm-season daytime band. For every model, update only 3 of 8 daily bins for six of twelve months: sum of three warm-hour predicted changes divided by 16, added to the stored annual band. This is a partial correction, approximately consistent with the product's equal-month / 3-hour sampling convention, not a new annual fit and not a direct match of all 24 hourly observations. Use the 30% benchmark and 35% single-year sensitivity; the one mountain cannot satisfy the primary >=3 matched visibility-region adoption rule. No observed annual values participate in fitting, the geometry selection, or the gate. ERA5 profiles are obtained using the original RF28 fixed sample. This separate evaluation is recorded in `annual_auxiliary_scores.csv` if the strict spatial match and ERA5 coverage pass.
+
+[RF30c workflow](https://github.com/zuizui0223/kiri/actions/runs/52881814214).
