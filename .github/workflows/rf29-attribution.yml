@@ -1,0 +1,35 @@
+name: RF29 frozen physical-factor attribution
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf29-attribution.yml','scripts/rf29_attribution.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rf29-attribution
+  cancel-in-progress: false
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+jobs:
+  attribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - name: Import fixed RF28 outputs
+        run: |
+          gh run download 52878337441 -n rf28-prepared -D prep
+          gh run download 52878337441 -n rf28-physical-transfer-results -D input
+          test -f input/decision.json && test -f prep/frames.csv
+      - run: python scripts/rf29_attribution.py selftest
+      - run: python -u scripts/rf29_attribution.py
+      - run: cat results/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf29-attribution-results, path: results, retention-days: 90, if-no-files-found: error}
