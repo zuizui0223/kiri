@@ -1,0 +1,36 @@
+name: RF48 lichen trait incremental held-region fog diagnostic
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf48-lichen-camera-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn geopandas pyproj
+      - name: Wait for exact trait acquisition and obtain inputs
+        run: |
+          gh run watch 53035551064 --exit-status --interval 15
+          gh run download 53035551064 -n rf47-italic-traits-results -D traits
+          gh run download 53034780536 -n rf46-lichen-hydration-results -D occ
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+          gh run download 53021049585 -n rf40b2-camera-timing-results -D camera
+      - run: python -u scripts/rf44_fern_inverse_camera.py
+      - run: python -u scripts/rf48_lichen_camera_transfer.py
+      - run: cat rf48/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf48-lichen-camera-results, path: rf48, retention-days: 90, if-no-files-found: error}
