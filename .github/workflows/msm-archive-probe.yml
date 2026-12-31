@@ -1,0 +1,15 @@
+name: Is the long MSM pressure-level archive reachable
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msm-archive-probe.yml']
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          B=http://database.rish.kyoto-u.ac.jp/arch/jmadata
+          for y in 2006 2007 2009 2011 2013 2015 2018 2021 2024 2026; do printf 'OUT %s ' $y; curl -sIL -m 40 $B/data/gpv/netcdf/MSM-P/$y/0715.nc | tr -d '\r' | awk 'tolower($1)~/^(http|content-length|accept-ranges)/{printf "%s %s %s ",$1,$2,$3}'; echo; sleep 3; done
+          for u in $B/ $B/gpv-netcdf.html $B/gpv-original.html; do echo "OUT PAGE $u"; curl -sL -m 40 $u | (iconv -f UTF-8 -t UTF-8 -c || true) | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' | cut -c1-1800; echo; sleep 3; done
