@@ -1,0 +1,25 @@
+name: RF37B measured filmy-fern physiology source audit
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf37-physio-source.yml','scripts/rf37_physio_source.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q pandas requests
+      - run: gh run download 52941809593 -n rf37-fern-source -D rf37-source
+      - run: python -u scripts/rf37_physio_source.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf37-measured-physiology-source-audit, path: rf37-physio, retention-days: 90}
