@@ -36,3 +36,17 @@ Exploratory follow-on after RF31 results were inspected. Uses the exact fixed RF
 The same prior fixed holdout and externally sourced aggregate observations remain diagnostic. Neither fixed holdout outcomes nor external aggregate targets are used to fit the gate. No new matched visibility observations, no adoption and no release change.
 
 Links: [RF31 run](https://github.com/zuizui0223/kiri/actions/runs/52882907027), [RF31b run](https://github.com/zuizui0223/kiri/actions/runs/52883755658), [plan and source registry](REALFOG31_PLAN.md).
+
+
+### RF31b verified execution (run 52883755658, success)
+
+RF31 exact reproduction check passed for all 540 prediction rows. The core additional comparisons:
+
+| Panel | Subgrid elevation-only | Cloud-only | Equal mixture | Above-layer switch | Relative-position switch | Conditional-contact switch | Inner-cross-fitted gate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Old LOMO | 6.546 | 6.162 | 6.338 | 6.473 | 6.473 | 6.358 | 6.330 |
+| Old fixed holdout | 4.735 | 5.065 | 4.796 | 4.771 | 4.774 | 4.635 | 4.782 |
+
+Conditional cloud contact switch (cloud-only expert weight = native cloud-contact fraction / fraction with any reconstructed cloud layer) improves 0.10 pp over elevation subgrid on fixed old panel; 0.188 pp on old LOMO. But coarse elevation MAE 6.361 on old LOMO is nearly identical to this gate and cloud-only is lower still. The conditional weight is Hiuchi 0.360, Hiuchigatake 0.400, Tateyama 0.527. For the fixed panel, Tateyama native-support baseline 4.567, subgrid elevation 5.316, cloud-only 3.156, conditional switch 4.203; Hiuchi subgrid 5.693 -> switch 6.238, Hiuchigatake 3.195 -> 3.463. The old fixed mean is improved by Tateyama only. The cross-fitted trained gate was close to uniform averaging (weights 0.50, 0.50, 0.50), not reliable evidence of regional specialization.
+
+New independent aggregate comparisons: Oyama correction from cloud-only = 31.824% (error 1.824 pp vs observed annual 30%), conditional-contact switch = 32.457% (error 2.457 pp), subgrid elevation = 33.196% (error 3.196 pp), coarse elevation = 32.457% (error 2.457 pp). Akagi conditional-contact switch = 27.880% (error 13.537 pp compared with fog sensor 14.343%), slightly worse than subgrid elevation (13.244 pp). These are partial aggregate corrections with support and temporal qualifications above. No consistent fresh matched visibility evidence. **Do not adopt or change v1.2**. Freeze this candidate for evaluation on genuinely additional mountain data without further tuning on old fixed panel.
