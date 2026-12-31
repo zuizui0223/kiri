@@ -1,0 +1,35 @@
+name: RF39E measured LMA nitrogen full season confirmation
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf39e-lma-continuous.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas openpyxl
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52950574888 -n rf39c-physiology-source-audit -D source
+          gh run watch 52950381426 --exit-status --interval 30
+          gh run download 52950381426 -n rf39b-continuous-fern-results -D continuous
+      - run: |
+          p=$(find continuous -name region_combined.csv -print -quit)
+          test -n "$p"
+          d=$(dirname "$p")
+          python -u scripts/rf39_lma_fern.py "$d/region_combined.csv" "$d/region_2018.csv" "$d/region_2019.csv"
+      - run: cat rf39d/decision.json rf39d/scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf39e-lma-continuous-results, path: rf39d, retention-days: 90, if-no-files-found: error}
