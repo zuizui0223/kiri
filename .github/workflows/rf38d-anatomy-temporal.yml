@@ -1,0 +1,33 @@
+name: RF38D Japanese measured anatomy and fog chronology transfer
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf38d-anatomy-temporal.yml','scripts/rf38d_anatomy_temporal.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52946633614 -n rf38b-fern-anatomy-source -D anatomy
+          gh run watch 52946546323 --exit-status --interval 15
+          gh run download 52946546323 -n rf38c-temporal-robustness-results -D temporal
+      - run: python -u scripts/rf38d_anatomy_temporal.py
+      - run: |
+          cat rf38d/decision.json >> "$GITHUB_STEP_SUMMARY"
+          cat rf38d/scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf38d-measured-anatomy-results, path: rf38d, retention-days: 90, if-no-files-found: error}
