@@ -32,7 +32,7 @@ def era(day, out="."):
         T, D = A["2m_temperature"], A["2m_dewpoint_temperature"]; nan = lambda v: np.where(np.isfinite(v), v, -1e30)  # noqa: E731
         F += [("TT", "K", 200100., T), ("RH", "%", 200100., np.clip(100 * es(D) / es(T), 0, 100)), ("UU", "m s-1", 200100., A["10m_u_component_of_wind"]), ("VV", "m s-1", 200100., A["10m_v_component_of_wind"]), ("PSFC", "Pa", 200100., A["surface_pressure"]), ("PMSL", "Pa", 201300., A["mean_sea_level_pressure"]), ("SKINTEMP", "K", 200100., A["skin_temperature"]), ("SST", "K", 200100., nan(A["sea_surface_temperature"])), ("SEAICE", "fraction", 200100., np.nan_to_num(A["sea_ice_cover"])), ("LANDSEA", "proprtn", 200100., A["land_sea_mask"]), ("SOILHGT", "m", 200100., A["geopotential_at_surface"] / g), ("SNOW", "kg m-2", 200100., np.maximum(A["snow_depth"], 0) * 1000)]
         for k, s in enumerate(("000007", "007028", "028100", "100289"), 1): F += [("ST" + s, "K", 200100., A[f"soil_temperature_level_{k}"]), ("SM" + s, "m3 m-3", 200100., A[f"volumetric_soil_water_layer_{k}"])]
-        with open(Path(out) / f"ERA:{t:%Y-%m-%d_%H}", "wb") as f:
+        with open(Path(out) / f"ERA_{t:%Y-%m-%d_%H}", "wb") as f:
             w = lambda b: f.write(struct.pack(">i", len(b)) + b + struct.pack(">i", len(b)))  # noqa: E731
             for n, u, lv, a in F:
                 ny, nx = a.shape; assert np.isfinite(a).all(), n

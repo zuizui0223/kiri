@@ -39,7 +39,7 @@ jobs:
         run: python -W ignore scripts/wrfkyu.py era ${{ matrix.day }} run; python -W ignore scripts/wrfkyu.py names ${{ matrix.reg }} ${{ matrix.day }} run
       - name: Model
         run: |
-          docker run --rm --shm-size=2g -v $PWD/run:/run -w /run $IMG sh -c 'for f in /WRF-run/*; do b=$(basename $f); [ -e /run/$b ] || [ $b = namelist.input ] || ln -s $f /run/$b; done; ulimit -s unlimited; export OMP_NUM_THREADS=1; date; metgrid.exe > m.log 2>&1; tail -8 m.log; tail -12 metgrid.log; ls -la met_em* | head -3; mpirun -np 4 real.exe > r.log 2>&1; tail -3 rsl.error.0000; date; mpirun -np 4 wrf.exe > w.log 2>&1; tail -3 rsl.error.0000; date; grep "Timing for main" rsl.error.0000 | awk "{d[\$(NF-3)]} END{print NR}"; grep -c cfl rsl.error.000*; ls -la'
+          docker run --rm --shm-size=2g -v $PWD/run:/run -w /run $IMG sh -c 'for f in /WRF-run/*; do b=$(basename $f); [ -e /run/$b ] || [ $b = namelist.input ] || ln -s $f /run/$b; done; ulimit -s unlimited; export OMP_NUM_THREADS=1; date; metgrid.exe > m.log 2>&1; tail -25 m.log; ls -la met_em* | head -3; grep -v INFORM metgrid.log | tail -5; mpirun -np 4 real.exe > r.log 2>&1; tail -3 rsl.error.0000; date; mpirun -np 4 wrf.exe > w.log 2>&1; tail -3 rsl.error.0000; date; grep "Timing for main" rsl.error.0000 | awk "{d[\$(NF-3)]} END{print NR}"; grep -c cfl rsl.error.000*; ls -la'
           grep "Timing for main" run/rsl.error.0000 | tail -5; grep -i "error\|fatal" -A3 run/rsl.error.0000 | head -20; sudo chown -R $USER run
       - run: python -W ignore scripts/wrfkyu.py post ${{ matrix.reg }} ${{ matrix.day }} run
       - uses: actions/upload-artifact@v4
