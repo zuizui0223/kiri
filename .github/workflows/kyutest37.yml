@@ -19,7 +19,10 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install numpy pandas rasterio scipy pyproj matplotlib
       - run: |
-          gh run download 52881216707 -n kyumap37 -D map37
+          gh run download 52881650983 -n kyumap37 -D map37
+          gh run download 52879895447 -n kyupath36 -D ref36
+          gh release download realfog-japan-v1.2 -p '*.zip' -D v12
+          (cd v12 && unzip -q *.zip)
           gh run download 52756848164 -n kyugrid30 -D gr
           gh run download 52759818870 -n kujucrop32 -D crop32
           gh run download 52711189914 -n realfog14-ten -D r14
@@ -27,3 +30,5 @@ jobs:
       - run: python -u scripts/kyutest37.py
       - uses: actions/upload-artifact@v4
         with: {name: kyutest37, path: test37, retention-days: 90, if-no-files-found: error}
+
+# Evaluate exact-centre map and resample V1.2 independently
