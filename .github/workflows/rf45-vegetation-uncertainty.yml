@@ -1,0 +1,33 @@
+name: RF45 generalized vegetation uncertainty integration
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf45-vegetation-uncertainty.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn geopandas pyproj shapely rasterio requests
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+          gh run download 52950381426 -n rf39b-continuous-fern-results -D archive
+          mv archive/rf39b continuous
+          gh run download 53021049585 -n rf40b2-camera-timing-results -D camera
+      - run: python -u scripts/rf45_vegetation_uncertainty.py
+      - run: cat rf45/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf45-vegetation-uncertainty-results, path: rf45, retention-days: 90, if-no-files-found: error}
