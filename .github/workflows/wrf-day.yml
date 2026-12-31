@@ -1,0 +1,51 @@
+name: 1 km weather model over Kyushu mountains, one job per place and day
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/wrf-day.yml']
+permissions: {contents: read, actions: read, packages: read}
+concurrency: {group: wrf-day, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  IMG: ghcr.io/uomresearchit/wrf-wps:latest
+  GEO: '52883745167'
+  TEST: 'yes'
+  TABLES: ''
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: {m: '${{ steps.a.outputs.m }}'}
+    steps:
+      - id: a
+        run: |
+          gh run download $GEO -n wrf-geo -D geo -R ${{ github.repository }}; python3 - <<'P' >> $GITHUB_OUTPUT
+          import json, os
+          d = json.load(open("geo/days.json")); m = [dict(reg=r, day=x) for x in d for r in ("yaku", "aso", "kiri")]
+          if os.environ["TEST"] == "yes": m = m[:1]
+          print("m=" + json.dumps(dict(include=m)))
+          P
+          cat geo/days.json
+  day:
+    needs: list
+    strategy: {fail-fast: false, max-parallel: 18, matrix: '${{ fromJSON(needs.list.outputs.m) }}'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas xarray "zarr>=3" gcsfs fsspec aiohttp netCDF4; docker pull -q $IMG; gh run download $GEO -n wrf-geo -D geo; mkdir run; cp -r geo/tbl geo/${{ matrix.reg }}/* run/; if [ -n "$TABLES" ]; then gh run download $TABLES -n wrf-tables -D run; fi
+      - name: ERA5
+        run: python -W ignore scripts/wrfkyu.py era ${{ matrix.day }} run; python -W ignore scripts/wrfkyu.py names ${{ matrix.reg }} ${{ matrix.day }} run
+      - name: Model
+        run: |
+          docker run --rm --shm-size=2g -v $PWD/run:/run -w /run $IMG sh -c 'for f in /WRF-run/*; do b=$(basename $f); [ -e /run/$b ] || [ $b = namelist.input ] || ln -s $f /run/$b; done; ulimit -s unlimited; export OMP_NUM_THREADS=1; date; metgrid.exe > m.log 2>&1; tail -3 m.log; ls -la met_em* | head -3; mpirun -np 4 real.exe > r.log 2>&1; tail -3 rsl.error.0000; date; mpirun -np 4 wrf.exe > w.log 2>&1; tail -3 rsl.error.0000; date; grep "Timing for main" rsl.error.0000 | awk "{d[\$(NF-3)]} END{print NR}"; grep -c cfl rsl.error.000*; ls -la'
+          grep "Timing for main" run/rsl.error.0000 | tail -5; grep -i "error\|fatal" -A3 run/rsl.error.0000 | head -20; sudo chown -R $USER run
+      - run: python -W ignore scripts/wrfkyu.py post ${{ matrix.reg }} ${{ matrix.day }} run
+      - uses: actions/upload-artifact@v4
+        with: {name: 'wrf-${{ matrix.reg }}-${{ matrix.day }}', path: wo, retention-days: 90, if-no-files-found: error}
+      - if: env.TEST == 'yes'
+        run: mkdir tab; cp run/*.dat tab/ 2>/dev/null; ls -la tab
+      - if: env.TEST == 'yes'
+        uses: actions/upload-artifact@v4
+        with: {name: wrf-tables, path: tab, retention-days: 90}
