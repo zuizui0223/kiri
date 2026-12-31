@@ -1,0 +1,30 @@
+name: RF31b physical soft-switch attribution
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf31b-soft-switch.yml','scripts/rf31b_soft_switch.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - run: gh run download 52882907027 -n rf31-subgrid-cloud-results -D input
+      - run: python -u scripts/rf31b_soft_switch.py
+      - run: |
+          echo '## RF31b (exploratory diagnostic; locked RF31 supports)' >> "$GITHUB_STEP_SUMMARY"
+          cat rf31b/panel_mae_pp.csv >> "$GITHUB_STEP_SUMMARY"
+          cat rf31b/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf31b-soft-switch-results, path: rf31b, retention-days: 90, if-no-files-found: error}
