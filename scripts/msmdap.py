@@ -7,7 +7,7 @@ ROOT = "http://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/netcdf/"; SES =
 def fetch(url, rng, tries=5):
     for i in range(tries):
         try:
-            r = SES.get(url, headers={"Range": "bytes=" + rng}, timeout=90)
+            r = SES.get(url, headers={"Range": "bytes=" + rng}, timeout=240)
             if r.status_code == 404: return None
             if r.status_code != 206: raise RuntimeError("status %d" % r.status_code)
             return r
@@ -54,12 +54,14 @@ def rows(path, V, rec, name, lead, i0, i1):
 
 
 def probe():
+    import glob, pandas as pd
+    D = pd.concat([pd.read_pickle(sorted(glob.glob(f, recursive=True))[0])[["cam", "t0"]] for f in ("r14/**/ten.pkl", "r25/**/new.pkl", "r27/**/new.pkl")]); D["d"] = D.t0.dt.normalize(); D = D[D.t0.dt.hour.isin([9, 12, 15])]; print("OUT days in all", D.d.nunique(), str(D.d.min())[:10], str(D.d.max())[:10]); print(D.groupby([D.d.dt.year, "cam"]).d.nunique().unstack().fillna(0).astype(int).to_string())
     for p in ("MSM-P/2011/0715.nc", "MSM-S/2011/0715.nc", "MSM-S/r1h/2011/0715.nc"):
         h = head(p)
         if h is None: print("OUT none", p); continue
         for k, v in h[0].items(): print("OUT", p, k, v)
         print("OUT record", h[1])
-    for y in (2006, 2008, 2011, 2014, 2016, 2018, 2021, 2024, 2026):
+    for y in (2012, 2018, 2026):
         t = time.time(); p, s = f"MSM-P/{y}/0715.nc", f"MSM-S/{y}/0715.nc"; H, S = head(p), head(s)
         if H is None or S is None: print("OUT", y, "missing", H is None, S is None); continue
         f = lambda n, l: rows(p, *H, n, [(a, l) for a in range(8)], 172, 174)[:, 1, 84]; g = lambda n: rows(s, *S, n, [(a,) for a in range(24)], 345, 347)[:, 1, 168]; r = lambda v, k=1: np.round(v, k).tolist()  # noqa: E731

@@ -3,16 +3,16 @@ on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
     paths: ['.github/workflows/msm-archive-probe.yml']
-permissions: {contents: read}
+permissions: {contents: read, actions: read}
+env:
+  GH_TOKEN: '${{ github.token }}'
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
-      - run: |
-          set +e
-          W='OUT %{http_code} bytes %{size_download} connect %{time_connect} total %{time_total}\n'; N=http://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/netcdf
-          curl -s -m 60 -o r.txt -w "$W" $N/README; head -40 r.txt | sed 's/^/OUT R /'
-          curl -s -m 90 -o a -w "$W" -r 0-2000 $N/MSM-P/2016/0715.nc
-          exit 0
-# 11:41
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27
+      - run: python -u -W ignore scripts/msmdap.py probe
