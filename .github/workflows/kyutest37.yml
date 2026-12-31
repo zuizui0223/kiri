@@ -1,0 +1,29 @@
+name: Kuju historical and partial day external validation of the saved Kyushu map
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyutest37.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: kyutest37, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio scipy pyproj matplotlib
+      - run: |
+          gh run download 52881216707 -n kyumap37 -D map37
+          gh run download 52756848164 -n kyugrid30 -D gr
+          gh run download 52759818870 -n kujucrop32 -D crop32
+          gh run download 52711189914 -n realfog14-ten -D r14
+          for n in 58 59 60; do gh run download 52878471083 -n kyucrop35-$n -D crop35; done
+      - run: python -u scripts/kyutest37.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyutest37, path: test37, retention-days: 90, if-no-files-found: error}
