@@ -1,0 +1,29 @@
+name: RF46 lichen hydration trait source and Japanese coverage
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf46-lichen-hydration-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn geopandas pyproj rasterio requests
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+      - run: python -u scripts/rf46_lichen_hydration_source.py
+      - run: cat rf46/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf46-lichen-hydration-results, path: rf46, retention-days: 90, if-no-files-found: error}
