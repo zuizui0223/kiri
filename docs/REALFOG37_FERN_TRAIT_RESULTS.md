@@ -28,3 +28,19 @@ Lower NLL is better. On the primary filmy regional split, all timing vs annual N
 RF37B source audit [52942537683](https://github.com/zuizui0223/kiri/actions/runs/52942537683) successfully downloaded and checked Nitta et al. 2021 (doi [10.1007/s10265-021-01318-z](https://doi.org/10.1007/s10265-021-01318-z), data [10.6084/m9.figshare.14184572](https://doi.org/10.6084/m9.figshare.14184572)). The physiology study is on Moorea, French Polynesia. Seven exact species labels match the Japanese trait table in both raw drying and light-response files: Callistopteris apiifolia, Crepidomanes bipunctatum, C. humile, C. kurzii, Didymoglossum tahitense, Hymenophyllum polyanthos, Vandenboschia maxima. This is label overlap before life-stage/treatment restrictions, not proof of cross-population trait equivalence. RF37C [52942783192](https://github.com/zuizui0223/kiri/actions/runs/52942783192) explicitly tests sporophyte-only physiological transfer and reports insufficiency rather than imputing unknown data.
 
 Results: [RF37 workflow 52942363562](https://github.com/zuizui0223/kiri/actions/runs/52942363562). The artifact contains scores, coefficients and taxon-level aggregated scores only.
+
+## RF37C measured physiology pilot — completed, not enough Japanese mountain comparisons
+
+The source measurements were successfully processed, using sporophytes only, two days at magnesium nitrate (-86 MPa), 48 h after rewetting, with Fv/Fm recovery expressed relative to the pre-drying value; author-flagged light-curve outliers excluded. Observed maximum ETR is an empirical light-curve statistic, not net carbon fixation. All seven exact Japanese labels had at least three measurements for both metrics.
+
+| Taxon | Mean Fv/Fm recovery ratio | Recovery n | Japanese 20-km recorded grids (all elevations) |
+|---|---:|---:|---:|
+| Callistopteris apiifolia | 0.279 | 8 | 4 |
+| Crepidomanes bipunctatum | 0.975 | 11 | 3 |
+| C. humile | 0.883 | 8 | 4 |
+| C. kurzii | 0.749 | 8 | 4 |
+| Didymoglossum tahitense | 1.048 | 8 | 15 |
+| Hymenophyllum polyanthos | 0.919 | 16 | 266 |
+| Vandenboschia maxima | 0.053 | 8 | 7 |
+
+A ratio above 1 means measured post-treatment Fv/Fm exceeded the pre-treatment measurement; it is not a survival probability. In Japan, six of seven have only 3–15 occurrence grids at all elevations; the mountain-rich matched-choice panel fell below 100 usable choices. The software therefore made no comparative physiology-model performance claim. No imputation, transfer of unmeasured species physiology, or product modification. Next: obtain Japanese populations' measurements, broader fern physiological data (including outside Hymenophyllaceae), and paired high-resolution leaf-wetness time series. See [RF37C run 52942783192](https://github.com/zuizui0223/kiri/actions/runs/52942783192).
