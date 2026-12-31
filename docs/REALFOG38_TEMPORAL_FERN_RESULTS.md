@@ -26,3 +26,34 @@ The model-generated fog sequence clusters in time; matching total frequency is n
 - RF38: https://github.com/zuizui0223/kiri/actions/runs/52945875238
 - RF38C: https://github.com/zuizui0223/kiri/actions/runs/52946546323
 - RF38B anatomy: Hanba et al. (2023), DOI 10.1093/aob/mcad025, 66 naturally collected fern taxa; direct leaf anatomy (not desiccation resistance). Source acquisition attempted independently. RF37C physiological data remain limited to seven exact-name taxa measured on Moorea, with insufficient mountain choice support for reliable physiology-specific transfer.
+
+
+## RF38 and RF38C completed results (2026-12-31)
+
+Both workflows succeeded. Same 251 regional grids, 753 elevation strata, 448 ERA5 times, 10,342 choices, 343 taxa. Average reconstructed fog frequency 12.4347% versus 12.4320% weighted stratum target (unweighted regional average shown), maximum per-stratum frequency discrepancy 0.5301 percentage points due to rounding. RF38C audited 196 tied hour bins; random tie-breaking changed 232 of 337,344 time-by-stratum slots, assigned zero-score slots 0 of 41,965 assigned fog slots. Mean reconstructed fog contact fraction 77.12% (cloud-contact rank is not observed fog).
+
+| RF38C exposure metric, unweighted mean of 251 regions | Chronological | Matched shuffled |
+|---|---:|---:|
+| Potential wetness-weighted daylight | 0.35189 | 0.37287 |
+| Fraction after >=24 h under dry-state threshold | 0.20779 | 0.15766 |
+| Fraction after >=48 h under dry-state threshold | 0.08055 | 0.05384 |
+| Elapsed dry-state time (h) | 12.379 | 9.691 |
+
+These are modeled state metrics; not actual leaf dehydration or carbon. Clustering increases dry-state duration and reduces daylight wetting opportunity at equivalent fog amount and sampled rain coincidence.
+
+| RF38C split / panel | Static RF37 | Weather-only | Shuffle | Chronology |
+|---|---:|---:|---:|---:|
+| Region, all | 1.14067 | 1.14432 | 1.14942 | 1.14601 |
+| Region, filmy | 1.02775 | 1.03123 | 1.04421 | 1.03732 |
+| Genus, all | 1.14250 | 1.14258 | 1.14278 | 1.14305 |
+| Genus, filmy | 1.03246 | 1.04090 | 1.04559 | 1.04501 |
+| Joint, all | 1.15366 | 1.15835 | 1.16397 | 1.16054 |
+| Joint, filmy | 1.03720 | 1.04275 | 1.05600 | 1.04994 |
+
+Lower NLL is better. Region all: chronology vs shuffle delta -0.00341 (group bootstrap interval -0.00591, -0.00080). Joint all: -0.00343 (-0.00603,-0.00069). Region filmy: -0.00689 (-0.01378,+0.00022). Joint filmy: -0.00607 (-0.01200,+0.00074). Genus-only increments not supported. The chronology-minus-shuffle increment arm did not improve on shuffle. Chronology beat shuffle for selected splits but **did not beat the simpler static RF37 model on any primary split**. Drying-rate sensitivities in RF38 (0.5 and 2) similarly failed to improve on static. No biological or meteorological basis for a national release correction; retain v1.2.
+
+Main artifacts: [RF38](https://github.com/zuizui0223/kiri/actions/runs/52945875238/artifacts/18321917916), [RF38C](https://github.com/zuizui0223/kiri/actions/runs/52946546323/artifacts/18321298829).
+
+## RF38B anatomy source completed
+
+Publisher supplement acquired after alternate PMC retrieval failed. Hanba et al. DOI [10.1093/aob/mcad025](https://doi.org/10.1093/aob/mcad025), 66 rows in sample-description and 66 measured-anatomy rows joined by source ID. 45 exact-name matches to the Japanese trait compilation, 41 represented in the RF37 mountain-choice panel with 1,621 choices (including two filmy taxa). Four directly measured traits of interest: cell wall thickness, mesophyll thickness, porosity, chloroplast surface area facing intercellular air spaces. No direct desiccation tolerance claimed. [RF38B successful run](https://github.com/zuizui0223/kiri/actions/runs/52946633614). [RF38D model](https://github.com/zuizui0223/kiri/actions/runs/52947066126) tests whether these measured anatomy traits improve the same RF38C chronology-versus-shuffle comparison, controlling for published divergence-time proxy and original morphology. No synonym imputation.
