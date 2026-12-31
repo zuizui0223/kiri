@@ -3,18 +3,20 @@ on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
     paths: ['.github/workflows/wrf-try.yml']
-permissions: {contents: read}
+permissions: {contents: read, actions: read, packages: read}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  IMG: ghcr.io/uomresearchit/wrf-wps:latest
 jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas xarray "zarr>=3" gcsfs fsspec aiohttp; docker pull -q $IMG; gh run download 52883745167 -n wrf-geo -D geo; mkdir run; cp -r geo/tbl geo/yaku/* run/; python -W ignore scripts/wrfkyu.py era 2024-05-31 run; python -W ignore scripts/wrfkyu.py names yaku 2024-05-31 run
       - run: |
           set +e
-          nproc; free -g | head -2; df -h / /mnt | sed 's/^/OUT /'; lscpu | grep "Model name\|Thread" | sed 's/^/OUT /'
-          curl -s -m 30 -o /dev/null -w 'OUT archive connect %{time_connect} code %{http_code} total %{time_total}\n' http://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/netcdf/README
-          for i in ghcr.io/uomresearchit/wrf-wps:latest dtcenter/wps_wrf:latest; do echo "OUT pull $i"; time docker pull -q $i 2>&1 | tail -2 | sed 's/^/OUT /'; docker image inspect $i --format 'OUT {{.Size}} {{.Config.User}} {{.Config.WorkingDir}} {{.Config.Entrypoint}} {{.Config.Cmd}} {{.Config.Env}}' 2>&1 | cut -c1-900; done
-          docker run --rm --entrypoint sh ghcr.io/uomresearchit/wrf-wps:latest -c 'find / -name "wrf.exe" -o -name "real.exe" -o -name "metgrid.exe" -o -name "geogrid.exe" -o -name "GEOGRID.TBL*" -o -name "METGRID.TBL*" -o -name "namelist.input" -o -name mpirun 2>/dev/null | grep -v proc; ls -la /; cat /etc/os-release | head -3' 2>&1 | sed 's/^/OUT U /' | head -60
-          docker run --rm --entrypoint sh dtcenter/wps_wrf:latest -c 'find / -name "wrf.exe" -o -name "real.exe" -o -name "metgrid.exe" -o -name "geogrid.exe" -o -name mpirun 2>/dev/null | grep -v proc' 2>&1 | sed 's/^/OUT D /' | head -20
-          for f in topo_gmted2010_30s modis_landuse_20class_30s_with_lakes soiltype_top_30s soiltype_bot_30s greenfrac_fpar_modis albedo_modis maxsnowalb_modis soiltemp_1deg lai_modis_10m geog_low_res_mandatory geog_high_res_mandatory; do printf "OUT $f "; curl -sIL -m 20 https://www2.mmm.ucar.edu/wrf/src/wps_files/$f.tar.bz2 | tr -d '\r' | awk 'tolower($1)~/^(http|content-length)/{printf "%s %s ",$1,$2}'; curl -sIL -m 20 https://www2.mmm.ucar.edu/wrf/src/wps_files/$f.tar.gz | tr -d '\r' | awk 'tolower($1)~/^(http|content-length)/{printf "| gz %s %s ",$1,$2}'; echo; done
+          docker run --rm -v $PWD/run:/run -w /run $IMG sh -c 'ls /WPS-run/util/*.exe /WPS-run/util/src/*.exe; head -c 200 ERA:2024-05-30_12 | od -A d -t x1 | head; /WPS-run/util/rd_intermediate.exe ERA:2024-05-30_12 2>&1 | head -30; metgrid.exe >/dev/null 2>&1; grep -v "INFORM" metgrid.log | head; mkdir -p /w; cp -r /run/tbl /run/*.nc /run/namelist.wps /w/; cd /w; for f in /run/ERA:*; do cp $f .; b=$(basename $f | tr : _); cp $f $b; cp $f $(basename $f):00:00; cp $f ${b}_00_00; done; ls; metgrid.exe 2>&1 | head -12; grep -v INFORM metgrid.log | head; ls met_em*; strings /WPS-run/metgrid/src/metgrid.exe | grep -i "open file\|colon" | head; grep -n "conv\|FFLAGS\|FNGFLAGS" /WPS-run/configure.wps'
           exit 0
