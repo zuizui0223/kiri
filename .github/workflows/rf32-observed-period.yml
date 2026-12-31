@@ -1,0 +1,78 @@
+name: RF32 observed-period all-season contact gate
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf32-observed-period.yml','scripts/rf32_observed_period.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio scikit-learn==1.7.2
+      - run: python scripts/rf32_observed_period.py selftest
+      - name: Read immutable v1.2 and RF31/RF31b artifacts
+        run: |
+          gh run download 52882907027 -n rf31-subgrid-cloud-results -D input
+          gh run download 52882907027 -n rf31-prepared -D geom
+          gh run download 52883755658 -n rf31b-soft-switch-results -D previous
+          gh run download 52479625523 -n fog6land -D land
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          gh release download realfog-japan-v1.1 -p 'realfog-japan-v1.1.zip' -D zip11
+          mkdir v12 v11
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+          unzip -q zip11/realfog-japan-v1.1.zip -d v11
+      - run: python -u scripts/rf32_observed_period.py prepare
+      - uses: actions/upload-artifact@v4
+        with: {name: rf32-prepared, path: rf32, retention-days: 90, if-no-files-found: error}
+  weather:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2 joblib xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf32-prepared, path: prep}
+      - run: gh run download 52466712409 -n realfog-fit3 -D frozen
+      - run: python -u scripts/rf32_observed_period.py weather ${{ matrix.part }} 32
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf32-weather-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  evaluate:
+    needs: [prepare,weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - uses: actions/download-artifact@v4
+        with: {name: rf32-prepared, path: prep}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf32-weather-*', path: allwx}
+      - run: python -u scripts/rf32_observed_period.py score
+      - run: |
+          echo '## RF32 period-aligned external checks (release unchanged)' >> "$GITHUB_STEP_SUMMARY"
+          cat rf32/primary_scores.csv >> "$GITHUB_STEP_SUMMARY"
+          cat rf32/akagi_annual_error.csv >> "$GITHUB_STEP_SUMMARY"
+          cat rf32/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf32-observed-period-results, path: rf32, retention-days: 90, if-no-files-found: error}
