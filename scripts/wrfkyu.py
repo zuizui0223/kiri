@@ -93,4 +93,34 @@ def post(reg, day, d="."):
     np.savez_compressed(f"wo/{reg}_{day}.npz", **O)
 
 
+def sim(dom=3):
+    """Share of the slope inside cloud in the model, for each photographed band and hour."""
+    import stage25 as s5
+    O = []
+    for f in sorted(glob.glob("wz/**/*.npz", recursive=True)):
+        reg, day = Path(f).stem.split("_"); a = np.load(f); n = CAM[reg]; y, x, R = s5.centre(n); km = np.hypot((a[f"la{dom}"] - y) * 111200, (a[f"lo{dom}"] - x) * 111320 * np.cos(np.radians(y))); k = km <= max(R, 700 * (dom == 3) + 2200 * (dom == 2)); h = a[f"h{dom}"][k]; q = a[f"q{dom}"].astype(float); t = pd.DatetimeIndex(a[f"t{dom}"]) + pd.Timedelta("9h"); inc = np.maximum(q[0] >= .016, q[2] * (q[1] >= .016))[:, :, k]
+        for zz in np.arange(625, 1976, 50.):
+            w = np.exp(-.5 * ((h - zz) / 100) ** 2)
+            if w.max() < .05: continue
+            w /= w.sum(); i = int(np.argmin(abs(ZH - zz))); v = inc[:, i] @ w; rh = None
+            for hr in (9, 12, 15): m = abs((t - (pd.Timestamp(day) + pd.Timedelta(hours=hr))).total_seconds()) <= 1800; O.append(dict(cam=n, h=zz, t0=pd.Timestamp(day) + pd.Timedelta(hours=hr), wrf=float(v[m].mean()), cells=int((w > .02).sum())))
+    return pd.DataFrame(O)
+
+
+def test():
+    """S1-S4 of docs/REALFOG28_PLAN.md."""
+    import realfog10 as r10, stage25 as s5
+    P = pd.read_pickle(G1("r14/**/ten.pkl")); P = P[P.cam.isin(CAM.values())].drop(columns=[c for c in ("wrf", "wrf3") if c in P]); D = P.merge(sim(3), on=["cam", "h", "t0"]).merge(sim(2)[["cam", "h", "t0", "wrf"]].rename(columns=dict(wrf="wrf3")), on=["cam", "h", "t0"], how="left"); D["wrf3"] = D.wrf3.fillna(D.wrf); D.to_pickle("wo/rows.pkl") if Path("wo").mkdir(exist_ok=True) is None else None; print("OUT days", D.t0.dt.normalize().nunique(), "photographs", D.groupby("cam").t.nunique().to_dict(), "bands", {int(k): [float(g.h.min()), float(g.h.max())] for k, g in D.groupby("cam")}, "cells in a band", D.groupby("cam").cells.median().to_dict()); R = {}
+    def one(d, k):
+        T = r10.table(d, k); T["error"] = (abs(T.topM - T["top"]) + abs(T.midM - T["mid"])) / 2; T["rise"], T["riseM"] = T.h15 - T.h9, T.h15M - T.h9M; T["rise_error"] = abs(T.riseM - T.rise); return T
+    for k in ("v11", "wrf", "wrf3"): R[k] = one(D, k); print("OUT", k, "error %.1f, afternoon %.1f, AUC %.3f" % (R[k].error.mean(), R[k].rise_error.mean(), R[k].auc.mean())); print(R[k].round(2).to_string())
+    a, b = R["v11"], R["wrf"]; S = dict(S1=bool(b.error.mean() <= .8 * a.error.mean()), S2=bool(b.error["Yakushima"] <= .5 * a.error["Yakushima"]), S3=bool(b.rise_error.mean() < a.rise_error.mean()), S4=bool(b.auc.mean() >= a.auc.mean() - .03)); print("OUT", S, "go on", bool(S["S1"] + S["S2"] + S["S3"] >= 2 and S["S4"]))
+    G = {k: v for k, v in D.groupby(D.t0.dt.normalize())}; K = list(G); r = np.random.default_rng(3); B = []
+    for _ in range(300):
+        d = pd.concat([G[K[i]] for i in r.integers(0, len(K), len(K))])
+        try: x, y = one(d, "v11"), one(d, "wrf"); B.append((y.error.mean() - x.error.mean(), y.error["Yakushima"] - x.error["Yakushima"], y.rise_error.mean() - x.rise_error.mean(), y.auc.mean() - x.auc.mean()))
+        except Exception: continue  # noqa: BLE001
+    print("OUT difference 1 km model minus v1.1, 95 % (days drawn): error, Yakushima, afternoon, AUC", np.nanquantile(np.array(B), [.025, .5, .975], axis=0).round(2).T.tolist(), len(B)); print("OUT by hour (%)"); print((100 * D.groupby(["cam", D.t0.dt.hour])[["seen", "v11", "wrf", "wrf3"]].mean()).round(0).to_string()); print("OUT by day: share seen, v1.1, 1 km"); print((100 * D.groupby(["cam", D.t0.dt.normalize()])[["seen", "v11", "wrf"]].mean()).round(0).unstack(0).to_string())
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
