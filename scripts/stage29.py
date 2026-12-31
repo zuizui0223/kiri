@@ -77,4 +77,44 @@ def test():
         d = pd.concat(o); d = d[d.t0.dt.month.between(5, 10) & d.cam.isin(NEAR)]; print("OUT", tag, "| error v1.1 %.2f new %.2f" % (one(d, "v11").error.mean(), one(d, "new").error.mean()), "| signed", (100 * (d.groupby("cam").new.mean() - d.groupby("cam").seen.mean())).round(1).to_dict())
 
 
+def grid(a, G, Z):
+    """The seven variables at every pixel of Kyushu for the three hours of one day."""
+    _, la1, lo0, _ = md.BOX["K"]; y, x = (round((47.6 - la1) / .1) * -.1 + 47.6 - G.la.to_numpy()) / .1, (G.lo.to_numpy() - 120) / .125 - round((lo0 - 120) / .125); i, j = y.astype(int), x.astype(int); fy, fx = y - i, x - j; b = lambda v: v[..., i, j] * (1 - fy) * (1 - fx) + v[..., i, j + 1] * (1 - fy) * fx + v[..., i + 1, j] * fy * (1 - fx) + v[..., i + 1, j + 1] * fy * fx; r, c = np.round((47.6 - G.la.to_numpy()) / .05).astype(int) - int(round((47.6 - la1) / .05)), np.round((G.lo.to_numpy() - 120) / .0625).astype(int) - int(round((lo0 - 120) / .0625)); zs = Z[np.round((G.la.to_numpy() - 22.4) / .05).astype(int), np.round((G.lo.to_numpy() - 120) / .0625).astype(int)]; z = G.z.to_numpy(float); H, R = b(a["K_z"]), b(a["K_rh"]); f = {k: a["K_" + k][:, r, c] for k in ("t", "h", "u", "v", "low", "r")}  # noqa: E731
+    def at(v):
+        o = np.empty((3, len(z)))
+        for t in range(3): k = np.clip((H[t] <= v[None]).sum(0) - 1, 0, H.shape[1] - 2); q = np.arange(len(z)); h0, h1 = H[t][k, q], H[t][k + 1, q]; w = np.clip((v - h0) / (h1 - h0), 0, 1); o[t] = R[t][k, q] * (1 - w) + R[t][k + 1, q] * w
+        return o
+    T, h = f["t"] - 273.15, np.clip(f["h"], 1, 100); q = np.log(h / 100) + 17.625 * T / (243.04 + T); Td = 243.04 * q / (17.625 - q); return np.stack([at(z), at(z - 300), at(z + 500), np.clip((zs + 125 * (T - Td) - z) / 1000, -3, 3), f["low"] / 100, np.log1p(np.maximum(f["r"], 0)), np.hypot(f["u"], f["v"])], -1)
+
+
+def pixels():
+    import kyufog as kf
+    G = pd.read_pickle(G1("land*/**/jp.pkl")); b, B = kf.BOX, md.BOX["K"]; return G[(G.la > max(b[0], B[0])) & (G.la < min(b[1], B[1] - .05)) & (G.lo > max(b[2], B[2])) & (G.lo < min(b[3], B[3] - .1)) & (G.z >= 600)].reset_index(drop=True)
+
+
+def maps():
+    """Share of hours in cloud on the days of the photographs, full formula and each Kyushu slope left out; and the formula hour by hour at the two stations."""
+    B = pd.read_pickle(G1("m9/**/rows.pkl")); T_ = B[B.cam != 1058]; ML = {0: learner(T_, F7), **{n: learner(T_[T_.cam != n], F7) for n in (60, 58, 59, 101)}}; G, Z = pixels(), surface(); print("OUT pixels", len(G)); F = sorted(glob.glob("ma/**/*.npz", recursive=True)); S, N = np.zeros((5, 2, 3, len(G))), np.zeros((2, 3), int); st = pd.concat([pd.read_pickle(G1("p6/**/st.pkl")), pd.read_pickle(G1("p5/**/st.pkl"))]).drop_duplicates("s"); st = st[st.s.isin(["47821099999", "47818099999"])].reset_index(drop=True); g2 = pd.DataFrame(dict(la=st.lat, lo=st.lon, z=st.e)); Q = []
+    for f in F:
+        d = pd.Timestamp(Path(f).stem); a = np.load(f); h = int(5 <= d.month <= 10); X = grid(a, G, Z).reshape(-1, 7); N[h] += 1
+        for m, M in enumerate(ML.values()): S[m, h] += M.predict_proba(X)[:, 1].reshape(3, -1)
+        p = ML[0].predict_proba(grid(a, g2, Z).reshape(-1, 7))[:, 1].reshape(3, -1); Q += [dict(s=st.s[k], t=d + pd.Timedelta(hours=hr - 9), hr=hr, half=h, new=p[t, k]) for t, hr in enumerate((9, 12, 15)) for k in range(len(st))]
+    Path("k29").mkdir(exist_ok=True); np.savez_compressed("k29/loo.npz", f=S / N[None, :, :, None], n=N, model=list(ML), la=G.la, lo=G.lo, z=G.z); print("OUT days by half-year", N[:, 0].tolist(), "mean of the formula (%)", (100 * S[0].mean(-1) / N).round(1).tolist())
+    from sklearn.metrics import roc_auc_score as auc
+    ob = pd.concat([pd.read_pickle(G1("t5/**/new.pkl"))[["s", "t", "any"]], pd.read_pickle(G1("f6/**/any_pred.pkl"))[["s", "t", "any"]]]).drop_duplicates(["s", "t"]); Q = pd.DataFrame(Q); Q["t"] = Q.t.astype("datetime64[ns]"); ob["t"] = pd.to_datetime(ob.t).astype("datetime64[ns]"); q = Q.merge(ob, on=["s", "t"]).merge(st[["s", "name", "e"]], on="s"); print("OUT stations at the same hours", len(q)); q.to_pickle("k29/stations.pkl")
+    if len(q): print(q.groupby(["name", "half"]).apply(lambda g: pd.Series(dict(n=len(g), obs=100 * g["any"].mean(), new=100 * g.new.mean(), auc=auc(g["any"], g.new) if g["any"].nunique() > 1 else np.nan))).round(2).to_string())
+
+
+def v11(part, n):
+    """RealFog v1.1 at the same pixels, days and hours."""
+    import realfog6 as r6, shutil
+    G = pixels(); shutil.rmtree("land"); Path("land").mkdir(); G.to_pickle("land/jp.pkl"); print("OUT pixels", len(G)); D = list(md.photodays()); r6.mapslots = lambda per=1: [d + pd.Timedelta(hours=h - 9) for d in D for h in (9, 12, 15)]; r6.natmap(part, n, "c")
+
+
+def subset():
+    """The pixels of v11() for kyufog.improve."""
+    import shutil
+    G = pixels(); [shutil.rmtree(d) for d in glob.glob("land*")]; Path("landk").mkdir(); G.to_pickle("landk/jp.pkl"); print("OUT pixels", len(G))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
