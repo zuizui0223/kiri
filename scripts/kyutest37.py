@@ -3,6 +3,10 @@ import pandas as pd,numpy as np,rasterio as rio
 from pathlib import Path
 out=Path('test37')
 out.mkdir(exist_ok=True)
+from pyproj import Transformer
+inv=Transformer.from_crs(32652,4326,always_xy=True)
+ref=pd.read_csv('ref36/predictions.csv').query("model=='M0_v12'")
+cross=[]
 names=['Aso','Kirishima','Yakushima','Kuju']
 with rio.open('map37/kyushu37.tif') as ds:
     data=ds.read()
@@ -30,6 +34,13 @@ for k,site in enumerate(names,1):
     take=(maps[0]!=-9999)&(maps[4]==k)
     cells=u[take]
     h=p['h'].ravel()[cells]
+    with rio.open(next(Path('v12').rglob('*_fog_by_hour_may-oct.tif'))) as src:
+        lon,lat=inv.transform(*rio.transform.xy(T,top+cells//201,left+cells%201))
+        direct=np.array([x.mean()*.0001 for x in src.sample(zip(lon,lat),indexes=[4,5,6])])
+    err=max(abs(direct-maps[1,take]))
+    assert err<1e-7
+    prev=ref[ref.site==site].set_index('cell').pred.reindex(cells).to_numpy()
+    cross.append([site,len(cells),err,np.isfinite(prev).sum(),sum(abs(direct-prev)>1e-7)])
     band=h//50
     dates=pd.DatetimeIndex(p['t']).floor('h')
     assert dates.is_unique
@@ -66,6 +77,7 @@ def save(a,columns,name):
     t=pd.DataFrame(a,columns=columns.split())
     t.to_csv(out/(name+'.csv'),index=False)
     return t
+save(cross,'site cells max_direct_error stage36_overlap stage36_changed','crosscheck')
 save(pred,'site period model cell height dsm obs pred','predictions')
 save(coverage,'site period candidate used frames days n9 n12 n15','coverage')
 s=save(scores,'site period scope model cells pairs mae_pp rank_pct gap_pp bias_pp','scores')
