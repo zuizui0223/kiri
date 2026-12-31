@@ -1,0 +1,30 @@
+name: RF40C filmy fern fog increment attribution
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf40c-filmy-attribution.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52950381426 -n rf39b-continuous-fern-results -D archive
+          mv archive/rf39b continuous
+      - run: python -u scripts/rf40c_filmy_attribution.py
+      - run: cat rf40c/decision.json rf40c/scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf40c-filmy-attribution-results, path: rf40c, retention-days: 90, if-no-files-found: error}
