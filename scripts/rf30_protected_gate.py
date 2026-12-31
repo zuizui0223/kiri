@@ -71,7 +71,7 @@ def prepare():
     for d in ("p6","p5","p2"):
         x=pd.read_pickle(r.one(d+"/**/st.pkl"))
         if "s" not in x:x=x.reset_index()
-        prior.append(x[["s","lat","lon"]])
+        prior.append(x[["s","lat","lon","e"]])
     P=pd.concat(prior,ignore_index=True).drop_duplicates("s")
     P.to_csv(OUT/"prior_stations.csv",index=False)
     old=F[["lat","lon","site"]].drop_duplicates()
@@ -85,10 +85,12 @@ def prepare():
     for n,z in enumerate(I.itertuples(index=False)):
         near=km(G.la,G.lo,z.lat,z.lon); idx=np.flatnonzero((near<=.75)&(abs(G.z-z.e)<=100))
         pk=km(P.lat,P.lon,z.lat,z.lon); ck=km(old.lat,old.lon,z.lat,z.lon)
+        mountain=P.e>=600
+        pm=float(np.nanmin(pk[mountain])) if mountain.any() else float("inf")
         prev=str(z.s) in set(P.s.astype(str)) or str(z.s)[:5] in set(P.s.astype(str).str[:5])
         # Any prior observation mountain inside 30 km is not novel; stricter
         # RF28 75 km buffer for camera regions (incl. Tateyama).
-        reason=("prior_station_id" if prev else "prior_station_30km" if np.nanmin(pk)<30 else
+        reason=("prior_station_id" if prev else "prior_station_3km" if np.nanmin(pk)<3 else "prior_mountain_station_30km" if pm<30 else
                 "prior_camera_75km" if ck.min()<75 else "no_matched_cell" if not len(idx) else "candidate")
         if len(idx):
             i=idx[np.argmin(near[idx]+abs(G.z.to_numpy()[idx]-z.e)/100)]
@@ -96,7 +98,7 @@ def prepare():
         else:i=None
         row=dict(s=z.s,name=str(I.loc[I.s==z.s,"STATION NAME"].iloc[0]),lat=z.lat,lon=z.lon,e=z.e,
                  begin=z.BEGIN,end=z.END,reason=reason,distance_prior_station_km=float(np.nanmin(pk)),
-                 distance_prior_camera_km=float(ck.min()))
+                 distance_prior_camera_km=float(ck.min()),distance_prior_mountain_station_km=pm)
         X.append(row)
         if reason!="candidate":continue
         # Download all overlapping normal years; no selection on fog frequency.
@@ -109,6 +111,7 @@ def prepare():
         for col in ["LATITUDE","LONGITUDE","ELEVATION"]:d[col]=pd.to_numeric(d[col],errors="coerce")
         valid=(km(d.LATITUDE,d.LONGITUDE,z.lat,z.lon)<=1)&(abs(d.ELEVATION-z.e)<=100)
         d=d[d.vis.notna()&valid].copy()
+        if not len(d):row["reason"]="no_valid_visibility_at_site";continue
         d["jst"]=d.t+pd.Timedelta(hours=9);d["hr"]=d.jst.dt.hour;d["mon"]=d.jst.dt.month;d["year"]=d.jst.dt.year
         d=d[d.hr.isin(HOURS)&d.mon.between(5,10)].copy()
         # Same snow exclusion as historical RealFog station validation.
@@ -116,6 +119,7 @@ def prepare():
         snow=ww.isin([36,37,38,39])|ww.between(70,79)|ww.between(83,88)|aw.between(70,78)|aw.between(85,87)
         d=d[~snow].copy(); d=d[d.groupby("t").vis.transform("nunique")==1].drop_duplicates("t")
         d["seen"]=(d.vis<1000).astype(float)
+        d.assign(station_name=row["name"]).to_csv(OUT/(str(z.s)+"-screened.csv.gz"),index=False)
         C=d.groupby(["mon","hr"]).agg(n=("seen","size"),years=("year","nunique"),seen=("seen","mean"))
         row["valid_reports"]=len(d);row["coverage_groups"]=len(C)
         if len(C)!=18 or C.n.min()<50 or C.years.min()<3:
@@ -153,6 +157,24 @@ def prepare():
     ]).to_csv(OUT/"published_observation_registry.csv",index=False)
     print("MASK",pd.read_csv(OUT/"mask_counts.csv").to_string(index=False))
     print("NEW STATIONS",pd.DataFrame(X).to_string(index=False))
+    # Official in situ archives that may hold observations absent from ISD.
+    # Two date probes per station, not counted as a climatological validation.
+    # Capture visibility-column availability without substituting RH or weather codes.
+    J=[]
+    for site,prec,block in [("Fujisan",50,47639),("Tsukubasan",40,47627)]:
+        for y in (1995,2000):
+            url=f"https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no={prec}&block_no={block}&year={y}&month=7&day=15&view="
+            rec=dict(site=site,year=y,url=url)
+            try:
+                resp=requests.get(url,timeout=30);rec["status"]=resp.status_code
+                resp.raise_for_status();rec["visibility_column"]="視程" in resp.text
+                if rec["visibility_column"]:
+                    # Only source trace and public table bytes, no inferred visibility.
+                    (OUT/f"jma-{site}-{y}.html").write_text(resp.text)
+            except requests.RequestException as exc:rec["error"]=str(exc)[:150]
+            J.append(rec)
+    pd.DataFrame(J).to_csv(OUT/"jma_visibility_probe.csv",index=False)
+    print("JMA PROBES",pd.DataFrame(J).to_string(index=False))
     print("NOVEL ACCEPTED",len(geometry)//3)
 
 def shifts(train,test,cols):
