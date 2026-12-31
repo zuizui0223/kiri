@@ -1,0 +1,24 @@
+name: Kyushu fixed regional elevation means and later visibility
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyuband41.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas
+      - run: |
+          gh run download 52887264177 -n kyuredis40 -D redis40
+          gh run download 52550295641 -n realfog-g9 -D g9
+          gh run download 52651572191 -n later-visibility -D later
+      - run: python -u scripts/kyuband41.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyuband41, path: band41, if-no-files-found: error}
