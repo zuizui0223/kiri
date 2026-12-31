@@ -1,0 +1,52 @@
+name: Kyushu moved by the difference of 2011-2026
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stage29-maps.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: stage29-maps, cancel-in-progress: true}
+env:
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 omfiles satpy pyresample shapely fsspec aiohttp xarray "zarr>=3" gcsfs'
+  GH_TOKEN: '${{ github.token }}'
+  FIT: '52897539605'
+jobs:
+  v11:
+    strategy: {fail-fast: false, max-parallel: 4, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: mkdir frozen; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52478794484 -n realfog-dry -D frozen; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52479625523 -n fog6land -D land; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27; gh run download 52712642254 -n parkcam-pos -D campos
+      - run: python -u -W ignore scripts/stage29.py v11 ${{ matrix.p }} 8
+      - uses: actions/upload-artifact@v4
+        with: {name: 'v11days-${{ matrix.p }}', path: nm, retention-days: 90, if-no-files-found: error}
+  maps:
+    needs: v11
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: |
+          gh run download 52688283970 -n parkcam-pos -D campos; gh run download 52479625523 -n fog6land -D land; gh run download $FIT -n stage29 -D m9; gh run download 52889766027 -p 'msm-photos-*' -D ma; gh run download 52711189914 -n realfog14-ten -D r14
+          gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52497076184 -n realfog-t5 -D t5; gh run download 52501039158 -n realfog-f6-any -D f6
+          gh release download realfog-japan-v1.1 -p '*.zip' -D rfz; unzip -q rfz/*.zip -d rf
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'v11days-*', path: nm}
+      - run: python -u -W ignore scripts/stage29.py drift
+      - run: python -u -W ignore scripts/stage29.py maps
+      - run: mkdir k21; cp k29/loo.npz k21/; python -u -W ignore scripts/stage29.py subset; python -u -W ignore scripts/kyufog.py improve
+      - run: gh run download 52742310524 -n realfog-yakushima-v1.2-candidate -D yk; python -u -W ignore scripts/stage29.py yaku
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage29-maps
+          retention-days: 90
+          path: |
+            k29
+            k21o

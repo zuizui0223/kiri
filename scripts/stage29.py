@@ -117,4 +117,21 @@ def subset():
     G = pixels(); [shutil.rmtree(d) for d in glob.glob("land*")]; Path("landk").mkdir(); G.to_pickle("landk/jp.pkl"); print("OUT pixels", len(G))
 
 
+def drift():
+    """After the fact: the difference between photographs and formula by year, and the formula with a mark for the new model of 28 February 2017."""
+    B = pd.read_pickle(G1("m9/**/rows.pkl")); W = B[B.t0.dt.month.between(5, 10)]; o = {(int(n), int(y)): dict(n=g.t.nunique(), v11=shift(g, "v11"), new=shift(g, "new")) for (n, y), g in W[W.cam.isin([*NEAR, 1058])].groupby(["cam", W.t0.dt.year]) if g.t.nunique() >= 60}; print("OUT shift that brings the mean to the photographs, by camera and year"); print(pd.DataFrame(o).T.round(2).to_string())
+    B["era"] = (B.t0 >= "2017-03-01").astype(float); T_ = B[B.cam != 1058]; grp = lambda n: {68: 68, 100: 68, 1058: 58}.get(n, n)  # noqa: E731
+    for tag, tr_ in (("mark of the new model", T_), ("mark, with the old camera of Aso in the learning", B)):
+        B["e"] = np.nan
+        for g in sorted({grp(n) for n in B.cam.unique()}): te = B.cam.map(grp) == g; B.loc[te, "e"] = learner(tr_[tr_.cam.map(grp) != g], [*F7, "era"]).predict_proba(B.loc[te, [*F7, "era"]].to_numpy(float))[:, 1]
+        T = one(B[B.t0.dt.month.between(5, 10) & B.cam.isin(NEAR)], "e"); print("OUT after the fact,", tag, "| Kyushu %.2f, without Yakushima %.2f, eleven %.2f, afternoon %.2f, AUC %.3f" % (T.error[KYU].mean(), T.error[KYU[1:]].mean(), T.error.mean(), T.rise_error.mean(), T.auc.mean()), T.error.round(1).to_dict()); a, b = (B[(B.cam == n) & B.t0.dt.month.between(5, 10)] for n in (1058, 58)); hs = sorted(set(a.h) & set(b.h)); print("OUT   Aso, two periods", [round(shift(x[x.h.isin(hs)], "e"), 2) for x in (a, b)])
+
+
+def yaku():
+    """The correction of Yakushima from all days against the published one of 2026."""
+    a = np.load(G1("k21o/**/improved.npz")); p = np.load(G1("yk/**/arrays.npz")); from scipy.spatial import cKDTree
+    d, i = cKDTree(np.c_[a["la"], a["lo"]]).query(np.c_[p["la"], p["lo"]]); k = d < 1e-4; mod = 0; new = a["shift"][:, :, :, i[k]]; old = p["shift"][:, :, 3:6][..., k]; z = p["z"][k]; print("OUT Yakushima pixels", int(k.sum())); print("OUT mean shift (Nov-Apr / May-Oct; 9, 12, 15 h): all days, full formula", np.nanmean(new[0], -1).round(2).tolist(), "Yakushima left out", np.nanmean(new[1], -1).round(2).tolist()); print("OUT published: full", np.nanmean(old[0], -1).round(2).tolist(), "left out", np.nanmean(old[1], -1).round(2).tolist()); print("OUT mean of the six: new %.2f / left out %.2f, published %.2f / %.2f" % (np.nanmean(new[0]), np.nanmean(new[1]), np.nanmean(old[0]), np.nanmean(old[1])))
+    for lo_, hi_ in ((600, 900), (900, 1200), (1200, 1500), (1500, 2000)): m = (z >= lo_) & (z < hi_); print("OUT ", lo_, hi_, int(m.sum()), "new %.2f published %.2f" % (np.nanmean(new[1][..., m]), np.nanmean(old[1][..., m])))
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
