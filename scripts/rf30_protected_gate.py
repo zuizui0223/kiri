@@ -130,7 +130,7 @@ def prepare():
             q=C.xs(hr,level="hr")
             geometry.append(dict(cam=cam,h=z.e,hr=hr,site=site,region=region,lat=g.la,lon=g.lo,z=g.z,
                          baseline=B[hr//3-3,i],raw_baseline=A[hr//3-3,i],eligible=True,
-                         support=1,effective_cells=1,seen=q.seen.mean(),n=int(q.n.sum()),**{k:g[k] for k in K}))
+                         support=1,effective_cells=1,seen=q.seen.mean(),n=int(q.n.sum()),target_type="visibility",**{k:g[k] for k in K}))
         d["cam"]=cam;station_obs.append(d[["cam","s","t","jst","hr","mon","year","vis","seen"]])
         row["reason"]="accepted";row["matched_grid_elev"]=G.z.iloc[i]
     if geometry:
@@ -146,7 +146,36 @@ def prepare():
         labels={v.cam:"NEW_"+str(u.cam.iloc[root(i)]) for i,v in u.iterrows()}
         for a in geometry:a["region"]=labels[a["cam"]]
     pd.DataFrame(X).to_csv(OUT/"station_inventory.csv",index=False)
-    pd.DataFrame(geometry,columns=["cam","h","hr","site","region","lat","lon","z","baseline","raw_baseline","eligible","support","effective_cells","seen","n",*K]).to_csv(OUT/"new_geometry.csv",index=False)
+    # Independent annual benchmark. Published 2009-2019 annual mean 30%
+    # (24-38% interannual range) and 2019 annual 35%, not a daytime target.
+    # GSI summit coordinates; use fixed strict geometry and prior-mountain audit.
+    oy_la=35+26/60+27/3600; oy_lo=139+13/60+52/3600; oy_e=1252.
+    dist=km(G.la,G.lo,oy_la,oy_lo)
+    ids=np.flatnonzero((dist<=.75)&(abs(G.z-oy_e)<=100)&~protect)
+    pkm=km(P.lat,P.lon,oy_la,oy_lo); ckm=km(old.lat,old.lon,oy_la,oy_lo)
+    oy=dict(site="Tanzawa_Oyama",latitude=oy_la,longitude=oy_lo,elevation_m=oy_e,
+      annual_observed=.30,annual_2019=.35,annual_low=.24,annual_high=.38,
+      source="https://waseda.repo.nii.ac.jp/record/2002460/files/Honbun-9522.pdf",
+      reference="Sec 2.3.1, p.52, 2009-2019 annual mean; GSI mountain list summit coordinates",
+      nearest_prior_mountain_km=float(np.nanmin(pkm[P.e>=600])),nearest_prior_camera_km=float(ckm.min()),
+      geometry_candidates=int(len(ids)),status="unmatched")
+    if len(ids) and pkm.min()>=3 and np.nanmin(pkm[P.e>=600])>=30 and ckm.min()>=75:
+        import rasterio as rio
+        i=ids[np.argmin(dist[ids]+abs(G.z.to_numpy()[ids]-oy_e)/100)]
+        g=G.iloc[i]
+        with rio.open(r.one("v12/**/*_fog.tif")) as f:
+            rr,cc=rio.transform.rowcol(f.transform,g.lo,g.la)
+            annual=float(f.read(3)[rr,cc])*1e-4
+        assert 0<=annual<=1
+        oy.update(status="eligible_annual_auxiliary",grid_elevation_m=float(g.z),grid_distance_km=float(dist[i]),annual_baseline=annual)
+        for hr in HOURS:
+            geometry.append(dict(cam=900001,h=oy_e,hr=hr,site="Tanzawa_Oyama",region="Tanzawa_Oyama",
+                lat=g.la,lon=g.lo,z=g.z,baseline=B[hr//3-3,i],raw_baseline=A[hr//3-3,i],
+                eligible=True,support=1,effective_cells=1,seen=np.nan,n=np.nan,target_type="annual_auxiliary",
+                annual_observed=.30,annual_2019=.35,annual_baseline=annual,**{k:g[k] for k in K}))
+    pd.DataFrame([oy]).to_csv(OUT/"oyama_annual_registry.csv",index=False)
+    print("OYAMA",oy)
+    pd.DataFrame(geometry,columns=["cam","h","hr","site","region","lat","lon","z","baseline","raw_baseline","eligible","support","effective_cells","seen","n","target_type","annual_observed","annual_2019","annual_baseline",*K]).to_csv(OUT/"new_geometry.csv",index=False)
     if station_obs:pd.concat(station_obs).to_csv(OUT/"new_observations.csv.gz",index=False)
     # Separate real published observations, NOT primary scores: their temporal
     # aggregation is incompatible with May-Oct 09/12/15.
@@ -175,7 +204,7 @@ def prepare():
             J.append(rec)
     pd.DataFrame(J).to_csv(OUT/"jma_visibility_probe.csv",index=False)
     print("JMA PROBES",pd.DataFrame(J).to_string(index=False))
-    print("NOVEL ACCEPTED",len(geometry)//3)
+    print("NOVEL VISIBILITY ACCEPTED",sum(g.get("target_type")=="visibility" for g in geometry)//3)
 
 def shifts(train,test,cols):
     from sklearn.linear_model import Ridge
@@ -219,8 +248,29 @@ def score():
     PS.append(predict(r.exclusion(F,H),H,"old_fixed_holdout"))
     # Previous holdout remains outside model fitting even for genuinely new sites.
     if len(Z):
-        tr=r.exclusion(F[~F.cam.isin(r.TEST)],pd.concat([Z,H],ignore_index=True))
-        if tr.region.nunique()>=4:PS.append(predict(tr,Z,"new_visibility"))
+        V=Z[Z.target_type=="visibility"]
+        if len(V):
+            tr=r.exclusion(F[~F.cam.isin(r.TEST)],pd.concat([V,H],ignore_index=True))
+            if tr.region.nunique()>=4:PS.append(predict(tr,V,"new_visibility"))
+        Y=Z[Z.target_type=="annual_auxiliary"]
+        if len(Y):
+            tr=r.exclusion(F[~F.cam.isin(r.TEST)],pd.concat([Y,H],ignore_index=True))
+            if tr.region.nunique()>=4:
+                Q=predict(tr,Y,"annual_auxiliary")
+                annual_rows=[]
+                for site,g in Q.groupby("site"):
+                    # Only 3 of 8 warm-season hours change, half of the year.
+                    # This is an annual product-consistent partial correction;
+                    # no extrapolation to other hours/seasons.
+                    a0=g.annual_baseline.iloc[0]; obs=g.annual_observed.iloc[0]
+                    for k in ["baseline",*ARMS,*[k+"_ungated" for k in ARMS]]:
+                        a=a0+float((g[k]-g.baseline).sum())/16
+                        annual_rows.append(dict(site=site,arm=k,annual_obs=obs,annual_prediction=a,
+                            annual_error_pp=100*abs(a-obs),annual_error_2019_pp=100*abs(a-g.annual_2019.iloc[0]),
+                            annual_delta_pp=100*(a-a0),training_regions=g.training_regions.iloc[0]))
+                pd.DataFrame(annual_rows).to_csv(OUT/"annual_auxiliary_scores.csv",index=False)
+                Q.to_csv(OUT/"annual_auxiliary_hour_predictions.csv",index=False)
+                print("ANNUAL AUXILIARY (not adoption panel)",pd.DataFrame(annual_rows).to_string(index=False))
     P=pd.concat(PS,ignore_index=True);P.to_csv(OUT/"predictions.csv",index=False)
     cols=["baseline",*ARMS,*[x+"_ungated" for x in ARMS]]
     E=P[P.eligible].copy()
