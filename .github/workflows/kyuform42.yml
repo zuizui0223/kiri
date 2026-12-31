@@ -1,0 +1,33 @@
+name: Fixed 2007-2014 Kyushu formation maps
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyuform42.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OMP_NUM_THREADS: "3"
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas scipy scikit-learn rasterio pyproj
+      - run: |
+          gh run download 52887264177 -n kyuredis40 -D redis40
+          gh run download 52550295641 -n realfog-g9 -D g9
+          gh run download 52542947298 -n realfog-t7 -D t7
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52882146150 -n kyutest37 -D test37
+          gh run download 52756848164 -n kyugrid30 -D gr
+          gh run download 52880973733 -n kyuinput37-terrain -D input37
+          gh run download 52542947298 -p 'realfog-e7-*' -D e7 &
+          pid=$!
+          gh run download 52459797027 -p 'realfog-e-*' -D era
+          wait "$pid"
+      - run: python -u scripts/kyuform42.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyuform42, path: map42, if-no-files-found: error}
