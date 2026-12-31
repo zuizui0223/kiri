@@ -1,0 +1,35 @@
+name: RF40B2 recover fixed-marginal camera evaluation with analytic gradient
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf40b2-camera-timing-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy
+      - run: |
+          mkdir -p rf40b2
+          gh run view 52974214731 --json jobs > rf40b2/prior_jobs.json
+          gh run view 52974214731 --log-failed > rf40b2/prior_failed.log || true
+          tail -50 rf40b2/prior_failed.log || true
+          gh run download 52974214731 -n rf40b-prepared -D prep
+          gh run download 52974214731 -p 'rf40b-weather-*' -D allwx
+          python scripts/rf40b2_camera_timing.py selftest
+          python -u scripts/rf40b2_camera_timing.py score
+      - run: cat rf40b2/decision.json rf40b2/aggregate.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf40b2-camera-timing-results, path: rf40b2, retention-days: 90, if-no-files-found: error}
