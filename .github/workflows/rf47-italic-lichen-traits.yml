@@ -1,0 +1,26 @@
+name: RF47 ITALIC exact lichen species ecological traits
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf47-italic-lichen-traits.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - run: gh run download 53034780536 -n rf46-lichen-hydration-results -D occ
+      - run: python -u scripts/rf47_italic_lichen_traits.py
+      - run: cat rf47/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf47-italic-traits-results, path: rf47, retention-days: 90, if-no-files-found: error}
