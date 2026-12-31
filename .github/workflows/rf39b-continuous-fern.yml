@@ -1,0 +1,67 @@
+name: RF39B two continuous growing seasons
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf39b-continuous-fern.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52945875238 -p 'rf38-weather-*' -D allwx
+          python -u scripts/rf39_continuous_fern.py selftest
+          python -u scripts/rf39_continuous_fern.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: rf39b-prepared, path: prep, retention-days: 90, if-no-files-found: error}
+  weather:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf39b-prepared, path: prep}
+      - run: python -u scripts/rf38_temporal_fern.py weather ${{ matrix.part }} 64
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf39b-weather-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  evaluate:
+    needs: [prepare, weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas
+      - uses: actions/download-artifact@v4
+        with: {name: rf39b-prepared, path: prep}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf39b-weather-*', path: newwx}
+      - run: gh run download 52947285236 -n rf38d-measured-anatomy-results -D anatomy
+      - run: python -u scripts/rf39_continuous_fern.py collect
+      - run: python -u scripts/rf39_reduced_fern.py rf39b/region_combined.csv rf39b/region_2018.csv rf39b/region_2019.csv
+      - run: cat rf39b/coverage.json rf39/decision.json rf39/scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf39b-continuous-fern-results, path: "rf39b\nrf39", retention-days: 90, if-no-files-found: error}
