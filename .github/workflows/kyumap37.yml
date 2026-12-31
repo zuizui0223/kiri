@@ -30,3 +30,5 @@ jobs:
       - run: python -u scripts/kyumap37.py
       - uses: actions/upload-artifact@v4
         with: {name: kyumap37, path: map37, retention-days: 90, if-no-files-found: error}
+
+# Recompute on direct V1.2 pixel lookups
