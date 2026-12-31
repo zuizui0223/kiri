@@ -1,0 +1,27 @@
+name: RF42 fixed frequency camera transition skill
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf42-camera-transition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy
+      - run: gh run download 53021049585 -n rf40b2-camera-timing-results -D prev
+      - run: python -u scripts/rf42_camera_transition.py
+      - run: cat rf42/decision.json rf42/aggregate.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf42-camera-transition-results, path: rf42, retention-days: 90, if-no-files-found: error}
