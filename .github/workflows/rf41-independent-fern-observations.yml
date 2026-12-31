@@ -1,0 +1,38 @@
+name: RF41 contemporary fern observation transfer and local strata
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf41-independent-fern-observations.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas requests
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+          gh run download 51756742815 -n p2-layers -D layers
+          gh run download 52950381426 -n rf39b-continuous-fern-results -D archive
+          mv archive/rf39b continuous
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          echo '6bff476cf0d16eff5d2312497b961084c8ffe6738164bc3e07bd660fa804a5e9  zip/realfog-japan-v1.2.zip' | sha256sum -c -
+          mkdir v12
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf41_independent_fern_source.py
+      - run: python -u scripts/rf41_independent_fern_score.py
+      - run: cat rf41/coverage.csv rf41/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf41-independent-fern-results, path: rf41, retention-days: 90, if-no-files-found: error}
