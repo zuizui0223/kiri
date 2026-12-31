@@ -1,0 +1,26 @@
+name: RF39C public fern physiology source audit
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf39c-fern-physiology.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests openpyxl xlrd python-docx
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq antiword
+      - run: gh run download 52945875238 -n rf38-prepared -D prep
+      - run: python -u scripts/rf39_fern_physiology_sources.py
+      - run: cat rf39c/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf39c-physiology-source-audit, path: rf39c, retention-days: 90, if-no-files-found: error}
