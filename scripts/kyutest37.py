@@ -11,7 +11,18 @@ names=['Aso','Kirishima','Yakushima','Kuju']
 with rio.open('map37/kyushu37.tif') as ds:
     data=ds.read()
     T=ds.transform
+    profile=ds.profile.copy()
+    descriptions=ds.descriptions
     r,c=np.where(data[0]!=ds.nodata)
+    f=data[0,r,c]
+    print('DATA before bound',f.min(),f.max(),np.count_nonzero((f<0)|(f>1)))
+    assert f.min()>=-1e-10 and f.max()<=1+1e-10
+    data[0,r,c]=np.clip(f,0,1)
+    with rio.open(out/'kyushu37.tif','w',**profile) as final:
+        final.write(data)
+        final.descriptions=descriptions
+    with rio.open(out/'kyushu37.tif') as saved:
+        assert np.array_equal(data[0],saved.read(1))
     a,b,raw,z,reg,distance=data[:,r,c].astype(float)
     assert (z>=600).all() and np.isfinite(a).all() and a.min()>=0 and a.max()<=1
     table=pd.DataFrame(dict(region=reg.astype(int),level=z//50*50,base=b,new=a))
