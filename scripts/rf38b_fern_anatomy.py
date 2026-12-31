@@ -7,7 +7,9 @@ import requests,pandas as pd
 from docx import Document
 O=Path("rf38b");O.mkdir(exist_ok=True)
 F="mcad025_suppl_supplementary_data.docx"
-URLS=["https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10072100/supplementaryFiles",
+URLS=[
+      "https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/aob/131/3/10.1093_aob_mcad025/2/mcad025_suppl_supplementary_data.docx?Expires=2147483647&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA&Signature=Gnd79A9VcRhJAli7KgXRzqGg4kGLjvt9Hi1FO4A6Ou8asSWFv1pBX-9dzfGtxsJaGdjYQkQFFlyLWvVCSZ60GsrM~fHkbM5VTwPLZxOCNtSwXUhefT5k2BpoXUHArzpyxyjs4Ote0xK7k3GMn586CXL1kFN-QmmBjjyEjWTOjjDqAh4sM-AwArIiuMkNeXnQJI4qJ3cvN4xO18c7bUe7FA6UDj82B6UW03fGqF-M6RApnvDPwt72KoHS40699FoBkap9QqmF3PQ-HqriqxyXbLIFyOKwvnWRQCSKYD~Ehlt6GhtV9mEgJ322IS-d~gDg4cocGY0g~yIrr4w1O-pioQ__",
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10072100/supplementaryFiles",
       "https://pmc.ncbi.nlm.nih.gov/articles/instance/10072100/bin/"+F,
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10072100/bin/"+F]
 raw=None;source=None;errs=[]
