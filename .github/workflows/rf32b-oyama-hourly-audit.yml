@@ -1,0 +1,49 @@
+name: RF32b Oyama published hourly observation figure audit
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf32b-oyama-hourly-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pymupdf
+      - name: Audit published figure, without fitting or reading model predictions
+        run: |
+          python - <<'PY'
+          import re,json,requests,fitz
+          from pathlib import Path
+          url='https://waseda.repo.nii.ac.jp/record/2002460/files/Honbun-9522.pdf'
+          r=requests.get(url,timeout=120);r.raise_for_status()
+          doc=fitz.open(stream=r.content,filetype='pdf')
+          out=Path('figure-audit');out.mkdir()
+          matches=[]
+          for i,p in enumerate(doc):
+              txt=p.get_text()
+              if re.search(r'Fig(?:ure)?\.?\s*2\s*[.\-]\s*3\b',txt,re.I):
+                  matches.append(i)
+          print('PDF pages',len(doc),'Fig 2.3 candidates (zero-indexed)',matches,flush=True)
+          for i in matches:
+              if i<10:continue
+              p=doc[i]
+              txt=p.get_text()
+              (out/f'page-{i+1}-text.txt').write_text(txt)
+              if len(p.get_drawings())>5 or len(p.get_images())>0:
+                  p.get_pixmap(matrix=fitz.Matrix(2,2)).save(out/f'page-{i+1}.png')
+                  def ser(o):
+                      if isinstance(o,(fitz.Point,fitz.Rect,fitz.Quad)):return list(o)
+                      if isinstance(o,tuple):return list(o)
+                      raise TypeError(type(o))
+                  (out/f'page-{i+1}-vector.json').write_text(json.dumps(p.get_drawings(),default=ser))
+          (out/'source.json').write_text(json.dumps({'url':url,'pages':len(doc),'matching_pages':[i+1 for i in matches]},indent=2))
+          assert matches,'No figure caption found; inspect source rather than infer values'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf32b-oyama-figure-audit, path: figure-audit, retention-days: 14, if-no-files-found: warn}
