@@ -9,7 +9,7 @@ env:
   GH_TOKEN: '${{ github.token }}'
   IMG: ghcr.io/uomresearchit/wrf-wps:latest
   GEO: '52883745167'
-  TEST: 'yes'
+  TEST: 'no'
   TABLES: ''
 jobs:
   list:
@@ -21,13 +21,13 @@ jobs:
           gh run download $GEO -n wrf-geo -D geo -R ${{ github.repository }}; python3 - <<'P' >> $GITHUB_OUTPUT
           import json, os
           d = json.load(open("geo/days.json")); m = [dict(reg=r, day=x) for x in d for r in ("yaku", "aso", "kiri")]
-          if os.environ["TEST"] == "yes": m = m[:1]
+          m = m[:1] if os.environ["TEST"] == "yes" else [x for x in m if (x["reg"], x["day"]) != ("yaku", "2024-05-31")]          # done in run 52885790240
           print("m=" + json.dumps(dict(include=m)))
           P
           cat geo/days.json
   day:
     needs: list
-    strategy: {fail-fast: false, max-parallel: 18, matrix: '${{ fromJSON(needs.list.outputs.m) }}'}
+    strategy: {fail-fast: false, max-parallel: 16, matrix: '${{ fromJSON(needs.list.outputs.m) }}'}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -44,8 +44,3 @@ jobs:
       - run: python -W ignore scripts/wrfkyu.py post ${{ matrix.reg }} ${{ matrix.day }} run
       - uses: actions/upload-artifact@v4
         with: {name: 'wrf-${{ matrix.reg }}-${{ matrix.day }}', path: wo, retention-days: 90, if-no-files-found: error}
-      - if: env.TEST == 'yes'
-        run: mkdir tab; cp run/*.dat tab/ 2>/dev/null; ls -la tab
-      - if: env.TEST == 'yes'
-        uses: actions/upload-artifact@v4
-        with: {name: wrf-tables, path: tab, retention-days: 90}
