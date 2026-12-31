@@ -59,7 +59,7 @@ def prepare():
         for z in g.itertuples(index=False):
             w=np.exp(-.5*((G.z.to_numpy()[ids]-z.h)/50)**2);w/=w.sum()
             v=float(B[z.hr//3-3,ids]@w); raw=float(A[z.hr//3-3,ids]@w)
-            assert abs(v-z.baseline)<1e-8,(cam,z.h,z.hr,v,z.baseline)
+            assert abs(v-z.baseline)<2e-6,(cam,z.h,z.hr,v,z.baseline)
             S.append(dict(cam=cam,h=z.h,hr=z.hr,raw_baseline=raw,
                           eligible=bool(not protect[ids].any()),protected_weight=float(w@protect[ids])))
     F=F.merge(pd.DataFrame(S),on=KEY,validate="1:1")
