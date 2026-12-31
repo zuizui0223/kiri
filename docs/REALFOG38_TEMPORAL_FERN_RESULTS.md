@@ -57,3 +57,20 @@ Main artifacts: [RF38](https://github.com/zuizui0223/kiri/actions/runs/529458752
 ## RF38B anatomy source completed
 
 Publisher supplement acquired after alternate PMC retrieval failed. Hanba et al. DOI [10.1093/aob/mcad025](https://doi.org/10.1093/aob/mcad025), 66 rows in sample-description and 66 measured-anatomy rows joined by source ID. 45 exact-name matches to the Japanese trait compilation, 41 represented in the RF37 mountain-choice panel with 1,621 choices (including two filmy taxa). Four directly measured traits of interest: cell wall thickness, mesophyll thickness, porosity, chloroplast surface area facing intercellular air spaces. No direct desiccation tolerance claimed. [RF38B successful run](https://github.com/zuizui0223/kiri/actions/runs/52946633614). [RF38D model](https://github.com/zuizui0223/kiri/actions/runs/52947066126) tests whether these measured anatomy traits improve the same RF38C chronology-versus-shuffle comparison, controlling for published divergence-time proxy and original morphology. No synonym imputation.
+
+
+## RF38D measured-anatomy test completed
+
+After the first data-integrity check flagged a published porosity of 3.291 m3/m3 for Lemmaphyllum microphyllum, the record was excluded without guessing the intended value. The final matched panel has 40 taxa, 20 genera, 1,594 choice sets, two filmy taxa. All other source traits retained; invalid record separately exported. [Successful RF38D workflow 52947285236](https://github.com/zuizui0223/kiri/actions/runs/52947285236), artifact [18322905611](https://github.com/zuizui0223/kiri/actions/runs/52947285236/artifacts/18322905611).
+
+| Split | Morphology weather | Morphology shuffle | Morphology chronology | Anatomy weather | Anatomy shuffle | Anatomy chronology |
+|---|---:|---:|---:|---:|---:|---:|
+| Region | 1.02607 | 1.02574 | 1.02879 | 1.07519 | 1.08846 | 1.08359 |
+| Genus | 1.01872 | 1.02303 | 1.02425 | 1.03480 | 1.04326 | 1.03416 |
+| Joint (all 25 held-out pairs) | 1.08190 | 1.08801 | 1.09175 | 1.13521 | 1.15214 | 1.14311 |
+
+Anatomy chronology beat anatomy shuffle in genus holdout (-0.00910, bootstrap interval -0.01729,-0.00339) but not the morphology-weather comparator. In joint holdout, chronology improved over anatomy shuffle (-0.00903, -0.01747,+0.00244), not over morphology weather and rank was slightly worse. All measured-anatomy arms were inferior to their corresponding categorical morphology arms in NLL. This does not establish that anatomical traits are biologically irrelevant: the expanded interactions and small source panel are likely limitations, and direct drying-tolerance measurements remain sparse.
+
+## Final decision
+
+Keep published RealFog v1.2 unmodified and use RF37 static seasonal/diel layers for present ecological models. RF38C's chronological reconstruction increases proxy >=48h dry-state exposure in 231/251 regional grids (13 decreased, 7 exactly unchanged), and reduces modeled daylight wetting opportunity in all 251. These are model-derived physical signatures, not field validation. The added temporal complexity and unrestricted quantitative anatomy interactions did not provide robust additional biological predictive utility. Priority: independently measure leaf wetness/physiological dry-down and recovery, lengthen the weather sequence across complete years, and test a reduced pre-specified interaction model for measured anatomy x dry-spell burden, with high-resolution occurrence records where possible. No claim of true RL/trajectory IRL or improved meteorological frequency accuracy.
