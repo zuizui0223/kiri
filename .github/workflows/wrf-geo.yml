@@ -1,0 +1,36 @@
+name: Ground and days for the 1 km trial, and one test day
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/wrf-geo.yml']
+permissions: {contents: read, actions: read, packages: read}
+concurrency: {group: wrf-geo, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  IMG: ghcr.io/uomresearchit/wrf-wps:latest
+jobs:
+  geo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas; docker pull -q $IMG; gh run download 52711189914 -n realfog14-ten -D r14; python -W ignore scripts/wrfkyu.py days
+      - name: Static fields
+        run: |
+          mkdir geog; cd geog; for f in topo_gmted2010_30s modis_landuse_20class_30s_with_lakes soiltype_top_30s soiltype_bot_30s greenfrac_fpar_modis albedo_modis maxsnowalb_modis soiltemp_1deg lai_modis_10m; do curl -sfL https://www2.mmm.ucar.edu/wrf/src/wps_files/$f.tar.bz2 | (pbzip2 -dc 2>/dev/null || bzip2 -dc) | tar x; sleep 2; done; ls
+      - name: geogrid for three places
+        run: |
+          mkdir -p run/tbl out; docker run --rm -v $PWD/run:/run $IMG sh -c 'cat /WPS-run/geogrid/GEOGRID.TBL.ARW > /run/tbl/G; cat /WPS-run/metgrid/METGRID.TBL.ARW > /run/tbl/METGRID.TBL; ls -la /WRF-run /WPS-run | head -90; ldd /usr/local/bin/wrf.exe | head; mpirun --version | head -2; wrf.exe -v 2>&1 | head -3'
+          python - <<'P'
+          s = open("run/tbl/G").read().split("==============================="); keep = []
+          for b in s:
+              n = [l.split("=")[1].strip() for l in b.splitlines() if l.strip().startswith("name")]
+              if n and n[0] in ("CON","VAR","OA1","OA2","OA3","OA4","OL1","OL2","OL3","OL4","VAR_SSO","URB_PARAM","LAKE_DEPTH","EROD","CLAYFRAC","SANDFRAC","FRC_URB2D","IMPERV","CANFRA","SOILCTOP2"): continue
+              keep.append(b); print("OUT field", n[:1]) if n else None
+          open("run/tbl/GEOGRID.TBL", "w").write("===============================".join(keep))
+          P
+          for r in yaku aso kiri; do python -W ignore scripts/wrfkyu.py names $r 2025-07-15 run; docker run --rm -v $PWD/run:/run -v $PWD/geog:/geog -w /run $IMG sh -c 'geogrid.exe > g.log 2>&1; tail -4 g.log; ls'; mkdir -p out/$r; sudo mv run/geo_em.d0* out/$r/; done; cp -r run/tbl out/; cp days.json out/; ls -laR out
+      - uses: actions/upload-artifact@v4
+        with: {name: wrf-geo, path: out, retention-days: 90, if-no-files-found: error}
