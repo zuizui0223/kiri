@@ -1,0 +1,42 @@
+name: RF32c held-out Oyama seasonal and diurnal validation
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf32c-oyama-quarter-hour.yml','scripts/rf32c_oyama_score.py','scripts/rf32c_oyama_digitize.py','data/realfog32_oyama_2019_digitized.csv']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy pillow scikit-learn==1.7.2
+      - name: Download frozen independent source figure
+        run: gh run download 52885272277 -n rf32b-oyama-figure-audit -D fig
+      - name: Wait for the existing RF32 computation, do not refit
+        run: |
+          while true; do
+            status=$(gh run view 52884913469 --json status,conclusion --jq .status)
+            if [ "$status" = completed ]; then
+              test "$(gh run view 52884913469 --json conclusion --jq .conclusion)" = success
+              break
+            fi
+            sleep 15
+          done
+          gh run download 52884913469 -n rf32-observed-period-results -D rf32input
+      - run: python -u scripts/rf32c_oyama_score.py
+      - run: |
+          echo '## Held-out 2019 Oyama quarter × JST hour MAE (percentage points)' >> "$GITHUB_STEP_SUMMARY"
+          cat rf32c/quarter_hour_scores.csv >> "$GITHUB_STEP_SUMMARY"
+          cat rf32c/night_minus_day_pp.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf32c-seasonal-diurnal-validation, path: rf32c, retention-days: 90, if-no-files-found: error}
