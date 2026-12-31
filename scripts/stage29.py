@@ -47,7 +47,7 @@ def one(d, k):
 def rows():
     """Photographs with v1.1 and the seven variables; the old camera of Aso apart (cam 1058)."""
     import realfog14 as r14
-    A = pd.concat([pd.read_pickle(G1(f)) for f in ("r14/**/ten.pkl", "r25/**/new.pkl", "r27/**/new.pkl")], ignore_index=True); O = r14.rows(1058, pd.read_pickle(G1("dr2/**/patches.pkl")), r14.npz("cu/**/m_*.npz"), r14.ratios()); O["cam"] = 1058; A = pd.concat([A, O], ignore_index=True)[["cam", "h", "t", "t0", "hid", "seen", "v11"]]; A["t0"] = A.t0.astype("datetime64[ns]"); A = A[A.t0.dt.hour.isin([9, 12, 15])]; C = columns(sorted(glob.glob("ma/**/*.npz", recursive=True))); o = []
+    A = pd.concat([pd.read_pickle(G1(f)) for f in ("r14/**/ten.pkl", "r25/**/new.pkl", "r27/**/new.pkl")], ignore_index=True); O = r14.rows(1058, pd.read_pickle(G1("dr2/**/patches.pkl")), r14.npz("cu/**/m_*.npz"), r14.ratios()); O["cam"] = 1058; A = pd.concat([A, O], ignore_index=True)[["cam", "h", "pid", "t", "t0", "hid", "seen", "v11"]]; A["t0"] = A.t0.astype("datetime64[ns]"); A = A[A.t0.dt.hour.isin([9, 12, 15])]; C = columns(sorted(glob.glob("ma/**/*.npz", recursive=True))); o = []
     for (n, h), g in A.groupby(["cam", "h"]):
         R = C[58 if n == 1058 else n]
         if R: v = vary(R, h); v["t0"] = v.t0.astype("datetime64[ns]"); o.append(g.merge(v, on="t0"))
