@@ -1,0 +1,23 @@
+name: Upper air of the 5 km model on the days of the photographs
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/msm-photos.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: msm-photos, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  get:
+    strategy: {fail-fast: false, max-parallel: 2, matrix: {p: [0, 1, 2, 3]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27
+      - run: python -u -W ignore scripts/msmdap.py photos ${{ matrix.p }} 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'msm-photos-${{ matrix.p }}', path: ma, retention-days: 90, if-no-files-found: error}
