@@ -7,17 +7,12 @@ permissions: {contents: read}
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
       - run: |
           set +e
-          H=http://database.rish.kyoto-u.ac.jp; N=$H/arch/jmadata/data/gpv/netcdf; W='OUT %{http_code} bytes %{size_download} start %{time_starttransfer} total %{time_total} speed %{speed_download}\n'
-          echo "OUT dns"; getent hosts database.rish.kyoto-u.ac.jp opendap.rish.kyoto-u.ac.jp | sed 's/^/OUT /'
-          curl -s -m 40 -o r.txt -w "readme $W" $N/README; sed 's/^/OUT R /' r.txt | head -60; sleep 2
-          curl -s -m 60 -o a -w "range small $W" -r 0-2000 $N/MSM-P/2011/0715.nc; sleep 2
-          curl -s -m 60 -o a -w "range small https $W" -r 0-2000 https://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/netcdf/MSM-P/2011/0715.nc; sleep 2
-          curl -s -m 90 -o a -w "full 2026 $W" $N/MSM-P/2026/0715.nc; ls -la a; sleep 2
-          curl -s -m 60 -o b -w "range mid $W" -r 100000000-100100000 $N/MSM-P/2018/0715.nc; sleep 2
-          curl -s -m 60 -o b -w "S 2011 range $W" -r 0-2000 $N/MSM-S/2011/0715.nc
-          curl -s -m 40 $N/MISSING_DATA_LIST | head -30 | sed 's/^/OUT M /'
+          W='OUT %{http_code} bytes %{size_download} connect %{time_connect} total %{time_total}\n'; N=http://database.rish.kyoto-u.ac.jp/arch/jmadata/data/gpv/netcdf
+          curl -s -m 60 -o r.txt -w "$W" $N/README; head -40 r.txt | sed 's/^/OUT R /'
+          curl -s -m 90 -o a -w "$W" -r 0-2000 $N/MSM-P/2016/0715.nc
           exit 0
+# 11:41
