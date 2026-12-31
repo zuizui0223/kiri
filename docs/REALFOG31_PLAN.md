@@ -18,3 +18,8 @@
 * Rokko published fog-collector frequency 11.5–15.5% at approximately 670–800 m (Kobayashi et al. 1999, https://ndlsearch.ndl.go.jp/books/R000000004-I4925328); candidate for exact location and duration recovery only. No invented site or time-window labels.
 
 [Workflow run](https://github.com/zuizui0223/kiri/actions/runs/52882907027).
+
+
+## Verified preparation (run 52882907027, artifact 18294519678)
+
+13 native DEM tiles; 32,443 native samples in 902 release cells. Real native DEM means differ from release height by mean -2.61 m, SD 16.19 m. All 462 prior camera band/hour rows survived the native-support check; 171 rows wholly outside the protected mask. Tanzawa Oyama matched: nearest eligible 90 m DEM sample 1,244.95 m and 25.17 m horizontal distance, original grid elevation 1,144.94 m, grid-native SD 61.48 m; released annual fog 33.34%, observed 30%. Akagi matched: native 1,492.92 m and 40.99 m distance, original grid elevation 1,500.29 m, grid SD 29.38 m; observed pooled sensor fraction 14.3433%, approximate exposure-matched seasonal released frequency 29.8068%. These are baseline comparisons only, not final model results. Akagi is 46.78 km from an older camera slope, so exclude nearby training regions; it is a different measured mountain, not a geographically distant primary holdout. Yahikoyama and Tsukubasan still have no valid native support within the fixed metadata location tolerances; Haigamine native height matched (702.17 m at 626.76 m from metadata), but no balanced valid warm-day visibility observations, so no new synchronized visibility panel at preparation. Neither external aggregate participates in model fitting.
