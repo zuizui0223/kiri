@@ -123,4 +123,13 @@ def test():
     print("OUT difference 1 km model minus v1.1, 95 % (days drawn): error, Yakushima, afternoon, AUC", np.nanquantile(np.array(B), [.025, .5, .975], axis=0).round(2).T.tolist(), len(B)); print("OUT by hour (%)"); print((100 * D.groupby(["cam", D.t0.dt.hour])[["seen", "v11", "wrf", "wrf3"]].mean()).round(0).to_string()); print("OUT by day: share seen, v1.1, 1 km"); print((100 * D.groupby(["cam", D.t0.dt.normalize()])[["seen", "v11", "wrf"]].mean()).round(0).unstack(0).to_string())
 
 
+def where():
+    """After the fact: on Yakushima, is the cloud missing in the model or only in another place? Share of the ground above 900 m in cloud, 12-15 h, whole island and by side."""
+    D = pd.read_pickle(G1("wt/**/rows.pkl")); D = D[(D.cam == 60) & D.t0.dt.hour.isin([12, 15])]; se = 100 * D.groupby(D.t0.dt.normalize())[["seen", "v11", "wrf"]].mean(); o = {}
+    for f in sorted(glob.glob("wz/**/yaku_*.npz", recursive=True)):
+        a = np.load(f); d = pd.Timestamp(Path(f).stem.split("_")[1]); h, la, lo = a["h3"], a["la3"], a["lo3"]; q = a["q3"].astype(float); t = pd.DatetimeIndex(a["t3"]) + pd.Timedelta("9h"); m = (t >= d + pd.Timedelta("11h30min")) & (t <= d + pd.Timedelta("15h")); i = np.clip(np.round((h - 600) / 50).astype(int), 0, len(ZH) - 1); y, x = np.indices(h.shape); g = np.maximum(q[0] >= .016, q[2] * (q[1] >= .016))[:, i, y, x][m]; c = np.maximum(q[0] >= .016, q[2] * (q[1] >= .016))[m]; k = h >= 900; near = (abs(la - 30.33) < .15) & (abs(lo - 130.53) < .15)
+        o[d] = dict(island=100 * g[:, k].mean(), west=100 * g[:, k & (lo < 130.48)].mean(), east=100 * g[:, k & (lo > 130.56)].mean(), north=100 * g[:, k & (la > 30.38)].mean(), south=100 * g[:, k & (la < 30.29)].mean(), any_height_1100_1500=100 * c[:, 10:19][:, :, near].max(1).mean(), rain=float(np.nanmean((a["rain3"][-1] - a["rain3"][0])[k])))
+    T = se.join(pd.DataFrame(o).T); print("OUT Yakushima, 12-15 h: photographs, v1.1, 1 km model at the slope; share of the ground above 900 m in cloud in the model"); print(T.round(0).to_string()); print("OUT mean", T.mean().round(1).to_dict()); w = T[(T.seen >= 25) & (T.wrf < 5)]; print("OUT days with cloud in the photographs and none at the slope in the model", len(w)); print(w.round(1).to_string())
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])

@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4
-      - run: gh run download 52712642254 -n parkcam-pos -D campos; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" out; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52885790240 -n wrf-yaku-2024-05-31 -D wz/first; gh run download 52894642161 -p 'wrf-*' -D wz; find wz -name '*.npz' | wc -l
-      - run: python -u -W ignore scripts/wrfkyu.py test
+      - run: gh run download 52712642254 -n parkcam-pos -D campos; git clone -q --depth 1 -b results/parkcam "https://x-access-token:$GH_TOKEN@github.com/zuizui0223/kiri" out; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52885790240 -n wrf-yaku-2024-05-31 -D wz/first; gh run download 52894642161 -p 'wrf-*' -D wz; gh run download 52942902082 -n wrf-test -D wt; find wz -name '*.npz' | wc -l
+      - run: python -u -W ignore scripts/wrfkyu.py where
       - uses: actions/upload-artifact@v4
-        with: {name: wrf-test, path: wo, retention-days: 90}
+        with: {name: wrf-where, path: wt, retention-days: 90}
