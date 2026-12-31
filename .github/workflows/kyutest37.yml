@@ -31,4 +31,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: kyutest37, path: test37, retention-days: 90, if-no-files-found: error}
 
-# Evaluate exact-centre map and resample V1.2 independently
+# Check probability bounds and package validated map
