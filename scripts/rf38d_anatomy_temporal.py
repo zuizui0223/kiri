@@ -22,7 +22,11 @@ def measured():
     for col,name in zip([2,3,4,5],TRAIT):
         z[name]=pd.to_numeric(z[col].str.extract(r"^\s*([0-9]+(?:\.[0-9]+)?)")[0],errors="coerce")
     t=z.set_index("taxon")[["source_label","japan_occurrence_grids","age_mya",*TRAIT]].dropna()
-    assert t.index.is_unique and t.porosity.between(0,1).all() and (t[[x for x in TRAIT if x!="porosity"]]>0).all().all()
+    assert t.index.is_unique
+    valid=t.porosity.between(0,1)&(t[[x for x in TRAIT if x!="porosity"]]>0).all(axis=1)
+    t[~valid].to_csv(O/"invalid_source_values_excluded.csv")
+    print("invalid published trait bounds",t[~valid].to_string(),flush=True)
+    t=t[valid].copy()
     t.to_csv(O/"measured_traits.csv")
     return t
 def design(g,t,I,J,tr,cols,anatomy):
