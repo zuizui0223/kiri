@@ -1,0 +1,99 @@
+name: RF33 all-day Oyama and seasonal physics transfer
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf33-seasonal-physics.yml','scripts/rf33_seasonal_physics.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio scikit-learn==1.7.2 xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - run: python scripts/rf33_seasonal_physics.py selftest
+      - name: Immutable release geometry and independent labels
+        run: |
+          gh run download 52882907027 -n rf31-subgrid-cloud-results -D rf31input
+          gh run download 52882907027 -n rf31-prepared -D rf31geom
+          gh run download 52884913469 -n rf32-prepared -D rf32prep
+          gh run download 52479625523 -n fog6land -D land
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          gh release download realfog-japan-v1.1 -p 'realfog-japan-v1.1.zip' -D zip11
+          mkdir v12 v11
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+          unzip -q zip11/realfog-japan-v1.1.zip -d v11
+      - run: python -u scripts/rf33_seasonal_physics.py prep
+      - run: python -u scripts/rf33_seasonal_physics.py probe
+      - uses: actions/upload-artifact@v4
+        with: {name: rf33-prepared, path: rf33, retention-days: 90, if-no-files-found: error}
+  point:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2 joblib xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf33-prepared, path: prep}
+      - run: gh run download 52466712409 -n realfog-fit3 -D frozen
+      - run: python -u scripts/rf33_seasonal_physics.py point ${{ matrix.part }} 48
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf33-point-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  camera:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2 xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf33-prepared, path: prep}
+      - run: python -u scripts/rf33_seasonal_physics.py camera ${{ matrix.part }} 24
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf33-camera-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  evaluate:
+    needs: [prepare,point,camera]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - uses: actions/download-artifact@v4
+        with: {name: rf33-prepared, path: prep}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf33-point-*', path: allwx}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf33-camera-*', path: allwx}
+      - run: python -u scripts/rf33_seasonal_physics.py score
+      - run: |
+          echo '## RF33 independent mountain transfer, all-day 2019 Oyama' >> "$GITHUB_STEP_SUMMARY"
+          cat rf33/primary_scores.csv >> "$GITHUB_STEP_SUMMARY"
+          cat rf33/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf33-seasonal-physics-results, path: rf33, retention-days: 90, if-no-files-found: error}
