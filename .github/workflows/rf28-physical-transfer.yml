@@ -1,0 +1,80 @@
+name: RF28 v1.2 physical mountain transfer
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf28-physical-transfer.yml', 'scripts/rf28_physical_transfer.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rf28-physical-transfer
+  cancel-in-progress: false
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2 rasterio
+      - run: python scripts/rf28_physical_transfer.py selftest
+      - name: Fixed camera and released map inputs
+        run: |
+          gh run download 52712642254 -n parkcam-pos -D campos
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52711189914 -n realfog14-ten -D r14
+          gh run download 52753382467 -n fifteen-new -D r25
+          gh run download 52769573019 -n murodo-new -D r27
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          (cd zip; echo '6bff476cf0d16eff5d2312497b961084c8ffe6738164bc3e07bd660fa804a5e9  realfog-japan-v1.2.zip' | sha256sum -c -)
+          mkdir v12; unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf28_physical_transfer.py prepare
+      - uses: actions/upload-artifact@v4
+        with: {name: rf28-prepared, path: prep, retention-days: 90, if-no-files-found: error}
+  weather:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy xarray "zarr>=3" fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf28-prepared, path: prep}
+      - run: python -u scripts/rf28_physical_transfer.py weather ${{ matrix.part }} 18
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf28-weather-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  evaluate:
+    needs: [prepare, weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn==1.7.2
+      - uses: actions/download-artifact@v4
+        with: {name: rf28-prepared, path: prep}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf28-weather-*', path: allwx}
+      - run: python -u scripts/rf28_physical_transfer.py score
+      - name: Decision summary
+        run: |
+          echo '## RF28 fixed holdout (released v1.2)' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+          cat results/decision.json >> "$GITHUB_STEP_SUMMARY"
+          printf '\n~~~\n' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf28-physical-transfer-results, path: results, retention-days: 90, if-no-files-found: error}
