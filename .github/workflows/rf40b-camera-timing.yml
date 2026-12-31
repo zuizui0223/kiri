@@ -1,0 +1,65 @@
+name: RF40B photographed date timing validation
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf40b-camera-timing.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy
+      - run: |
+          gh run download 52878337441 -n rf28-prepared -D rf28
+          gh run download 52888358731 -n rf33-prepared -D rf33
+          python scripts/rf40b_camera_timing.py selftest
+          python scripts/rf40b_camera_timing.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: rf40b-prepared, path: rf40b, retention-days: 90, if-no-files-found: error}
+  weather:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf40b-prepared, path: prep}
+      - run: python -u scripts/rf38_temporal_fern.py weather ${{ matrix.part }} 48
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf40b-weather-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  evaluate:
+    needs: [prepare,weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy
+      - uses: actions/download-artifact@v4
+        with: {name: rf40b-prepared, path: prep}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf40b-weather-*', path: allwx}
+      - run: python -u scripts/rf40b_camera_timing.py score
+      - run: cat rf40b/decision.json rf40b/aggregate.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf40b-camera-timing-results, path: rf40b, retention-days: 90, if-no-files-found: error}
