@@ -14,3 +14,4 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -q numpy scipy requests
       - run: python -u -W ignore scripts/msmdap.py probe
+# byte ranges, OPeNDAP host not reachable
