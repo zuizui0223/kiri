@@ -33,7 +33,7 @@ st=pd.DatetimeIndex(S['t'])+pd.Timedelta(hours=9)
 A=S['a']
 W=pd.read_pickle(next(Path('sat').rglob('win.pkl')))
 assert len(W)==A.shape[1]
-print('DATA Himawari',st.hour.value_counts().sort_index().to_dict(),len(st),int((np.diff(st.asi8)==600*10**9).sum()))
+print('DATA Himawari',st.hour.value_counts().sort_index().to_dict(),len(st),int((np.diff(st.as_unit('ns').asi8)==600*10**9).sum()))
 xy=Transformer.from_crs(4326,32652,always_xy=True)
 tree=cKDTree(np.column_stack(xy.transform(W.lo.to_numpy(),W.la.to_numpy())))
 def satellite(site,u,times):
@@ -108,7 +108,7 @@ for cam,site in [(58,'Aso'),(59,'Kirishima'),(60,'Yakushima')]:
     ids=pd.DataFrame({'date':dates.normalize(),'hour':dates.hour,'row':np.arange(len(T))})[ok&(dates.year==2026)]
     J=ids.pivot(index='date',columns='hour',values='row').reindex(columns=[9,12,15]).dropna().to_numpy(int)
     H=dates[J.ravel()]
-    assert np.all(np.diff(H.asi8.reshape(-1,3),axis=1)==10800*10**9)
+    assert np.all(np.diff(H.as_unit('ns').asi8.reshape(-1,3),axis=1)==10800*10**9)
     sat=satellite(site,u,H)
     assert np.isfinite(sat).mean()>.3
     F=weather(cam,p,u,H)
@@ -117,7 +117,7 @@ for cam,site in [(58,'Aso'),(59,'Kirishima'),(60,'Yakushima')]:
         return z.reshape(len(J),3,len(u),-1).transpose(0,2,1,3).reshape(-1,3,z.shape[-1])
     Y3=Y[J].transpose(0,2,1).reshape(-1,3)
     data[site]=(reshape(E),Y3,h,u,B[u],tab.loc[u,'pred'].to_numpy())
-    cover.append([site,len(ids),len(J),len(u),len(J)*2,np.isfinite(sat).mean(),len(st),int((np.diff(st.asi8)==600*10**9).sum())])
+    cover.append([site,len(ids),len(J),len(u),len(J)*2,np.isfinite(sat).mean(),len(st),int((np.diff(st.as_unit('ns').asi8)==600*10**9).sum())])
     print('DATA',cover[-1],flush=True)
 
 paths=np.array(list(product([0.,1.],repeat=3)))
