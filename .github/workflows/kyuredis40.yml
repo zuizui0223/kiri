@@ -1,0 +1,29 @@
+name: Kyushu fixed lowland means and mountain redistribution
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyuredis40.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: kyuredis40, cancel-in-progress: true}
+env:
+  OMP_NUM_THREADS: '3'
+  OPENBLAS_NUM_THREADS: '1'
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn requests rasterio pyproj pillow joblib matplotlib
+      - run: gh run download 52550295641 -n realfog-g9 -D g9
+      - run: |
+          gh run download 52886487061 -n kyublend39 -D blend39
+          gh run download 52542947298 -n realfog-t7 -D t7
+          gh run download 52542947298 -p 'realfog-e7-*' -D e7
+
+      - run: python -u scripts/kyuredis40.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyuredis40, path: redis40, if-no-files-found: error}
