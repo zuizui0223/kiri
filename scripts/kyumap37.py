@@ -27,20 +27,21 @@ for k,site in enumerate(names,1):
     with rio.open('gr/'+site+'.tif') as g:
         top,left=round((T.f-g.transform.f)/100),round((g.transform.c-T.c)/100)
         regions[top:top+201,left:left+201]=k
-B=np.zeros(z.shape,'f')
+B=np.full(z.shape,np.nan,dtype='f')
 with rio.open(next(Path('v12').rglob('*_fog_by_hour_may-oct.tif'))) as src:
-    assert np.allclose(src.scales,1e-4)
-    for j in (4,5,6):
-        tmp=np.full(z.shape,65535,np.uint16)
-        reproject(rio.band(src,j),tmp,src_nodata=65535,dst_transform=T,dst_crs='EPSG:32652',dst_nodata=65535,resampling=Resampling.nearest)
-        B+=tmp/30000.
-        B[tmp==65535]=np.nan
-del tmp
+    assert np.allclose(src.scales,1e-4) and src.crs.to_epsg()==4326
+    # Exact centre lookup, independent of GDAL warp tile size.
+    iy,ix=rio.transform.rowcol(src.transform,lon[q],lat[q])
+    assert min(iy)>=0 and min(ix)>=0 and max(iy)<src.height and max(ix)<src.width
+    values=np.stack([src.read(j)[iy,ix] for j in (4,5,6)])
+    good=(values<=10000).all(0)
+    B[r[q][good],c[q][good]]=values[:,good].mean(0)*1e-4
 r,c=np.where(land&np.isfinite(B))
 lon,lat=inv.transform(T.c+c*100+50,T.f-r*100-50)
 base=B[r,c].astype(float)
 h=z[r,c]
 reg=regions[r,c]
+np.savez_compressed(out/'coords.npz',row=r,col=c)
 print('DATA terrain',land.sum(),len(r),np.unique(reg).size,flush=True)
 X=np.load('input37/upper.npz')
 S=np.load('input37/surface.npz')
