@@ -43,7 +43,7 @@ def era(day, out="."):
 def names(reg, day, out="."):
     a, b = start(day), start(day) + pd.Timedelta("18h"); la, lo = REG[reg]; f = lambda t: f"'{t:%Y-%m-%d_%H:00:00}'"; r3 = lambda v: ", ".join([str(v)] * 3)  # noqa: E731
     Path(out, "namelist.wps").write_text(f"""&share
- wrf_core='ARW', max_dom=3, start_date={r3(f(a))}, end_date={r3(f(b))}, interval_seconds=10800, io_form_geogrid=2,
+ wrf_core='ARW', max_dom=3, start_date={r3(f(a))}, end_date={r3(f(b))}, interval_seconds=10800, io_form_geogrid=2, nocolons=.true.,
 /
 &geogrid
  parent_id=1,1,2, parent_grid_ratio=1,3,3, i_parent_start=1,20,26, j_parent_start=1,20,26, e_we=61,70,61, e_sn=61,70,61,
