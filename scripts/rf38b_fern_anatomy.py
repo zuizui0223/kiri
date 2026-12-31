@@ -6,7 +6,7 @@ import io,zipfile,hashlib,json,re
 import requests,pandas as pd
 from docx import Document
 O=Path("rf38b");O.mkdir(exist_ok=True)
-F="mcad025_suppl_Supplementary_Data.docx"
+F="mcad025_suppl_supplementary_data.docx"
 URLS=["https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10072100/supplementaryFiles",
       "https://pmc.ncbi.nlm.nih.gov/articles/instance/10072100/bin/"+F,
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10072100/bin/"+F]
