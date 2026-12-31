@@ -1,0 +1,71 @@
+name: RF38 temporal fog reconstruction and fern dry spell utility
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf38-temporal-fern.yml','scripts/rf38_temporal_fern.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas
+      - run: python scripts/rf38_temporal_fern.py selftest
+      - run: |
+          gh run download 52941809593 -n rf37-fern-source -D rf37-source
+          gh run download 51756742815 -n p2-layers -D rf36-input/p2-layers
+          gh run download 52479625523 -n fog6land -D land
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          mkdir v12
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf38_temporal_fern.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: rf38-prepared, path: rf38, retention-days: 90, if-no-files-found: error}
+  weather:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf38-prepared, path: prep}
+      - run: python -u scripts/rf38_temporal_fern.py weather ${{ matrix.part }} 32
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf38-weather-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  evaluate:
+    needs: [prepare,weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas
+      - uses: actions/download-artifact@v4
+        with: {name: rf38-prepared, path: prep}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf38-weather-*', path: allwx}
+      - run: python -u scripts/rf38_temporal_fern.py score
+      - run: |
+          cat rf38/decision.json >> "$GITHUB_STEP_SUMMARY"
+          cat rf38/scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf38-temporal-fern-results, path: rf38, retention-days: 90, if-no-files-found: error}
