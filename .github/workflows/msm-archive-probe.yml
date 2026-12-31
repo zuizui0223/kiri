@@ -7,29 +7,10 @@ permissions: {contents: read}
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - run: |
-          H=http://database.rish.kyoto-u.ac.jp; B=$H/arch/jmadata
-          curl -sL -m 40 $B/gpv-netcdf.html > a.html; iconv -f ISO-2022-JP -t UTF-8 -c a.html > b.html; grep -o -i 'href="[^"]*"' b.html | sort -u | sed 's/^/OUT /'; sed 's/<[^>]*>/ /g' b.html | tr -s ' \n' ' ' | sed 's/^/OUT TEXT /' | cut -c1-6000; echo
-          curl -sL -m 40 $B/ | iconv -f ISO-2022-JP -t UTF-8 -c | sed 's/<!--.*-->//g; s/<[^>]*>/ /g' | tr -s ' \n' ' ' | sed 's/^/OUT TOP /' | cut -c1-2500; echo
-          curl -sIL -m 40 $B/data/gpv/netcdf/MSM-S/2011/0715.nc | tr -d '\r' | sed 's/^/OUT S /'
-          curl -s -m 60 -r 0-12000 $B/data/gpv/netcdf/MSM-P/2011/0715.nc -o p.nc; curl -s -m 60 -r 0-12000 $B/data/gpv/netcdf/MSM-S/2011/0715.nc -o s.nc; head -c 8 p.nc | xxd | sed 's/^/OUT /'; head -c 8 s.nc | xxd | sed 's/^/OUT /'
-          pip install -q numpy; python - <<'P'
-          import struct
-          for f in ("p.nc","s.nc"):
-              b=open(f,"rb").read(); p=[4]
-              I=lambda n=4: (int.from_bytes(b[p[0]:p[0]+n],"big"), p.__setitem__(0,p[0]+n))[0]
-              def nm(): n=I(); s=b[p[0]:p[0]+n].decode("latin1"); p[0]+=(n+3)//4*4; return s
-              SZ={1:1,2:1,3:2,4:4,5:4,6:8}
-              def at():
-                  t,n=I(),I(); o={}
-                  for _ in range(n):
-                      k=nm(); ty=I(); m=I(); v=b[p[0]:p[0]+m*SZ[ty]]; p[0]+=(m*SZ[ty]+3)//4*4; o[k]=v.decode("latin1") if ty==2 else struct.unpack(">"+{1:"b",3:"h",4:"i",5:"f",6:"d"}[ty]*m,v)
-                  return o
-              if b[:3]!=b"CDF": print("OUT not classic",f); continue
-              off=8 if b[3]>1 else 4; print("OUT",f,"version",b[3],"records",I()); t,n=I(),I(); D=[(nm(),I()) for _ in range(n)]; print("OUT dims",D); at(); t,n=I(),I()
-              for _ in range(n):
-                  k=nm(); q=I(); d=[I() for _ in range(q)]; a=at(); ty=I(); vs=I(); bg=I(off); print("OUT var",k,[D[i][0] for i in d],"type",ty,"size",vs,"begin",bg,{x:a[x] for x in a if x in("scale_factor","add_offset","units")})
-          P
-          for u in /dods /cgi-bin/nph-dods /thredds /opendap /dap; do printf 'OUT %s ' $u; curl -sIL -m 20 $H$u | head -1 | tr -d '\r'; echo; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy scipy requests
+      - run: python -u -W ignore scripts/msmdap.py probe
