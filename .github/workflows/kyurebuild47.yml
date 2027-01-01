@@ -1,0 +1,24 @@
+name: Assemble RealFog Kyushu V1.3 candidate before camera scoring
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyurebuild47.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio
+      - run: |
+          gh run download 53035291400 -n kyuunits44 -D units44
+          gh run download 53075920568 -n kujumap46 -D maps46
+          gh run download 52882146150 -n kyutest37 -D test37
+      - run: python -u scripts/kyubuild47.py
+      - uses: actions/upload-artifact@v4
+        with: {name: RealFog-Kyushu-v1.3-candidate, path: candidate, retention-days: 90, if-no-files-found: error}
