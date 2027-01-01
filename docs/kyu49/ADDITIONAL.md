@@ -1,0 +1,1 @@
+Before primary scoring, add 2017/18 as a separate supplementary camera registration attempt for 58 and 59 given failed 2021 registration in stage 48. Keep dates, gates and scoring identical. No replacement of primary years.
