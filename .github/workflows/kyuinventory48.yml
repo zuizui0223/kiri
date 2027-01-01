@@ -1,0 +1,41 @@
+name: Audit alternate Kyushu views and seasonal availability
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyuinventory48.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install requests pillow
+      - run: |
+          mkdir -p audit
+          gh release list --limit 500 --json tagName --jq '.[].tagName' | grep '^cams-' > audit/jma.txt || true
+          PYTHONPATH=scripts python -u - <<'PY'
+          import parkcam as p,io,csv,re
+          from PIL import Image
+          with open('audit/availability.csv','w') as f:
+              w=csv.writer(f)
+              w.writerow(['cam','year','JulyNoon','width','height','source'])
+              for n in [103,60,59,58,101]:
+                  for y in ([2012,2013,2014,2019] if n==101 else [2026,2025,2024,2023,2022,2021,2020,2019,2018,2017,2016,2015]):
+                      try:
+                          a=[x for x in p.month(n,y,7,12) if '/%d/07/'%y in x]
+                          if not a:
+                              w.writerow([n,y,0,None,None,None])
+                              continue
+                          u=a[len(a)//2]
+                          im=Image.open(io.BytesIO(p.get(u).content))
+                          w.writerow([n,y,len(a),*im.size,p.B+u])
+                      except Exception as e:w.writerow([n,y,'error',None,None,str(e)])
+          PY
+          cat audit/*
+      - uses: actions/upload-artifact@v4
+        with: {name: inventory48, path: audit}
