@@ -1,0 +1,30 @@
+name: RF57 exploratory probability-relative biological correction cap
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf57-relative-biology-cap.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas
+      - name: Immutable RF54, RF55 and RF56 output panels
+        run: |
+          gh run download 53090260300 -n rf54-biological-support-results -D rf54
+          gh run download 53140364079 -n rf55-external-mountain-results -D rf55
+          gh run download 53140693371 -n rf56-external-biology-transfer-results -D rf56
+      - run: python -u scripts/rf57_relative_biology_cap.py
+      - run: cat rf57/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf57-relative-biology-cap-results, path: rf57, retention-days: 90, if-no-files-found: error}
