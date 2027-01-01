@@ -1,0 +1,17 @@
+site,year,mode,cells,images,days,n9,n12,n15,eligible
+Aso,2024,primary,106,29,12,10,10,9,True
+Aso,2024,complete,106,18,6,6,6,6,True
+Aso,2025,primary,106,29,12,11,10,8,True
+Aso,2025,complete,106,18,6,6,6,6,True
+Kirishima,2024,primary,44,34,12,11,11,12,True
+Kirishima,2024,complete,44,30,10,10,10,10,True
+Kirishima,2025,primary,44,26,12,10,8,8,True
+Kirishima,2025,complete,44,15,5,5,5,5,True
+Kuju,2017,primary,109,35,12,12,11,12,True
+Kuju,2017,complete,109,33,11,11,11,11,True
+Kuju,2018,primary,109,36,12,12,12,12,True
+Kuju,2018,complete,109,36,12,12,12,12,True
+Yakushima,2024,primary,34,26,11,10,10,6,True
+Yakushima,2024,complete,34,18,6,6,6,6,True
+Yakushima,2025,primary,34,32,12,10,11,11,True
+Yakushima,2025,complete,34,24,8,8,8,8,True
