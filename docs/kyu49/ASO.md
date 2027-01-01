@@ -1,0 +1,1 @@
+Exploratory only. Aso 2017 geometry covers 66% of the mask. Require >=60% overall for 2017/18, retain only entire cells present in all retained frames with an 8 px margin. Preserve drift and spatial spread criteria.
