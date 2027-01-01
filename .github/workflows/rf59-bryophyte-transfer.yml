@@ -1,0 +1,34 @@
+name: RF59 bryophyte coverage extension and trait ablation
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf59-bryophyte-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn
+      - name: Immutable camera, RF57 and RF58 artifacts
+        run: |
+          gh run download 53141394027 -n rf58-bryophyte-acquisition-results -D rf58
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 53140825501 -n rf57-relative-biology-cap-results -D rf57
+          gh run download 53140693371 -n rf56-external-biology-transfer-results -D rf56
+          gh run download 53140364079 -n rf55-external-mountain-results -D rf55
+      - run: python -u scripts/rf59_bryophyte_transfer.py
+      - run: cat rf59/coverage.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf59-bryophyte-transfer-results, path: rf59, retention-days: 90, if-no-files-found: error}
