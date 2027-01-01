@@ -1,0 +1,49 @@
+name: RF53 biological agreement gate compared with v1.2
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf53-biological-agreement.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn
+      - name: Immutable inputs and initial targeted observations
+        run: |
+          gh run download 53074891281 -n rf52-initial-known-precision -D rf49
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+          gh run download 53021049585 -n rf40b2-camera-timing-results -D camera
+      - run: |
+          python -u scripts/rf50_biological_trait_ablation.py
+          python -u scripts/rf53_biological_agreement.py
+      - uses: actions/upload-artifact@v4
+        with: {name: rf53-initial-agreement-results, path: 'rf53/', retention-days: 90, if-no-files-found: error}
+      - name: Await exact trait augmentation
+        run: |
+          gh run watch 53074891281 --exit-status --interval 15
+          rm -rf rf49 rf50 rf53
+          gh run download 53074891281 -n rf52-augmented-known-precision -D rf49
+      - run: |
+          python -u scripts/rf50_biological_trait_ablation.py
+          python -u scripts/rf53_biological_agreement.py
+          cat rf53/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf53-augmented-agreement-results, path: 'rf53/', retention-days: 90, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf53-augmented-trait-ablation-results, path: 'rf50/', retention-days: 90, if-no-files-found: error}
