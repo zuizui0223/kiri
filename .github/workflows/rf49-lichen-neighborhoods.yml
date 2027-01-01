@@ -1,0 +1,29 @@
+name: RF49 expanded Japanese lichen occurrences and audited trait coverage
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf49-lichen-neighborhoods.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests geopandas pyproj
+      - run: |
+          gh run download 53035551064 -n rf47-italic-traits-results -D traits
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52941809593 -n rf37-fern-source -D source
+      - run: python -u scripts/rf49_lichen_neighborhoods.py
+      - run: cat rf49/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf49-lichen-neighborhood-results, path: rf49, retention-days: 90, if-no-files-found: error}
