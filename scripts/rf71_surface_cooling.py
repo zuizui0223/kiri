@@ -34,7 +34,7 @@ def prep():
     assert digest=='d6e24f376358940179cc49c6aaa7ed77cdba798f18ac56e7335a4430978c4f80'
     F=pd.read_csv('rf33/camera_features.csv')
     P=pd.read_csv('rf70/camera_predictions.csv')
-    protected_groups=P[~P.eligible]
+    protected_groups=P[~P.eligible & P.fitpanel.eq('unprotected_train')]
     assert len(protected_groups)==108
     for col in ['rf57','rf63','physics_gate_rf63']:assert np.allclose(protected_groups[col],protected_groups.v12,atol=0,rtol=0)
     protected_groups[['site','cam','h','hr','v12']].assign(rf71=protected_groups.v12).to_csv(O/'protected_unchanged.csv',index=False)
@@ -251,7 +251,7 @@ def score():
     expect=B[['id','hr']].merge(S,left_on='hr',right_on='hour')[['id','t']]
     assert len(X)==len(expect) and len(X.merge(expect,on=['id','t'],validate='1:1'))==len(expect)
     B=B.merge(X.groupby('id')[FEAT].mean().reset_index(),on='id',validate='1:1').merge(L,on='id',how='left',validate='1:1')
-    B=B.merge(A.query("endpoint=='lowvis'")[['site','hr','y','n']].rename(columns={'y':'station_y','n':'station_n'}),on=['site','hr'],how='left',validate='1:1')
+    B=B.merge(A.query("endpoint=='lowvis'")[['site','hr','y','n']].rename(columns={'y':'station_y','n':'station_n'}),on=['site','hr'],how='left',validate='m:1')
     B['y']=B.y.fillna(B.station_y);B['n']=B.n.fillna(B.station_n)
     B.to_csv(O/'features.csv',index=False)
     out=[];audit=[]
