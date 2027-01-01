@@ -35,6 +35,13 @@ with rio.open(next(Path('candidate').glob('*.tif'))) as src:
             return 100*np.stack([abs(Y-v).mean(1),(v-Y).mean(1),avg(valid),avg(exact)],1)
         x=d[d.t.isin(meta.loc[~meta.duplicate,'t'])].pivot(index='t',columns='cell',values='obs').reindex(columns=ids)
         assert x.notna().all().all()
+        for yr,q in old[(old.site==site)&(old.period.str.isnumeric())].groupby('period'):
+            if int(yr)<=dict(Aso=2023,Kirishima=2023,Yakushima=2024,Kuju=2015)[site]:continue
+            y=q.set_index('cell').obs.reindex(ids).values
+            assert np.isfinite(y).all()
+            k=abs(y[i]-y[j])>1e-10
+            for name,v in [('v12',V[1]),('candidate',V[0])]:
+                rows.append(['replay',site,int(yr),name,k.sum(),sum(k&(abs(h[i]-h[j])<=10)),100*y.mean(),100*v.mean(),*score(y[None],v)[0]])
         for year in ([2017,2018] if cam==101 else [2024,2025]):
             a=x[x.index.year==year]
             for mode in ['primary','complete']:
@@ -85,3 +92,24 @@ if len(boots)==4 and all(len(x)==2 for x in boots.values()):
     save(rec,'site metric lo hi valid','day_intervals')
     m=a.loc['primary'].xs('candidate',level='model')-a.loc['primary'].xs('v12',level='model')
     pd.DataFrame({s:m.drop(s).mean() for s in m.index}).T.to_csv(out/'leave_out.csv')
+
+# Small fixed-scale location panels for visual checking.
+import matplotlib.pyplot as plt
+from matplotlib.colors import TwoSlopeNorm
+fig,ax=plt.subplots(2,4,figsize=(12,6.9),layout='constrained')
+with rio.open(next(Path('candidate').glob('*.tif'))) as src:
+    for j,(site,w) in enumerate(windows.iterrows()):
+        c,b,_,z=src.read(window=rio.windows.Window(int(w.col),int(w.row),201,201))
+        mask=c<0
+        for i,value in enumerate([100*c,100*(c-b)]):
+            u=ax[i,j]
+            u.set_facecolor('#edf1f5')
+            kw=dict(cmap='viridis',vmin=0,vmax=35) if i==0 else dict(cmap='RdBu_r',norm=TwoSlopeNorm(0,-10,10))
+            im=u.imshow(np.ma.array(value,mask=mask),extent=[0,20.1,0,20.1],**kw)
+            u.set_xticks([]);u.set_yticks([])
+            for spine in u.spines.values():spine.set_visible(False)
+            if i==0:u.set_title(site,weight='bold')
+            if j==3:fig.colorbar(im,ax=ax[i,:],shrink=.8,extend='max' if i==0 else 'both')
+            if j==0:u.set_ylabel('Fog frequency (%)' if i==0 else 'Change vs V1.2 (pp)')
+fig.suptitle('RealFog Kyushu V1.3 candidate   |   May–October, daytime   |   20.1 km per panel',fontsize=15)
+fig.savefig(out/'overview.png',dpi=150)
