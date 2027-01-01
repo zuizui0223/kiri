@@ -1,0 +1,35 @@
+name: RF58 bryophyte trait and occurrence acquisition
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf58-bryophyte-acquisition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests pyproj
+      - name: Frozen inputs
+        run: |
+          gh run download 53140364079 -n rf55-external-mountain-results -D rf55
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+      - name: BET and GBIF
+        run: |
+          python -u scripts/rf58_bryophyte_acquisition.py bet &
+          pid=$!
+          python -u scripts/rf58_bryophyte_acquisition.py gbif
+          wait "$pid"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf58-bryophyte-acquisition-results, path: rf58, retention-days: 90, if-no-files-found: error}
