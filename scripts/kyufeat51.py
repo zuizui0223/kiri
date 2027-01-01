@@ -22,7 +22,8 @@ weather={k:np.concatenate([q[k] for q in parts])[order] for k in parts[0]}
 del parts
 time=pd.DatetimeIndex(weather.pop('t'))
 assert np.array_equal(time.hour,np.tile([0,3,6],len(time)//3)) and time.is_unique
-assert len(time)>1000
+print('DATA monthly',pd.Series(time.year).groupby([time.year,time.month]).size().to_dict())
+assert all(set(time[time.year==y].month)==set(range(5,11)) for y in set(time.year))
 print('DATA weather',len(time))
 
 assert set(time.year)=={2007,2008,2009,2014}
