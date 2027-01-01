@@ -1,0 +1,27 @@
+name: Validate RealFog Kyushu V1.3 candidate on fully covered Kuju cells in both years
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyuoverlap48.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio matplotlib
+      - run: |
+          gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate
+          echo 'cbd133a8180f39ead5957d8fc5aededce47f46ef9b9dcb9f78e9f77ea3cde9b4  candidate/RealFog_Kyushu_v1.3_candidate.tif' | sha256sum -c -
+          (cd candidate && sha256sum -c SHA256SUMS)
+          gh run download 53084955445 -p 'kyuframes48g-*' -D frames
+          gh run download 52882146150 -n kyutest37 -D test37
+      - run: python -u scripts/kyuoverlap48.py g
+      - uses: actions/upload-artifact@v4
+        with: {name: kyuoverlap48, path: overlap48, retention-days: 90, if-no-files-found: error}
+        if: always()
