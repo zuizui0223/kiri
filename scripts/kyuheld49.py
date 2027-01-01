@@ -15,15 +15,20 @@ def statistic(Y,v,h):
     def acc(mask):
         return np.divide((mask*hit).sum(1),mask.sum(1),out=np.full(len(Y),np.nan),where=mask.sum(1)>0)
     return 100*np.stack([np.abs(Y-v).mean(1),acc(valid),acc(valid&(abs(h[i]-h[j])<=10))],1)
-for panel in ['primary','additional']:
+for panel in ['primary','additional','limited']:
     dest=out/panel;dest.mkdir(exist_ok=True)
     rows=[];allboot=[]
     with rio.open('map49/kyushu49.tif') as ds:
         for cam,site in [(58,'Aso'),(59,'Kirishima'),(60,'Yakushima'),(101,'Kuju')]:
             periods={};seen=set();boot=[]
-            if panel=='additional' and cam not in [58,59]:continue
-            for year in ([2017,2018] if panel=='additional' else ([2010,2011] if cam==101 else [2019,2020])):
+            if panel!='primary' and cam not in [58,59]:continue
+            for year in ([2017,2018] if panel=='additional' or (panel=='limited' and cam==58) else ([2010,2011] if cam==101 else [2019,2020])):
                 root=Path('frames')/f'kyuframes49-{cam}-{year}'
+                if panel=='limited':
+                    label='kyuaso49' if cam==58 else 'kyupartial49'
+                    root=Path('frames')/f'{label}-{cam}-{year}'
+                if (root/'geometry.csv').exists():
+                    (out/(root.name+'.csv')).write_bytes((root/'geometry.csv').read_bytes())
                 r=pd.read_csv(root/'registration.csv').iloc[0]
                 d=pd.read_csv(root/'source.csv',parse_dates=['t'])
                 assert year not in set(train.loc[train.site==site,'year'])
@@ -55,6 +60,7 @@ for panel in ['primary','additional']:
             assert np.allclose(v[0],ref.loc[ids,'v12']) and np.allclose(v[1],ref.loc[ids,'candidate'])
             for year,a in periods.items():
                 a=a.loc[:,ids]
+                assert np.isfinite(a.values).all()
                 days,inv=np.unique(a.index.normalize(),return_inverse=True)
                 hours=[a.index.hour==hr for hr in (9,12,15)]
                 y=np.mean([a.values[k].mean(0) for k in hours],axis=0)
