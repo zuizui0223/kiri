@@ -1,0 +1,39 @@
+name: RF55 external mountain observations and trait acquisition
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf55-external-mountain-observations.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests pyproj rasterio scikit-learn
+      - name: Frozen public release, external point labels and model inputs
+        run: |
+          gh run download 52888358731 -n rf33-prepared -D rf33prep
+          gh run download 52903114650 -n rf34-seasonal-holdout-results -D rf34input
+          gh run download 53074891281 -n rf52-augmented-known-precision -D rf52
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+          gh run download 52479625523 -n fog6land -D land
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          mkdir v12
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf55_external_mountain_observations.py
+      - run: cat rf55/acquisition.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf55-external-mountain-results, path: rf55, retention-days: 90, if-no-files-found: error}
