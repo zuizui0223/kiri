@@ -1,0 +1,94 @@
+name: RF70 protected physical transfer and Yashima ERA5
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf70-protected-physics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  camera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 53075041352 -n rf53-augmented-trait-ablation-results -D rf50
+          gh run download 52888358731 -n rf33-seasonal-physics-results -D rf33
+          gh run download 53143295616 -n rf63-bias-biology-transfer-results -D rf63
+      - run: python -u scripts/rf70_protected_physics.py
+      - run: cat rf70/camera_macro_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf70-camera-results, path: rf70, retention-days: 90, if-no-files-found: error}
+  target-prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib
+      - run: |
+          gh run download 53151007711 -n rf68-yashima-holdout-results -D rf68
+          gh run download 52888358731 -n rf33-prepared -D rf33prep
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf70_yashima_era.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: rf70-target-prepared, path: target, retention-days: 90, if-no-files-found: error}
+  weather:
+    needs: target-prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf70-target-prepared, path: target}
+      - run: python -u scripts/rf70_yashima_era.py weather ${{ matrix.part }} 12
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf70-yashima-wx-${{ matrix.part }}', path: wx, retention-days: 90, if-no-files-found: error}
+  target-score:
+    needs: [target-prepare,weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib
+      - run: |
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 53075041352 -n rf53-augmented-trait-ablation-results -D rf50
+          gh run download 52888358731 -n rf33-seasonal-physics-results -D rf33
+          gh run download 53143295616 -n rf63-bias-biology-transfer-results -D rf63
+          gh run download 53151007711 -n rf68-yashima-holdout-results -D rf68
+          gh run download 53151444013 -n rf68b-yashima-glyph-results -D rf68b
+      - uses: actions/download-artifact@v4
+        with: {name: rf70-target-prepared, path: target}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf70-yashima-wx-*', path: allwx}
+      - run: python -u scripts/rf70_yashima_era.py score
+      - run: cat target/macro_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf70-yashima-results, path: target, retention-days: 90, if-no-files-found: error}
