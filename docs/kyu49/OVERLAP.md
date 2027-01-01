@@ -1,0 +1,1 @@
+Kirishima 2019/20 geometric coverage was 77% and 84%. Test separately under 75% full-frame coverage, retaining only cells with 100% support plus 8 px margin across every retained image and both years. All other registration gates unchanged. Do not pool with the primary test.
