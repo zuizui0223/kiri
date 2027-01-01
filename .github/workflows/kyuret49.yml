@@ -1,0 +1,27 @@
+name: Retrospective stage 48 audit only - no reselection
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyuret49.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio scipy
+      - run: |
+          gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate
+          (cd candidate && sha256sum -c SHA256SUMS)
+          gh run download 53086083604 -n kyubuild49 -D map49
+          (cd map49 && sha256sum -c SHA256SUMS)
+          gh run download 53084915689 -n kyurecheck48 -D re48
+          gh run download 53085248599 -n kyuoverlap48 -D overlap48
+      - run: python -u scripts/kyuret49.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyuret49, path: ret49, retention-days: 90, if-no-files-found: error}
