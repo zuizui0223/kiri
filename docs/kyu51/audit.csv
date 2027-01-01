@@ -1,0 +1,9 @@
+mode,site,training_sites,n_pairs,pixels,mean12,mean51,changed
+year,Aso,"Aso,Kirishima,Kuju,Yakushima",778,33079,0.05794855252688407,0.05794855252688407,32786
+mountain_year,Aso,"Kirishima,Kuju,Yakushima",437,33079,0.05794855252688407,0.05794855252688407,32825
+year,Kirishima,"Aso,Kirishima,Kuju,Yakushima",778,17221,0.14881142780983408,0.14881142780983408,16927
+mountain_year,Kirishima,"Aso,Kuju,Yakushima",681,17221,0.14881142780983408,0.14881142780983408,16914
+year,Kuju,"Aso,Kirishima,Kuju,Yakushima",778,38021,0.0799808956706981,0.0799808956706981,37650
+mountain_year,Kuju,"Aso,Kirishima,Yakushima",466,38021,0.0799808956706981,0.0799808956706981,37624
+year,Yakushima,"Aso,Kirishima,Kuju,Yakushima",778,19297,0.23958811911894706,0.23958811911894706,19092
+mountain_year,Yakushima,"Aso,Kirishima,Kuju",750,19297,0.23958811911894706,0.23958811911894706,19095
