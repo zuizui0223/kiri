@@ -1,0 +1,35 @@
+name: RF66 exact fern atlas coverage diagnosis
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf66-atlas-coverage-diagnosis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy scikit-learn rasterio pyproj geopandas
+      - run: |
+          gh run download 52941809593 -n rf37-fern-source -D rf37-source
+          gh run download 51756742815 -n p2-layers -D rf36-input/p2-layers
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 53144799561 -n rf65-archived-fog-sensor-results -D rf65
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          mkdir v12
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf66_atlas_coverage_diagnosis.py
+      - run: cat rf66/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf66-atlas-coverage-results, path: rf66, retention-days: 90, if-no-files-found: error}
