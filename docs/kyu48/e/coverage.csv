@@ -1,0 +1,5 @@
+site,year,mode,cells,images,days,n9,n12,n15,eligible
+Aso,2022,primary,106,46,25,16,13,17,True
+Aso,2022,complete,106,15,5,5,5,5,True
+Kirishima,2022,primary,44,46,29,16,13,17,True
+Kirishima,2022,complete,44,12,4,4,4,4,True
