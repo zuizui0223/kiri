@@ -1,0 +1,25 @@
+name: Kuju cloud noncontact on historical and fresh camera dates
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kujucheck45.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas
+      - run: |
+          gh run download 53035291400 -n kyuunits44 -D units44
+          gh run download 52882146150 -n kyutest37 -D test37
+          gh run download 53073518439 -n kujulayer45 -D layer45
+          gh run download 53073418622 -n kujufresh45 -D fresh45
+      - run: python -u scripts/kujucheck45.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kujucheck45, path: check45, if-no-files-found: error}
