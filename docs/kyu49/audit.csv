@@ -1,0 +1,17 @@
+panel,site,year,available,registered,retained,n9,n12,n15,cells
+primary,Aso,2019,54,0,0,0,0,0,0
+primary,Aso,2020,54,0,0,0,0,0,0
+primary,Kirishima,2019,54,0,0,0,0,0,0
+primary,Kirishima,2020,54,0,0,0,0,0,0
+primary,Yakushima,2019,53,0,0,0,0,0,0
+primary,Yakushima,2020,53,34,53,17,17,17,29
+primary,Kuju,2010,54,35,54,18,18,18,87
+primary,Kuju,2011,54,19,54,18,18,18,94
+additional,Aso,2017,42,0,0,0,0,0,0
+additional,Aso,2018,54,0,0,0,0,0,0
+additional,Kirishima,2017,46,0,0,0,0,0,0
+additional,Kirishima,2018,51,0,0,0,0,0,0
+limited,Aso,2017,42,1,27,0,0,0,0
+limited,Aso,2018,54,0,0,0,0,0,0
+limited,Kirishima,2019,54,26,54,18,18,18,27
+limited,Kirishima,2020,54,31,54,18,18,18,32
