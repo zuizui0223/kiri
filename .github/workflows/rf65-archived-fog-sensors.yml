@@ -1,0 +1,39 @@
+name: RF65 archived mountain fog sensors
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf65-archived-fog-sensors.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  new-station-holdout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests pyproj rasterio scikit-learn
+      - name: Immutable release and pinned RF57/RF63 training inputs
+        run: |
+          gh run download 53075041352 -n rf53-augmented-trait-ablation-results -D rf50
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+          gh run download 52479625523 -n fog6land -D land
+          gh run download 53140364079 -n rf55-external-mountain-results -D rf55
+          gh run download 53140825501 -n rf57-relative-biology-cap-results -D rf57
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          mkdir v12
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf65_archived_fog_sensors.py
+      - run: cat rf65/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf65-archived-fog-sensor-results, path: rf65, retention-days: 90, if-no-files-found: error}
