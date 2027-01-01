@@ -45,6 +45,14 @@ assert new.index.day.isin([2,12,22]).all()
 assert not set(new.index.normalize())&set(old.index.normalize())
 assert not set(pd.read_csv('new46/source.csv').sha256)&set(pd.read_csv('new45/source.csv').sha256)
 sets={'new':new,'previous':old,'other':other,'combined':pd.concat([new,old])}
+for label,raw in [('matched_months',sets['combined']),('matched_new',new)]:
+    sub=raw[raw.index.month.isin([6,7,8,9])]
+    groups={yr:g for yr,g in sub.groupby(sub.index.year)}
+    if len(groups)!=2:continue
+    slots=lambda g:{(x.month,x.day,x.hour) for x in g.index}
+    common=slots(groups[2014])&slots(groups[2019])
+    full={v for v in common if all((v[0],v[1],t) in common for t in (9,12,15))}
+    if len(full)>=12:sets[label]=sub[[(x.month,x.day,x.hour) in full for x in sub.index]]
 for kind,raw in sets.items():
     assert raw.notna().all().all()
     for yr,x in raw.groupby(raw.index.year):
