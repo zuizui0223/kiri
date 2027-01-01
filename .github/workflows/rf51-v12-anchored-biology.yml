@@ -1,0 +1,33 @@
+name: RF51 v1.2 anchored biological residual and nested correction strength
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf51-v12-anchored-biology.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn
+      - name: Obtain RF50 and immutable inputs
+        run: |
+          gh run watch 53073845034 --exit-status --interval 15
+          gh run download 53073845034 -n rf50-biological-trait-ablation-results -D rf50
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52945875238 -n rf38-prepared -D prep
+      - run: python -u scripts/rf51_v12_anchored_biology.py
+      - run: cat rf51/decision.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf51-v12-anchored-biology-results, path: rf51, retention-days: 90, if-no-files-found: error}
