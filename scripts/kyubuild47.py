@@ -20,8 +20,8 @@ with rio.open('test37/kyushu37.tif') as ref:
             z,reg=ref.read([4,5],window=rio.windows.Window(c,r,201,201))
             b=ref.read(2,window=rio.windows.Window(c,r,201,201))
             ok=a!=src.nodata
-            assert np.array_equal(ok,reg==n)
-            assert np.array_equal(b[ok],src.read(1)[ok])
+            assert np.array_equal(ok,reg=={'Aso':1,'Kirishima':2,'Yakushima':3,'Kuju':4}[site])
+            assert np.array_equal(b[ok],src.read(1)[ok]),site
             assert (z[ok]>=600).all() and np.all((a[ok]>=0)&(a[ok]<=1))
             tile=merged[:,r:r+201,c:c+201]
             assert (tile[0,ok]==-9999).all()
