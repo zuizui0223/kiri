@@ -1,0 +1,32 @@
+name: Kyushu 53 - nested terrain, stable pair and hierarchical rank mixture
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/kyumoe53.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy pandas rasterio scipy
+      - run: |
+          gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate
+          (cd candidate && sha256sum -c SHA256SUMS)
+          gh run download 53088601676 -n kyustable50 -D stable50
+          (cd stable50 && sha256sum -c SHA256SUMS)
+          gh run download 53089593494 -n kyufeat51 -D feat51
+          gh run download 53090160423 -n kyuhier52 -D prior52
+          gh run download 53083301077 -n kyuscore47 -D eval47
+          gh run download 53084915689 -n kyurecheck48 -D re48
+          gh run download 53085248599 -n kyuoverlap48 -D overlap48
+          gh run download 53086629220 -n kyuheld49 -D held49
+      - run: python -u scripts/kyumoe53.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kyumoe53, path: moe53, retention-days: 90, if-no-files-found: error}
