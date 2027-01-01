@@ -1,0 +1,97 @@
+name: RF71 surface saturation and cooling transfer
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf71-surface-cooling.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib
+      - run: |
+          gh run download 53154206049 -n rf70-camera-results -D rf70
+          gh run download 53154206049 -n rf70-yashima-results -D target70
+          gh run download 52888358731 -n rf33-seasonal-physics-results -D rf33
+          gh run download 52888358731 -n rf33-prepared -D rf33prep
+          gh run download 53140364079 -n rf55-external-mountain-results -D rf55
+          gh run download 53140693371 -n rf56-external-biology-transfer-results -D rf56
+          gh run download 53143295616 -n rf63-bias-biology-transfer-results -D rf63
+          gh run download 53151007711 -n rf68-yashima-holdout-results -D target68
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf71_surface_cooling.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: rf71-prepared, path: rf71, retention-days: 90, if-no-files-found: error}
+  observe:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests
+      - uses: actions/download-artifact@v4
+        with: {name: rf71-prepared, path: rf71}
+      - run: python -u scripts/rf71_surface_cooling.py observe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rf71-station-observations
+          path: |
+            rf71/*noaa*csv
+            rf71/station_labels.csv
+          retention-days: 90
+          if-no-files-found: error
+  weather:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf71-prepared, path: rf71}
+      - run: python -u scripts/rf71_surface_cooling.py weather ${{ matrix.part }} 24
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf71-weather-${{ matrix.part }}', path: wx71, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: [prepare,observe,weather]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {name: rf71-prepared, path: rf71}
+      - uses: actions/download-artifact@v4
+        with: {name: rf71-station-observations, path: rf71}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf71-weather-*', path: allwx71}
+      - run: gh run download 53151444013 -n rf68b-yashima-glyph-results -D target68b
+      - run: python -u scripts/rf71_surface_cooling.py score
+      - run: cat rf71/macro_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf71-surface-cooling-results, path: rf71, retention-days: 90, if-no-files-found: error}
