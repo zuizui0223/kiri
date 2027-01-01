@@ -15,6 +15,10 @@ from scipy.special import expit
 from scipy.optimize import minimize
 assert set(a.year).isdisjoint(set(pd.concat([b,c,d]).year))
 assert set(pd.to_datetime(pd.read_csv('feat51/times.csv').iloc[:,0]).dt.year).isdisjoint(set(data.year))
+time=pd.DatetimeIndex(pd.to_datetime(pd.read_csv('feat51/times.csv').iloc[:,0]))
+assert time.normalize().value_counts().eq(3).all()
+assert len(time.to_period('M').unique())==24
+print('DATA weather',len(time))
 def center(x,z):
     x=x.copy()
     for lev in np.unique(z):
