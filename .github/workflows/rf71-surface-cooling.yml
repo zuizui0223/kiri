@@ -2,7 +2,7 @@ name: RF71 surface saturation and cooling transfer
 on:
   push:
     branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
-    paths: ['.github/workflows/rf71-surface-cooling.yml']
+    paths: ['.github/workflows/rf71-surface-cooling.yml', 'scripts/rf71_surface_cooling.py']
   workflow_dispatch:
 permissions:
   contents: read
