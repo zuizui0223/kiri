@@ -1,0 +1,37 @@
+name: RF63 regularized bias and joint biological transfer
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf63-bias-biology-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn
+      - name: Immutable camera and station observations
+        run: |
+          gh run download 53075041352 -n rf53-augmented-trait-ablation-results -D rf50
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 53021049585 -n rf40b2-camera-timing-results -D camera
+          gh run download 53140825501 -n rf57-relative-biology-cap-results -D rf57
+          gh run download 53140693371 -n rf56-external-biology-transfer-results -D rf56
+          gh run download 53142039409 -n rf60-fog-weather-audit-results -D rf60
+          gh run download 53140364079 -n rf55-external-mountain-results -D rf55
+      - run: python -u scripts/rf63_bias_biology_transfer.py
+      - run: cat rf63/camera_macro_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rf63-bias-biology-transfer-results, path: rf63, retention-days: 90, if-no-files-found: error}
