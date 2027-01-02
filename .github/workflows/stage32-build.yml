@@ -42,3 +42,4 @@ jobs:
         with: {name: realfog-japan-v1.3-rc1-layers, path: v13, retention-days: 90}
       - run: |
           mkdir out; cp v13/*.png v13/*.csv out/; cd out; git init -q; git checkout -q -b results/v13; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.3-rc1, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v13
+# third assembly
