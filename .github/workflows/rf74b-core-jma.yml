@@ -1,0 +1,41 @@
+name: RF74B recover support scoring and audit JMA historic hourly archive
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf74b-core-jma.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  recover-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: |
+          gh run download 53253237211 -n rf72-recovered-results -D rf72base
+          gh run download 53253237211 -n rf72b-sugadaira-results -D suga
+          gh run download 53253505542 -n rf73-historic-results -D tsurugi
+          gh run download 53253505542 -p 'rf73-wx-*' -D wx73
+      - run: python -u scripts/rf74_support_transfer.py core
+      - uses: actions/upload-artifact@v4
+        with: {name: rf74-core-results, path: rf74, retention-days: 90, if-no-files-found: error}
+  jma-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests beautifulsoup4
+      - run: python -u scripts/rf74_jma_probe.py
+      - uses: actions/upload-artifact@v4
+        with: {name: rf74-jma-historic-probe, path: jma_probe, retention-days: 90, if-no-files-found: error}
