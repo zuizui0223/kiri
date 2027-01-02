@@ -26,3 +26,4 @@ jobs:
           gh run download 53248488857 -n stage32 -D o32; gh run download 53140364079 -n rf55-external-mountain-results -D rf55; gh run download 51756742815 -n p2-layers -D lay; gh run download 50450289907 -n jp-records -D rec; gh run download 53286026718 -n realfog-japan-v1.3-rc2 -D zn; unzip -q zn/*.zip -d new
           gh release download slope-cloud-v2.1 -p '*.zip' -D z21z; mkdir z21; unzip -q -j z21z/*.zip '*kiri_slope_cloud_500m.tif' '*kiri_slope_cloud_500m_nov_apr_day.tif' '*kiri_slope_cloud_500m_night.tif' -d z21
       - run: python -u -W ignore scripts/stage38.py ${{ matrix.part }}
+

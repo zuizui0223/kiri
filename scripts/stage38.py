@@ -11,12 +11,12 @@ NLA, NLO = np.round(np.arange(24, 46.001, .04), 2), np.round(np.arange(122, 147.
 def njias():
     """share of the 9 h scenes with the fog mark (1 or 2), the sure mark (2), any cloud: May to October"""
     F = [f for f in sorted(glob.glob("n/*.npz")) if 5 <= int(Path(f).stem[4:6]) <= 10]; a = np.zeros((4, len(NLA), len(NLO)))
-    for f in F: q = np.load(f); v, c = q["f"], q["c"]; ok = (v >= 0) & (c >= 0); a += np.stack([ok, ok & (v >= 1), ok & (v == 2), ok & (c >= 2)])
+    for f in F: q = np.load(f); v, c = q["f"], q["c"]; ok = (c >= 0) & (c <= 3); a += np.stack([ok, ok & (v >= 1) & (v <= 2), ok & (v == 2), ok & (c >= 2)])    # -99 of the fog mark is a clear pixel: not fog
     print("OUT NJIAS scenes at 9 h, May to October", len(F), "| share without a value %.3f" % (1 - a[0].mean() / len(F))); return np.where(a[0] >= 100, a[1:] / np.maximum(a[0], 1), np.nan)[:, ::-1], rio.transform.Affine(.04, 0, NLO[0] - .02, 0, -.04, NLA[-1] + .02)
 
 
 def layer(f, b):
-    with rio.open(G1(f"z21/**/{f}")) as g: v = g.read([b]).astype(float); v[np.isin(v, [g.nodata, -32768, 65535])] = np.nan; return v * 1e-4, g.transform, g.descriptions[b - 1]
+    with rio.open(G1(f"z21/**/{f}")) as g: b = b if isinstance(b, int) else list(g.descriptions).index(b) + 1; v = g.read([b]).astype(float); v[np.isin(v, [g.nodata, -32768, 65535])] = np.nan; return v * 1e-4, g.transform, g.descriptions[b - 1]
 
 
 def table(tag, D, cols, ours="RealFog v1.1"):
@@ -28,7 +28,7 @@ def table(tag, D, cols, ours="RealFog v1.1"):
 
 
 def truth():
-    NJ, tn = njias(); EE, te = s.earthenv(); w8, t8, d8 = layer("kiri_slope_cloud_500m.tif", 6); wa, ta, da = layer("kiri_slope_cloud_500m.tif", 1); print("OUT layers", d8, da); G, i, j, z = s3.grid(); dem = np.full((1, int(max(i)) + 50, int(max(j)) + 50), np.nan); dem[0, i, j] = z; td = rio.transform.Affine(.005, 0, 122, 0, -.005, 46); P = s.b.places(); L = []
+    NJ, tn = njias(); EE, te = s.earthenv(); w8, t8, d8 = layer("kiri_slope_cloud_500m.tif", "warm_0800"); wa, ta, da = layer("kiri_slope_cloud_500m.tif", "warm"); print("OUT layers", d8, da); G, i, j, z = s3.grid(); dem = np.full((1, int(max(i)) + 50, int(max(j)) + 50), np.nan); dem[0, i, j] = z; td = rio.transform.Affine(.005, 0, 122, 0, -.005, 46); P = s.b.places(); L = []
     for n, (o, m) in s.A.items(): la, ln = P[n][0] if n != "Aso" else P["ASO"][0]; e = at(EE, te, la, ln, 0); q = at(NJ, tn, la, ln, 0); L.append(dict(place=n, obs=o / 100, elevation=float(at(dem, td, la, ln, 0)[0]), **{"NJIAS fog": q[0], "NJIAS fog, sure": q[1], "NJIAS all cloud": q[2], "EarthEnv": float(np.mean(e[4:11] if n == "Akagi" else e)), "kiri low cloud seen": float(at(wa, ta, la, ln, 0)[0]), "RealFog v1.1": m / 100}))
     D = pd.DataFrame(L); cols = ["elevation", "NJIAS fog", "NJIAS fog, sure", "NJIAS all cloud", "EarthEnv", "kiri low cloud seen", "RealFog v1.1"]; print("OUT without a value", D.place[D[cols].isna().any(axis=1)].tolist()); D = D.dropna(); S = dict(A=table("A all measured", D, cols), B=table("B not used for v1.1", D[~D.place.isin(s.LEVEL)], cols))
     F = s3.photos(); F = F[F.warm & (F.hr == 9)]; L = []
