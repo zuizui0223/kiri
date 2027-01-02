@@ -1,0 +1,21 @@
+name: Stage 34 recount
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/check34.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+env: {GH_TOKEN: '${{ github.token }}'}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas
+      - run: |
+          gh run download 53279819783 -p 'stage34-part*' -D parts
+          gh run download 53075041352 -n rf53-augmented-trait-ablation-results -D rf50
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+      - run: python -u scripts/check34.py
