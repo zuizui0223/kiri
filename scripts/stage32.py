@@ -41,7 +41,7 @@ def order():
     """R: the stable pairs of the other session (kyu50, year left out) on the 500 m cells of RealFog."""
     import rasterio
     from pyproj import Transformer
-    P = pd.read_csv(G1("k50/**/predictions.csv")); print("OUT columns", list(P.columns), len(P)); print(P.head(3).to_string()); w = pd.read_csv(G1("candidate/**/windows.csv")).set_index("site"); P = P[(P["mode"] == "loyo") & P.model.isin(["v12", "stable_pairs"])] if "mode" in P else P
+    P = pd.read_csv(G1("k50/**/predictions.csv")); print("OUT columns", list(P.columns), len(P)); print(P.head(3).to_string()); w = pd.read_csv(G1("candidate/**/windows.csv")).set_index("site"); P = P[P["mode"] == "loyo"].melt(id_vars=["panel", "site", "year", "cell", "obs"], value_vars=["v12", "stable_pairs"], var_name="model", value_name="pred").drop_duplicates(["site", "year", "cell", "model"]).reset_index(drop=True)
     with rasterio.open(G1("candidate/**/*.tif")) as g: r = P.site.map(w.row).astype(int) + P.cell.astype(int) // 201; c = P.site.map(w.col).astype(int) + P.cell.astype(int) % 201; X, Y = g.xy(r.to_numpy(), c.to_numpy()); la = Transformer.from_crs(g.crs, 4326, always_xy=True).transform(np.array(X), np.array(Y)); z = g.read(4)[r.to_numpy(), c.to_numpy()]
     P["i"], P["j"], P["z"] = np.floor((46 - la[1]) / .005).astype(int), np.floor((la[0] - 122) / .005).astype(int), z; col = [v for v in ("panel", "site", "year", "model", "i", "j") if v in P]; q = P.groupby(col).agg(n=("cell", "size"), obs=("obs", "mean"), pred=("pred", "mean"), z=("z", "mean")).reset_index(); q = q[q.n >= 3]; R = []
     for (s, y, m), x in q.groupby(["site", "year", "model"]):
@@ -49,6 +49,18 @@ def order():
     R = pd.DataFrame(R).pivot(index=["site", "year"], columns="model", values=["cells", "pairs", "mae", "rank"]); print(R.round(2).to_string()); ok = {}
     for s, x in R.groupby(level=0): a, b = x["mae"], x["rank"]; y = (a.stable_pairs <= a.v12 + 1e-9) & (b.stable_pairs >= b.v12 - 1e-9); ok[s] = bool(a.stable_pairs.mean() < a.v12.mean() and b.stable_pairs.mean() > b.v12.mean() and y.mean() >= 2 / 3); print("OUT R", s, "years", len(x), "error %.2f -> %.2f" % (a.v12.mean(), a.stable_pairs.mean()), "rank %.1f -> %.1f" % (b.v12.mean(), b.stable_pairs.mean()), "years not worse %.2f" % y.mean(), "PASS" if ok[s] else "FAIL")
     Path("o32").mkdir(exist_ok=True); json.dump(ok, open("o32/order.json", "w"))
+
+
+def dawn():
+    """Not for the decision: photographs at 6 and 18 h (May-October), v1.1 and v1.1 with the day shift of the same slope (other years) times k."""
+    import realfog11 as m
+    k = json.load(open(G1("o32/**/night.json")))["k"]; D = pd.concat([pd.read_pickle(G1(f)) for f in ("r14/**/ten.pkl", "r25/**/new.pkl", "r27/**/new.pkl")], ignore_index=True); D = D[D.t0.dt.month.between(5, 10) & ~D.cam.isin([80, 74])]; D["hr"], D["y"] = D.t0.dt.hour, D.t0.dt.year; print("OUT photographs by hour", D.drop_duplicates(["cam", "t0"]).hr.value_counts().sort_index().to_dict()); R = []
+    for n, g in D.groupby("cam"):
+        for y, te in g[g.hr.isin([6, 18])].groupby("y"):
+            tr = g[g.hr.isin([9, 12, 15]) & (g.y != y)]
+            if not len(tr) or te.t0.nunique() < 10: continue
+            F = m.fit(tr); h = np.clip(te.h.to_numpy(float), *F["r"]); d = np.mean([m.delta(F["p"], True, q, h, F["mid"]) for q in (9, 12, 15)], 0); te = te.assign(new=si(lo(te.v11) + k * d), d=d); R.append(te.groupby(["hr", "h"]).agg(n=("seen", "size"), o=("seen", "mean"), p=("v11", "mean"), q=("new", "mean"), d=("d", "mean")).reset_index().assign(cam=n, y=y))
+    R = pd.concat(R); R = R[R.n >= 10]; R["e0"], R["e1"] = 100 * (R.p - R.o).abs(), 100 * (R.q - R.o).abs(); q = R.groupby(["hr", "cam"])[["o", "p", "q", "d", "e0", "e1"]].mean(); q[["o", "p", "q"]] *= 100; print("OUT by hour and camera\n" + q.round(2).to_string()); print("OUT 6 and 18 h: " + str(q.groupby("hr")[["e0", "e1"]].mean().round(2).to_dict("index")))
 
 
 if __name__ == "__main__": [globals()[a]() for a in sys.argv[1:]]
