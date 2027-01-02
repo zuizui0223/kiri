@@ -24,7 +24,7 @@ def places():
     C = pd.read_csv("rf55/catalog.csv"); num = lambda t, k: float(eval(re.search(k + r"=([0-9+/.*()]+)", t)[1])); L = open("rfs/rf65.py").read().split("\n"); rk = next(l for l in L if "Rokko_2005" in l and "lat=" in l); ya = next(l for l in open("rfs/rf68.py") if "Yashima_9JST" in l and "lat=" in l); su = open("rfs/rf72b.py").read()  # noqa: E731
     for k, key in dict(Kawaguchiko="KAWAGU", Matsumoto="MATSU", Suwa="SUWA").items(): r = C[C.name.str.upper().str.startswith(key)].iloc[0]; P[k] = [(r.lat, r.lon)]
     for k, key in dict(Oyama="Tanzawa_Oyama", Akagi="Akagi").items(): r = C[C.site.eq(key)].iloc[0]; P[k] = [(r.lat, r.lon)]
-    P["Rokko"] = [(num(rk, "lat"), num(rk, "lon"))]; P["Yashima"] = [(num(ya, "lat"), num(ya, "lon"))]; P["Sugadaira"] = [(num(su, "LAT"), num(su, "LON"))]; assert set(P) == set(H), set(P) ^ set(H); return P
+    P["Rokko"] = [(num(rk, "lat"), num(rk, "lon"))]; P["Yashima"] = [(num(ya, "lat"), num(ya, "lon"))]; P["Sugadaira"] = [(num(su, "LAT"), num(su, "LON"))]; assert set(P) == set(H), set(P) ^ set(H); P["ASO"] = [next((v["lat"], v["lon"]) for v in json.load(open(s3.G1("o32/**/stations.json"))).values() if v["name"].upper().startswith("ASO"))]; return P
 
 
 def rho(x, h): a, b = rankdata(x, axis=0), rankdata(h); a = a - a.mean(0); b = b - b.mean(); return (a.T @ b) / np.sqrt((a ** 2).sum(0) * (b ** 2).sum())
@@ -56,7 +56,7 @@ def power(h, g, n=400):
 
 def main():
     g = np.random.default_rng(3410); raw, comm, tc = atlas.prepare(); E = raw[(raw.mountain_pixels >= 30) & (raw.abundance >= 50)].dropna(subset=list(dict.fromkeys(COV + NU[:7]))).reset_index(drop=True); con = sqlite3.connect("source/japan_ferns_shape_full.gpkg"); x0, y0 = con.execute("select min_x,min_y from gpkg_contents where data_type='features'").fetchone(); crs = CRS.from_wkt(con.execute("select definition from gpkg_spatial_ref_sys where srs_id=100000").fetchone()[0]); con.close(); tf, inv = Transformer.from_crs(4326, crs, always_xy=True), Transformer.from_crs(crs, 4326, always_xy=True)
-    P = places(); K = {n: [int(atlas.grid_key(*tf.transform(lo, la), x0, y0)) for la, lo in v] for n, v in P.items()}; has = set(E.k); K = {n: [k for k in v if k in has] for n, v in K.items()}; print("OUT cells", len(E), "| mountains with a cell", sum(bool(v) for v in K.values()), "of 22 | without:", [n for n, v in K.items() if not v], flush=True)
+    P = places(); K = {n: [int(atlas.grid_key(*tf.transform(lo, la), x0, y0)) for la, lo in v] for n, v in P.items() if n != "ASO"}; has = set(E.k); K = {n: [k for k in v if k in has] for n, v in K.items()}; print("OUT cells", len(E), "| mountains with a cell", sum(bool(v) for v in K.values()), "of 22 | without:", [n for n, v in K.items() if not v], flush=True)
     C = comm.loc[E.grids, tc.index].to_numpy(float); F = np.flatnonzero(tc.filmy.to_numpy() == 1); M = np.flatnonzero(tc.filmy.to_numpy() == 0); fr = np.log1p(C.sum(0)); S = [list(F)]
     for _ in range(N):
         pick = []
