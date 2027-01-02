@@ -1,0 +1,99 @@
+name: RF72B recover RF72 and independent Sugadaira observation
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf72b-sugadaira.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: |
+          gh run download 53252693243 -n rf72-prepared -D rf72
+          gh run download 53252693243 -n rf72-new-observations -D rf72
+          gh run download 53252693243 -p 'rf72-weather-*' -D allwx72
+          gh run download 53157618106 -n rf71-surface-cooling-results -D rf71in
+          gh run download 53151444013 -n rf68b-yashima-glyph-results -D target68b
+      - run: python -u scripts/rf72_pool_persistence.py score
+      - run: cat rf72/macro_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf72-recovered-results, path: rf72, retention-days: 90, if-no-files-found: error}
+  prepare-suga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib
+      - run: |
+          gh run download 53252693243 -n rf72-prepared -D rf72base
+          gh run download 52888358731 -n rf33-prepared -D rf33prep
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+          find v12 -name '*.tif'
+      - run: python -u scripts/rf72b_sugadaira.py prep
+      - uses: actions/upload-artifact@v4
+        with: {name: rf72b-sugadaira-prepared, path: rf72b, retention-days: 90, if-no-files-found: error}
+  weather-suga:
+    needs: prepare-suga
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf72b-sugadaira-prepared, path: rf72b}
+      - run: python -u scripts/rf72b_sugadaira.py weather ${{ matrix.part }} 12
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf72b-wx-${{ matrix.part }}', path: wx72, retention-days: 90, if-no-files-found: error}
+  score-suga:
+    needs: [recover,prepare-suga,weather-suga]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {name: rf72-recovered-results, path: rf72recovered}
+      - uses: actions/download-artifact@v4
+        with: {name: rf72b-sugadaira-prepared, path: rf72b}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf72b-wx-*', path: allwx_suga}
+      - run: python -u scripts/rf72b_sugadaira.py score
+      - run: cat rf72b/annual_dry_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf72b-sugadaira-results, path: rf72b, retention-days: 90, if-no-files-found: error}
+  station-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: gh run download 53252693243 -n rf72-prepared -D rf72base
+      - run: python -u scripts/rf72b_sugadaira.py station_audit
+      - uses: actions/upload-artifact@v4
+        with: {name: rf72b-historical-station-audit, path: rf72b, retention-days: 90, if-no-files-found: error}
