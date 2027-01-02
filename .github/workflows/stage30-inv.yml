@@ -1,0 +1,21 @@
+name: Airports and balloons around the mountain stations
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stage30-inv.yml']
+permissions: {contents: read, actions: read}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  inv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests scipy
+      - run: gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52455384753 -n realfog-p2 -D p3s; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52497076184 -n realfog-t5 -D t5; gh run download 52501039158 -n realfog-f6-any -D f6; find p3 p3s p5 p6 t5 f6 -type f | head -30
+      - run: python -u -W ignore scripts/stage30.py inventory
+      - uses: actions/upload-artifact@v4
+        with: {name: stage30-inv, path: inv, retention-days: 90}
