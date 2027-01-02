@@ -43,7 +43,7 @@ def kyobs():
 def sonde():
     """IGRA 2 soundings near the mountains at 00 and 12 UTC: humidity and lifted condensation level on fixed heights."""
     import requests, zipfile
-    S, P = need(); B = pd.read_pickle(G1("inv/**/sonde.pkl")); ids = set()
+    S, P = need(); B = pd.read_pickle(G1("inv/**/sonde.pkl")).reset_index(drop=True); ids = set()
     for _, x in S.iterrows(): d = km(x.lat, x.lon, B.lat.to_numpy(), B.lon.to_numpy()); ids |= set(B.id[np.argsort(d)[:4]][np.sort(d)[:4] <= 200])
     ids |= {"JAM00047827", "JAM00047807", "JAM00047909"}; print("OUT balloon stations", len(ids)); Z = np.arange(0, 5001, 50.); Path("so").mkdir(exist_ok=True)
     for c in sorted(ids):
@@ -81,7 +81,7 @@ def sonde():
 def metar():
     """Airport reports around the mountains at the hours of the visibility reports."""
     import requests
-    S, P = need(); A = pd.read_pickle(G1("inv/**/ap.pkl")); P["y"] = P.t.dt.year; J = {}
+    S, P = need(); A = pd.read_pickle(G1("inv/**/ap.pkl")).reset_index(drop=True); P["y"] = P.t.dt.year; J = {}
     for _, x in S.iterrows():
         if x.s in set(S[S.name.astype(str).str.contains("ASOSAN|UNZENDAKE|SEFURI")].s): continue
         d = km(x.lat, x.lon, A.lat.to_numpy(), A.lon.to_numpy()); k = np.argsort(d)[:5]; k = k[d[k] <= 120]; ys = sorted(set(P.y[P.s == x.s]) & set(range(1998, 2026)))
