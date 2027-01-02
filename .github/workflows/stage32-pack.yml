@@ -18,7 +18,7 @@ jobs:
       - run: pip install -q numpy pandas scipy rasterio matplotlib; sudo apt-get install -y -q fonts-noto-cjk r-cran-terra > /dev/null
       - run: gh run download 53273708058 -n realfog-japan-v1.3-rc2-layers -D v13; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; unzip -q zn/*.zip -d pub; python -u -W ignore scripts/stage32.py figure
       - run: |
-          cp release/realfog-japan-v1.3-rc2/* v13/; rm -f v13/v11*; (cd v13; python example.py; Rscript example.R; sha256sum $(ls | grep -v SHA256SUMS) > SHA256SUMS.txt; ls -la)
+          cp release/realfog-japan-v1.3-rc2/* v13/; rm -f v13/v11*; python scripts/survey_example.py v13; (cd v13; python example.py; Rscript example.R; python fog_test.py survey_example.csv; Rscript fog_test.R survey_example.csv; rm -rf __pycache__; sha256sum $(ls | grep -v SHA256SUMS) > SHA256SUMS.txt; ls -la)
           mkdir -p z/realfog-japan-v1.3-rc2; cp v13/* z/realfog-japan-v1.3-rc2/; (cd z; zip -q -9 -r ../realfog-japan-v1.3-rc2.zip realfog-japan-v1.3-rc2); sha256sum realfog-japan-v1.3-rc2.zip | tee realfog-japan-v1.3-rc2.zip.sha256; mkdir up; mv realfog-japan-v1.3-rc2.zip* up/
       - uses: actions/upload-artifact@v4
         with: {name: realfog-japan-v1.3-rc2, path: up, retention-days: 90, if-no-files-found: error}

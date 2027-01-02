@@ -1,0 +1,5 @@
+"""A made-up survey for trying fog_test: 36 mountains, 10 places each, a species that likes fog. Not observations."""
+import sys
+import numpy as np, pandas as pd, rasterio
+g = np.random.default_rng(36); f = rasterio.open(f"{sys.argv[1]}/RealFog_Japan_v1.3-rc2_fog.tif"); v = f.read(1).astype(float); i, j = np.nonzero(v < 65535); la, lo = f.xy(i, j)[1], f.xy(i, j)[0]; d = pd.DataFrame(dict(lon=np.array(lo), lat=np.array(la), fog=v[i, j] * 1e-4)); d["m"] = (d.lat // .2).astype(int) * 10000 + (d.lon // .2).astype(int); q = d.m.value_counts(); S = [d[d.m == m].sample(10, random_state=int(m) % 99999) for m in g.choice(q.index[q >= 100], 36, False)]; s = pd.concat(S); x = np.log(s.fog / (1 - s.fog)); s["elevation"] = (900 + 220 * (x + 2) + g.normal(0, 150, len(s))).clip(600, 2600).round(); u = {m: g.normal(0, .5) for m in s.m.unique()}
+s["presence"] = (g.random(len(s)) < 1 / (1 + np.exp(-(.9 * (x - x.mean()) + s.m.map(u))))).astype(int); s[["lon", "lat", "presence", "elevation"]].round(4).to_csv(f"{sys.argv[1]}/survey_example.csv", index=False)
