@@ -110,7 +110,7 @@ def score_core():
     # known Yashima, older Tsurugi (same labels for both weather periods).
     L=B[B.y.notna()][['id','y','n','kind']].copy();L['endpoint']=np.where(L.kind.eq('station'),'lowvis','fog_observation')
     prior=pd.read_csv('rf72base/scores.csv')
-    Z=prior[(prior.arm=='v12')&(prior.fitpanel=='camera_only') & (prior.endpoint=='satlowvis' | prior.kind.eq('target'))][['id','y','n','kind','endpoint']]
+    Z=prior[(prior.arm=='v12')&(prior.fitpanel=='camera_only') & (prior.endpoint.eq('satlowvis') | prior.kind.eq('target'))][['id','y','n','kind','endpoint']]
     L=pd.concat([L,Z],ignore_index=True)
     U=pd.read_csv('tsurugi/scores.csv').query("arm=='v12' and period=='historical' and fitpanel=='camera_only'")
     U=U.merge(G[['id','hr']],on='hr',validate='m:1')
