@@ -24,7 +24,7 @@ jack <- function(X, y, m) {
 fog_ready <- function(d, fog, bands = 1, n_sim = 200, seed = 1) {
   set.seed(seed); cl <- grepl("slope_cloud", basename(fog)); W <- if (cl) "低い雲" else "霧"; MOUNTAIN_SD <- ERR[[if (cl) "cloud" else "fog"]][1]; SITE_SD <- ERR[[if (cl) "cloud" else "fog"]][2]; names(d) <- sub("^\ufeff", "", names(d)); need <- setdiff(c("lon", "lat", "elevation"), names(d)); if (length(need)) stop("列がありません: ", paste(need, collapse = ", "))
   xy <- as.matrix(d[, c("lon", "lat")]); d$fog <- rowMeans(as.matrix(terra::extract(terra::rast(fog)[[bands]], xy))); if (max(d$fog, na.rm = TRUE) > 1) d$fog <- d$fog * 1e-4
-  mf <- sub("_fog[^/\\\\]*\\.tif$", "_method.tif", fog); d$method <- if (file.exists(mf)) terra::extract(terra::rast(mf)[[1]], xy)[, 1] else NA
+  mf <- sub("_fog[^/\\\\]*\\.tif$", "_method.tif", fog); d$method <- if (mf != fog && file.exists(mf)) terra::extract(terra::rast(mf)[[1]], xy)[, 1] else NA
   if (is.null(d$mountain)) d$mountain <- paste(floor(d$lat / .2), floor(d$lon / .2))
   n0 <- nrow(d); has <- !is.null(d$presence); d <- d[!is.na(d$fog) & !is.na(d$elevation) & !is.na(d$mountain), ]; if (has) d <- d[!is.na(d$presence), ]
   more <- setdiff(names(d)[vapply(d, is.numeric, TRUE)], c("lon", "lat", "presence", "elevation", "fog", "method", "mountain")); d <- d[stats::complete.cases(d[, more, drop = FALSE]), ]

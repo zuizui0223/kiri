@@ -74,6 +74,7 @@
 |**本物の霧 第36段（妥当性と公開の根拠）**|傾き、研究での使い方の模擬、作り直し、元データの権利、九州の比べる組|docs/REALFOG36_PLAN、REALFOG36_RESULTS、VALIDITY、RIGHTS_AND_LICENSE、kyushu_pairs_5km.csv、scripts/stage36.py|**まとめは docs/VALIDITY.md。** 作り直しは違い0。偽の発見は山を抜く標準誤差で4〜5%。写真の斜面では地図が差を大きく見せる（傾き0.68、不合格）。足りないのはDOI、人の確認、1月6日の確かめ|
 |**本物の霧 第37段（人による確認）**|利用者が写真の枠を判定し、画像モデルの読みと比べ、読みを学び直す|docs/REALFOG37_PLAN、REALFOG37_RESULTS、data/human_check_1・2.csv、scripts/stage37.py、stage37_learn.py、stage37_bias.py|**読みは合格：乱数40枚で39枚一致（κ 0.93）。学び直し（境目、作り直し）は良くならず不採用。** 読みは隠れた斜面を約1割少なく数える（31.2%、人34.8%、差の区間は0を含む）。地図は変えない|
 |**本物の霧 第38段（中国のNJIASとの比較）**|測った霧と写真の斜面（9時）で、NJIASの霧の印、EarthEnv、kiriを比べる|docs/REALFOG38_PLAN、REALFOG38_RESULTS、scripts/stage38.py|**RealFogのほうが良い**（8か所のずれ5.0と9.0、11斜面の順位0.59と−0.29）。NJIASは斜面の霧の約2割しか拾わない|
+|**本物の霧 第39段（佐渡島）**|公表された雲霧の観測（大佐渡山地780 m、2009年）で、ヤマトグサの研究地の地図を確かめる|docs/REALFOG39_PLAN、REALFOG39_RESULTS、scripts/stage39.py、theligonum_range.py|**95%の幅の中だが、量は約半分（30%と16%）。月の形は合う。** ヤマトグサの記録の42%は霧の値がない（600 m未満など）。低い雲なら98%に値がある|
 |ナツツバキ・ヒメシャラ・ヤクシマヒメシャラの判別|気候と標高に、霧・低い雲・EarthEnv・NJIASを足す|docs/STEWARTIA_FOG_PLAN、STEWARTIA_FOG_RESULTS|標高＋霧でAUC 0.81（最も良い）。気候を入れると0.91で、霧や雲は何も足さない。ヤクシマヒメシャラは12か所で判定できない|
 |斜面が雲の中かどうか（空港の雲底）|九州の空港の雲底、MSMの湿度を、カメラと、阿蘇山・雲仙岳の視程（2002〜2025年）で確かめる|docs/CONTACT_CAMERA_PLAN、CONTACT_CAMERA_RESULTS|時刻ごとにはよく当たる（κ0.45〜0.66、kiriだけだと0.44）。阿蘇山の月ごとの割合が合わず、8条件のうち1つを満たさない|
 |「雲の中に入る割合」の地図|空港の雲底と凝結高度から確率を出し、別の山とカメラで確かめる|docs/INCLOUD_PLAN、INCLOUD_RESULTS|AUC 0.85〜0.96だが、別の山に移すと割合が2倍ずれることがある。地図は作らない|
