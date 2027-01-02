@@ -1,0 +1,20 @@
+name: Figures of the data article
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/paper-figs.yml']
+permissions: {contents: write, actions: read}
+env: {GH_TOKEN: '${{ github.token }}'}
+jobs:
+  fig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy rasterio geopandas matplotlib
+      - run: gh run download 53273708058 -n realfog-japan-v1.3-rc2-layers -D v13
+      - run: python -u -W ignore scripts/paper_figs.py
+      - run: |
+          cd fig; git init -q; git checkout -q -b results/paper-figures; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "Figures of the data article (draft)"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/paper-figures
