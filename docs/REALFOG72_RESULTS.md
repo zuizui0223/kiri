@@ -49,3 +49,7 @@ Positive shallow additions cannot simply be exported from Yashima to all highlan
 ## Decision
 
 Maintain published v1.2 and RF63, and RF70's established mountain result. No release change. Pursue a physically justified, externally validated conditional surface-fog correction with distinct lower-fog highlands and high-fog wetland conditions. Additional true hourly fog/visibility from currently unrepresented mountain regions is the highest value next step. No model trained or selected using biological occurrences in these stages.
+
+### RF73 preparation update
+
+The independently specified JMA historical coordinate (33.853333°, 134.096667°) passed the fixed gate, DEM90 center 1883.21 m vs station 1944.8 m (difference 61.59 m), method 1, 167.36 km from nearest protected camera. NOAA reported coordinate difference 257.30 m; 2017 paper coordinate difference 202.16 m; both rejected rather than choosing based on observed fog. At the accepted JMA coordinate the warm v1.2 09/15 values are 34.01%/36.52%, versus historical lowvis 37.53%/36.47%. This is a cross-period, not exact-period, comparison. RF73 weather shards launched for both 1981–1990 and 1991–2020.
