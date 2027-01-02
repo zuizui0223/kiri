@@ -3,7 +3,7 @@ on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
     paths: ['.github/workflows/stage32-build.yml']
-permissions: {contents: read, actions: read}
+permissions: {contents: write, actions: read}
 concurrency: {group: stage32-build, cancel-in-progress: true}
 env:
   GH_TOKEN: '${{ github.token }}'
@@ -36,7 +36,9 @@ jobs:
         run: python -u -W ignore scripts/v12base.py base pieces; python -u scripts/rf12ten.py > c.txt; mv rc12 rcC
       - name: The puzzle
         run: python -u -W ignore scripts/stage32.py under; python -u scripts/rf12ten.py > d.txt; grep DATA d.txt; python -u -W ignore scripts/stage32.py over
-      - run: python -u -W ignore scripts/stage32.py audit
+      - run: python -u -W ignore scripts/stage32.py audit figure
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: realfog-japan-v1.3-rc1-layers, path: v13, retention-days: 90}
+      - run: |
+          mkdir out; cp v13/*.png v13/*.csv out/; cd out; git init -q; git checkout -q -b results/v13; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.3-rc1, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v13

@@ -120,6 +120,13 @@ def reach(G, z, S): d = 111.2 * np.hypot(G.la.to_numpy() - S["lat"], (G.lo.to_nu
 def under():
     """Before the photographs: the Aso half-way piece carried to the night, then the stations that passed."""
     G, i, j, z = grid(); T, A = load("v11true/**/RealFog_Japan_v1.1_{}.tif"), load("v11/RealFog_Japan_v1.1_{}.tif"); k = json.load(open(G1("o32/**/night.json")))["k"]; S = json.load(open(G1("o32/**/stations.json"))); pc = np.load("yk/pieces.npz"); aso = pc["aso"] > 0; assert (pc["i"] == i).all() and (pc["j"] == j).all(); sh, W = {}, np.zeros(len(z)); g = lambda D, h: lo(D["fog_by_hour_" + h][0][:, i, j] * 1e-4)  # noqa: E731
+    tab, _ = table(); hb = [0, 3, 6, 9, 12, 15, 18, 21]
+    for s, v in S.items():                                                                     # the third condition of S, on the map itself
+        d = 111.2 * np.hypot(G.la - v["lat"], (G.lo - v["lon"]) * np.cos(np.radians(v["lat"]))); q = np.flatnonzero(d <= 2.5); q = q[np.argsort(abs(z[q] - v["e"]) + 40 * d.to_numpy()[q])[:5]]; u = tab[tab.s == s].groupby(["half", "h"]).obs.agg(["mean", "size"]); u = u[u["size"] >= 30]["mean"]; e0, e1 = [], []
+        for h, r in SEA:
+            o = u.loc["May-Oct" if h else "Nov-Apr"]; pk = [hb.index(t) for t in o.index]; f0 = g(A, r)[pk][:, q].mean(1); w = g(T, r)[pk][:, q].mean(1); e0.append(100 * abs(si(f0) - o).mean()); e1.append(100 * abs(si(w + v["d"]["May-Oct" if h else "Nov-Apr"]) - o).mean())
+        v["map"] = [float(np.mean(e0)), float(np.mean(e1))]; print("OUT S3", v["name"], "map against the station, half-year x hour: %.2f -> %.2f" % tuple(v["map"]), "| other years", v["ok"]); v["ok"] = bool(v["ok"] and v["map"][1] < v["map"][0])
+    json.dump(S, open(G1("o32/**/stations.json"), "w"))
     for h, s in SEA:
         cur = g(A, s) - g(T, s); x = np.zeros((8, len(z))); x[NIGHT] = np.where(aso, k * cur[DAY].mean(0), 0)
         for v in S.values():
@@ -180,6 +187,16 @@ def audit():
             k = (G.la.between(a, b_) & G.lo.between(c_, d_)).to_numpy() & (z >= u) & (z < v)
             if k.sum() >= 5: y_ = lambda D: [round(float(D["fog"][0][e][i[k], j[k]].mean() / 100), 1) for e in (0, 1)]; W.append([n, f"{u}-", int(k.sum()), *y_(T), *y_(V), *y_(A), round(float((o["w"][k] > 0).mean() * 100)), round(float(np.median(o["sd"][k])), 2)])  # noqa: E731
     W = pd.DataFrame(W, columns=["山", "標高", "画素", "v1.1暖", "v1.1寒", "v1.2暖", "v1.2寒", "新暖", "新寒", "正解の近く%", "幅"]); print("OUT by mountain (percent of hours)\n" + W.to_string(index=False)); W.to_csv("v13/by_mountain.csv", index=False)
+
+
+def figure():
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, v12base as b; from matplotlib import font_manager as fm; from matplotlib.colors import ListedColormap; from matplotlib.patches import Patch
+    for f in fm.findSystemFonts():
+        if "NotoSansCJK-Regular" in f: fm.fontManager.addfont(f)
+    plt.rcParams["font.family"] = ["Noto Sans CJK JP", "DejaVu Sans"]; N, _, _, _, _, tr = b.rd("v13/RealFog_Japan_v1.3-rc1_fog.tif"); V = b.rd(G1("pub/**/RealFog_Japan_v1.2_fog.tif"))[0]; M = b.rd("v13/RealFog_Japan_v1.3-rc1_method.tif")[0][0]; w, e, s, n = 130.05, 131.75, 30.15, 33.5; a, c, l, r = [int(round(v)) for v in ((n - tr.f) / tr.e, (s - tr.f) / tr.e, (w - tr.c) / tr.a, (e - tr.c) / tr.a)]; nan = lambda x: np.where(x == 65535, np.nan, x / 100.); x, y = nan(N[2][a:c, l:r]), nan(V[2][a:c, l:r]); m = M[a:c, l:r]; kw = dict(extent=(w, e, s, n), interpolation="nearest", aspect=1 / np.cos(np.radians(31.8))); fig, ax = plt.subplots(1, 3, figsize=(13, 8.6), constrained_layout=True)  # noqa: E731
+    q = ax[0].imshow(x, cmap="viridis", vmin=0, vmax=45, **kw); ax[0].set_title("次の版の候補の霧（1年平均）", loc="left", fontsize=12); fig.colorbar(q, ax=ax[0], shrink=.5, pad=.01).set_label("霧の時間の割合（%）", fontsize=9); q = ax[1].imshow(x - y, cmap="RdBu_r", vmin=-10, vmax=10, **kw); ax[1].set_title("公開中のv1.2との差", loc="left", fontsize=12); fig.colorbar(q, ax=ax[1], shrink=.5, pad=.01).set_label("ポイント", fontsize=9); k = np.select([m == 0, (m & 16) > 0, (m & 2) > 0, (m & 4) > 0, (m & 8) > 0], [np.nan, 4, 3, 1, 2], 0.); ax[2].imshow(k, cmap=ListedColormap(["#d4d4cf", "#2a78d6", "#1baf7a", "#e34948", "#eda100"]), vmin=-.5, vmax=4.5, **kw); ax[2].set_title("使った部品", loc="left", fontsize=12); ax[2].legend(handles=[Patch(color=c_, label=t) for c_, t in (("#d4d4cf", "v1.1のまま（正解がない）"), ("#2a78d6", "屋久島の式"), ("#1baf7a", "阿蘇の式"), ("#e34948", "写真に合わせた"), ("#eda100", "観測局に合わせた"))], fontsize=9, loc="upper left")
+    for t in ax: t.tick_params(labelsize=8)
+    fig.savefig("v13/pieces_v1.3-rc1.png", dpi=110)
 
 
 if __name__ == "__main__": [globals()[a]() for a in sys.argv[1:]]
