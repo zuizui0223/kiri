@@ -1,4 +1,4 @@
-name: RealFog Japan v1.3-rc1, archive
+name: RealFog Japan v1.3-rc2, archive
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
@@ -16,11 +16,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q numpy pandas scipy rasterio matplotlib; sudo apt-get install -y -q fonts-noto-cjk r-cran-terra > /dev/null
-      - run: gh run download 53250676001 -n realfog-japan-v1.3-rc1-layers -D v13; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; unzip -q zn/*.zip -d pub; python -u -W ignore scripts/stage32.py figure
+      - run: gh run download 53273708058 -n realfog-japan-v1.3-rc2-layers -D v13; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; unzip -q zn/*.zip -d pub; python -u -W ignore scripts/stage32.py figure
       - run: |
-          cp release/realfog-japan-v1.3-rc1/* v13/; rm -f v13/v11*; (cd v13; python example.py; Rscript example.R; sha256sum $(ls | grep -v SHA256SUMS) > SHA256SUMS.txt; ls -la)
-          mkdir -p z/realfog-japan-v1.3-rc1; cp v13/* z/realfog-japan-v1.3-rc1/; (cd z; zip -q -9 -r ../realfog-japan-v1.3-rc1.zip realfog-japan-v1.3-rc1); sha256sum realfog-japan-v1.3-rc1.zip | tee realfog-japan-v1.3-rc1.zip.sha256; mkdir up; mv realfog-japan-v1.3-rc1.zip* up/
+          cp release/realfog-japan-v1.3-rc2/* v13/; rm -f v13/v11*; (cd v13; python example.py; Rscript example.R; sha256sum $(ls | grep -v SHA256SUMS) > SHA256SUMS.txt; ls -la)
+          mkdir -p z/realfog-japan-v1.3-rc2; cp v13/* z/realfog-japan-v1.3-rc2/; (cd z; zip -q -9 -r ../realfog-japan-v1.3-rc2.zip realfog-japan-v1.3-rc2); sha256sum realfog-japan-v1.3-rc2.zip | tee realfog-japan-v1.3-rc2.zip.sha256; mkdir up; mv realfog-japan-v1.3-rc2.zip* up/
       - uses: actions/upload-artifact@v4
-        with: {name: realfog-japan-v1.3-rc1, path: up, retention-days: 90, if-no-files-found: error}
+        with: {name: realfog-japan-v1.3-rc2, path: up, retention-days: 90, if-no-files-found: error}
       - run: |
-          mkdir out; cp v13/*.png v13/*.csv out/; cd out; git init -q; git checkout -q -b results/v13; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.3-rc1, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v13
+          mkdir out; cp v13/*.png v13/*.csv out/; cd out; git init -q; git checkout -q -b results/v13; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.3-rc2, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v13

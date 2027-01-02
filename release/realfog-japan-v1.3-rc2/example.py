@@ -7,7 +7,7 @@ xy = pts[["lon", "lat"]].to_numpy()
 
 
 def read(layer, band=1, scale=1e-4, missing=65535):
-    with rasterio.open(f"RealFog_Japan_v1.3-rc1_{layer}.tif") as f:
+    with rasterio.open(f"RealFog_Japan_v1.3-rc2_{layer}.tif") as f:
         v = np.array([x[band - 1] for x in f.sample(xy)], float)
     v[v == missing] = np.nan                                 # no value: below 600 m, or sea
     return v * scale
@@ -17,5 +17,5 @@ pts["fog_may_oct"], pts["low68"], pts["high68"] = read("fog"), read("range68", 1
 pts["fog_nov_apr"], pts["dryfog_may_oct"] = read("fog", 2), read("fog_without_rain")
 pts["method"], pts["local_weight"] = read("method", scale=1, missing=0), read("local_weight")
 s, x = read("uncertainty_logodds"), np.log(pts.fog_may_oct / (1 - pts.fog_may_oct))      # the same shift for the whole mountain, not pixel by pixel
-pts["low95"], pts["high95"] = 1 / (1 + np.exp(-(x - 2.11 * s))), 1 / (1 + np.exp(-(x + 2.11 * s)))
+pts["low95"], pts["high95"] = 1 / (1 + np.exp(-(x - 2.07 * s))), 1 / (1 + np.exp(-(x + 2.07 * s)))
 print(pts.round(3).to_string(index=False))

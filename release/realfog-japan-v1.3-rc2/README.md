@@ -1,14 +1,14 @@
-# Kiri RealFog Japan v1.3-rc1（次の版の候補・未公開）
+# Kiri RealFog Japan v1.3-rc2（次の版の候補・未公開）
 
-> **公開されている版は [v1.2](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.2) です。** これは、リポジトリにある部品を山ごとに集め直した候補です。2027年1月の新しい火山カメラでの確かめの後に、公開するかを決めます。前の候補（第27段、v1.2.1）はこの候補に含まれます。
+> **公開されている版は [v1.2](https://github.com/zuizui0223/kiri/releases/tag/realfog-japan-v1.2) です。** これは、リポジトリにある部品を山ごとに集め直した候補です。2027年1月の新しい火山カメラでの確かめの後に、公開するかを決めます。前の候補（第27段のv1.2.1、1月2日昼のrc1）はこの候補に含まれます。rc1から変えたのは、値の幅（広くした）、斜面の中の並び順（外した）、赤城山（足した）の3つです。
 
 日本の**標高600 m以上の山**で、視程が1 km未満になる（雲や霧の中に入る）時刻の割合。1991〜2020年、約500 m格子、月別・時刻別。
 
-![九州の霧の割合、公開中のv1.2との差、使った部品を示した地図。](pieces_v1.3-rc1.png)
+![九州の霧の割合、公開中のv1.2との差、使った部品を示した地図。](pieces_v1.3-rc2.png)
 
 ## どの山を、何で直したか
 
-344,609画素のうち5,151画素（1.5%）がv1.1と違い、4,316画素が公開中のv1.2と違います。残りは、正解のない山なのでv1.1のままです。
+344,609画素のうち5,337画素（1.5%）がv1.1と違い、4,503画素が公開中のv1.2と違います。残りは、正解のない山なのでv1.1のままです。
 
 |山|部品|確かめ（ずれ、ポイント）|公開中のv1.2から変わった所|
 |---|---|---|---|
@@ -20,31 +20,31 @@
 |**大山・蒜山・穂高**|斜面の写真|4つの平均7.3→4.7|斜面の朝・夕・夜|
 |**燧ヶ岳・立山・火打山**|斜面の写真（第27段）|燧ヶ岳9.8→4.3、立山5.0→2.4。火打山は1年分なので確かめられない|斜面の全部|
 |**伊吹山**|**観測局（新）**|別の年3.6→2.5。地図と局11.0→8.5（山頂が画素より高いので、まだ少ない）|山頂の周り17画素の冬|
+|**赤城山**|**公表された霧センサーの値（新）**|1994〜98年で決めて2009〜16年で15.9→2.5、その逆12.8→2.4|測定所から5 kmまでの5〜10月（約30%→15%）|
 |九州山地、祖母・傾、大隅、脊振、多良、英彦山、ほかの全国の山|なし（正解がない）|—|なし|
 
 ## v1.2から良くなったこと
 
 1. **朝（6時）と夕方（18時）**：v1.2は9・12・15時しか写真に合わせていませんでした。5〜8月の6時と18時の写真に合わせ、別の年で確かめました（10斜面のずれ、6時 11.4→**6.1**、18時 6.8→**4.1**）。
 2. **夜**：写真に合わせた斜面では、昼のずれを夜にも0.84倍して足しました。東アジアの22の山の観測局で確かめました（夜のずれ 6.4→**3.8**、80%で良くなる）。
-3. **観測局のある山**：雲仙岳、阿蘇山、伊吹山。
+3. **観測のある山**：雲仙岳、阿蘇山、伊吹山の観測局と、赤城山の霧センサー。
 4. **値の幅**が画素ごとに入りました（`range68`、`uncertainty_logodds`）。
 
 昼の写真での成績はv1.2と同じです（8斜面、年を抜いて4.5。v1.1は7.2）。
 
 ## 値の幅
 
-> **この幅は狭すぎます（2027年1月2日に分かったこと）。** 部品に使っていない4つの山（六甲、赤城、八島、菅平）の公表値では、約3分の2の幅に入るのは1つだけでした。癖の大きさは0.38でなく0.64くらいです。公開の前に作り直します。
-
-山ごとの癖（対数オッズ）の大きさは、正解のある17か所で0.38でした。1か所を抜くと、17のうち12が約3分の2の幅に、16が95%の幅に入りました。
+地図と正解の差は、山ごとに癖があります。正解のある22の山で、癖の大きさ（対数オッズ）は0.46でした。1つの山を抜くと、22のうち14が約3分の2の幅に、21が95%の幅に入りました。v1.1を作る時に使っていない、公表値の5つの山（丹沢大山、六甲、八島、菅平、赤城）では、3つが約3分の2の幅に、5つ全部が95%の幅に入りました。
 
 |正解のない山での値|約3分の2の幅|95%の幅|
 |---:|---|---|
-|10%|7〜14%|5〜20%|
-|20%|14〜27%|10〜36%|
-|40%|31〜50%|23〜60%|
+|10%|6〜15%|4〜22%|
+|20%|14〜29%|9〜39%|
+|40%|29〜52%|20〜63%|
 
 - **同じ山の画素は、まとめて上か下に動く**と考えてください。画素ごとに独立な誤差ではありません。
-- 写真か局に合わせた所（`local_weight`が1）の幅は半分くらいです（0.20）。ここには、写真の読みの癖は入っていません。
+- 写真か局に合わせた所（`local_weight`が1）の幅は0.27です（阿蘇の同じ斜面で、時期を変えた時の差）。写真の読みの癖は入っていません。
+- 幅は5〜10月、11〜4月、年の値のためのものです。**月別・時刻別の値の幅は、もっと広い**と考えてください（八島の朝9時は、地図14%、実測30%）。
 
 ## 研究での使い方
 
@@ -71,15 +71,16 @@
 |`…_fog_by_month.tif`、`…_fog_by_hour_may-oct.tif`、`…_nov-apr.tif`|1〜12月。日本時間0・3・6・9・12・15・18・21時|
 |`…_fog_without_rain*.tif`|雨のない霧。同じ組み合わせ|
 |**`…_range68.tif`**（新）|約3分の2の幅の下と上。5〜10月、11〜4月、年（6バンド）|
-|**`…_uncertainty_logodds.tif`**（新）|癖の標準偏差（対数オッズ）|
-|**`…_local_weight.tif`**（新）|写真か観測局に合わせた強さ（0〜1）|
-|`…_method.tif`|足し算の番号：1 v1.1、2 写真、4 屋久島の式、8 阿蘇の式、16 観測局、32 斜面の中の並び順。例：7＝1＋2＋4|
+|**`…_uncertainty_logodds.tif`**（新）|癖の標準偏差（対数オッズ）。5〜10月、11〜4月、年|
+|**`…_local_weight.tif`**（新）|写真か観測に合わせた強さ（0〜1）。5〜10月、11〜4月、年|
+|`…_method.tif`|足し算の番号：1 v1.1、2 写真、4 屋久島の式、8 阿蘇の式、16 観測局、32 赤城の霧センサー。例：7＝1＋2＋4|
 |`…_flag.tif`|1＝600〜2,000 m、2＝2,000 mより上|
 |`scores_photographs.csv`、`scores_stations.csv`、`by_mountain.csv`|成績と、山ごとの値|
 
 ## まだ分からないこと
 
 - 正解のない山（九州山地、祖母・傾など）は、どちらへずれているか分かりません。
+- 赤城の霧センサーは、薄い霧を逃しているかもしれません。11〜4月は観測がなく、v1.1のままです。
 - **雨のない霧**は、標高の低い所で多めです（高隈演習林542 mで約4ポイント）。
 - 屋久島の1,600 mより上は、多すぎる可能性があります。本州の高い山は、3つで多すぎ、1つで合いました。
 - 9〜10月の6時と18時は写真がなく、5〜8月の差を使いました。11〜4月の夜と朝夕は、昼の差から広げただけです。
@@ -88,12 +89,12 @@
 
 ## 試して入れなかったもの
 
-本州の高い山の一律の補正、九州本土の低めの山の一律の補正、全部の山に同じ時刻の補正、100 m格子の並び替え候補、5 kmモデルの式、1 kmシミュレーション、気球、空港の雲の高さ、軽井沢・日光・剣山の観測局。理由は枝 `analysis/v1.3-cloud-position-20261226` の docs/REALFOG32_RESULTS.md にあります。
+本州の高い山の一律の補正、九州本土の低めの山の一律の補正、全部の山に同じ時刻の補正、100 m格子の並び替え候補、斜面の中の並び順、5 kmモデルの式、1 kmシミュレーション、気球、空港の雲の高さ、軽井沢・日光・剣山の観測局。理由は枝 `analysis/v1.3-cloud-position-20261226` の docs/REALFOG32_RESULTS.md と REALFOG33_RESULTS.md にあります。
 
 ## 引用とライセンス
 
-zuizui0223 (2027). *Kiri RealFog Japan v1.3-rc1 (unpublished candidate).* CC BY 4.0。`ATTRIBUTION.md` の出典を保ってください。論文には公開版（v1.2）を使ってください。
+zuizui0223 (2027). *Kiri RealFog Japan v1.3-rc2 (unpublished candidate).* CC BY 4.0。`ATTRIBUTION.md` の出典を保ってください。論文には公開版（v1.2）を使ってください。
 
 ## English notes
 
-**Unpublished candidate; cite the published v1.2.** Share of hours with visibility below 1 km on the mountains of Japan above 600 m, 1991–2020, 500 m grid. Assembled mountain by mountain: Yakushima (rebuilt), Aso (half way to a new formula by day), eleven photographed slopes, and the stations of Unzen, Aso and Ibuki. New against v1.2: 6 and 18 h fitted to their own photographs (error 11.4 to 6.1 and 6.8 to 4.1 points, years left out), night hours on photographed slopes moved by 0.84 of the day shift (checked at 22 mountain stations of East Asia, 6.4 to 3.8 points), station pieces within 5 km, and layers of the range. Mountains without local evidence keep v1.1. `method` is a sum of 1 v1.1, 2 photographs, 4 Yakushima, 8 Aso, 16 station, 32 order within the slope.
+**Unpublished candidate; cite the published v1.2.** Share of hours with visibility below 1 km on the mountains of Japan above 600 m, 1991–2020, 500 m grid. Assembled mountain by mountain: Yakushima (rebuilt), Aso (half way to a new formula by day), eleven photographed slopes, and the stations of Unzen, Aso and Ibuki, and the published fog sensor of Akagi. New against v1.2: 6 and 18 h fitted to their own photographs (error 11.4 to 6.1 and 6.8 to 4.1 points, years left out), night hours on photographed slopes moved by 0.84 of the day shift (checked at 22 mountain stations of East Asia, 6.4 to 3.8 points), station pieces within 5 km, and layers of the range (habit of a mountain 0.46 in log-odds, from 22 mountains). Mountains without local evidence keep v1.1. `method` is a sum of 1 v1.1, 2 photographs, 4 Yakushima, 8 Aso, 16 station, 32 fog sensor of Akagi.
