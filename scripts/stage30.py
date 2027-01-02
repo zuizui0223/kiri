@@ -103,4 +103,89 @@ def metar():
     pd.concat(O, ignore_index=True).to_pickle("ap/metar.pkl")
 
 
+def logit(p): p = np.clip(p, 1e-4, 1 - 1e-4); return np.log(p / (1 - p))
+
+
+def balloon(P, S):
+    """Five humidity variables at the height of each mountain from the nearest two balloons (200 km) that flew within an hour."""
+    B = pd.read_pickle(G1("inv/**/sonde.pkl")).reset_index(drop=True); F = {Path(f).stem: np.load(f) for f in glob.glob("so/**/*.npz", recursive=True)}; B = B[B.id.isin(F)].reset_index(drop=True); X = np.full((len(P), 5), np.nan); at = dict(zip(S.s, zip(S.lat, S.lon, S.e))); D = np.full(len(P), np.nan)
+    for s, ix in P.groupby("s").indices.items():
+        la, lo, z = at[s]; d = km(la, lo, B.lat.to_numpy(), B.lon.to_numpy()); k = np.argsort(d)[:4]; k = k[d[k] <= 200]; T = P.t.to_numpy()[ix].astype("datetime64[ns]").astype(np.int64); use, w, x, far = np.zeros(len(ix)), np.zeros(len(ix)), np.zeros((len(ix), 5)), np.zeros(len(ix))
+        for j in k:
+            f = F[B.id[j]]; t = f["t"].astype(np.int64); o = np.argsort(t, kind="stable"); t = t[o]; R, L, Z = f["rh"][o], f["lcl"][o], f["z"]
+            if not len(t): continue
+            a = np.clip(np.searchsorted(t, T), 0, len(t) - 1); b = np.maximum(a - 1, 0); a = np.where(abs(t[b] - T) < abs(t[a] - T), b, a); hit = (abs(t[a] - T) <= 3.6e12) & (use < 2); q = R[a]; lev = lambda h: q[:, int(np.clip(round(h / 50), 0, len(Z) - 1))]; near = q[:, (Z >= z - 225) & (Z <= z + 225)]; v = np.c_[lev(z), lev(z - 300), lev(z + 500), np.where(np.isfinite(near).all(1), near.max(1), np.nan), np.clip((z - L[a]) / 1000, -3, 3)]; hit &= np.isfinite(v).all(1); g = 1 / max(d[j], 5) ** 2; x[hit] += g * v[hit]; w[hit] += g; far[hit] = np.where(use[hit] == 0, d[j], far[hit]); use += hit  # noqa: E731
+        ok = w > 0; X[ix[ok]] = x[ok] / w[ok, None]; D[ix[ok]] = far[ok]
+    return X, D
+
+
+def airport(P, S):
+    """Five variables of cloud height reported by the nearest five airports (120 km), as in scripts/incloud.py."""
+    import incloud as ic
+    A = pd.read_pickle(G1("inv/**/ap.pkl")).rename(columns={"ap": "station"}); A["elev"] = pd.to_numeric(A.elev, errors="coerce"); A["elev"] = A.station.map(ic.ELEV).fillna(A.elev).fillna(0); a = pd.concat([pd.read_pickle(f) for f in (G1("ap/**/metar.pkl"), G1("ch/**/metar.pkl"))], ignore_index=True); a = a[a.station.isin(A.station) & a.metar.notna()].reset_index(drop=True); X = np.full((len(P), 5), np.nan)
+    for s, ix in P.groupby("s").indices.items():
+        x = S[S.s == s].iloc[0]; d = km(x.lat, x.lon, A.lat.to_numpy(), A.lon.to_numpy()); k = np.argsort(d)[:5]; k = k[d[k] <= 120]; N = A.iloc[k]; b = a[a.station.isin(N.station)].reset_index(drop=True)
+        if not len(b): continue
+        O = ic.tables(b, N, P.t.to_numpy()[ix])
+        if O: X[ix] = ic.feats(O, ic.weights(N, x.lat, x.lon), float(x.e))[0]
+    return X
+
+
+def test():
+    """Stage 30: does the formula get better when balloons (S) or airports (A) are added; every mountain left out in turn."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.pipeline import make_pipeline
+    from sklearn.metrics import roc_auc_score as auc
+    S, P = need(); P = P.reset_index(drop=True); P["t"] = pd.to_datetime(P.t).astype("datetime64[ns]"); j = P.t + pd.Timedelta("9h"); P["h"], P["half"] = j.dt.hour, j.dt.month.between(5, 10).astype(int); P["y"] = (P["any"] > 0).astype(int); nm = dict(zip(S.s, S.name.astype(str))); KYU = set(S[S.name.astype(str).str.contains("ASOSAN|UNZENDAKE|SEFURI")].s); JA = set(S[(S.CTRY == "JA")].s) - KYU; fit_ = lambda X, y, w: make_pipeline(StandardScaler(), LogisticRegression(C=1, max_iter=2000)).fit(X, y, logisticregression__sample_weight=w / w.mean()); XS, D = balloon(P, S); XA = airport(P, S) if glob.glob("ap/**/metar.pkl", recursive=True) else None; print("OUT nearest balloon km, median", np.nanmedian(D)); ok = {}; Path("o30").mkdir(exist_ok=True)  # noqa: E731
+    for tag, X in (("S balloons", XS), ("A airports", XA), ("S+A", None if XA is None else np.c_[XS, XA])):
+        if X is None: print("OUT", tag, "airports not read yet"); continue
+        g = np.isfinite(X).all(1); Q = P[g].reset_index(drop=True); X = np.c_[logit(Q.p0.to_numpy()), X[g]]; n = Q.groupby(["s", "half"]).y.transform("size"); Q["w"] = 1 / n; keep = n >= 40; X, Q = X[keep], Q[keep].reset_index(drop=True); M = [s for s in Q.s.unique() if s not in KYU]; print("OUT ====", tag, "rows", len(Q), "stations", len(M), "+ Kyushu", sorted(nm[s] for s in Q.s.unique() if s in KYU))
+        if len(M) < 8: print("OUT fewer than 8 foggy stations: not judged"); ok[tag] = None; continue
+        y, w = Q.y.to_numpy(), Q.w.to_numpy(); b, p = np.full(len(Q), np.nan), np.full(len(Q), np.nan)
+        for s in M:
+            tr = (Q.s != s).to_numpy() & ~Q.s.isin(KYU).to_numpy(); te = (Q.s == s).to_numpy()
+            b[te] = fit_(X[tr, :1], y[tr], w[tr]).predict_proba(X[te, :1])[:, 1]; p[te] = fit_(X[tr], y[tr], w[tr]).predict_proba(X[te])[:, 1]
+        tr = ~Q.s.isin(KYU).to_numpy(); m0, m1 = fit_(X[tr, :1], y[tr], w[tr]), fit_(X[tr], y[tr], w[tr]); te = ~tr
+        if te.any(): b[te], p[te] = m0.predict_proba(X[te, :1])[:, 1], m1.predict_proba(X[te])[:, 1]
+        Q["b"], Q["p"] = b, p; r = Q[tr].groupby(["s", "half"])[["y", "b", "p"]].mean(); e0, e1 = 100 * (r.b - r.y).abs(), 100 * (r.p - r.y).abs(); a = pd.DataFrame([dict(s=nm[s][:18], n=len(x), obs=100 * x.y.mean(), B0=100 * x.b.mean(), new=100 * x.p.mean(), auc0=auc(x.y, x.b), auc1=auc(x.y, x.p)) for s, x in Q[tr].groupby("s") if 0 < x.y.sum() < len(x)]); print(a.round(3).to_string(index=False)); N1 = e1.mean() <= .85 * e0.mean(); N2 = a.auc1.mean() - a.auc0.mean() >= .005; rng = np.random.default_rng(0); u = r.reset_index(); u["d"] = (e1 - e0).to_numpy(); c = u.groupby("s").d.mean().to_numpy(); bs = [rng.choice(c, len(c)).mean() for _ in range(2000)]
+        print("OUT N1 error of station x half-year %.2f -> %.2f points (ratio %.2f), change %.2f (%.2f to %.2f)" % (e0.mean(), e1.mean(), e1.mean() / e0.mean(), c.mean(), *np.quantile(bs, [.025, .975])), bool(N1)); print("OUT N2 AUC %.4f -> %.4f" % (a.auc0.mean(), a.auc1.mean()), bool(N2)); print("OUT coefficients (standardised)", m1[-1].coef_[0].round(2).tolist())
+        from scipy.optimize import brentq
+        q = Q.s.isin(JA).to_numpy() & tr; sh = {}
+        for c_ in ("b", "p"): L = logit(Q[c_].to_numpy()); sh[c_] = brentq(lambda v: np.average(1 / (1 + np.exp(-L[q] - v)), weights=w[q]) - np.average(y[q], weights=w[q]), -8, 8) if q.any() and y[q].any() else 0.; Q[c_ + "k"] = 1 / (1 + np.exp(-L - sh[c_]))
+        print("OUT level from Japanese stations outside Kyushu", sorted({nm[s][:14] for s in Q.s[q]}), {k: round(v, 2) for k, v in sh.items()}); N3 = []
+        for s in sorted(KYU):
+            x = Q[Q.s == s]
+            if len(x) < 100: print("OUT  ", nm[s], "rows", len(x)); continue
+            f = x.groupby(["half", "h"]).agg(n=("y", "size"), y=("y", "mean"), b=("bk", "mean"), p=("pk", "mean")); f = f[f.n >= 30]; ll = lambda v: float(-(x.y * np.log(v) + (1 - x.y) * np.log(1 - v)).mean()); E0, E1 = 100 * (f.b - f.y).abs().mean(), 100 * (f.p - f.y).abs().mean(); print("OUT N3", nm[s], "rows", len(x), str(x.t.min())[:4], str(x.t.max())[:4], "error by half-year x hour %.2f -> %.2f" % (E0, E1), "log loss %.4f -> %.4f" % (ll(x.bk), ll(x.pk)), "AUC %.3f -> %.3f" % ((auc(x.y, x.bk), auc(x.y, x.pk)) if 0 < x.y.sum() < len(x) else (np.nan,) * 2)); print((100 * f[["y", "b", "p"]]).round(1).assign(n=f.n).to_string())  # noqa: E731
+            if "SEFURI" not in nm[s]: N3.append(E1 <= E0 + .5 and ll(x.pk) < ll(x.bk))
+        ok[tag] = dict(N1=bool(N1), N2=bool(N2), N3=bool(N3) and all(N3)); Q.drop(columns=["lat", "lon"], errors="ignore").to_pickle(f"o30/{tag[0]}{len(tag)}.pkl")
+    print("OUT judged", ok)
+
+
+def eracheck():
+    """Balloons of Kagoshima and Fukuoka against ERA5 at the same hours (those the 1991-2020 map was made from): share of high humidity by height, half-year, hour, period. ERA5 uses these balloons, so this is no independent test."""
+    import xarray as xr, realfog6 as r6
+    from concurrent.futures import ThreadPoolExecutor
+    B = pd.read_pickle(G1("inv/**/sonde.pkl")).set_index("id"); T = [t for t in r6.mapslots() if t.hour in (0, 12)]; T = sorted(set(T)); print("OUT hours", len(T), T[0], T[-1]); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lo = ds.latitude.values, ds.longitude.values; L = ds.level.values.astype(float); k = np.flatnonzero(L >= 600); C = {"Kagoshima": "JAM00047827", "Fukuoka": "JAM00047807"}; Z = np.array([600, 900, 1200, 1500, 1900, 2500.]); at = {}
+    for n, c in C.items(): y, x = (la[0] - B.lat[c]) * 4, (B.lon[c] - lo[0]) * 4; at[n] = (int(y), int(x), y % 1, x % 1)
+    def rd(a):
+        t, v = a
+        for u in range(4):
+            try: q = np.asarray(ds[v].sel(time=np.datetime64(t)).values[k], np.float32); return {n: (q[:, i, j] * (1 - fy) * (1 - fx) + q[:, i, j + 1] * (1 - fy) * fx + q[:, i + 1, j] * fy * (1 - fx) + q[:, i + 1, j + 1] * fy * fx) for n, (i, j, fy, fx) in at.items()}
+            except Exception as e: err = e; time.sleep(3)  # noqa: BLE001
+        print("OUT fail", t, v, str(err)[:60]); return None
+    V = ("specific_humidity", "temperature", "geopotential"); R = []
+    with ThreadPoolExecutor(6) as ex: O = list(ex.map(rd, [(t, v) for t in T for v in V]))
+    for n, c in C.items():
+        f = np.load(next(iter(glob.glob(f"so/**/{c}.npz", recursive=True)))); tt = f["t"].astype(np.int64); rh = f["rh"]; zz = f["z"]
+        for a, t in enumerate(T):
+            q, te, g = O[3 * a:3 * a + 3]; i = np.argmin(abs(tt - pd.Timestamp(t).value))
+            if q is None or te is None or g is None or abs(tt[i] - pd.Timestamp(t).value) > 3.6e12: continue
+            e = q[n] * L[k] / (.622 + .378 * q[n]); es = 6.112 * np.exp(17.62 * (te[n] - 273.15) / (243.12 + te[n] - 273.15)); h = 100 * e / es; zg = g[n] / 9.80665; o = np.argsort(zg); R += [dict(n=n, t=t, z=z, era=float(np.interp(z, zg[o], h[o])), son=float(rh[i][int(z / 50)])) for z in Z]
+    R = pd.DataFrame(R).dropna(); R["jst"] = (R.t + pd.Timedelta("9h")).dt.hour; R["half"] = np.where((R.t + pd.Timedelta("9h")).dt.month.between(5, 10), "May-Oct", "Nov-Apr"); R["era_"] = pd.cut(R.t.dt.year, [1990, 2000, 2010, 2020], labels=["1991-2000", "2001-2010", "2011-2020"]).astype(str); Path("o30e").mkdir(exist_ok=True); R.to_pickle("o30e/era.pkl")
+    for th in (90, 95): R[f"e{th}"], R[f"s{th}"] = 100 * (R.era >= th), 100 * (R.son >= th)
+    for by in (["n", "z"], ["n", "half", "jst", "z"], ["n", "era_", "z"]): print("OUT", by); print(R.groupby(by).agg(hours=("t", "size"), balloon=("son", "mean"), era5=("era", "mean"), b90=("s90", "mean"), e90=("e90", "mean"), b95=("s95", "mean"), e95=("e95", "mean")).round(1).to_string())
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
