@@ -63,4 +63,25 @@ def dawn():
     R = pd.concat(R); R = R[R.n >= 10]; R["e0"], R["e1"] = 100 * (R.p - R.o).abs(), 100 * (R.q - R.o).abs(); q = R.groupby(["hr", "cam"])[["o", "p", "q", "d", "e0", "e1"]].mean(); q[["o", "p", "q"]] *= 100; print("OUT by hour and camera\n" + q.round(2).to_string()); print("OUT 6 and 18 h: " + str(q.groupby("hr")[["e0", "e1"]].mean().round(2).to_dict("index")))
 
 
+CAMS = {60: "Yakushima", 58: "Aso", 59: "Kirishima", 101: "Kuju", 68: "Karasugasen", 100: "Daisenji", 99: "Hiruzen", 93: "Hotaka", 97: "Hiuchi", 92: "Hiuchigatake", 83: "Tateyama"}
+
+
+def photos():
+    D = pd.concat([pd.read_pickle(G1(f)) for f in ("r14/**/ten.pkl", "r25/**/new.pkl", "r27/**/new.pkl")], ignore_index=True); D = D[D.cam.isin(CAMS)].copy(); D["hr"], D["y"], D["warm"] = D.t0.dt.hour, D.t0.dt.year, D.t0.dt.month.between(5, 10); return D
+
+
+def direct():
+    """D: 6 and 18 h fitted to their own photographs, against the day shift times k; the year scored is left out."""
+    import realfog11 as m
+    k = json.load(open(G1("o32/**/night.json")))["k"]; D = photos(); D = D[D.warm]; print("OUT photographs at 6 and 18 h by month", D[D.hr.isin([6, 18])].drop_duplicates(["cam", "t0"]).t0.dt.month.value_counts().sort_index().to_dict()); R = []
+    for n, g in D.groupby("cam"):
+        for y, te in g[g.hr.isin([6, 18])].groupby("y"):
+            tr = g[g.y != y]; day = tr[tr.hr.isin([9, 12, 15])]
+            if not len(day) or not tr.hr.isin([6, 18]).any() or te.t0.nunique() < 10: continue
+            F, F5 = m.fit(day), m.fit(tr); h = np.clip(te.h.to_numpy(float), *F["r"]); a = k * np.mean([m.delta(F["p"], True, q, h, F["mid"]) for q in (9, 12, 15)], 0); b = m.delta(F5["p"], True, te.hr.to_numpy(), np.clip(te.h.to_numpy(float), *F5["r"]), F5["mid"]); R.append(te.assign(ext=si(lo(te.v11) + a), own=si(lo(te.v11) + b)).groupby(["hr", "h"]).agg(n=("seen", "size"), o=("seen", "mean"), v11=("v11", "mean"), ext=("ext", "mean"), own=("own", "mean")).reset_index().assign(cam=CAMS[n], y=y))
+    R = pd.concat(R); R = R[R.n >= 10]; E = R[["hr", "cam", "y"]].copy()
+    for c in ("v11", "ext", "own"): E[c] = 100 * (R[c] - R.o).abs()
+    q = E.groupby(["hr", "cam", "y"])[["v11", "ext", "own"]].mean().groupby(["hr", "cam"]).mean(); print("OUT\n" + q.round(2).to_string()); m_ = q.groupby("hr").mean(); ok = bool((m_.own < m_.ext).all()); print("OUT D", m_.round(2).to_dict("index"), ok); json.dump(dict(ok=ok), open("o32/direct.json", "w"))
+
+
 if __name__ == "__main__": [globals()[a]() for a in sys.argv[1:]]

@@ -21,7 +21,7 @@ jobs:
       - run: python -u -W ignore scripts/stage32.py night
       - run: python -u -W ignore scripts/stage32.py order
         if: always()
-      - run: python -u -W ignore scripts/stage32.py dawn
+      - run: python -u -W ignore scripts/stage32.py dawn direct
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()
