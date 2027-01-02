@@ -1,0 +1,27 @@
+name: Kyushu 58 frozen four-source comparison
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['scripts/kyu58.py','.github/workflows/kyu58.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 53280790784 -n kyu58-s -D sat
+          gh run download 53280790784 -n kyu58-e -D era
+          gh run download 53273708058 -n realfog-japan-v1.3-rc2-layers -D rc
+          gh run download 52739756996 -n kyufog21 -D k21
+          gh run download 53269770654 -n kyushu55 -D audit
+          python -u scripts/kyu58.py
+          cat out/decision.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: kyushu58, path: out, if-no-files-found: error}
