@@ -9,14 +9,17 @@ from pathlib import Path
 import numpy as np
 Path("out").mkdir(exist_ok=True)
 rows=[]
-for i in [5,4,6,3,2,1]:
-    url=f"https://roadi.pref.miyazaki.lg.jp/roadinfo/public/WatchPoint/WatchPoint.aspx?point_id={i}&time="
+index="https://www.pref.miyazaki.lg.jp/dorohozen/shakaikiban/kotsu/20231215160127.html"
+page=requests.get(index,timeout=20)
+links=[urljoin(index,a["href"]) for a in BeautifulSoup(page.content,"html.parser").select("a[href]") if "point_id=" in a["href"]]
+print(links)
+for i,url in enumerate(dict.fromkeys(links+["https://www.road-info-prvs.mlit.go.jp/roadinfo/sp/spImageDetail_8113E0012B.html"])):
     row=dict(point=i,url=url)
     rows.append(row)
     time.sleep(1)
     try:
         s=requests.Session()
-        r=s.get(url,timeout=15)
+        r=s.get(url,timeout=10,headers={"Referer":index} if "miyazaki" in url else {})
         r.raise_for_status()
         soup=BeautifulSoup(r.content,"html.parser")
         txt=" ".join(soup.stripped_strings)
@@ -26,7 +29,7 @@ for i in [5,4,6,3,2,1]:
         row["images"]=" ".join(imgs)[:300]
         for src in imgs[:2]:
             if urlparse(src).hostname!=urlparse(url).hostname: continue
-            data=s.get(src,timeout=15)
+            data=s.get(src,timeout=10,headers={"Referer":url})
             data.raise_for_status()
             im=Image.open(BytesIO(data.content))
             if im.width<240:continue
