@@ -1,0 +1,20 @@
+name: RealFog v1.2 and fog closures of the Oita expressway
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/road30.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: road30, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio scipy
+      - run: gh run download 52428716921 -n contact-hill -D ch; gh run download 52479625523 -n fog6land -D land; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; unzip -q zn/*.zip -d new; find new -name '*.tif' | head -20
+      - run: python -u -W ignore scripts/stage30.py road
