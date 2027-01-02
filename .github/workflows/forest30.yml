@@ -13,5 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q requests; sudo apt-get install -y -qq poppler-utils poppler-data > /dev/null
-      - run: python -u scripts/forest30.py list_ https://ir.kagoshima-u.ac.jp/record/15887/files/AN10592752_v46_p59-74.pdf https://ir.kagoshima-u.ac.jp/record/7994/files/AN10592752_v39_p49-64.pdf
+      - run: pip install -q requests pandas; sudo apt-get install -y -qq poppler-utils poppler-data > /dev/null
+      - run: python -u scripts/forest30.py parse
+      - run: rm -f pdf/*.pdf
+      - uses: actions/upload-artifact@v4
+        with: {name: forest30, path: pdf, retention-days: 90, if-no-files-found: error}
