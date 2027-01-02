@@ -1,0 +1,51 @@
+name: Stage 34 plant inversion against unrelated species
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stage34.yml']
+  workflow_dispatch:
+permissions: {contents: read, actions: read}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  OB: analysis/realfog-v12-physical-mountain-transfer-20261231
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: true, matrix: {shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn joblib
+      - run: |
+          git fetch -q --depth 1 origin "$OB"; mkdir -p rfs; git show FETCH_HEAD:scripts/rf63_bias_biology_transfer.py > rfs/rf63.py; git show FETCH_HEAD:scripts/rf56_external_biology_transfer.py > rfs/rf56.py; sha256sum rfs/*
+          gh run download 53075041352 -n rf53-augmented-trait-ablation-results -D rf50
+          gh run download 53074891281 -n rf52-augmented-known-precision -D rf49
+          gh run download 53035807895 -n rf48-lichen-camera-results -D rf48
+          gh run download 52945875238 -n rf38-prepared -D prep
+          gh run download 52941809593 -n rf37-fern-source -D source
+          gh run download 53021049585 -n rf40b2-camera-timing-results -D camera
+          gh run download 53140825501 -n rf57-relative-biology-cap-results -D rf57
+          gh run download 53140693371 -n rf56-external-biology-transfer-results -D rf56
+          gh run download 53142039409 -n rf60-fog-weather-audit-results -D rf60
+          gh run download 53140364079 -n rf55-external-mountain-results -D rf55
+      - run: python -u scripts/stage34.py run ${{ matrix.shard }} 8
+      - uses: actions/upload-artifact@v4
+        with: {name: 'stage34-part${{ matrix.shard }}', path: s34, retention-days: 90}
+  merge:
+    needs: run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scikit-learn joblib
+      - run: |
+          git fetch -q --depth 1 origin "$OB"; mkdir -p rfs parts; git show FETCH_HEAD:scripts/rf63_bias_biology_transfer.py > rfs/rf63.py; git show FETCH_HEAD:scripts/rf56_external_biology_transfer.py > rfs/rf56.py
+          gh run download ${{ github.run_id }} -p 'stage34-part*' -D parts
+      - run: python -u scripts/stage34.py merge
+      - uses: actions/upload-artifact@v4
+        with: {name: stage34, path: s34, retention-days: 90}
