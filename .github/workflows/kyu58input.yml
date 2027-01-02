@@ -1,0 +1,27 @@
+name: Kyushu 58 public features
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['scripts/kyu58s.py','scripts/kyu58e.py','.github/workflows/kyu58input.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  features:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {source: [s,e]}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio requests
+      - if: matrix.source == 'e'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 52459797027 -p 'realfog-e-*' -D era
+      - run: python -u scripts/kyu58${{ matrix.source }}.py
+        env:
+          GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+      - uses: actions/upload-artifact@v4
+        with: {name: kyu58-${{ matrix.source }}, path: out, if-no-files-found: error}
