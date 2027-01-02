@@ -7,7 +7,7 @@ lo = lambda p: np.log(np.clip(p, 1e-5, 1 - 1e-5) / (1 - np.clip(p, 1e-5, 1 - 1e-
 
 
 def table(s, z):
-    N = pd.read_pickle(G1("t5/**/new.pkl")); N["s"] = N.s.astype(str); x = N[N.s.str.startswith(s[:5])].copy(); print("OUT rows", len(x), x.s.unique().tolist(), "snow", x.snow.value_counts(dropna=False).to_dict() if "snow" in x else None, "columns", [c for c in x.columns if len(c) < 8][:60]); x = x[x.snow.fillna(False).astype(bool) == False] if "snow" in x else x; j = x.t + pd.Timedelta("9h"); x["h"], x["half"], x["y"] = j.dt.hour, np.where(j.dt.month.between(5, 10), "May-Oct", "Nov-Apr"), j.dt.year; x["raw"] = x.p; x["v11"] = si(lo(x.p) + float(ramp(z))); x["obs"] = x["any"].astype(float); return x
+    N = pd.read_pickle(G1("f6/**/any_pred.pkl")).rename(columns={"p0": "p"}); N["s"] = N.s.astype(str); x = N[N.s.str.startswith(s[:5])].copy(); print("OUT rows", len(x), x.s.unique().tolist(), "snow", x.snow.value_counts(dropna=False).to_dict() if "snow" in x else None, "columns", [c for c in x.columns if len(c) < 8][:60]); x = x[x.snow.fillna(False).astype(bool) == False] if "snow" in x else x; j = x.t + pd.Timedelta("9h"); x["h"], x["half"], x["y"] = j.dt.hour, np.where(j.dt.month.between(5, 10), "May-Oct", "Nov-Apr"), j.dt.year; x["raw"] = x.p; x["v11"] = si(lo(x.p) + float(ramp(z))); x["obs"] = x["any"].astype(float); return x
 
 
 def err(x, c): g = x.groupby(["half", "h"]).agg(n=("obs", "size"), o=("obs", "mean"), p=(c, "mean")); g = g[g.n >= 30]; return 100 * (g.p - g.o).abs().mean()
