@@ -1,0 +1,36 @@
+name: RealFog v1.1 at the Takakuma forest in the morning
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/taka30.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: taka30, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  PK: 'numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs satpy pyresample shapely'
+jobs:
+  p:
+    strategy: {fail-fast: false, matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: mkdir frozen; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52478794484 -n realfog-dry -D frozen; gh run download 52479625523 -n fog6land -D land; gh run download 53228455369 -n forest30 -D fo
+      - run: python -u -W ignore scripts/stage30.py points ${{ matrix.p }} 14
+      - uses: actions/upload-artifact@v4
+        with: {name: 'tk-${{ matrix.p }}', path: tk, retention-days: 90, if-no-files-found: error}
+  t:
+    needs: p
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: eval pip install -q $PK
+      - run: gh run download ${{ github.run_id }} -p 'tk-*' -D tk; gh run download 53228455369 -n forest30 -D fo
+      - run: python -u -W ignore scripts/stage30.py taka
+      - uses: actions/upload-artifact@v4
+        with: {name: taka30, path: tk/all.pkl, retention-days: 90}

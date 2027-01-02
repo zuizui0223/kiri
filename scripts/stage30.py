@@ -188,4 +188,43 @@ def eracheck():
     for by in (["n", "z"], ["n", "half", "jst", "z"], ["n", "era_", "z"]): print("OUT", by); print(R.groupby(by).agg(hours=("t", "size"), balloon=("son", "mean"), era5=("era", "mean"), b90=("s90", "mean"), e90=("e90", "mean"), b95=("s95", "mean"), e95=("e95", "mean")).round(1).to_string())
 
 
+def takapos():
+    """Position of the forest office from its public address (GSI address search), with the elevation there; only the elevation is printed."""
+    import requests
+    for q in ("鹿児島県垂水市海潟3237", "垂水市海潟3237", "鹿児島大学農学部附属高隈演習林"):
+        r = requests.get("https://msearch.gsi.go.jp/address-search/AddressSearch", params=dict(q=q), timeout=60).json(); time.sleep(1)
+        for f in r[:8]:
+            lo, la = f["geometry"]["coordinates"]; e = requests.get("https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php", params=dict(lon=lo, lat=la, outtype="JSON"), timeout=60).json().get("elevation"); time.sleep(1); print("OUT address", q, "->", f["properties"].get("title"), "elevation", e)
+            if isinstance(e, (int, float)) and abs(e - 542) <= 60: return la, lo, 542.
+    raise SystemExit("position not found")
+
+
+def points(part, n):
+    """v1.1 (frozen) at the Takakuma forest at 9 h of every day with an observation; the code of realfog6.natmap for a few pixels."""
+    import joblib, realfog as r, realfog_fit2 as r2, realfog6 as r6, xarray as xr
+    from concurrent.futures import ThreadPoolExecutor
+    TAKA = takapos(); D = pd.read_pickle(G1("fo/**/days.pkl")); D = D[D.y >= 2011]; T = sorted(pd.to_datetime(dict(year=D.y, month=D.m, day=D.d)))[int(part)::int(n)]; G = pd.read_pickle(G1("land/**/jp.pkl")); d = km(TAKA[0], TAKA[1], G.la.to_numpy(), G.lo.to_numpy()); k = np.flatnonzero(d <= 2.5); k = k[np.argsort(abs(G.z.to_numpy()[k] - TAKA[2]) + 40 * d[k])[:6]]; G = G.iloc[k].reset_index(drop=True)
+    if int(part) == 0: print("OUT pixels: height", G.z.round(0).tolist(), "distance km", d[k].round(1).tolist())
+    M, Q = joblib.load("frozen/models.joblib"), joblib.load("frozen/dry.joblib"); ds = xr.open_zarr("gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3", chunks=None, storage_options={"token": "anon"}); la, lo_ = ds.latitude.values, ds.longitude.values; lv = [list(ds.level.values).index(v) for v in r.LV]; y, x = (la[0] - G.la.to_numpy()) * 4, (G.lo.to_numpy() - lo_[0]) * 4; i, j = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = y - i, x - j; z = G.z.to_numpy(float); K = G[[f"k{v}" for v in range(18)]].to_numpy(np.float32); off = r6.ramp(z, "c").astype(np.float32); V = [*((k_, v, 0) for k_, v in r.SL.items()), *((k_, v, 1) for k_, v in r.PL.items())]; O = []
+    def rd(a):
+        t, (k_, v, pl) = a
+        for u in range(4):
+            try: q = np.asarray(ds[v].sel(time=np.datetime64(t)).values, np.float32); q = q[lv] if pl else q; q = np.nan_to_num(q, nan=9e3) if k_ == "cbh" else q; return (q[..., i, j] * (1 - fy) * (1 - fx) + q[..., i, j + 1] * (1 - fy) * fx + q[..., i + 1, j] * fy * (1 - fx) + q[..., i + 1, j + 1] * fy * fx).astype(np.float32)
+            except Exception as e: err = e; time.sleep(3)  # noqa: BLE001
+        print("OUT fail", t, k_, str(err)[:60]); return None
+    with ThreadPoolExecutor(8) as ex:
+        for c, t in enumerate(T):
+            R = list(ex.map(rd, [(t, v) for v in V]))
+            if any(q is None for q in R): continue
+            Y = {"e_" + k_: (q.T if pl else q) for (k_, _, pl), q in zip(V, R)}; f = r2.era(Y, z); P = pd.DataFrame({k_: np.asarray(v, np.float32) for k_, v in f.items()}); P["elev"], P["above"], P["pos"] = G.elev.to_numpy(), G.above.to_numpy(), G.pos.to_numpy(); P["lift"], P["rise"] = r2.wind(P.u.to_numpy(float), P.v.to_numpy(float), K[:, :16], K[:, 16], K[:, 17], z); p1, p2 = r2.ens(M, P), r2.ens(Q, P); g = r6.si(r6.lo(p1) + off); O += [dict(t=t, pix=a, z=z[a], raw=float(p1[a]), fog=float(g[a]), dry=float(min(p2[a], g[a]))) for a in range(len(G))]
+            if c % 50 == 0: print("TIME", c, len(T), flush=True)
+    Path("tk").mkdir(exist_ok=True); pd.DataFrame(O).to_pickle(f"tk/tk{int(part):02d}.pkl"); print("OUT part", part, "days", len(O) // max(len(G), 1), "of", len(T))
+
+
+def taka():
+    """T1 to T3 of the plan."""
+    from sklearn.metrics import roc_auc_score as auc
+    D = pd.read_pickle(G1("fo/**/days.pkl")); D = D[D.y >= 2011]; D["t"] = pd.to_datetime(dict(year=D.y, month=D.m, day=D.d)); n = D.groupby(["y", "m"]).d.transform("size"); D = D[n >= 28]; D["f"] = D.w.isin(["◉", "霧"]).astype(int); D["r"] = (D.w == "●").astype(int); P = pd.concat([pd.read_pickle(f) for f in glob.glob("tk/**/tk*.pkl", recursive=True)]); print("OUT by pixel\n" + P.groupby("pix").agg(z=("z", "first"), raw=("raw", "mean"), fog=("fog", "mean"), dry=("dry", "mean")).round(3).to_string()); A = P[P.pix == 0].merge(D[["t", "w", "f", "r", "y", "m"]], on="t"); A["half"] = np.where(A.m.between(5, 10), "May-Oct", "Nov-Apr"); g = A.groupby("half").agg(days=("f", "size"), fog_written=("f", "sum"), share=("f", "mean"), rain=("r", "mean"), dry=("dry", "mean"), fog=("fog", "mean"), raw=("raw", "mean")); print("OUT\n" + (100 * g.assign(days=g.days / 100, fog_written=g.fog_written / 100)).round(1).to_string()); q = A[A.r == 0]; a = auc(q.f, q.dry); a2 = auc(q.f, q.fog); print("OUT T1", ((g.dry - g.share).abs() * 100).round(1).to_dict(), bool(((g.dry - g.share).abs() <= .03).all()), "T2", bool((g.fog <= g.share + g.rain).all()), "T3 AUC %.3f (all fog %.3f)" % (a, a2), a >= .8); print("OUT years\n" + (100 * A.groupby("y")[["f", "r", "dry", "fog"]].mean()).round(1).to_string()); print("OUT mean predicted on days written as: " + str({w: (len(x), round(100 * x.dry.mean(), 1), round(100 * x.fog.mean(), 1)) for w, x in A.groupby("w")})); A.to_pickle("tk/all.pkl")
+
+
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
