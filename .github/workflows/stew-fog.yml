@@ -11,7 +11,7 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: {fail-fast: false, matrix: {part: [stew]}}
+    strategy: {fail-fast: false, matrix: {part: [stew, truth]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
