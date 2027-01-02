@@ -1,0 +1,18 @@
+name: Kyushu 57 Miyazaki public camera coverage
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['scripts/kyu57.py', '.github/workflows/kyu57.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pillow beautifulsoup4 requests && python scripts/kyu57.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: kyushu57, path: out}
