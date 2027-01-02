@@ -1,0 +1,43 @@
+name: Stage 36 rebuild of v1.3-rc2 from the start
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stage36-rebuild.yml']
+permissions: {contents: write, actions: read}
+concurrency: {group: stage32-build, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OB: analysis/realfog-v12-physical-mountain-transfer-20261231
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4; sudo apt-get install -y -q fonts-noto-cjk > /dev/null
+      - run: |
+          gh run download 52712642254 -n parkcam-pos -D campos; gh run download 52479625523 -n fog6land -D land; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52742310524 -n realfog-yakushima-v1.2-candidate -D yk
+          gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52497076184 -n realfog-t5 -D t5; gh run download 52501039158 -n realfog-f6-any -D f6
+          gh release download realfog-japan-v1.1 -p '*.zip' -D zip; (cd zip; echo 'c80c82c0ae5fe5fe61285431c4167044e4e9b666cab6f8d5e649405911075ebe  realfog-japan-v1.1.zip' | sha256sum -c -); mkdir v11true; unzip -q zip/*.zip -d v11true; find v11true -type f
+      - run: gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27; gh run download 52741520542 -n kyufog-improved -D k21o; gh run download 53248488857 -n stage32 -D o32; gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate; gh run download 53088601676 -n kyustable50 -D k50; gh run download 52455384753 -n realfog-p2 -D p3s; gh run download 53251473657 -n realfog-japan-v1.3-rc1 -D z1; unzip -q z1/*.zip -d rc1; gh run download 53142039409 -n rf60-fog-weather-audit-results -D rf60; gh run download 53140364079 -n rf55-external-mountain-results -D rf55; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; (cd zn; echo '6bff476cf0d16eff5d2312497b961084c8ffe6738164bc3e07bd660fa804a5e9  realfog-japan-v1.2.zip' | sha256sum -c -); unzip -q zn/*.zip -d pub
+      - run: |
+          mkdir rfs; get() { gh api "repos/zuizui0223/kiri/contents/$1?ref=$OB" -H 'Accept: application/vnd.github.raw' > rfs/$2; }; get scripts/rf65_archived_fog_sensors.py rf65.py; get scripts/rf68_yashima_holdout.py rf68.py; get scripts/rf72b_sugadaira.py rf72b.py; get data/realfog34_akagi_2009_2016_monthly_digitized.csv akagi.csv
+      - name: The recipe of the published v1.2 (Yakushima and eight slopes)
+        run: python -u -W ignore scripts/v12base.py base; python -u scripts/rf12rc1.py > p.txt; mv rc12 rcP; rm -rf v11
+      - name: The eleven slopes together, and the script of the photograph fit with three more slopes
+        run: |
+          python - <<'P'
+          import pandas as pd, glob
+          f = glob.glob("r14/**/ten.pkl", recursive=True)[0]; pd.concat([pd.read_pickle(f), pd.read_pickle(glob.glob("r25/**/new.pkl", recursive=True)[0]), pd.read_pickle(glob.glob("r27/**/new.pkl", recursive=True)[0])], ignore_index=True).to_pickle(f)
+          s = open("scripts/rf12rc1.py").read(); assert "93:'Hotaka'}" in s; open("scripts/rf12ten.py", "w").write(s.replace("93:'Hotaka'}", "93:'Hotaka',97:'Hiuchi',92:'Hiuchigatake',83:'Tateyama'}"))
+          P
+      - name: v1.1 and the eleven slopes
+        run: mkdir v11; cp $(find v11true -type f) v11/; python -u scripts/rf12ten.py > a.txt; cp rc12/scores.csv rcA.csv; rm -rf v11 rc12
+      - name: The candidate of stage 27
+        run: python -u -W ignore scripts/v12base.py base pieces; python -u scripts/rf12ten.py > c.txt; mv rc12 rcC
+      - name: The puzzle
+        run: python -u -W ignore scripts/stage32.py outside under; python -u scripts/rf12ten.py > d.txt; grep DATA d.txt; python -u -W ignore scripts/stage32.py over
+      - run: gh run download 53273708058 -n realfog-japan-v1.3-rc2-layers -D stored
+      - run: python -u scripts/stage36.py rebuild
