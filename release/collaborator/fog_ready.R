@@ -1,6 +1,7 @@
 # 霧の地図が、自分の調査で使えるかを調べる（座標は外に出ない。手元だけで計算する）
 #   install.packages("terra")
-#   Rscript fog_ready.R survey.csv RealFog_Japan_v1.2_fog.tif
+#   Rscript fog_ready.R survey.csv RealFog_Japan_v1.2_fog.tif                 （5〜10月の霧）
+#   Rscript fog_ready.R survey.csv RealFog_Japan_v1.2_fog_by_month.tif 7,8    （7・8月の霧）
 # survey.csv の列：lon, lat（度）, elevation（m）。presence（1＝いた、0＝探していなかった）があれば、結論の強さも調べる。
 #   あれば入れる列：mountain（山の名前）、気温や雨など数字の列（結果の計算で一緒に考える）。ほかの数字の列は消しておく。
 # 同じフォルダに RealFog_Japan_*_method.tif があれば、確かめのある山の割合も出す。結果は fog_ready_report.txt にも書く。
@@ -19,16 +20,16 @@ jack <- function(X, y, m) {
   c(b = unname(b), p = unname(2 * pt(-abs(b) / se, M - 1)), low = unname(b - q), high = unname(b + q))
 }
 
-fog_ready <- function(d, fog, n_sim = 200, seed = 1) {
+fog_ready <- function(d, fog, bands = 1, n_sim = 200, seed = 1) {
   set.seed(seed); names(d) <- sub("^\ufeff", "", names(d)); need <- setdiff(c("lon", "lat", "elevation"), names(d)); if (length(need)) stop("列がありません: ", paste(need, collapse = ", "))
-  xy <- as.matrix(d[, c("lon", "lat")]); d$fog <- terra::extract(terra::rast(fog)[[1]], xy)[, 1]; if (max(d$fog, na.rm = TRUE) > 1) d$fog <- d$fog * 1e-4
-  mf <- sub("_fog\\.tif$", "_method.tif", fog); d$method <- if (file.exists(mf)) terra::extract(terra::rast(mf)[[1]], xy)[, 1] else NA
+  xy <- as.matrix(d[, c("lon", "lat")]); d$fog <- rowMeans(as.matrix(terra::extract(terra::rast(fog)[[bands]], xy))); if (max(d$fog, na.rm = TRUE) > 1) d$fog <- d$fog * 1e-4
+  mf <- sub("_fog[^/\\\\]*\\.tif$", "_method.tif", fog); d$method <- if (file.exists(mf)) terra::extract(terra::rast(mf)[[1]], xy)[, 1] else NA
   if (is.null(d$mountain)) d$mountain <- paste(floor(d$lat / .2), floor(d$lon / .2))
   n0 <- nrow(d); has <- !is.null(d$presence); d <- d[!is.na(d$fog) & !is.na(d$elevation) & !is.na(d$mountain), ]; if (has) d <- d[!is.na(d$presence), ]
   more <- setdiff(names(d)[vapply(d, is.numeric, TRUE)], c("lon", "lat", "presence", "elevation", "fog", "method", "mountain")); d <- d[stats::complete.cases(d[, more, drop = FALSE]), ]
   m <- as.character(d$mountain); M <- length(unique(m)); o <- character(); say <- function(...) o <<- c(o, paste0(...)); pc <- function(v) paste0(round(100 * v), "%")
-  say("# 霧の地図が、この調査で使えるか"); say("地図：", basename(fog)); say("")
-  say("## 1. 地点と山"); say("- 霧の値がある地点 ", nrow(d), "（全部で ", n0, "。標高600 m未満などは値なし）"); say("- 山の数 ", M, if (M >= 20) "（20以上なので使える）" else "（**20未満。結論を出すには足りない**）")
+  say("# 霧の地図が、この調査で使えるか"); say("地図：", basename(fog), if (length(bands) > 1 || bands[1] != 1) paste0("（", paste(bands, collapse = "・"), "番目の層の平均）")); say("")
+  say("## 1. 地点と山"); say("- 霧の値がある地点 ", nrow(d), "（全部で ", n0, "。標高600 m未満などは値なし）"); if (nrow(d) < .7 * n0) say("- **値のない地点が3割を超える。残った地点だけの結論は、標高の高い所だけの話になる**"); say("- 山の数 ", M, if (M >= 20) "（20以上なので使える）" else "（**20未満。結論を出すには足りない**）")
   if (M < 8 || nrow(d) < 30) { say("- 少なすぎるので、ここで止めます"); return(o) }
   if (any(!is.na(d$method))) say("- 写真や観測で直した所にある地点 ", pc(mean(d$method > 1, na.rm = TRUE)), "（ほかは、その場所での確かめがない）")
   q <- quantile(d$fog, c(.05, .5, .95)); say("- 霧の割合：真ん中 ", pc(q[2]), "、少ない方 ", pc(q[1]), "、多い方 ", pc(q[3])); say("")
@@ -47,4 +48,4 @@ fog_ready <- function(d, fog, n_sim = 200, seed = 1) {
 }
 
 a <- commandArgs(TRUE)
-if (length(a) >= 2) { r <- fog_ready(read.csv(a[1], fileEncoding = "UTF-8-BOM"), a[2], if (length(a) > 2) as.integer(a[3]) else 200); writeLines(r); f <- file("fog_ready_report.txt", "w", encoding = "UTF-8"); writeLines(r, f); close(f) }
+if (length(a) >= 2) { r <- fog_ready(read.csv(a[1], fileEncoding = "UTF-8-BOM"), a[2], if (length(a) > 2) as.integer(strsplit(a[3], ",")[[1]]) else 1, if (length(a) > 3) as.integer(a[4]) else 200); writeLines(r); f <- file("fog_ready_report.txt", "w", encoding = "UTF-8"); writeLines(r, f); close(f) }

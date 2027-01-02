@@ -13,10 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q numpy pandas rasterio; sudo apt-get update -q > /dev/null; sudo apt-get install -y -q r-cran-terra > /dev/null
+      - run: pip install -q numpy pandas rasterio scipy; sudo apt-get update -q > /dev/null; sudo apt-get install -y -q r-cran-terra > /dev/null
       - run: |
           gh release download realfog-japan-v1.2 -p '*.zip' -D z; unzip -q -j z/*.zip -d fog; python scripts/collab_check.py fog/RealFog_Japan_v1.2_fog.tif
-          for f in likes_fog no_fog_effect places_only too_few; do echo "== $f"; time Rscript release/collaborator/fog_ready.R $f.csv fog/RealFog_Japan_v1.2_fog.tif 200; done
+          for f in likes_fog no_fog_effect places_only too_few; do echo "== $f"; time Rscript release/collaborator/fog_ready.R $f.csv fog/RealFog_Japan_v1.2_fog.tif 1 200; done; echo "== months 7,8"; Rscript release/collaborator/fog_ready.R likes_fog.csv fog/RealFog_Japan_v1.2_fog_by_month.tif 7,8 50
           echo "== fog_test on the same"; python - <<'P'
           import sys, pandas as pd; sys.path.insert(0, "release/realfog-japan-v1.3-rc2"); from fog_test import fog_test
           for n in ("likes_fog", "no_fog_effect"): print("OUT", n, fog_test(pd.read_csv(n + ".csv"), "fog/RealFog_Japan_v1.2_fog.tif"))
