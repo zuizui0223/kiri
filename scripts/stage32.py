@@ -199,4 +199,16 @@ def figure():
     fig.savefig("v13/pieces_v1.3-rc1.png", dpi=110)
 
 
+def asocheck():
+    """The stations against the map: v1.1, with the Aso half-way piece by day, with that piece also by night, and v1.1 with the station shift; by hour. 1991 or later, as the map."""
+    G, i, j, z = grid(); T, C, N = load("v11true/**/RealFog_Japan_v1.1_{}.tif"), load("rcC/RealFog_Japan_v1.2-rc1_{}.tif"), load("v13/RealFog_Japan_v1.3-rc1_{}.tif"); S = json.load(open(G1("o32/**/stations.json"))); tab, _ = table(); hb = [0, 3, 6, 9, 12, 15, 18, 21]; g = lambda D, h: D["fog_by_hour_" + h][0][:, i, j] * 1e-4  # noqa: E731
+    for s, v in S.items():
+        if not v["name"].startswith(("ASO", "UNZ")): continue
+        d = 111.2 * np.hypot(G.la - v["lat"], (G.lo - v["lon"]) * np.cos(np.radians(v["lat"]))); q = np.flatnonzero(d <= 2.5); q = q[np.argsort(abs(z[q] - v["e"]) + 40 * d.to_numpy()[q])[:5]]; print("OUT", v["name"], "pixels, height", z[q].round(0).tolist()); R = []
+        for h, r in SEA:
+            n = "May-Oct" if h else "Nov-Apr"; u = tab[(tab.s == s) & (tab.half == n) & (tab.y >= 1991)].groupby("h")[["obs", "p"]].agg(["mean", "size"]); u = u[u["obs"]["size"] >= 30]
+            for t in u.index: l = hb.index(t); R.append(dict(half=n, h=t, n=int(u["obs"]["size"][t]), obs=u["obs"]["mean"][t], same_time=u["p"]["mean"][t], v11=g(T, r)[l, q].mean(), day_piece=g(C, r)[l, q].mean(), new=g(N, r)[l, q].mean(), station=si(lo(g(T, r)[l, q].mean()) + v["d"][n])))
+        R = pd.DataFrame(R); c = ["obs", "same_time", "v11", "day_piece", "new", "station"]; R[c] *= 100; print(R.round(1).to_string(index=False)); day = R.h.isin([9, 12, 15]); print("OUT   mean absolute difference, day:", {x: round(float((R[x] - R.obs)[day].abs().mean()), 2) for x in c[1:]}, "other hours:", {x: round(float((R[x] - R.obs)[~day].abs().mean()), 2) for x in c[1:]}, "mean difference, day:", {x: round(float((R[x] - R.obs)[day].mean()), 2) for x in c[1:]}, "other hours:", {x: round(float((R[x] - R.obs)[~day].mean()), 2) for x in c[1:]})
+
+
 if __name__ == "__main__": [globals()[a]() for a in sys.argv[1:]]
