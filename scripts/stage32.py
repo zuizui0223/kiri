@@ -122,19 +122,19 @@ def under():
     G, i, j, z = grid(); T, A = load("v11true/**/RealFog_Japan_v1.1_{}.tif"), load("v11/RealFog_Japan_v1.1_{}.tif"); k = json.load(open(G1("o32/**/night.json")))["k"]; S = json.load(open(G1("o32/**/stations.json"))); pc = np.load("yk/pieces.npz"); aso = pc["aso"] > 0; assert (pc["i"] == i).all() and (pc["j"] == j).all(); sh, W = {}, np.zeros(len(z)); g = lambda D, h: lo(D["fog_by_hour_" + h][0][:, i, j] * 1e-4)  # noqa: E731
     tab, _ = table(); hb = [0, 3, 6, 9, 12, 15, 18, 21]
     for s, v in S.items():                                                                     # the third condition of S, on the map itself
-        d = 111.2 * np.hypot(G.la - v["lat"], (G.lo - v["lon"]) * np.cos(np.radians(v["lat"]))); q = np.flatnonzero(d <= 2.5); q = q[np.argsort(abs(z[q] - v["e"]) + 40 * d.to_numpy()[q])[:5]]; u = tab[tab.s == s].groupby(["half", "h"]).obs.agg(["mean", "size"]); u = u[u["size"] >= 30]["mean"]; e0, e1 = [], []
+        d = 111.2 * np.hypot(G.la - v["lat"], (G.lo - v["lon"]) * np.cos(np.radians(v["lat"]))); q = np.flatnonzero(d <= 2.5); q = q[np.argsort(abs(z[q] - v["e"]) + 40 * d.to_numpy()[q])[:5]]; u = tab[(tab.s == s) & (tab.y >= 1991)]; u = u if len(u) and (u.groupby("half").size().reindex(["May-Oct", "Nov-Apr"]).fillna(0) >= 150).all() else tab[tab.s == s]; v["since"] = int(u.y.min()); u = u.groupby(["half", "h"]).obs.agg(["mean", "size"]); u = u[u["size"] >= 30]["mean"]; e0, e1 = [], []
         for h, r in SEA:
             o = u.loc["May-Oct" if h else "Nov-Apr"]; pk = [hb.index(t) for t in o.index]; f0 = g(A, r)[pk][:, q].mean(1); w = g(T, r)[pk][:, q].mean(1); e0.append(100 * abs(si(f0) - o).mean()); e1.append(100 * abs(si(w + v["d"]["May-Oct" if h else "Nov-Apr"]) - o).mean())
-        v["map"] = [float(np.mean(e0)), float(np.mean(e1))]; print("OUT S3", v["name"], "map against the station, half-year x hour: %.2f -> %.2f" % tuple(v["map"]), "| other years", v["ok"]); v["ok"] = bool(v["ok"] and v["map"][1] < v["map"][0])
+        v["map"] = [float(np.mean(e0)), float(np.mean(e1))]; print("OUT S3", v["name"], "since", v["since"], "map against the station, half-year x hour: %.2f -> %.2f" % tuple(v["map"]), "| other years", v["ok"]); v["ok"] = bool(v["ok"] and v["map"][1] < v["map"][0])
     json.dump(S, open(G1("o32/**/stations.json"), "w"))
     for h, s in SEA:
-        cur = g(A, s) - g(T, s); x = np.zeros((8, len(z))); x[NIGHT] = np.where(aso, k * cur[DAY].mean(0), 0)
+        cur = g(A, s) - g(T, s); x = np.zeros((8, len(z))); 
         for v in S.values():
             if v["ok"]: w = reach(G, z, v); x += w * (v["d"]["May-Oct" if h else "Nov-Apr"] - cur - x); W = np.maximum(W, w)
         sh[h] = x
     for v in S.values():
         w = reach(G, z, v); print("OUT station piece", v["name"], "used" if v["ok"] else "not used", "pixels", int((w > 0).sum()), "full", int((w >= 1).sum()))
-    ch = put(A, i, j, sh); save(A, "v11/RealFog_Japan_v1.1_{}.tif"); np.savez_compressed("o32/under.npz", i=i, j=j, station=W, aso=aso); print("OUT under: pixels changed", int(ch.sum()), "| Aso night, May-Oct mean shift %.2f" % sh[1][NIGHT][:, aso & (W == 0)].mean())
+    ch = put(A, i, j, sh); save(A, "v11/RealFog_Japan_v1.1_{}.tif"); np.savez_compressed("o32/under.npz", i=i, j=j, station=W, aso=aso); print("OUT under: pixels changed", int(ch.sum()), "| Aso outside the station, night untouched", bool((sh[1][NIGHT][:, aso & (W == 0)] == 0).all()))
 
 
 def over():
@@ -146,10 +146,10 @@ def over():
         a, d, _ = c.VIEW[n]; y, x = c.POS[n]; x += d * np.sin(np.deg2rad(a)) / (111320 * np.cos(np.deg2rad(y))); y += d * np.cos(np.deg2rad(a)) / 111200; q = D[D.cam == n]; F = m.fit(q[q.hr.isin([9, 12, 15])]); lev[nm] = m.level(F, q[q.hr.isin([9, 12, 15])]); w5 = q[q.warm]; F5 = m.fit(w5); r = F5["r"]; near = m.near(np.hypot(111.2 * (la - y), 111.32 * np.cos(np.deg2rad(y)) * (ln - x))) * ((z >= r[0] - 25) & (z < r[1] + 25)); den += near
         for e, hr in enumerate((6, 18)): s5[e] += near * m.delta(F5["p"], True, hr, np.clip(z, *r), F5["mid"])
         o = q[q.hr.isin([9, 12, 15])].groupby(["y", "warm", "hr", "h"])[["seen", "v11"]].mean().reset_index(); v = o.groupby("y")[["seen", "v11"]].mean(); yr[nm] = (lo(v.seen) - lo(v.v11)).to_numpy()
-    s5 /= np.maximum(1, den); near = np.minimum(1, den)
+    s5 /= np.maximum(1, den); near = np.minimum(1, den); w0 = b.rd("rc12/RealFog_Japan_v1.2-rc1_photo_weight.tif"); PW = np.where(w0[0] == 65535, 0, w0[0])[:, i, j] * 1e-4; yq = np.load("yk/rc.npz"); YK = np.zeros(A["fog"][0].shape[1:], bool); YK[yq["r"], yq["c"]] = True; YK = YK[i, j]
     for h, s in SEA:
-        inc = g(A, s) - g(B, s); x = np.zeros((8, len(z))); x[NIGHT] = k * inc[DAY].mean(0)
-        if h and own: tot = g(A, s) - g(T, s); x[2], x[6] = near * (s5[0] - tot[2]), near * (s5[1] - tot[6])
+        inc, tot = g(A, s) - g(B, s), g(A, s) - g(T, s); x = np.zeros((8, len(z))); wp = PW[0 if h else 1]; x[NIGHT] = np.where(YK, k * inc[DAY].mean(0), wp * (k * tot[DAY].mean(0) - tot[NIGHT]))
+        if h and own: x[2], x[6] = near * (s5[0] - tot[2]), near * (s5[1] - tot[6])
         sh[h] = x
     P = pd.read_csv(G1("k50/**/predictions.csv")); P = P[P["mode"] == "loyo"]; wn = pd.read_csv(G1("candidate/**/windows.csv")).set_index("site"); od = np.zeros(len(z)); from pyproj import Transformer
     with rio.open(G1("candidate/**/*.tif")) as f: X, Y = f.xy((P.site.map(wn.row) + P.cell // 201).to_numpy(int), (P.site.map(wn.col) + P.cell % 201).to_numpy(int)); q = Transformer.from_crs(f.crs, 4326, always_xy=True).transform(np.array(X), np.array(Y))
