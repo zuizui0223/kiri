@@ -67,7 +67,7 @@ CAMS = {60: "Yakushima", 58: "Aso", 59: "Kirishima", 101: "Kuju", 68: "Karasugas
 
 
 def photos():
-    D = pd.concat([pd.read_pickle(G1(f)) for f in ("r14/**/ten.pkl", "r25/**/new.pkl", "r27/**/new.pkl")], ignore_index=True); D = D[D.cam.isin(CAMS)].copy(); D["hr"], D["y"], D["warm"] = D.t0.dt.hour, D.t0.dt.year, D.t0.dt.month.between(5, 10); return D
+    D = pd.concat([pd.read_pickle(G1(f)) for f in ("r14/**/ten.pkl", "r25/**/new.pkl", "r27/**/new.pkl")], ignore_index=True); D = D[D.cam.isin(CAMS)].drop_duplicates(["cam", "t0", "h"]).copy(); D["hr"], D["y"], D["warm"] = D.t0.dt.hour, D.t0.dt.year, D.t0.dt.month.between(5, 10); return D
 
 
 def direct():
@@ -82,6 +82,104 @@ def direct():
     R = pd.concat(R); R = R[R.n >= 10]; E = R[["hr", "cam", "y"]].copy()
     for c in ("v11", "ext", "own"): E[c] = 100 * (R[c] - R.o).abs()
     q = E.groupby(["hr", "cam", "y"])[["v11", "ext", "own"]].mean().groupby(["hr", "cam"]).mean(); print("OUT\n" + q.round(2).to_string()); m_ = q.groupby("hr").mean(); ok = bool((m_.own < m_.ext).all()); print("OUT D", m_.round(2).to_dict("index"), ok); json.dump(dict(ok=ok), open("o32/direct.json", "w"))
+
+
+LAY = ("fog_by_hour_nov-apr", "fog_by_hour_may-oct", "fog_without_rain_by_hour_nov-apr", "fog_without_rain_by_hour_may-oct", "fog_by_month", "fog_without_rain_by_month", "fog", "fog_without_rain"); SEA = ((0, "nov-apr"), (1, "may-oct")); WARM, COLD = np.arange(4, 10), np.r_[0:4, 10:12]; DAY, NIGHT = [3, 4, 5], [0, 1, 2, 6, 7]; q4 = lambda v: np.round(np.clip(v, 0, 1), 4)  # noqa: E731
+
+
+def grid(): G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[G.z >= 600].reset_index(drop=True); return G, G.i.to_numpy(int), G.j.to_numpy(int), G.z.to_numpy(float)
+
+
+def load(pat): import v12base as b; return {k: b.rd(G1(pat.format(k))) for k in LAY}
+
+
+def put(A, i, j, sh):
+    """Add shifts in log-odds (half-year: 8 hours x pixels) and carry them to rain-free fog, months, half-years and year."""
+    g = lambda t: A[t][0][:, i, j].astype(float) * 1e-4; M, D = g("fog_by_month"), g("fog_without_rain_by_month"); N = M.copy(); ch = np.zeros(len(i), bool)  # noqa: E731
+    for h, s in SEA:
+        old, dry = g("fog_by_hour_" + s), g("fog_without_rain_by_hour_" + s); new = np.where(sh[h] == 0, old, q4(si(lo(old) + sh[h]))); c = (new != old).any(0); ch |= c; A["fog_by_hour_" + s][0][:, i, j] = np.rint(new * 1e4); A["fog_without_rain_by_hour_" + s][0][:, i, j] = np.rint(np.where(new == old, dry, np.minimum(new, q4(dry * np.divide(new, old, out=np.ones_like(old), where=old > 0)))) * 1e4); ix = WARM if h else COLD; x = M[ix]; goal = np.clip(x.mean(0) + (new - old).mean(0), 1e-4, 1 - 1e-4); a, b = np.full(len(i), -20.), np.full(len(i), 20.)
+        for _ in range(45): m = (a + b) / 2; low = si(lo(x) + m).mean(0) < goal; a, b = np.where(low, m, a), np.where(low, b, m)
+        N[ix] = np.where(c, q4(si(lo(x) + m)), x)
+    E = np.where(N == M, D, np.minimum(N, q4(D * np.divide(N, M, out=np.ones_like(M), where=M > 0)))); A["fog_by_month"][0][:, i, j] = np.rint(N * 1e4); A["fog_without_rain_by_month"][0][:, i, j] = np.rint(E * 1e4)
+    for t, v in (("fog", N), ("fog_without_rain", E)): x = g(t); A[t][0][:, i, j] = np.rint(np.where(ch, q4(np.stack([v[WARM].mean(0), v[COLD].mean(0), v.mean(0)])), x) * 1e4)
+    return ch
+
+
+def save(A, name):
+    import rasterio as rio
+    for k, (x, pr, de, sc, tg, _) in A.items():
+        with rio.open(name.format(k), "w", **pr) as f:
+            f.write(x); f.scales = sc; f.update_tags(**{a: b for a, b in tg.items() if a != "AREA_OR_POINT"})
+            for n, t in enumerate(de, 1):
+                if t: f.set_band_description(n, t)
+
+
+def reach(G, z, S): d = 111.2 * np.hypot(G.la.to_numpy() - S["lat"], (G.lo.to_numpy() - S["lon"]) * np.cos(np.radians(S["lat"]))); return np.clip((5 - d) / 2, 0, 1) * np.clip((400 - abs(z - S["e"])) / 200, 0, 1)
+
+
+def under():
+    """Before the photographs: the Aso half-way piece carried to the night, then the stations that passed."""
+    G, i, j, z = grid(); T, A = load("v11true/**/RealFog_Japan_v1.1_{}.tif"), load("v11/RealFog_Japan_v1.1_{}.tif"); k = json.load(open(G1("o32/**/night.json")))["k"]; S = json.load(open(G1("o32/**/stations.json"))); pc = np.load("yk/pieces.npz"); aso = pc["aso"] > 0; assert (pc["i"] == i).all() and (pc["j"] == j).all(); sh, W = {}, np.zeros(len(z)); g = lambda D, h: lo(D["fog_by_hour_" + h][0][:, i, j] * 1e-4)  # noqa: E731
+    for h, s in SEA:
+        cur = g(A, s) - g(T, s); x = np.zeros((8, len(z))); x[NIGHT] = np.where(aso, k * cur[DAY].mean(0), 0)
+        for v in S.values():
+            if v["ok"]: w = reach(G, z, v); x += w * (v["d"]["May-Oct" if h else "Nov-Apr"] - cur - x); W = np.maximum(W, w)
+        sh[h] = x
+    for v in S.values():
+        w = reach(G, z, v); print("OUT station piece", v["name"], "used" if v["ok"] else "not used", "pixels", int((w > 0).sum()), "full", int((w >= 1).sum()))
+    ch = put(A, i, j, sh); save(A, "v11/RealFog_Japan_v1.1_{}.tif"); np.savez_compressed("o32/under.npz", i=i, j=j, station=W, aso=aso); print("OUT under: pixels changed", int(ch.sum()), "| Aso night, May-Oct mean shift %.2f" % sh[1][NIGHT][:, aso & (W == 0)].mean())
+
+
+def over():
+    """After the photographs of 9, 12 and 15 h: 6 and 18 h from their own photographs (May-October), the other night hours from the day shift times k, the order within the slope where it passed; layers of method and range; checks."""
+    import cloudline as c, realfog11 as m, rasterio as rio, v12base as b
+    from scipy.stats import t as tt
+    G, i, j, z = grid(); la, ln = G.la.to_numpy(), G.lo.to_numpy(); T, B, A = load("v11true/**/RealFog_Japan_v1.1_{}.tif"), load("v11/RealFog_Japan_v1.1_{}.tif"), load("rc12/RealFog_Japan_v1.2-rc1_{}.tif"); k = json.load(open(G1("o32/**/night.json")))["k"]; own = json.load(open(G1("o32/**/direct.json")))["ok"]; S = json.load(open(G1("o32/**/stations.json"))); R = json.load(open(G1("o32/**/order.json"))); g = lambda D, h: lo(D["fog_by_hour_" + h][0][:, i, j] * 1e-4); D = photos(); sh, den, s5 = {}, np.zeros(len(z)), np.zeros((2, len(z))); lev, yr = {}, {}  # noqa: E731
+    for n, nm in CAMS.items():
+        a, d, _ = c.VIEW[n]; y, x = c.POS[n]; x += d * np.sin(np.deg2rad(a)) / (111320 * np.cos(np.deg2rad(y))); y += d * np.cos(np.deg2rad(a)) / 111200; q = D[D.cam == n]; F = m.fit(q[q.hr.isin([9, 12, 15])]); lev[nm] = m.level(F, q[q.hr.isin([9, 12, 15])]); w5 = q[q.warm]; F5 = m.fit(w5); r = F5["r"]; near = m.near(np.hypot(111.2 * (la - y), 111.32 * np.cos(np.deg2rad(y)) * (ln - x))) * ((z >= r[0] - 25) & (z < r[1] + 25)); den += near
+        for e, hr in enumerate((6, 18)): s5[e] += near * m.delta(F5["p"], True, hr, np.clip(z, *r), F5["mid"])
+        o = q[q.hr.isin([9, 12, 15])].groupby(["y", "warm", "hr", "h"])[["seen", "v11"]].mean().reset_index(); v = o.groupby("y")[["seen", "v11"]].mean(); yr[nm] = (lo(v.seen) - lo(v.v11)).to_numpy()
+    s5 /= np.maximum(1, den); near = np.minimum(1, den)
+    for h, s in SEA:
+        inc = g(A, s) - g(B, s); x = np.zeros((8, len(z))); x[NIGHT] = k * inc[DAY].mean(0)
+        if h and own: tot = g(A, s) - g(T, s); x[2], x[6] = near * (s5[0] - tot[2]), near * (s5[1] - tot[6])
+        sh[h] = x
+    P = pd.read_csv(G1("k50/**/predictions.csv")); P = P[P["mode"] == "loyo"]; wn = pd.read_csv(G1("candidate/**/windows.csv")).set_index("site"); od = np.zeros(len(z)); from pyproj import Transformer
+    with rio.open(G1("candidate/**/*.tif")) as f: X, Y = f.xy((P.site.map(wn.row) + P.cell // 201).to_numpy(int), (P.site.map(wn.col) + P.cell % 201).to_numpy(int)); q = Transformer.from_crs(f.crs, 4326, always_xy=True).transform(np.array(X), np.array(Y))
+    P["i"], P["j"] = rio.transform.rowcol(A["fog"][5], q[0], q[1]); P["i"], P["j"] = P.i.astype(int), P.j.astype(int); q = P.groupby(["site", "year", "i", "j"]).agg(n=("cell", "nunique"), a=("v12", "mean"), b=("stable_pairs", "mean")).reset_index(); q["d"] = (lo(q.b) - lo(q.a)) * np.minimum(q.n / 25, 1); q = q.groupby(["site", "i", "j"]).d.mean().reset_index(); ix = {(u, v): w for w, (u, v) in enumerate(zip(i, j))}; u = A["fog_by_hour_may-oct"][0][DAY][:, q.i, q.j].mean(0) * 1e-4; q["pts"] = 100 * (si(lo(u) + q.d) - u); print("OUT order within the slope, change of the 500 m value in points:", q.groupby("site").pts.agg(["size", lambda v: v.abs().mean(), lambda v: v.abs().max()]).round(2).to_dict("index")); use = [v for v, ok in R.items() if ok and q[q.site == v].pts.abs().max() >= .5]; print("OUT order used at", use)
+    for v in q[q.site.isin(use)].itertuples():
+        if (v.i, v.j) in ix: od[ix[v.i, v.j]] = v.d
+    sh[1][DAY] += od; put(A, i, j, sh); O = Path("v13"); O.mkdir(exist_ok=True); save(A, "v13/RealFog_Japan_v1.3-rc1_{}.tif"); un = np.load("o32/under.npz"); yq = np.load("yk/rc.npz"); yk = np.zeros(A["fog"][0].shape[1:], bool); yk[yq["r"], yq["c"]] = True; yk = yk[i, j]; w0 = b.rd("rc12/RealFog_Japan_v1.2-rc1_photo_weight.tif"); pw = np.where(w0[0] == 65535, 0, w0[0])[:, i, j].max(0) * 1e-4; code = np.ones(len(z), np.uint8) + 2 * (pw > 0) + 4 * yk + 8 * un["aso"] + 16 * (un["station"] > 0) + 32 * (od != 0)
+    off = {**lev, **{v["name"]: float(np.mean(list(v["d"].values()))) for v in S.values()}}; a = np.array(list(off.values())); s0 = float(np.sqrt((a ** 2).mean())); inn = [abs(a[n]) <= tt.ppf(.84, len(a) - 1) * np.sqrt((np.delete(a, n) ** 2).mean()) for n in range(len(a))]; i95 = [abs(a[n]) <= tt.ppf(.975, len(a) - 1) * np.sqrt((np.delete(a, n) ** 2).mean()) for n in range(len(a))]; e = [v.std(ddof=1) / np.sqrt(len(v)) for v in yr.values() if len(v) >= 3]; s1 = max(.2, float(np.sqrt(np.mean(np.square(e))))); print("OUT habits of the mountains in v1.1 (log-odds)", {n: round(v, 2) for n, v in off.items()}); print("OUT spread between mountains %.2f; inside the two-thirds range %d of %d, inside the 95 %% range %d; spread of the mean of the years on a fitted slope %.2f, used %.2f" % (s0, sum(inn), len(a), sum(i95), np.sqrt(np.mean(np.square(e))), s1)); w = np.maximum(pw, un["station"]); sd = np.sqrt((w * s1) ** 2 + ((1 - w) * s0) ** 2); f = A["fog"][0][:, i, j] * 1e-4; f0 = tt.ppf(.84, len(a)); pr = {**A["fog"][1], "count": 6}; x = np.full((6, *yk_shape(A)), 65535, np.uint16)
+    for n in range(3): x[2 * n][i, j], x[2 * n + 1][i, j] = np.rint(1e4 * si(lo(f[n]) - f0 * sd)), np.rint(1e4 * si(lo(f[n]) + f0 * sd))
+    with rio.open("v13/RealFog_Japan_v1.3-rc1_range68.tif", "w", **pr) as r_: r_.write(x); r_.scales = [1e-4] * 6; [r_.set_band_description(n + 1, t) for n, t in enumerate(("May-Oct low", "May-Oct high", "Nov-Apr low", "Nov-Apr high", "year low", "year high"))]
+    for nm, v, de in (("uncertainty_logodds", sd, "one standard deviation of the habit of the mountain, log-odds"), ("local_weight", w, "strength of local photographs or station, 0-1")):
+        x = np.full((1, *yk_shape(A)), 65535, np.uint16); x[0][i, j] = np.rint(v * 1e4)
+        with rio.open(f"v13/RealFog_Japan_v1.3-rc1_{nm}.tif", "w", **{**pr, "count": 1}) as r_: r_.write(x); r_.scales = [1e-4]; r_.set_band_description(1, de)
+    f1 = b.rd(G1("v11true/**/RealFog_Japan_v1.1_flag.tif")); x = np.zeros(yk_shape(A), np.uint8); x[i, j] = code
+    with rio.open("v13/RealFog_Japan_v1.3-rc1_method.tif", "w", **{**f1[1], "dtype": "uint8", "nodata": 0}) as r_: r_.write(x, 1); r_.set_band_description(1, "sum of 1 v1.1, 2 photographs, 4 Yakushima, 8 Aso, 16 station, 32 order within the slope")
+    with rio.open("v13/RealFog_Japan_v1.3-rc1_flag.tif", "w", **f1[1]) as r_: r_.write(f1[0]); [r_.set_band_description(n + 1, t) for n, t in enumerate(f1[2]) if t]
+    np.savez_compressed("o32/over.npz", code=code, w=w, sd=sd); json.dump(dict(k=k, s0=s0, s1=s1, f68=f0, off=off, order=use), open("v13/pieces.json", "w"), ensure_ascii=False, indent=1)
+
+
+def yk_shape(A): return A["fog"][0].shape[1:]
+
+
+def audit():
+    import rasterio as rio, v12base as b
+    G, i, j, z = grid(); T, V, A = load("v11true/**/RealFog_Japan_v1.1_{}.tif"), load("pub/**/RealFog_Japan_v1.2_{}.tif"), load("v13/RealFog_Japan_v1.3-rc1_{}.tif"); o = np.load("o32/over.npz"); code = o["code"]; x = {k: A[k][0][:, i, j] for k in LAY}; miss = all(np.array_equal(A[k][0] == 65535, T[k][0] == 65535) for k in LAY); dry = all((x[k.replace("fog", "fog_without_rain", 1)] <= x[k]).all() for k in ("fog", "fog_by_month", "fog_by_hour_may-oct", "fog_by_hour_nov-apr")); m = x["fog_by_month"] * 1e-4; t = x["fog"] * 1e-4; con = max(abs(t[0] - m[WARM].mean(0)).max(), abs(t[1] - m[COLD].mean(0)).max(), abs(t[2] - m.mean(0)).max()); ch = np.any([(x[k] != T[k][0][:, i, j]).any(0) for k in LAY], 0); hm = {s: abs(x["fog_by_hour_" + s].mean(0) * 1e-4 - m[WARM if h else COLD].mean(0) - (T["fog_by_hour_" + s][0][:, i, j].mean(0) * 1e-4 - T["fog_by_month"][0][WARM if h else COLD][:, i, j].mean(0) * 1e-4)).max() for h, s in SEA}; Q3 = bool(miss and dry and con < 2e-4 and not (ch & (code == 1)).any()); print("OUT Q3", Q3, "missing the same", miss, "rain-free below fog", dry, "season and year against months %.5f" % con, "hours against months, added difference", {k: round(float(v), 4) for k, v in hm.items()}, "changed", int(ch.sum()), "of", len(z), "outside the pieces", int((ch & (code == 1)).sum())); print("OUT against the published v1.2: pixels changed", int((x["fog"] != V["fog"][0][:, i, j]).any(0).sum())); print("OUT method", {int(a): int(n) for a, n in zip(*np.unique(code, return_counts=True))}); print("OUT hours out of range", {k: (int(v.min()), int(v.max())) for k, v in x.items()})
+    sc = {n: pd.read_csv(f"{n}/scores.csv").set_index(["mode", "site"]) for n in ("rcP", "rcC", "rc12")}; Q = pd.DataFrame({"v1.1": sc["rcC"].base * np.nan, "published v1.2": sc["rcP"].rc, "stage 27": sc["rcC"].rc, "new": sc["rc12"].rc}); Q["v1.1"] = pd.read_csv("rcA.csv").set_index(["mode", "site"]).base; print(Q.loc[["year", "camera"]].round(2).to_string()); c, y = Q.loc["camera"], Q.loc["year"]; ky = ["Yakushima", "Aso", "Kirishima", "Kuju"]; p8 = sc["rcP"].loc["year"].index; print("OUT Q1 camera left out, eleven slopes: stage 27 %.2f new %.2f" % (c["stage 27"].mean(), c.new.mean()), bool(c.new.mean() <= c["stage 27"].mean() + .1)); print("OUT Q2 the four of Kyushu: stage 27 %.2f new %.2f" % (c["stage 27"][ky].mean(), c.new[ky].mean()), bool(c.new[ky].mean() <= c["stage 27"][ky].mean() + .1)); print("OUT Q4 year left out, eight slopes: published %.2f new %.2f, v1.1 %.2f" % (y["published v1.2"][p8].mean(), y.new[p8].mean(), y["v1.1"][p8].mean()), bool(y.new[p8].mean() <= y["published v1.2"][p8].mean() + .005)); Q.reset_index().to_csv("v13/scores_photographs.csv", index=False)
+    S = json.load(open(G1("o32/**/stations.json"))); tab, _ = table(); hb = [0, 3, 6, 9, 12, 15, 18, 21]; rows = []
+    for s, v in S.items():
+        d = 111.2 * np.hypot(G.la - v["lat"], (G.lo - v["lon"]) * np.cos(np.radians(v["lat"]))); q = np.flatnonzero(d <= 2.5); q = q[np.argsort(abs(z[q] - v["e"]) + 40 * d.to_numpy()[q])[:5]]; u = tab[tab.s == s].groupby(["half", "h"]).obs.agg(["mean", "size"]); u = u[u["size"] >= 30]
+        for h, r in (("May-Oct", "may-oct"), ("Nov-Apr", "nov-apr")):
+            l = u.loc[h].index.tolist(); pk = [hb.index(a) for a in l]; f = lambda D: float(D["fog_by_hour_" + r][0][pk][:, i[q], j[q]].mean() / 100); rows.append(dict(station=v["name"][:12], half=h, observed=100 * u.loc[h]["mean"].mean(), v11=f(T), v12=f(V), new=f(A), used=v["ok"]))  # noqa: E731
+    print("OUT stations against the map, same hours of the day (the years differ)\n" + pd.DataFrame(rows).round(1).to_string(index=False)); pd.DataFrame(rows).round(2).to_csv("v13/scores_stations.csv", index=False); BX = dict(屋久島=(30.1, 30.5, 130.3, 130.72), 霧島=(31.8, 32.02, 130.72, 131.0), 阿蘇=(32.7, 33.0, 130.9, 131.22), 九重=(33.0, 33.18, 131.12, 131.4), 雲仙=(32.68, 32.85, 130.2, 130.4), 九州山地=(32.0, 32.68, 130.75, 131.25), 祖母傾大崩=(32.6, 32.95, 131.28, 131.7), 大隅=(31.1, 31.6, 130.72, 131.1), 脊振=(33.35, 33.5, 130.2, 130.5), 英彦山=(33.4, 33.55, 130.85, 131.05), 伊吹山=(35.35, 35.5, 136.33, 136.5), 剣山=(33.78, 33.95, 133.95, 134.25), 軽井沢=(36.28, 36.42, 138.5, 138.72), 大山=(35.3, 35.43, 133.45, 133.65)); W = []
+    for n, (a, b_, c_, d_) in BX.items():
+        for u, v in ((600, 1000), (1000, 4000)):
+            k = (G.la.between(a, b_) & G.lo.between(c_, d_)).to_numpy() & (z >= u) & (z < v)
+            if k.sum() >= 5: y_ = lambda D: [round(float(D["fog"][0][e][i[k], j[k]].mean() / 100), 1) for e in (0, 1)]; W.append([n, f"{u}-", int(k.sum()), *y_(T), *y_(V), *y_(A), round(float((o["w"][k] > 0).mean() * 100)), round(float(np.median(o["sd"][k])), 2)])  # noqa: E731
+    W = pd.DataFrame(W, columns=["山", "標高", "画素", "v1.1暖", "v1.1寒", "v1.2暖", "v1.2寒", "新暖", "新寒", "正解の近く%", "幅"]); print("OUT by mountain (percent of hours)\n" + W.to_string(index=False)); W.to_csv("v13/by_mountain.csv", index=False)
 
 
 if __name__ == "__main__": [globals()[a]() for a in sys.argv[1:]]
