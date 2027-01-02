@@ -1,0 +1,22 @@
+name: NJIAS fetch (kept in the cache only)
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/njias-fetch.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: njias, cancel-in-progress: false}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests h5py netCDF4
+      - uses: actions/cache/restore@v4
+        with: {path: n, key: 'njias-n-${{ github.run_id }}', restore-keys: 'njias-n-'}
+      - run: ls n 2>/dev/null | wc -l; python -u -W ignore scripts/njias_compare.py fetch
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: n, key: 'njias-n-${{ github.run_id }}-${{ github.run_attempt }}'}
