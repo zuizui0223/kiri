@@ -13,7 +13,7 @@ GEO=prev.GEO
 TERR=['flat500','relief2000','depth2000','depth5000','closure','pool_gate']
 WX=['persist_raw','persist_pool','pool_contact','moist_contact','pool_delta','cold_gain','dawn_cooling','cooling_persist','shallow_corrected']
 FEAT=prev.FEAT+WX
-ARMS={'bias':[],'rf71_geometry':GEO,'multiscale_geometry':GEO+TERR,
+ARMS={'bias':[],'geometry_refit':GEO,'multiscale_geometry':GEO+TERR,
       'rf71_regime_refit':prev.ARMS['regime'],
       'multiscale_cloud':GEO+TERR+prev.CLOUD,
       'saturation_persistence':GEO+TERR+prev.CLOUD+prev.RH+['persist_raw','moist_contact'],
