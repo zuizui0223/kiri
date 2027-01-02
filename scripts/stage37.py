@@ -16,7 +16,19 @@ for q, n in enumerate(NM):
             if m == 0: break
             if r.day in used: continue
             used.add(r.day); m -= 1; S.append(dict(cam=n, t=r.t, k=r.k, pid=int(r.pid), h=int(r.h), p=float(r.p), hid=int(v)))
-S = [S[i] for i in g.permutation(len(S))]; assert len(S) == 60 and sum(s["hid"] for s in S) == 30
+if sys.argv[1:] == ["second"]:                                                          # sixty doubtful ones to learn from, forty at random to check
+    old = {(s["cam"], s["k"]) for s in S}; g = np.random.default_rng(372); D = D[[q not in old for q in zip(D.cam, D.k)]]; S, used = [], set(); print("OUT share above the threshold", {t: round(float(D.groupby("cam").p.apply(lambda v: (v > t).mean()).mean()), 3) for t in (.5, .3, .1, .05, .03, .01)}); print("OUT share between 0.003 and 0.6: %.3f" % float(((D.p > .003) & (D.p < .6)).mean()))
+    def take(x, m, kind, by_cam=False):
+        for r in x.itertuples():
+            if m == 0: return
+            if (r.cam, r.day) in used: continue
+            used.add((r.cam, r.day)); m -= 1; S.append(dict(cam=r.cam, t=r.t, k=r.k, pid=int(r.pid), h=int(r.h), p=float(r.p), hid=int(r.hid), kind=kind))
+    take(D.sample(frac=1, random_state=3721), 40, "test")
+    for n in NM:
+        x = D[(D.cam == n) & (D.p > .003) & (D.p < .6)].sample(frac=1, random_state=3722 + n); b = np.digitize(np.log(x.p / (1 - x.p)), [-4.6, -3.5, -2.4, -1.2])
+        for u in range(5): take(x[b == u], 1, "teach")
+        take(x, 5 - sum(s["cam"] == n and s["kind"] == "teach" for s in S), "teach")
+S = [S[i] for i in g.permutation(len(S))]; print("OUT pieces", len(S), pd.Series([s.get("kind", "first") for s in S]).value_counts().to_dict())
 
 
 def edge(m, w):
@@ -36,5 +48,5 @@ for i, s in enumerate(S):
     for u in (j, ref): a = np.asarray(Image.open(F[n][T[u].strftime("%Y%m%d%H%M")]).convert("RGB")); y, k = x["shift"][u]; A.append(np.roll(np.roll(a, -y, 0), -k, 1))
     H, W = A[0].shape[:2]
     if "L" not in s and n not in K: K[n] = c.patches(n, W, H)[0]
-    m = K[n] == s["pid"]; yy, xx = np.nonzero(m); cx, cy = (xx.min() + xx.max()) / 2, (yy.min() + yy.max()) / 2; bw = max(270, (xx.max() - xx.min()) * 1.7, (yy.max() - yy.min()) * 1.7 * 1.5); bw = min(bw, W, H * 1.5); bh = bw / 1.5; x0 = int(np.clip(cx - bw / 2, 0, W - bw)); y0 = int(np.clip(cy - bh / 2, 0, H - bh)); box = (x0, y0, int(x0 + bw), int(y0 + bh)); cut(A[0], m, box, 780).save(O / f"{i:02d}a.jpg", quality=84); cut(A[1], m, box, 780).save(O / f"{i:02d}b.jpg", quality=82); f = A[0].copy(); r = np.zeros((H, W), bool); r[box[1]:box[3], box[0]:box[2]] = True; f[edge(~r, 2)] = (255, 225, 0); Image.fromarray(f).resize((780, round(780 * H / W)), Image.LANCZOS).save(O / f"{i:02d}f.jpg", quality=78); I.append(dict(id=f"{i:02d}", place=NM[n], time=pd.Timestamp(s["t"]).strftime("%Y-%m-%d %H:%M"), ref=T[ref].strftime("%Y-%m-%d %H:%M"), height=s["h"], hidden=s["hid"], p=round(s["p"], 3), cam=n)); print("OUT", i, n, I[-1]["time"], "height", s["h"], "box", box, "pixels", int(m.sum()), "clear", round(float(cl[ref]), 2), flush=True)
+    m = K[n] == s["pid"]; yy, xx = np.nonzero(m); cx, cy = (xx.min() + xx.max()) / 2, (yy.min() + yy.max()) / 2; bw = max(270, (xx.max() - xx.min()) * 1.7, (yy.max() - yy.min()) * 1.7 * 1.5); bw = min(bw, W, H * 1.5); bh = bw / 1.5; x0 = int(np.clip(cx - bw / 2, 0, W - bw)); y0 = int(np.clip(cy - bh / 2, 0, H - bh)); box = (x0, y0, int(x0 + bw), int(y0 + bh)); cut(A[0], m, box, 780).save(O / f"{i:02d}a.jpg", quality=84); cut(A[1], m, box, 780).save(O / f"{i:02d}b.jpg", quality=82); f = A[0].copy(); r = np.zeros((H, W), bool); r[box[1]:box[3], box[0]:box[2]] = True; f[edge(~r, 2)] = (255, 225, 0); Image.fromarray(f).resize((780, round(780 * H / W)), Image.LANCZOS).save(O / f"{i:02d}f.jpg", quality=78); I.append(dict(id=f"{i:02d}", place=NM[n], time=pd.Timestamp(s["t"]).strftime("%Y-%m-%d %H:%M"), ref=T[ref].strftime("%Y-%m-%d %H:%M"), height=s["h"], hidden=s["hid"], p=round(s["p"], 4), cam=n, pid=s["pid"], kind=s.get("kind", "first"))); print("OUT", i, n, I[-1]["time"], "height", s["h"], "box", box, "pixels", int(m.sum()), "clear", round(float(cl[ref]), 2), flush=True)
 w = D.groupby("cam").hid.agg(["mean", "size"]); json.dump(dict(items=I, share={str(k): [float(v["mean"]), int(v["size"])] for k, v in w.iterrows()}), open(O / "key.json", "w"), ensure_ascii=False, indent=0); (O / "SOURCE.txt").write_text("「インターネット自然研究所」（環境省生物多様性センター）を加工して作成（枠を書き、切り抜いた）。加工：zuizui0223。https://www.sizenken.biodic.go.jp/ 公共データ利用規約（第1.0版）\n")
