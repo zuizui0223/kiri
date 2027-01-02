@@ -1,0 +1,26 @@
+name: The puzzle, pieces tested mountain by mountain
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stage32.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: stage32, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio pyproj scipy
+      - run: gh run download 52501039158 -n realfog-f6-any -D f6; gh run download 52455384753 -n realfog-p2 -D p3s; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52513598716 -n realfog-p6 -D p6; gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate; gh run download 53088601676 -n kyustable50 -D k50
+      - run: python -u -W ignore scripts/stage32.py stations
+      - run: python -u -W ignore scripts/stage32.py night
+      - run: python -u -W ignore scripts/stage32.py order
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: stage32, path: o32, retention-days: 90}
