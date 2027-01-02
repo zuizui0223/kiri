@@ -1,0 +1,28 @@
+name: Kyushu 55 final rc1 order audit
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['scripts/kyu55.py', '.github/workflows/kyu55.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio pyproj
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 53251473657 -n realfog-japan-v1.3-rc1 -D rc
+          (cd rc && echo '80ad224858f2261a9030d9665e8444f47ae8db6d9a1089e1643bfb4185c5ae43  realfog-japan-v1.3-rc1.zip' | sha256sum -c - && unzip -q *.zip)
+          gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate
+          gh run download 53088601676 -n kyustable50 -D k50
+          gh run download 53153877642 -n kyutransfer54 -D k54
+          python scripts/kyu55.py
+          cat out/choices.csv >> "$GITHUB_STEP_SUMMARY"
+          (cd out && sha256sum *.csv *.tif > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with: {name: kyushu55, path: out, if-no-files-found: error}
