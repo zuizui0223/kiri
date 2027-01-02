@@ -1,0 +1,20 @@
+name: RealFog v1.2 at the Unzen station
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stage31-pixel.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: stage31p, cancel-in-progress: true}
+env:
+  GH_TOKEN: '${{ github.token }}'
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas rasterio pyproj scipy
+      - run: gh run download 52501039158 -n realfog-f6-any -D f6; gh run download 52479625523 -n fog6land -D land; gh run download 52455384753 -n realfog-p2 -D p3s; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52513598716 -n realfog-p6 -D p6; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; unzip -q zn/*.zip -d new
+      - run: python -u -W ignore scripts/stage31.py pixel

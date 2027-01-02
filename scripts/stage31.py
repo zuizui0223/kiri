@@ -35,4 +35,16 @@ def photo():
     print("OUT bands", q.bands.iloc[0]); q["new"] = si(lo(q.v11) + line(q.dsm, d)); q["band"] = pd.cut(q.dsm, [600, 700, 800, 900, 1000, 1200, 1400, 1700]); c = q.groupby("cell").agg(dsm=("dsm", "first"), obs=("obs", "mean"), v11=("v11", "first"), new=("new", "first"), v12=("pred", "mean"), band=("band", "first"), years=("period", "nunique")); print("OUT Aso cells by height (percent)\n" + (100 * c.groupby("band", observed=True)[["obs", "v11", "new", "v12"]].mean()).round(1).assign(n=c.groupby("band", observed=True).size()).to_string()); k = c[c.dsm < 1000]; e = [100 * (k[v] - k.obs).abs().mean() for v in ("v11", "new")]; print("OUT C cells below 1,000 m", len(k), "years", sorted(q.period.unique()), "error %.2f -> %.2f" % tuple(e), "bias %.2f -> %.2f" % tuple(100 * (k[v] - k.obs).mean() for v in ("v11", "new")), bool(e[1] <= e[0] + .5))
 
 
+def pixel():
+    """Post hoc: what the published map v1.2 says at the Unzen station, at the reported (rounded) position and at pixels of the height of the station, by half-year and hour, against the station in 2005-2020 and against the formula at the same hours."""
+    import rasterio
+    x = table("47818099999", 680); x = x[x.y.between(2005, 2020)]; S = pd.concat([pd.read_pickle(f) for f in glob.glob("p[36]*/**/st.pkl", recursive=True) + glob.glob("p5/**/st.pkl", recursive=True)]); S["s"] = S.s.astype(str); q = S[S.s == "47818099999"].iloc[0]; G = pd.read_pickle(G1("land/**/jp.pkl")); d = 111.2 * np.hypot(G.la - q.lat, (G.lo - q.lon) * np.cos(np.radians(q.lat))); A = {}
+    for h, k in (("nov-apr", "Nov-Apr"), ("may-oct", "May-Oct")):
+        with rasterio.open(G1(f"new/**/RealFog_Japan_v1.2_fog_by_hour_{h}.tif")) as g: a = g.read().astype(float); a[a == 65535] = np.nan; A[k] = a * .01
+    def val(m): i, j = G.i.to_numpy(int)[m], G.j.to_numpy(int)[m]; return {k: np.nanmean(a[:, i, j], 1) for k, a in A.items()}
+    n0 = int(np.argmin(d)); near = np.flatnonzero(d <= 2.5); best = near[np.argsort(abs(G.z.to_numpy()[near] - 680) + 40 * d.to_numpy()[near])[:5]]; ring = np.flatnonzero((d <= 5) & G.z.between(640, 720)); print("OUT height of the pixel at the reported position %.0f m; of the matching pixels" % G.z.iloc[n0], G.z.iloc[best].round(0).tolist(), "; pixels at 640-720 m within 5 km", len(ring)); hb = [0, 3, 6, 9, 12, 15, 18, 21]; o = x.groupby(["half", "h"])[["obs", "v11"]].mean() * 100; V = {"reported": val([n0]), "matching": val(best), "ring": val(ring)}
+    for n, v in V.items(): o[n] = [v[k][hb.index(h)] for k, h in o.index]
+    print("OUT\n" + o.round(1).to_string()); print("OUT mean\n" + o.groupby("half").mean().round(1).to_string()); print("OUT mean difference from the station (points): " + str({c: round(float((o[c] - o.obs).mean()), 2) for c in o if c != "obs"}), "mean absolute", {c: round(float((o[c] - o.obs).abs().mean()), 2) for c in o if c != "obs"})
+
+
 if __name__ == "__main__": globals()[sys.argv[1]]()
