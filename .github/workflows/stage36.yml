@@ -9,7 +9,7 @@ env: {GH_TOKEN: '${{ github.token }}'}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,6 +18,6 @@ jobs:
       - run: |
           gh run download 51756742815 -n p2-layers -D lay; gh run download 53274434803 -n realfog-japan-v1.3-rc2 -D zn; unzip -q zn/*.zip -d new
           gh release download slope-cloud-v2.1 -p '*.zip' -D z21z; mkdir z21; unzip -q -j z21z/*.zip '*kiri_slope_cloud_500m.tif' '*kiri_slope_cloud_500m_total_estimate.tif' '*kiri_slope_cloud_500m_nov_apr_day.tif' '*kiri_slope_cloud_500m_night.tif' -d z21
-      - run: python -u -W ignore scripts/stage36.py slope pairs use
+      - run: python -u -W ignore scripts/stage36.py pairs2 use2
       - uses: actions/upload-artifact@v4
-        with: {name: stage36, path: s36, retention-days: 90}
+        with: {name: stage36-second, path: s36, retention-days: 90}

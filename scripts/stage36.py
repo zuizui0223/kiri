@@ -67,5 +67,37 @@ def pairs():
     P = pd.DataFrame(P); k = P[(P.dT.abs() <= .5) & (P.dTw.abs() <= 1) & (P.d >= 5)].copy(); k["rain_ok"] = k.rain.abs() <= .15; k["fog_same"] = k.fog_more > k.fog_less; k = k.sort_values(["rain_ok", "d"], ascending=False); k.to_csv(O / "pairs.csv", index=False); print("OUT E6 area x band", len(T), "pairs", len(P), "chosen", len(k), "rain also", int(k.rain_ok.sum()), "fog the same direction", int(k.fog_same.sum())); pd.set_option("display.width", 250); pd.set_option("display.unicode.east_asian_width", True); print("OUT " + k.round(2).to_string(index=False).replace("\n", "\nOUT ")); print("OUT " + T.round(3).to_string(index=False).replace("\n", "\nOUT "))
 
 
+def use2():
+    """F1: the standard error from leaving out one mountain at a time; the true contrast equal to the map, or 0.68 of it"""
+    D = layers(); D["L"] = lo(D.fog); D["m"] = (D.la // .2).astype(int) * 10000 + (D.lo // .2).astype(int); q = D.groupby("m").z.agg(["size", "min", "max"]); D = D[D.m.isin(q.index[(q["size"] >= 20) & (q["max"] - q["min"] >= 200)])].reset_index(drop=True); Z = lambda v: (v - v.mean()) / v.std()  # noqa: E731
+    D["z1"], D["t1"] = Z(D.z), Z(D.tas_jja); D["z2"] = D.z1 ** 2; K = D[["z1", "z2", "t1"]].assign(c=1.).to_numpy(); S = float((D.L - K @ np.linalg.lstsq(K, D.L, rcond=None)[0]).std()); ky = D.la.between(30, 34) & D.lo.between(129, 132.2); by = {m: x.index.to_numpy() for m, x in D.groupby("m")}; KY, AL = np.array(sorted(D.m[ky].unique())), np.array(sorted(by)); g = np.random.default_rng(3607); R = []; L, V = D.L.to_numpy(), D[["z1", "z2", "t1"]].to_numpy()
+    for where, pool, M in (("Japan", AL, 10), ("Japan", AL, 20), ("Japan", AL, 40), ("Kyushu", KY, len(KY))):
+        for e, om in (("none", 1.), ("odds x2", 2.), ("odds x3", 3.)):
+            for sl in ((1.,) if om == 1 else (1., .68)):
+                b = np.log(om) / S; r = []
+                for _ in range(2000 if om == 1 else 600):
+                    ms = g.choice(pool, M, False); ix = np.concatenate([g.choice(by[m], 10, len(by[m]) < 10) for m in ms]); c = np.repeat(np.arange(M), 10); f = L[ix]; true = f.mean() + sl * (f - f.mean()) + g.normal(0, .46, M)[c] + g.normal(0, .27, len(ix)); v = V[ix]; eta = b * (true - f.mean()) + .5 * v[:, 0] - .3 * v[:, 1] + .3 * v[:, 2] + g.normal(0, .5, M)[c]; y = (g.random(len(ix)) < si(eta - np.median(eta) - .4)).astype(float)
+                    X = np.column_stack([f - f.mean(), v, np.ones(len(ix))]); h = glm(X, y)[0]; J = np.array([glm(X[c != k], y[c != k], 12)[0][0] for k in range(M)]); se = np.sqrt((M - 1) / M * ((J - h[0]) ** 2).sum()); r.append((h[0], 2 * tt.sf(abs(h[0]) / se, M - 1)))
+                r = np.array(r); R.append(dict(where=where, mountains=M, effect=e, contrast=sl, found=float((r[:, 1] < .05).mean()), ratio=float(np.median(r[:, 0]) / b) if b else np.nan, sign=float((r[:, 0] > 0).mean()))); print("OUT F1", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in R[-1].items()}, flush=True)
+    R = pd.DataFrame(R); R.to_csv(O / "use2.csv", index=False); n = R[R.effect.eq("none") & (R.mountains >= 20)]; print("OUT F1 false positives", n[["where", "mountains", "found"]].values.tolist(), bool((n.found <= .075).all()))
+
+
+def pairs2():
+    D = layers(); W = {}
+    for n, f, b in (("warm", "kiri_slope_cloud_500m.tif", 1), ("total", "kiri_slope_cloud_500m_total_estimate.tif", 1), ("winter", "kiri_slope_cloud_500m_nov_apr_day.tif", 3), ("night", "kiri_slope_cloud_500m_night.tif", 3)):
+        with rio.open(G1(f"z21/**/{f}")) as g: a = g.read(b).astype(float); r, c = rio.transform.rowcol(g.transform, D.lo.to_numpy(), D.la.to_numpy()); v = a[np.array(r), np.array(c)]; D[n] = np.where(np.isin(v, [g.nodata, -32768, 65535]), np.nan, v * 1e-4)
+    D["area"] = ""
+    for a, (s, n, w, e) in BOX.items(): D.loc[D.area.eq("") & D.la.between(s, n) & D.lo.between(w, e), "area"] = a
+    D = D[D.area.ne("")]; D["u"], D["v"], D["band"] = (D.la // .05).astype(int), (D.lo // .05).astype(int), (D.z // 100 * 100).astype(int); T = D.groupby(["area", "u", "v", "band"]).agg(px=("z", "size"), **{c: (c, "median") for c in ("la", "lo", "z", "tas_jja", "tas_djf", "pr_jja", "pr_djf", "warm", "total", "winter", "night", "fog", "lo68", "hi68", "fog_cold")}).reset_index(); T = T[T.px >= 10].reset_index(drop=True); P = []
+    for b, x in T.groupby("band"):
+        m = x.merge(x, on="band", suffixes=("_a", "_b")); m = m[(m.area_a != m.area_b) & ((m.tas_jja_a - m.tas_jja_b).abs() <= .5) & ((m.tas_djf_a - m.tas_djf_b).abs() <= 1) & ((m.pr_jja_a / m.pr_jja_b - 1).abs() <= .15) & (m.warm_a - m.warm_b >= .05)]; P.append(m)
+    P = pd.concat(P, ignore_index=True); P["d"] = 100 * (P.warm_a - P.warm_b); P = P.sort_values("d", ascending=False); n, K = {}, []
+    for r in P.itertuples():
+        a, b = (r.area_a, r.u_a, r.v_a), (r.area_b, r.u_b, r.v_b)
+        if n.get(a, 0) < 2 and n.get(b, 0) < 2 and len(K) < 12: K.append(r.Index); n[a], n[b] = n.get(a, 0) + 1, n.get(b, 0) + 1
+    print("OUT F2 places", len(T), "pairs that meet the rule", len(P), "areas", sorted(set(P.area_a) | set(P.area_b))); C = P.groupby(["area_a", "area_b"]).size().sort_values(ascending=False); print("OUT F2 by areas " + C.head(15).to_string().replace("\n", "\nOUT    ")); print("OUT F2 all pairs: fog of the map in the same direction %.2f, winter cloud %.2f, night cloud %.2f" % ((P.fog_a > P.fog_b).mean(), (P.winter_a > P.winter_b).mean(), (P.night_a > P.night_b).mean())); P.to_csv(O / "pairs5km_all.csv", index=False); K = P.loc[K]; K.to_csv(O / "pairs5km.csv", index=False)
+    for r in K.itertuples(): print("OUT F2", int(r.band), "|", r.area_a, "%.3f %.3f" % (r.la_a, r.lo_a), "|", r.area_b, "%.3f %.3f" % (r.la_b, r.lo_b), "| summer T %.1f %.1f winter T %.1f %.1f rain JJA %.0f %.0f" % (r.tas_jja_a, r.tas_jja_b, r.tas_djf_a, r.tas_djf_b, r.pr_jja_a, r.pr_jja_b), "| low cloud %.1f %.1f total %.1f %.1f winter %.1f %.1f night %.1f %.1f" % tuple(100 * v for v in (r.warm_a, r.warm_b, r.total_a, r.total_b, r.winter_a, r.winter_b, r.night_a, r.night_b)), "| fog %.1f (%.1f-%.1f) %.1f (%.1f-%.1f)" % tuple(100 * v for v in (r.fog_a, r.lo68_a, r.hi68_a, r.fog_b, r.lo68_b, r.hi68_b)))
+
+
 if __name__ == "__main__":
-    for a in sys.argv[1:]: {"slope": slope, "use": use, "rebuild": rebuild, "pairs": pairs}[a]()
+    for a in sys.argv[1:]: {"slope": slope, "use": use, "rebuild": rebuild, "pairs": pairs, "use2": use2, "pairs2": pairs2}[a]()
