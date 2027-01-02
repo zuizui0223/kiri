@@ -1,0 +1,90 @@
+name: RF74 support-weighted local transfer and independent Rokko
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf74-support-rokko.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: |
+          gh run download 53253237211 -n rf72-recovered-results -D rf72base
+          gh run download 53253237211 -n rf72b-sugadaira-results -D suga
+          gh run download 53253505542 -n rf73-historic-results -D tsurugi
+          gh run download 53253505542 -p 'rf73-wx-*' -D wx73
+      - run: python -u scripts/rf74_support_transfer.py core
+      - uses: actions/upload-artifact@v4
+        with: {name: rf74-core-results, path: rf74, retention-days: 90, if-no-files-found: error}
+  prepare-rokko:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      eligible: '${{ steps.gate.outputs.eligible }}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib
+      - run: |
+          gh run download 53253237211 -n rf72-recovered-results -D rf72base
+          gh run download 52888358731 -n rf33-prepared -D rf33prep
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+          find v12 -name '*.tif'
+      - run: python -u scripts/rf74_support_transfer.py prep_rokko
+      - id: gate
+        run: echo "eligible=$(cat rf74/eligible.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf74-rokko-prepared, path: rf74, retention-days: 90, if-no-files-found: error}
+  weather-rokko:
+    needs: prepare-rokko
+    if: needs.prepare-rokko.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf74-rokko-prepared, path: rf74}
+      - run: python -u scripts/rf74_support_transfer.py weather ${{ matrix.part }} 24
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf74-rokko-wx-${{ matrix.part }}', path: wx72, retention-days: 90, if-no-files-found: error}
+  score-rokko:
+    needs: [prepare-rokko,weather-rokko]
+    if: needs.prepare-rokko.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: gh run download 53253237211 -n rf72-recovered-results -D rf72base
+      - uses: actions/download-artifact@v4
+        with: {name: rf74-rokko-prepared, path: rf74}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf74-rokko-wx-*', path: wx74}
+      - run: python -u scripts/rf74_support_transfer.py score_rokko
+      - run: cat rf74/rokko_annual_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf74-rokko-results, path: rf74, retention-days: 90, if-no-files-found: error}
