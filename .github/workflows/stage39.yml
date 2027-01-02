@@ -1,0 +1,18 @@
+name: Stage 39 Sado Island, published fog observations
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['.github/workflows/stage39.yml']
+permissions: {contents: read, actions: read}
+env: {GH_TOKEN: '${{ github.token }}', GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR}
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy scipy rasterio
+      - run: gh release download realfog-japan-v1.2 -p '*.zip' -D z1; unzip -q -j z1/*.zip -d fog; gh release download slope-cloud-v2.2 -p '*.zip' -D z2; mkdir sc; unzip -q -j z2/*.zip '*kiri_slope_cloud_500m_total_by_month.tif' -d sc
+      - run: python -u -W ignore scripts/stage39.py
