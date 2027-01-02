@@ -1,0 +1,52 @@
+name: RF75 matched observation protocol and elevation-support transfer
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf75-point-band.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: |
+          gh run download 53255179938 -n rf74-core-results -D rf74core
+          gh run download 53253237211 -n rf72b-sugadaira-results -D suga
+      - run: python -u scripts/rf75_point_band.py core
+      - uses: actions/upload-artifact@v4
+        with: {name: rf75-matched-core-results, path: rf75, retention-days: 90, if-no-files-found: error}
+  rokko:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: |
+          gh run download 53255179938 -n rf74-core-results -D rf74core
+          gh run download 53255046362 -n rf74-rokko-prepared -D rokko
+          test "$(cat rokko/eligible.txt)" = true
+          for i in $(seq 1 100); do
+            n=$(gh api repos/${{ github.repository }}/actions/runs/53255046362/artifacts --paginate --jq '.artifacts[].name' | grep -c '^rf74-rokko-wx-' || true)
+            echo "Rokko shards: $n"
+            if [ "$n" = 24 ]; then break; fi
+            sleep 10
+          done
+          test "$n" = 24
+          gh run download 53255046362 -p 'rf74-rokko-wx-*' -D wx74
+      - run: python -u scripts/rf75_point_band.py rokko
+      - run: cat rf75/rokko_annual_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf75-matched-rokko-results, path: rf75, retention-days: 90, if-no-files-found: error}
