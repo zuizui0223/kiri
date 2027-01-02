@@ -19,3 +19,4 @@ jobs:
       - run: gh run download 52497076184 -n realfog-t5 -D t5; gh run download 52428716921 -n contact-hill -D ch; gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate; gh run download 52882146150 -n kyutest37 -D test37; gh release download realfog-japan-v1.1 -p '*.zip' -D zo; unzip -q zo/*.zip -d v11
       - run: python -u -W ignore scripts/stage31.py unzen
       - run: python -u -W ignore scripts/stage31.py photo
+# rerun: station rows were lost by the snow filter; same computation
