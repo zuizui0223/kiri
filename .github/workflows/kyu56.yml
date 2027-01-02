@@ -1,0 +1,25 @@
+name: Kyushu 56 public Sentinel-2 and rc2
+on:
+  push:
+    branches: ['analysis/v1.3-cloud-position-20261226']
+    paths: ['scripts/kyu56.py', '.github/workflows/kyu56.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas requests rasterio
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+        run: |
+          gh run download 53273708058 -n realfog-japan-v1.3-rc2-layers -D rc
+          ls rc
+          python -u scripts/kyu56.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: kyushu56, path: out}
