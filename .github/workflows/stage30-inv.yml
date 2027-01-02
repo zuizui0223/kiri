@@ -19,3 +19,4 @@ jobs:
       - run: python -u -W ignore scripts/stage30.py inventory
       - uses: actions/upload-artifact@v4
         with: {name: stage30-inv, path: inv, retention-days: 90}
+# mobile balloon stations skipped
