@@ -1,4 +1,4 @@
-name: RealFog Japan v1.3-rc1, the puzzle
+name: RealFog Japan v1.3-rc2, the puzzle
 on:
   push:
     branches: ['analysis/v1.3-cloud-position-20261226']
@@ -7,6 +7,7 @@ permissions: {contents: write, actions: read}
 concurrency: {group: stage32-build, cancel-in-progress: true}
 env:
   GH_TOKEN: '${{ github.token }}'
+  OB: analysis/realfog-v12-physical-mountain-transfer-20261231
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,7 +21,9 @@ jobs:
           gh run download 52712642254 -n parkcam-pos -D campos; gh run download 52479625523 -n fog6land -D land; gh run download 52711189914 -n realfog14-ten -D r14; gh run download 52742310524 -n realfog-yakushima-v1.2-candidate -D yk
           gh run download 52513598716 -n realfog-p6 -D p6; gh run download 52497076184 -n realfog-p5 -D p5; gh run download 52497076184 -n realfog-t5 -D t5; gh run download 52501039158 -n realfog-f6-any -D f6
           gh release download realfog-japan-v1.1 -p '*.zip' -D zip; (cd zip; echo 'c80c82c0ae5fe5fe61285431c4167044e4e9b666cab6f8d5e649405911075ebe  realfog-japan-v1.1.zip' | sha256sum -c -); mkdir v11true; unzip -q zip/*.zip -d v11true; find v11true -type f
-      - run: gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27; gh run download 52741520542 -n kyufog-improved -D k21o; gh run download 53248488857 -n stage32 -D o32; gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate; gh run download 53088601676 -n kyustable50 -D k50; gh run download 52455384753 -n realfog-p2 -D p3s; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; (cd zn; echo '6bff476cf0d16eff5d2312497b961084c8ffe6738164bc3e07bd660fa804a5e9  realfog-japan-v1.2.zip' | sha256sum -c -); unzip -q zn/*.zip -d pub
+      - run: gh run download 52753382467 -n fifteen-new -D r25; gh run download 52769573019 -n murodo-new -D r27; gh run download 52741520542 -n kyufog-improved -D k21o; gh run download 53248488857 -n stage32 -D o32; gh run download 53082765084 -n RealFog-Kyushu-v1.3-candidate -D candidate; gh run download 53088601676 -n kyustable50 -D k50; gh run download 52455384753 -n realfog-p2 -D p3s; gh run download 53251473657 -n realfog-japan-v1.3-rc1 -D z1; unzip -q z1/*.zip -d rc1; gh run download 53142039409 -n rf60-fog-weather-audit-results -D rf60; gh run download 53140364079 -n rf55-external-mountain-results -D rf55; gh release download realfog-japan-v1.2 -p '*.zip' -D zn; (cd zn; echo '6bff476cf0d16eff5d2312497b961084c8ffe6738164bc3e07bd660fa804a5e9  realfog-japan-v1.2.zip' | sha256sum -c -); unzip -q zn/*.zip -d pub
+      - run: |
+          mkdir rfs; get() { gh api "repos/zuizui0223/kiri/contents/$1?ref=$OB" -H 'Accept: application/vnd.github.raw' > rfs/$2; }; get scripts/rf65_archived_fog_sensors.py rf65.py; get scripts/rf68_yashima_holdout.py rf68.py; get scripts/rf72b_sugadaira.py rf72b.py; get data/realfog34_akagi_2009_2016_monthly_digitized.csv akagi.csv
       - name: The recipe of the published v1.2 (Yakushima and eight slopes)
         run: python -u -W ignore scripts/v12base.py base; python -u scripts/rf12rc1.py > p.txt; mv rc12 rcP; rm -rf v11
       - name: The eleven slopes together, and the script of the photograph fit with three more slopes
@@ -35,11 +38,10 @@ jobs:
       - name: The candidate of stage 27
         run: python -u -W ignore scripts/v12base.py base pieces; python -u scripts/rf12ten.py > c.txt; mv rc12 rcC
       - name: The puzzle
-        run: python -u -W ignore scripts/stage32.py under; python -u scripts/rf12ten.py > d.txt; grep DATA d.txt; python -u -W ignore scripts/stage32.py over
+        run: python -u -W ignore scripts/stage32.py outside under; python -u scripts/rf12ten.py > d.txt; grep DATA d.txt; python -u -W ignore scripts/stage32.py over
       - run: python -u -W ignore scripts/stage32.py audit asocheck figure
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: realfog-japan-v1.3-rc1-layers, path: v13, retention-days: 90}
+        with: {name: realfog-japan-v1.3-rc2-layers, path: v13, retention-days: 90}
       - run: |
-          mkdir out; cp v13/*.png v13/*.csv out/; cd out; git init -q; git checkout -q -b results/v13; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.3-rc1, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v13
-# third assembly
+          mkdir out; cp v13/*.png v13/*.csv out/; cd out; git init -q; git checkout -q -b results/v13; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "RealFog Japan v1.3-rc2, picture and scores"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/v13
