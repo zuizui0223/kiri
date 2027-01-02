@@ -18,3 +18,4 @@ jobs:
       - run: python -u -W ignore scripts/paper_figs.py
       - run: |
           cd fig; git init -q; git checkout -q -b results/paper-figures; git add .; git -c user.name=kiri -c user.email=actions@users.noreply.github.com commit -qm "Figures of the data article (draft)"; git push -q -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" results/paper-figures
+
