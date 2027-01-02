@@ -22,3 +22,4 @@ jobs:
           mkdir rfs; get() { gh api "repos/zuizui0223/kiri/contents/$1?ref=$OB" -H 'Accept: application/vnd.github.raw' > rfs/$2; }; get scripts/rf65_archived_fog_sensors.py rf65.py; get scripts/rf68_yashima_holdout.py rf68.py; get scripts/rf72b_sugadaira.py rf72b.py; get data/realfog34_akagi_2009_2016_monthly_digitized.csv akagi.csv
           gh release download realfog-japan-v1.1 -p '*.zip' -D zip; mkdir v11true; unzip -q zip/*.zip -d v11true
       - run: python -u -W ignore scripts/stage32.py outside
+# rerun after a naming error in the monthly comparison
