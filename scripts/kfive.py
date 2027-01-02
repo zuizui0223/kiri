@@ -20,7 +20,7 @@ def states(files, gap=20):
 def shifts():
     """Difference of the two published maps at the summit pixels (log-odds, November to April) at 9, 12 and 15 h."""
     G = pd.read_pickle(G1("land/**/jp.pkl")); G = G[G.z >= 600]; o = {}
-    with rasterio.open(G1("old/**/RealFog_Japan_v1.1_fog_by_hour_nov-apr.tif")) as a, rasterio.open(G1("new/**/RealFog_Japan_v1.2_fog_by_hour_nov-apr.tif")) as b: A, B = a.read([4, 5, 6]).astype(float), b.read([4, 5, 6]).astype(float); assert a.transform == b.transform
+    with rasterio.open(G1("old/**/RealFog_Japan_v1.1_fog_by_hour_nov-apr.tif")) as a, rasterio.open(G1("new/**/RealFog_Japan_v1.[23]*_fog_by_hour_nov-apr.tif")) as b: A, B = a.read([4, 5, 6]).astype(float), b.read([4, 5, 6]).astype(float); assert a.transform == b.transform
     for m, L in cm.SUM.items():
         k = np.zeros(len(G), bool)
         for y, x in L:

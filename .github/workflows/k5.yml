@@ -22,7 +22,7 @@ jobs:
       - run: pip install -q numpy pandas scipy requests rasterio pyproj pillow scikit-learn==1.7.2 joblib matplotlib mgrs h5py beautifulsoup4 fsspec aiohttp xarray "zarr>=3" gcsfs
       - run: |
           mkdir frozen; gh run download 52466712409 -n realfog-fit3 -D frozen; gh run download 52466712409 -n realfog-p3 -D p3; gh run download 52448143745 -n realfog-camsites -D cs; gh run download 52479625523 -n fog6land -D land
-          gh run download 52772935431 -n realfog-japan-v1.2-candidate -D zn; unzip -q zn/*.zip -d new; gh release download realfog-japan-v1.1 -p '*.zip' -D zo; unzip -q zo/*.zip -d old
+          gh run download 53251473657 -n realfog-japan-v1.3-rc1 -D zn; unzip -q zn/*.zip -d new; gh release download realfog-japan-v1.1 -p '*.zip' -D zo; unzip -q zo/*.zip -d old
       - run: python -u -W ignore scripts/kfive.py $FIRST $LAST $LABELS
       - uses: actions/upload-artifact@v4
         with: {name: k5, path: k5, retention-days: 90}
