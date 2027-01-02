@@ -1,0 +1,75 @@
+name: RF73 historic Tsurugisan geolocation and period transfer
+on:
+  push:
+    branches: ['analysis/realfog-v12-physical-mountain-transfer-20261231']
+    paths: ['.github/workflows/rf73-tsurugisan.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: '${{ github.token }}'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      eligible: '${{ steps.gate.outputs.eligible }}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib
+      - run: |
+          gh run download 53253237211 -n rf72b-historical-station-audit -D stationaudit
+          gh run download 53253237211 -n rf72-recovered-results -D rf72recovered
+          gh run download 52888358731 -n rf33-prepared -D rf33prep
+          gh release download realfog-japan-v1.2 -p 'realfog-japan-v1.2.zip' -D zip
+          unzip -q zip/realfog-japan-v1.2.zip -d v12
+      - run: python -u scripts/rf73_tsurugisan.py prep
+      - id: gate
+        run: echo "eligible=$(cat rf73/eligible.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf73-location-audit, path: rf73, retention-days: 90, if-no-files-found: error}
+  weather:
+    needs: prepare
+    if: needs.prepare.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy rasterio pyproj requests scikit-learn joblib xarray 'zarr>=3' fsspec aiohttp gcsfs
+      - uses: actions/download-artifact@v4
+        with: {name: rf73-location-audit, path: rf73}
+      - run: python -u scripts/rf73_tsurugisan.py weather ${{ matrix.part }} 16
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rf73-wx-${{ matrix.part }}', path: wx72, retention-days: 90, if-no-files-found: error}
+  score:
+    needs: [prepare,weather]
+    if: needs.prepare.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy pandas scipy requests scikit-learn
+      - run: |
+          gh run download 53253237211 -n rf72b-historical-station-audit -D stationaudit
+          gh run download 53253237211 -n rf72-recovered-results -D rf72recovered
+      - uses: actions/download-artifact@v4
+        with: {name: rf73-location-audit, path: rf73}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'rf73-wx-*', path: allwx73}
+      - run: python -u scripts/rf73_tsurugisan.py score
+      - run: cat rf73/macro_scores.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: rf73-historic-results, path: rf73, retention-days: 90, if-no-files-found: error}
